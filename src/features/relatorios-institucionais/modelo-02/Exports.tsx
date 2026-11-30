@@ -9,7 +9,7 @@ import {addCharts,preserveChartBlanks} from './native-charts';
 import {ReportSlide} from './ReportSlide';
 import {physicalPages} from './calculate';
 import {filename,period,regionOf} from './model';
-import {runWorker} from './worker-client';
+import {exportReportBlob} from './worker-client';
 import type {Report} from './types';
 const download=(blob:Blob,name:string)=>{const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);};
 async function readyImages(root:HTMLElement|null,signal:AbortSignal){
@@ -28,7 +28,7 @@ export default function Exports({report}:{report:Report}){
  useEffect(()=>{
   if(!job||started.current===job)return;started.current=job;const signal=job.controller.signal;
   void(async()=>{try{
-   if(job.kind!=='pptx'){const text=await runWorker<string>({mode:job.kind,report},signal);if(current.current!==job||signal.aborted)return;download(new Blob([text],{type:job.kind==='json'?'application/json':'text/csv;charset=utf-8'}),`${filename(report.selection)}-${job.kind==='json'?'diagnostico.json':'conferencia.csv'}`);}
+   if(job.kind!=='pptx'){const blob=await exportReportBlob(report,job.kind,signal);if(current.current!==job||signal.aborted)return;download(blob,`${filename(report.selection)}-${job.kind==='json'?'diagnostico.json':'conferencia.csv'}`);}
    else{
     await new Promise(r=>setTimeout(r,0));await readyImages(deck.current,signal);
     const {default:Pptx}=await import('pptxgenjs'),pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.author='Brain Inteligência Estratégica';pptx.title=`Região ${regionOf(report.selection)?.label} · ${period(report.selection).label}`;
@@ -37,7 +37,7 @@ export default function Exports({report}:{report:Report}){
      if(signal.aborted||current.current!==job)throw new DOMException('Cancelado.','AbortError');
      const page=pages[i],slide=await addNativePptxSlide(pptx,nodes[i],signal,patches,{deferSelector:'[data-modelo02-overlay]',beforeDeferred:target=>{if(page.slide.status==='available')addCharts(target,page.charts);}});slide.addNotes([`Referência: ${page.slide.referenceNumbers?.join(', ')}`,page.slide.id,page.slide.title,page.slide.note,...page.slide.warnings,...page.slide.map?.points.map(point=>`${point.name}: ${point.stock} unidades; ${point.family}`)??[]].join('\n'));setProgress(Math.round((i+1)/nodes.length*95));await new Promise(r=>setTimeout(r,0));
     }
-    const audit=JSON.parse(await runWorker<string>({mode:'json',report},signal));
+    const audit=JSON.parse(await (await exportReportBlob(report,'json',signal)).text());
     const blob=await pptx.write({outputType:'blob',compression:true}) as Blob;if(signal.aborted||current.current!==job)return;
     const bytes=embedReportPptxAudit(preserveChartBlanks(patchNativePptx(new Uint8Array(await blob.arrayBuffer()),patches)),audit,{part:'customXml/modelo02-audit.xml',namespace:'urn:brain:modelo02:audit:v1',relationshipId:'rIdModelo02Audit'});
     download(new Blob([bytes as BlobPart],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}),`${filename(report.selection)}-editavel.pptx`);

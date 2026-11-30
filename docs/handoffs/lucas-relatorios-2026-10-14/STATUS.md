@@ -1,5 +1,11 @@
 # Estado do handoff
 
+## 30/11/2026 — Sudeste: memória no postMessage do worker
+
+**Atualização de publicação:** Lucas autorizou push somente da correção de memória. A análise de cidades foi preservada em tag local e retirada da main destinada ao envio. Código da correção permaneceu idêntico ao validado; nenhuma reescrita de histórico remoto. Autorização de publicação atendida; reteste autenticado e conferência de deploy continuam pendentes.
+
+Lucas relatou falha ao gerar152municípios. Origin único atualizado, main limpa com um commit local de coorte (`18d0742f`) na abertura. Coleta/cálculo/fontes completas agora ficam numa sessão de worker; prévia de metadados e exportsBlob evitam clonar todos os históricos em cada operação. Sessão liberada ao trocar geração/configuração/token/sair; cancelamento e painelBrain preservados.231testes02/03, build/tipos/lint, Sudeste com fontes grandes e clonagem bruta proibida, vazio/erro, JSON/CSV e PPTX48páginas com auditoria completa aprovados em rede interceptada. [Registro](../../features/relatorios-institucionais/modelo-02/MEMORIA_SUDESTE_2026-11-30.md). Sem credencial pessoal de script para repetir a geração real152ou medir seu heap; falta publicação autorizada e reteste. Nenhuma cidade retirada ou coorte aplicada; proposta anterior permanece local. Sem push/deploy/Monday.
+
 ## 27/11/2026 — Imprensa: buscar VGV novamente pela API
 
 Lucas esclareceu o pedido após `0d712957`: recuperar o dinheiro com novas consultas. Main limpa e origin único0/0após fetch. Implementado refetch mensal por padrão e alternativa por tipologia com conciliação exata das unidades, fontes originais preservadas e origem/escopo da recuperação no JSON/CSV/Insights. Alternativa recompõe só o total; padrões desconhecidos não recebem rateio. Mesma fila, paginação, autenticação, pausa429/cancelamento e painelBrain com tarefas reais.218testes02/03mais seis casos adicionais (224distintos), build/tipos/lint e quatro cenários na página real com API interceptada aprovados. [Contrato](../../features/relatorios-institucionais/modelo-02/RECUPERACAO_VGV_API_2026-11-27.md). Sem token pessoal de script, resposta real de Santa Cruz só poderá ser confirmada em nova geração após deploy. Continuação do push autorizado; sem escritaMonday.

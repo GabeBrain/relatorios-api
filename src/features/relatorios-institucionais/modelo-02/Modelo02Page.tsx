@@ -10,8 +10,7 @@ import {useAuthStore} from '@/store/auth-store';
 import {ReportLoading} from '../shared/ReportLoading';
 import {ReportSlideNavigation,ReportSlideHeading,ReportSlideDialog} from '../shared/ReportSlideControls';
 import {REGIONS,initialSelection,citiesFor,missingUfs,period,periodIssue,scopeIssue,selectionKey,regionOf,type Selection} from './model';
-import {collect} from './api';
-import {runWorker} from './worker-client';
+import {generateReport,releaseReport} from './worker-client';
 import {physicalPages} from './calculate';
 import {ReportSlide} from './ReportSlide';
 import type {Report,Progress} from './types';
@@ -24,16 +23,16 @@ export default function Modelo02Page(){
  const cities=useMemo(()=>citiesFor(s,geo.citiesByUf),[s,geo.citiesByUf]),missing=missingUfs(s,geo.citiesByUf),issue=periodIssue(s)??scopeIssue(s,geo.citiesByUf),ready=geo.hasToken&&!geo.isLoading&&!geo.error&&!issue;
  useEffect(()=>{active.current?.abort();active.current=null;setReport(null);setProgress(null);setRunning(false);setError('');setNotice('');setPage(0);setExpanded(false);setTab('slides');},[key,token]);
  useEffect(()=>()=>{active.current?.abort();active.current=null;},[]);
+ useEffect(()=>()=>{if(report)releaseReport(report);},[report]);
  const pages=useMemo(()=>physicalPages(report?.slides??[]),[report]),visible=pages[page],region=regionOf(s);
  const change=(patch:Partial<Selection>)=>setS(old=>({...old,...patch}));
  const generate=async()=>{
   if(!ready||active.current)return;const controller=new AbortController(),selection=structuredClone(s),started=new Date().toISOString();active.current=controller;setRunning(true);setStartedAt(Date.now());setReport(null);setError('');setNotice('');setPage(0);setProgress({stage:'scope',completed:0,total:1,message:'Conferindo catálogo autorizado e trimestre encerrado',waiting:false});
   const update=(p:Progress)=>{if(active.current===controller&&!controller.signal.aborted)setProgress(p);};
   try{
-   const sources=await collect(selection,geo.citiesByUf,{token:token??'',signal:controller.signal,onProgress:update});update({stage:'calculations',completed:0,total:8,message:'Conferindo os indicadores e a cobertura das capitais',waiting:false});
-   const next=await runWorker<Report>({mode:'calculate',selection,cities:citiesFor(selection,geo.citiesByUf),missingUfs:missingUfs(selection,geo.citiesByUf),sources,startedAt:started},controller.signal,update);
+   const next=await generateReport({selection,catalog:geo.citiesByUf!,token:token??'',startedAt:started},controller.signal,update);
    const count=physicalPages(next.slides).length;update({stage:'slides',completed:count,total:count,message:'Prévia e continuações organizadas',waiting:false});
-   if(active.current===controller&&!controller.signal.aborted)setReport(next);
+   if(active.current===controller&&!controller.signal.aborted)setReport(next);else releaseReport(next);
   }catch(e){if(active.current!==controller)return;if(controller.signal.aborted)setNotice('Consulta cancelada. Você pode gerar novamente.');else setError(e instanceof Error?e.message:'Não foi possível gerar o relatório.');}
   finally{if(active.current===controller){active.current=null;setRunning(false);}}
  };

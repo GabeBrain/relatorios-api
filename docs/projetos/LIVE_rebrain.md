@@ -837,6 +837,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 30/11/2026 — Imprensa/Sudeste: geração sem clonar fontes brutas para o worker — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Institucionais Imprensa, sessão de geração/exportação das cinco regiões. [Causa, implementação e evidências](../features/relatorios-institucionais/modelo-02/MEMORIA_SUDESTE_2026-11-30.md).
+- **Relato/entrega:** Sudeste152municípios falhava em `postMessage` por clonagem/falta de memória. Coleta e cálculo passam a ocorrer na mesma sessão de worker; página recebe prévia e metadados, sem históricos brutos. JSON/CSV saem como Blob da fonte completa; PPTX recebe dessa sessão a auditoria. Configuração/token/desmontagem liberam recursos; cancelar geração termina o worker e resultados tardios são descartados. Nenhuma cidade, fonte, paginação ou regra de cálculo removida.
+- **Validação:** 231 testes em16arquivos02/03, build/typecheck e lint aprovados. Página real Sudeste com API interceptada e bloqueio de clonagem de fontes: sucesso com180empreendimentos/24.840históricos e carga extra11,5MB, JSON/CSV completos, vazio móvel e erro de autenticação; recuperação/cancelamento429 anteriores também passaram. PPTX48páginas com auditoria de fontes idêntica aoJSON. Logo/painel Brain/tempo/progresso existentes preservados e inspecionados; decisão de ciclo de vida documentada.
+- **Etapas/Pendências:** correção local pronta; falta publicação autorizada e nova geração autenticada Sudeste152. Não se mediu o heap real de Lucas nem se homologou toda a carga real. MarcadorJSON `processingVersion: 2026-11-30-worker-session-v1`. Proposta de cidades continua separada e não foi aplicada. Sem push/deploy/Monday.
+- **Commits:** base `18d0742f`, proposta de coorte local anterior preservada; esta entrada acompanha o commit da memória.
+- **Publicação seletiva — atualização de 30/11:** Lucas autorizou enviar somente a correção de memória. A análise de cidades foi preservada na tag local `local/imprensa-before-selective-push-2026-11-30` e excluída da main a publicar; código da correção idêntico ao validado em `c1767869`, reaplicado sobre `79a22ae0`, sem reescrever histórico remoto.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 27/11/2026 — Imprensa: recuperação de VGV com novas consultas à API — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Institucionais Imprensa, cinco regiões. [Contrato e evidências](../features/relatorios-institucionais/modelo-02/RECUPERACAO_VGV_API_2026-11-27.md).
@@ -2417,6 +2427,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **30/11 — Imprensa/memória:** sessão residente de geração/exportação implementada e validada localmente; publicar com autorização e repetir Sudeste152no ambiente real. Lista de cidades permanece integral.
+
 - **27/11 — Imprensa/VGV pela API:** novas consultas mensais por padrão/tipologia e recuperação conciliada implementadas e testadas. Confirmar resposta real na próxima geração; sucesso sintético não prova disponibilidade na origem.
 
 - **27/11 — Imprensa/VGV:** tratamento contextual implementado e validado nas cinco regiões, com push autorizado. Valor desconhecido do Sul não foi recomposto; correção da origem e conferência após deploy continuam abertas.
@@ -2649,6 +2661,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **30/11 — Imprensa/Sudeste após correção de memória:** autorizar envio, conferir deploy, gerar novamente152municípios e baixar JSON com `processingVersion: 2026-11-30-worker-session-v1`. Testes locais provam eliminação da clonagem bruta e preservação dos exports, sem garantir o heap da sessão autenticada inteira.
 
 - **27/11 — Imprensa/recuperação real:** após deploy, gerar novamente Sul3T2026 com login e conferir se maio2026 foi recuperado por padrão ou total por tipologia. Persistindo vazio/divergência, arquivo identifica tentativas para conferência da origem. Demais regiões e cobertura histórica continuam abertas.
 
