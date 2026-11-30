@@ -58,7 +58,7 @@ export async function readHorizontalHistory(uf: string, city: string, signal?: A
         if (!response.ok || !response.data || !Array.isArray(response.data.data))
             throw new Error(`Falha no histórico, página ${page}: ${response.error ?? response.status ?? 'resposta inválida'}`);
         const count = Number(response.data.meta?.last_page ?? 1);
-        if (!Number.isSafeInteger(count) || count < 1 || count > 30) throw new Error('Paginação fora do limite de 30 páginas.');
+        if (!Number.isSafeInteger(count) || count < 1) throw new Error('Paginação inválida.');
         if (page === 1) total = count;
         else if (count !== total) throw new Error('A paginação mudou durante a consulta. Consulte novamente.');
         if (controller.signal.aborted) throw new DOMException('Consulta cancelada', 'AbortError');
@@ -79,10 +79,15 @@ export async function readHorizontalHistory(uf: string, city: string, signal?: A
         signal?.removeEventListener('abort', abort);
     }
     const buildings = [...pages.entries()].sort(([a], [b]) => a - b).flatMap(([, rows]) => rows);
-    const identifiers = buildings.map(buildingId);
-    if (identifiers.some(id => !id) || new Set(identifiers).size !== identifiers.length)
-        throw new Error('Cadastros sem identificador ou repetidos entre páginas. Consulte novamente.');
-    return { buildings, pages: total, fetchedAt: new Date().toISOString() };
+    const seen = new Set<string>();
+    const unique = buildings.filter(building => {
+        const id = buildingId(building);
+        if (!id) throw new Error('Cadastros sem identificador. Consulte novamente.');
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+    });
+    return { buildings: unique, pages: total, fetchedAt: new Date().toISOString() };
 }
 export const buildingId = (b: Building) => String(b.building_id ?? b.id ?? '');
 export const buildingName = (b: Building) => String(b.name ?? b.building_name ?? buildingId(b));

@@ -15,7 +15,8 @@ export async function loadUniverse(areas: Area[], ids: string[], signal: AbortSi
     for (const b of response.buildings) {
       const id = buildingId(b);
       if (wanted.size && !wanted.has(id)) continue;
-      if (seen.has(id)) throw new Error(`ID ${id} repetido entre consultas; revise a identidade da fonte.`);
+      if (!id) throw new Error('Cadastros sem identificador. Consulte novamente.');
+      if (seen.has(id)) continue;
       seen.add(id); buildings.push(compactBuilding(b)); locations[id] = area;
     }
   }

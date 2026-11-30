@@ -855,6 +855,18 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 - **Pendências:** sem credencial pessoal de script; tentativas reais dependem de geração autenticada após publicação autorizada. Relatório distingue evidência doJSON de hipóteses sobre a origem. Nenhuma cidade retirada e nenhuma recuperação de classificação presumida; sem push/deploy/Monday.
 - **Commits:** base `1e40e788`; esta entrada acompanha o commit isolado da investigação.
 - **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+### 30/11/2026 — Estimativas de vendas: validação de Sorocaba e Votorantim — Edgar/Codex
+
+- **Evidência:** Edgar realizou as consultas de Sorocaba/SP e Votorantim/SP e confirmou que a consulta está de acordo após o commit `03b4db5e`. Validação informada pelo usuário; dados baixados não foram inspecionados pelo agente e a contagem exata de 419 não foi informada neste retorno.
+- **Etapas/Pendências:** conferência local dessas duas cidades concluída pelo usuário; sincronização com origin e upstream autorizada. São Paulo não foi mencionado nesta validação e continua pendente de conferência real.
+
+
+### 30/11/2026 — Estimativas de vendas: paginação e identidade — Codex/Edgar
+
+- **Entrega:** removido o teto de 30 páginas da coleta de Estimativas de vendas. IDs repetidos preservam o primeiro cadastro na ordem das páginas e consultas, antes do processamento das tipologias, sem combinar históricos. IDs ausentes continuam bloqueando a consulta; falhas de transporte e paginação inconsistente continuam impedindo resultados parciais. Dashboard e demais ferramentas não alterados.
+- **Validação:** 10 testes focados de transporte/universo aprovados, incluindo 31 páginas, duplicatas e ID ausente. Sem consulta autenticada nesta sessão.
+- **Etapas/Pendências:** implementação local; Edgar realizará a validação real de São Paulo e a conferência dos 419 empreendimentos esperados em Sorocaba. Quantidade não fixada no código nem comprovada com dados sintéticos. Sem push nesta entrega.
+
 
 ### 30/11/2026 — Imprensa/Sudeste: geração sem clonar fontes brutas para o worker — Codex/Lucas
 
