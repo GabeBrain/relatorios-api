@@ -837,6 +837,13 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 30/11/2026 — Estimativas de vendas: paginação e identidade — Codex/Edgar
+
+- **Entrega:** removido o teto de 30 páginas da coleta de Estimativas de vendas. IDs repetidos preservam o primeiro cadastro na ordem das páginas e consultas, antes do processamento das tipologias, sem combinar históricos. IDs ausentes continuam bloqueando a consulta; falhas de transporte e paginação inconsistente continuam impedindo resultados parciais. Dashboard e demais ferramentas não alterados.
+- **Validação:** 10 testes focados de transporte/universo aprovados, incluindo 31 páginas, duplicatas e ID ausente. Sem consulta autenticada nesta sessão.
+- **Etapas/Pendências:** implementação local; Edgar realizará a validação real de São Paulo e a conferência dos 419 empreendimentos esperados em Sorocaba. Quantidade não fixada no código nem comprovada com dados sintéticos. Sem push nesta entrega.
+
+
 ### 30/11/2026 — Imprensa/Sudeste: geração sem clonar fontes brutas para o worker — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Institucionais Imprensa, sessão de geração/exportação das cinco regiões. [Causa, implementação e evidências](../features/relatorios-institucionais/modelo-02/MEMORIA_SUDESTE_2026-11-30.md).

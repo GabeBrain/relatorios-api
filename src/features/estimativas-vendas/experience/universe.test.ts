@@ -13,10 +13,13 @@ describe('contrato de universo', () => {
     expect(peak).toBe(1); expect(calls).toHaveLength(4); expect(out.buildings).toHaveLength(1);
     expect(out.locations['Curitiba-Horizontal'].city).toBe('Curitiba'); expect(out.missingIds).toEqual(['ausente']); expect(out.complete).toBe(true);
   });
-  it('falha no segundo tipo ou ID repetido não devolve universo parcial', async () => {
+  it('bloqueia falha no segundo tipo e preserva primeiro cadastro repetido', async () => {
     read.mockResolvedValueOnce({ buildings: [], pages: 1, fetchedAt: '' }).mockRejectedValueOnce(new Error('falha vertical'));
     await expect(loadUniverse([{ city: 'Curitiba', uf: 'PR' }], [], new AbortController().signal, vi.fn())).rejects.toThrow('falha vertical');
-    read.mockResolvedValue({ buildings: [{ building_id: 'same', typologies_history: [] }], pages: 1, fetchedAt: '' });
-    await expect(loadUniverse([{ city: 'Curitiba', uf: 'PR' }], [], new AbortController().signal, vi.fn())).rejects.toThrow('repetido');
+    read.mockImplementation(async (_uf, _city, _signal, _progress, type) => ({ buildings: [{ building_id: 'same', name: type, typologies_history: [] }], pages: 1, fetchedAt: '' }));
+    const out = await loadUniverse([{ city: 'Curitiba', uf: 'PR' }], [], new AbortController().signal, vi.fn());
+    expect(out.buildings).toHaveLength(1);
+    expect(out.buildings[0].name).toBe('Horizontal');
+    expect(out.locations.same).toEqual({ city: 'Curitiba', uf: 'PR' });
   });
 });
