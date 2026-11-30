@@ -55,10 +55,13 @@ describe('Sessão do worker do Imprensa',()=>{
   const job=generateReport(config(),new AbortController().signal),failure=expect(job).rejects.toThrow(/processar/),worker=MockWorker.instances[0];worker.onerror?.();await failure;expect(worker.terminated).toBe(true);
  });
  it('preview não contém históricos, recuperações brutas ou cadastros privados',()=>{
-  const original=realReport(),preview=previewReport(original);
+  const original=realReport();
+  original.sources[0].coverageInvestigations=[{month:'2026-09',reason:'missing-classification',source:{...original.sources[0],rows:[{typologies_history:[{private:'INVESTIGATION_PRIVATE_RAW'}]}]}}];
+  const preview=previewReport(original);
   expect(preview.slides).toBe(original.slides);expect(preview.sources).toHaveLength(original.sources.length);
   expect(preview.sources.every(source=>source.rows.length===0)).toBe(true);
   expect(JSON.stringify(preview)).not.toContain('typologies_history');expect(JSON.stringify(preview)).not.toContain('PRIVATE_ADDRESS');
+  expect(JSON.stringify(preview)).not.toContain('INVESTIGATION_PRIVATE_RAW');expect(preview.sources[0]).not.toHaveProperty('coverageInvestigations');
   expect(original.sources.some(source=>source.rows.length>0)).toBe(true);
  });
  it('runtime mantém as fontes completas e exporta o diagnóstico/CSV sem reenviá-las à página',async()=>{

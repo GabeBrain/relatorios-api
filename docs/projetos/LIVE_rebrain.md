@@ -837,6 +837,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 30/11/2026 — Imprensa cinco regiões e consultas para investigar lacunas — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Institucionais Imprensa, cobertura temporal e classificação. [Evidência e contrato](../features/relatorios-institucionais/modelo-02/INVESTIGACAO_CINCO_REGIOES_2026-11-30.md).
+- **Entrega:** cinco JSONs reais analisados,355municípios/1.775fontes completasHTTP200;26cidades com bloqueio temporal/padrão, além de problemas de fotografia/duplicidade separados no relatório pessoal PDF revisado. Refetch mensal por padrão/tipologia e histórico detalhado por cidade com grupo ausente implementados. Diagnóstico/CSV guardam tentativas e falhas; dados originais, cálculo, cidades e recuperaçãoVGV anterior preservados. Quartos não estimam padrão comercial histórico.
+- **Validação/etapas:**234testes02/03, build/tipos/lint aprovados; teste adicional de zero confirmado e reexecução dirigida8/8aprovados. Planejador evita consultar zeros observados/confirmados e reutiliza calculador nas janelas faltantes. Worker/fila/painelBrain existentes preservados, sem alteraçãoReact.
+- **Pendências:** sem credencial pessoal de script; tentativas reais dependem de geração autenticada após publicação autorizada. Relatório distingue evidência doJSON de hipóteses sobre a origem. Nenhuma cidade retirada e nenhuma recuperação de classificação presumida; sem push/deploy/Monday.
+- **Commits:** base `1e40e788`; esta entrada acompanha o commit isolado da investigação.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 30/11/2026 — Imprensa/Sudeste: geração sem clonar fontes brutas para o worker — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Institucionais Imprensa, sessão de geração/exportação das cinco regiões. [Causa, implementação e evidências](../features/relatorios-institucionais/modelo-02/MEMORIA_SUDESTE_2026-11-30.md).
@@ -2427,6 +2436,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **30/11 — Imprensa/cinco regiões:** levantamento dos cinco JSONs concluído; consultas adicionais de investigação implementadas e testadas. Ainda sem execução autenticada real; cidades e critérios de cálculo preservados.
+
 - **30/11 — Imprensa/memória:** sessão residente de geração/exportação implementada e validada localmente; publicar com autorização e repetir Sudeste152no ambiente real. Lista de cidades permanece integral.
 
 - **27/11 — Imprensa/VGV pela API:** novas consultas mensais por padrão/tipologia e recuperação conciliada implementadas e testadas. Confirmar resposta real na próxima geração; sucesso sintético não prova disponibilidade na origem.
@@ -2661,6 +2672,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **30/11 — Imprensa/lacunas reais:** autorizar publicação das novas consultas, gerar as cinco regiões e comparar `coverageInvestigations` com a fonte original. Decidir recuperação conciliada ou encaminhamento ao provedor; não confundir `since`, ausência e zero. Relatório pessoal inclui26cidades por período e ocorrências adicionais do detalhamento.
 
 - **30/11 — Imprensa/Sudeste após correção de memória:** autorizar envio, conferir deploy, gerar novamente152municípios e baixar JSON com `processingVersion: 2026-11-30-worker-session-v1`. Testes locais provam eliminação da clonagem bruta e preservação dos exports, sem garantir o heap da sessão autenticada inteira.
 

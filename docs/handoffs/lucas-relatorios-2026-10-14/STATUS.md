@@ -1,5 +1,9 @@
 # Estado do handoff
 
+## 30/11/2026 — Imprensa cinco regiões e investigação adicional
+
+Pedido de Lucas: acrescentar consultas para esclarecer lacunas e preparar relatório no Desktop. Main limpa sobre `1e40e788`, origin único atualizado na abertura. Cinco JSONs reais analisados:355cidades/1.775fontes completasHTTP200,26cidades com bloqueio temporal ou de padrão. Problemas de detalhe/duplicidade separados dos meses ausentes. Refetch mensal por padrão/tipologia e histórico repetido por cidade com classificação ausente implementados; respostas auditadas com `applied:false`, sem alterar fonte original, cálculo ou universo.234testes02/03, build/tipos/lint e reexecução dirigida8/8com zero confirmado aprovados. [Contrato e limites](../../features/relatorios-institucionais/modelo-02/INVESTIGACAO_CINCO_REGIOES_2026-11-30.md). Sem token pessoal para consulta real de script; próxima geração autenticada após publicação autorizada continua necessária. Relatório pessoal é baseado nas evidências recebidas, sem declarar recuperação não observada. Sem push/deploy/Monday.
+
 ## 30/11/2026 — Sudeste: memória no postMessage do worker
 
 **Atualização de publicação:** Lucas autorizou push somente da correção de memória. A análise de cidades foi preservada em tag local e retirada da main destinada ao envio. Código da correção permaneceu idêntico ao validado; nenhuma reescrita de histórico remoto. Autorização de publicação atendida; reteste autenticado e conferência de deploy continuam pendentes.
