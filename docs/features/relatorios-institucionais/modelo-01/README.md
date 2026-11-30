@@ -1,0 +1,65 @@
+# Modelo 01 — Mercados Luxo e MCMV
+
+30/11/2026 · Codex/Lucas · base `2ed839ab`, main limpa na abertura, origin único atualizado. Um commit local anterior de investigação do02 foi preservado; ele não faz parte desta entrega.
+
+Rota lazy: **`/rebrain/relatorios-institucionais/modelo-01`**. Sem item no menu, Home ou busca. Lucas autorizou seguir no01 enquanto o02 aguarda respostas da API. Depois autorizou reutilizar os institucionais, **“mas deixar editável”**, para a edição3T2026.
+
+## Relatórios e referências
+
+Originais lidos pelo conector Drive, baixados integralmente e renderizados pelo PowerPoint em `.local-inputs/relatorios-lucas/modelo-01/`. Os256slides foram inventariados em XML e conferidos nas folhas de contato. Fonte bruta não foi versionada.
+
+| Produto | Recorte | Edição original | Posições | Referência |
+|---|---|---|---:|---|
+| Luxo São Paulo | Município |1T2026|30|[Original](https://docs.google.com/presentation/d/1sfIeXLjvVyUmLBcKV5O9qICpQbpt5Yex/edit)|
+| MCMV São Paulo | Município |1T2026|28|[Original](https://docs.google.com/presentation/d/1lTBdK0t6_rK_TZ7s7gx_d-xVZO0N2pl_/edit)|
+| Luxo Rio de Janeiro | Município |2T2026|23|[Original](https://docs.google.com/presentation/d/1aPd_CIpGetadiblDO_R5zanTRoIgZtEf/edit)|
+| MCMV Rio de Janeiro | Município |2T2026|22|[Original](https://docs.google.com/presentation/d/1ITk8jX8j3xnxVqFCrYi7ypttLfDg1AT5/edit)|
+| Luxo Nacional |27capitais|2T2026|32|[Original](https://docs.google.com/presentation/d/11suBi9lDufG-wvdiRSFSV4rKdSWQ906n/edit)|
+| Luxo Capitais Sul |Curitiba, Florianópolis e Porto Alegre|2T2026|27|[Original](https://docs.google.com/presentation/d/1inklG-8T0fQ0vDxKUkcKgiPbemKH4iC4/edit)|
+| Luxo Capitais Nordeste |9capitais|2T2026|31|[Original](https://docs.google.com/presentation/d/1_mKAxk0jzvmRUmox70f-TzAR0NMcvC_G/edit)|
+| MCMV Capitais Sul |3capitais|2T2026|29|[Original](https://docs.google.com/presentation/d/1S510Iyo_oZlh5nDwQhacXpFPyrYDfmCg/edit)|
+| MCMV Capitais Nordeste |9capitais|2T2026|34|[Original](https://docs.google.com/presentation/d/11Aubkkq5Mfgljw6aQ_3LjaplqKuxfkRB/edit)|
+
+O manifesto executável contém hashSHA256, dimensão16:9, número original, tipo de quadro e janela. [Matriz completa](MATRIZ_REFERENCIAS.md). A posição original permanece no diagnóstico; tabelas extensas têm continuações físicas, sem descartar linhas.
+
+## Configuração e interface
+
+- Seletor dos nove produtos, trimestre, mês automático de fechamento e ano. Períodos em andamento são recusados.
+- `useGeoApiScope` carrega o catálogo paginado autorizado; presets intersectam capitais nomeadas com esse catálogo. Não incluem outras cidades da UF nem RM. Falha no catálogo bloqueia a coleta pesada, sem fallbackIBGE. Capitais sem acesso são explicitadas; o total é do recorte autorizado.
+- `ReportSlideControls` para navegação numérica, Anterior/Próximo e ampliação, com posição mantida. `ReportLoading`/`ReportGenerationPanel` para etapas, cronômetro real, progresso de tarefas e cancelamento contidos na página, sem cobrir menu. Campos e operações locais usam `BrainLoadingState`.
+- Insights do analista reúnem critérios e ressalvas. Diagnóstico separa transporte completo de bloqueio por cobertura/campo/classificação; arquivos são preparados a partir da mesma geração.
+
+## Indicadores
+
+- Mercado residencial vertical total versus segmento. Equivalência global existente: **Luxo = Alto e Luxo; MCMV = Econômico**. Não se presume enquadramento jurídico individual no programa. Limiares de ticket descritos nos textos antigos não substituem essa regra confirmada de família.
+- Lançamentos e vendas líquidas, VGL/VGV e participação. Oito trimestres em SP/Rio; nove nos recortes de capitais, conforme contagem dos originais. Vendas assinadas preservadas; participação com numerador negativo ou denominador não positivo fica indisponível.
+- Valores monetários de fluxo em milhões, corrigidos pelo INCC-DI do fechamento. Campo nulo não vira zero porque vendas líquidas são zero. Reconsulta mensal por padrão e alternativa por tipologia seguem o contrato de recuperação monetária anterior: alternativa reconciliada recompõe somente o total, sem rateio por padrão.
+- Onde o original contém análise semestral, usa-se o **último semestre completo encerrado até o trimestre escolhido**, e a mesma metade do ano em três anos comparáveis. Em3T2026,1S2026; em1T2026,2S2025. Não chamar janeiro–setembro de semestre. Tabelas também preservam comparação de dois anos completos anteriores.
+- Preços/tickets na fotografia histórica de fechamento, ponderados por estoque positivo. R$/m² explícito ou derivado de preço/área da mesma competência. Alto/Luxo separados nos quadros que pedem essa granularidade. Padrão cadastral atual não preenche padrão histórico ausente.
+- Faixas de preço do LuxoSP preservam referências de2/4/6/8milhões, com faixa adicional explícita abaixo de2milhões para não descartar padrãoAlto válido. Preço nominal da tipologia no mês do fluxo, não definição do segmento. Unidades detalhadas precisam reconciliar com o agregado municipal; não inferir lançamentos de capacidade nem vendas da diferença de estoques.
+- RankingsTop10 por bairro/capital; mínimo5projetos ativos para preçoLuxoSP,2em ambas as fotografias para valorizaçãoMCMV e mais de5no ranking nacional por padrão. Preço sem estoque positivo não ganha média. Empates ordenados por nome.
+- Municípios/períodos faltantes propagamnull à soma; nenhuma coorte/exclusão municipal aplicada. Categorias desconhecidas permanecem auditadas e impedem atribuição arbitrária ao segmento, preservando o total quando válido. Fotografias parcialmente inválidas seguem isolamento/ressalvas do calculador03 reutilizado; divergências municipal/detalhado ficam explícitas.
+
+## Coleta e memória
+
+Cinco fontes por cidade: releases/Padrão, sales/Padrão, stock/Padrão, stock/Tipologia e histórico detalhadoVertical. Série começa emjaneiro do ano−3, limitada a2021, para cobrir preços, anos completos e semestres; histórico detalhado pelo contrato v2 existente. Sem locação, horizontal ou comercial.
+
+Fila própria do01 com o transporte auditado: dois consumidores, portão global500ms, páginas sequenciais validadas, timeout/retry, pausa global429 e cancelamento. Não incorpora as novas consultas investigativas ainda locais do02. O calculador03, de-para compartilhado e recuperação monetária anterior são consumidos sem alterar seus comportamentos.
+
+Configuração/token entram na sessão de worker; coleta, cálculo e históricos ficam nela. A página recebe só metadados e slides. JSON/CSV saem comoBlob do relatório completo. Troca de configuração/token, nova geração e desmontagem liberam sessão; cancelamento termina o worker. Não persistir histórico ou token no backend.
+
+## PowerPoint editável
+
+PréviaSVG e PPTX derivam das mesmas tabelas/quadros. Gráficos nativos com planilha embutida para **Editar Dados**, tabelasDrawingML, textos e geometria editáveis. Lacunas permanecem em branco também na planilha dos gráficos; zeros observados permanecem numéricos. Rankings com variação zero usam rótulos escuros externos. Tickets nos gráficos são apresentados em R$ mil, com unidade explícita; tabelas e CSV mantêm reais integrais. O JSON integral da geração é embutido no PPTX como auditoria agregada.
+
+Institucionais reconstruídos em objetos: textos, estatísticas, nomes, cargos e contatos sãoeditáveis. Fotos, logos e ilustrações sãoimagens substituíveis, recortadas das referências autorizadas. Equipe/consultoria mantêm os nomes da referência; não representam conferência de quadro funcional atual. A reconstrução preserva identidade e conteúdo, sem alegar réplica pixel a pixel do raster original. Aprovação de reutilização limitada a3T2026; outras edições mostram pendência editorial.
+
+O exportador mantém **uma página por vez** no portal de conversão, com progresso por página. Evita montar todos os slides simultaneamente. Cancelamento/troca de geração descartam download tardio. BibliotecasPPTX carregam sob demanda; não há nova consulta de mercado na exportação.
+
+## Evidências e limites
+
+Regressão final: **301 testes em 28 arquivos** dos modelos 01/02/03, shared, AppLayout e contratos FIERGS aprovados; build/TypeScript e lint dirigidos aprovados. Ensaios noEdge usam **API interceptada e fixtures sintéticas**, nunca token pessoal. Scripts e resultados finais ficam documentados em [EVIDENCIAS](EVIDENCIAS.md).
+
+Não houve geração imobiliária autenticada, homologação numérica, observação de deploy, push ou escrita noMonday. Desenvolvimento independente do02 não resolve lacunas da origem: se uma capital também tiver ausência histórica, o01 exibirá a pendência correspondente. Próximo passo após publicação autorizada: gerarLuxoSP3T2026 com login, revisarJSON/CSV/PPTX pareados e conferir os demais recortes com suas fontes reais.
+
+**Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.

@@ -1,0 +1,34 @@
+import {Chart} from './Chart';
+import {NativeTable} from '../modelo-02/NativeTable';
+import {formatValue,signedPercent} from '../modelo-02/format';
+import {wrapByWidth} from '../modelo-02/text-metrics';
+import {period,presetOf,semesterWindow,type Selection} from './model';
+import {referenceSlides} from './reference';
+import {Institutional} from './Institutional';
+import {asset} from './assets';
+import {variation} from './calculate';
+import type {Page} from './types';
+const GREEN='#5b7536';
+function Lines({text,x,y,width,size=24,bold=false,color='#333',center=false}:{text:string;x:number;y:number;width:number;size?:number;bold?:boolean;color?:string;center?:boolean}){return <text x={x} y={y} fontSize={size} fontWeight={bold?700:400} fill={color} textAnchor={center?'middle':'start'}>{wrapByWidth(text,size,width,bold).map((line,i)=><tspan x={x} dy={i?size*1.3:0} key={i}>{line}</tspan>)}</text>;}
+export function ReportSlide({page,selection,exporting=false}:{page:Page;selection:Selection;exporting?:boolean}){
+ const {slide}=page,preset=presetOf(selection)!,p=period(selection),ref=referenceSlides(selection).find(r=>r.number===slide.referenceNumber),subtitle=ref?.window==='semester'?`${preset.label} · ${semesterWindow(selection).label} · semestre completo`:`${preset.label} · ${p.label}`,tables=page.table?[page.table]:slide.tables;
+ let content;
+ if(slide.kind==='brand')content=<image href={asset('brand')} x="0" y="0" width="1280" height="720"/>;
+ else if(slide.kind==='opening')content=<g><image href={asset('brand')} width="1280" height="720"/><rect x="80" y="130" width="1120" height="420" rx="30" fill="#385723"/><text x="125" y="245" fontSize="58" fontWeight="700" fill="#ffcf00">ESTUDO DE MERCADO</text><Lines text={preset.label} x={125} y={345} width={1010} size={38} color="#ffffff" bold/><text x="125" y="470" fill="#ffcf00" fontSize="32">{selection.quarter}T{selection.year}</text></g>;
+ else if(slide.kind==='cover')content=<g><rect width="1280" height="720" fill="#385723"/><image href={asset(`${selection.report}-cover-photo`)} x="660" y="0" width="620" height="720"/><text x="75" y="108" fill="#ffcf00" fontSize="28" fontWeight="700">SOBRE ESTE RELATÓRIO</text>{[['Tipo de estudo',preset.label],['Local do estudo',preset.territory==='nacional'?'Nacional · capitais':preset.territory==='sul'?'Capitais da Região Sul':preset.territory==='nordeste'?'Capitais da Região Nordeste':`${preset.capitals[0][1]} / ${preset.capitals[0][0]}`],['Período de realização',`${selection.quarter}T${selection.year}`]].map(([label,value],i)=><g key={label}><rect x="70" y={160+i*158} width="550" height="128" rx="24" fill="white"/><text x="96" y={195+i*158} fontSize="17" fill={GREEN}>{label}</text><Lines text={value} x={96} y={232+i*158} width={490} size={25} bold/></g>)}</g>;
+ else if(slide.kind==='institutional'&&slide.status==='available')content=<Institutional role={ref?.institutionalRole??'closing'} selection={selection}/>;
+ else if(slide.kind==='section')content=<g><image href={asset('brand')} width="1280" height="720"/><rect x="130" y="245" width="1020" height="210" rx="32" fill="#f2f2f2"/><Lines text={slide.title.toLocaleUpperCase('pt-BR')} x={640} y={340} width={950} size={40} bold center/><text x="640" y="410" fontSize="21" textAnchor="middle" fill={GREEN}>{ref?.window==='semester'?semesterWindow(selection).label:`${selection.quarter}T${selection.year}`}</text></g>;
+ else content=<g>
+  <Lines text={slide.title.toLocaleUpperCase('pt-BR')} x={640} y={65} width={1150} size={28} bold center color="#404040"/>
+  <Lines text={subtitle} x={640} y={115} width={1130} size={18} center bold color={GREEN}/>
+  {slide.status!=='available'?<g><rect x="100" y="240" width="1080" height="220" rx="20" fill="#f2f2f2"/><Lines text={slide.status==='waiting-approval'?'Conteúdo institucional aguardando validação para esta edição':'Sem base válida para este quadro'} x={140} y={300} width={990} size={30} bold/><Lines text={slide.warnings[0]??'Confira as ressalvas e os critérios nos Insights do analista.'} x={140} y={355} width={980} size={21}/></g>:
+   slide.kind==='highlights'?slide.paragraphs.map((text,i)=><g key={i}><circle cx="83" cy={225+i*175} r="5" fill={GREEN}/><Lines text={text} x={110} y={230+i*175} width={1040} size={26}/></g>):
+   page.charts.length?<g>{page.charts.map((chart,i)=><g key={i}><text x={chart.box.x} y={chart.box.y-26} fontSize="18" fontWeight="700" fill={GREEN}>{chart.title??''}</text>{!exporting&&<Chart chart={chart}/>}</g>)}<g data-modelo01-overlay="true">{page.charts.length===2&&page.charts.every(c=>c.box.w===880)&&tables.map((t,i)=>{const values=t.rows.map(r=>r.values[0] as number|null),n=values.length,change=n>4?variation(values[n-1],values[n-5]):null,share=slide.kind==='share',value=share?values[n-1]:change;return <g key={i}><text x="1080" y={270+i*255} fontSize="33" fontWeight="700" textAnchor="middle" fill={typeof value==='number'&&value<0?'#e00000':GREEN}>{share?formatValue(value,'percent'):signedPercent(value)}</text><Lines text={share?'Participação no trimestre selecionado':'Variação frente ao mesmo trimestre do ano anterior'} x={1080} y={305+i*255} width={220} size={15} center/></g>;})}</g></g>:
+   tables.map((t,index)=>{const labelWidth=t.columns.length>4?205:350,widths=[labelWidth,...t.columns.map(()=>(1160-labelWidth)/Math.max(1,t.columns.length))],rowHeight=34,cells=[[{text:'',fill:GREEN},...t.columns.map(text=>({text,fill:GREEN,color:'#fff',bold:true,size:t.columns.length>4?13:17}))],...t.rows.map((r,i)=>[{text:r.label,fill:i%2?'#eef2e8':'#fff',size:t.columns.length>4?15:18,align:'left' as const},...r.values.map((value,j)=>({text:formatValue(value,t.formats[j]),fill:i%2?'#eef2e8':'#fff',size:t.columns.length>4?14:18}))])];return <g key={index}><text x="60" y="163" fontSize="15" fill="#555">{t.unit}</text><NativeTable x={60} y={185} widths={widths} heights={[52,...t.rows.map(()=>rowHeight)]} cells={cells} label={slide.title}/></g>;})}
+ </g>;
+ return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="100%" role="img" aria-label={slide.title} data-modelo01-slide={slide.id} style={{display:'block',fontFamily:'Arial, sans-serif',background:'#fff'}}>
+  <rect width="1280" height="720" fill="white"/><path d="M0 0H175Q170 25 150 25H0Z" fill={GREEN}/><path d="M1280 720H1110Q1120 695 1140 695H1280Z" fill={GREEN}/>{content}
+  {!['brand','cover','opening','section','institutional'].includes(slide.kind)&&<g data-modelo01-overlay="true"><text x="35" y="685" fontSize="10" fill="#333">FONTE: GEOBRAIN / BRAIN · ELABORAÇÃO: BRAIN{slide.coverage==='partial'?' · BASE PARCIAL':''}</text><text x="1230" y="685" fontSize="11" textAnchor="end" fill="#555">Ref. {slide.referenceNumber}{page.parts>1?` · ${page.part}/${page.parts}`:''}</text>{slide.charts.some(c=>c.table.unit.includes('INCC'))&&<text x="900" y="685" fontSize="10" fill="#777">Valores corrigidos pelo INCC-DI</text>}</g>}
+  {exporting&&<title>{slide.title}</title>}
+ </svg>;
+}

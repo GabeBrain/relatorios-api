@@ -837,6 +837,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 30/11/2026 — Modelo 01: nove relatórios Luxo/MCMV por rota — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain, relatórios institucionais Modelo 01. [Contrato e nove referências](../features/relatorios-institucionais/modelo-01/README.md); [evidências e limites](../features/relatorios-institucionais/modelo-01/EVIDENCIAS.md).
+- **Entrega:** rota lazy `/rebrain/relatorios-institucionais/modelo-01`, sem menu. Luxo/MCMV SP e Rio; Luxo Nacional (27 capitais); Luxo/MCMV capitais Sul/Nordeste. 256 posições dos nove originais, séries trimestrais, semestres completos, participações, comparativos e preços/rankings. Luxo=Alto+Luxo, MCMV=Econômico. Catálogo autorizado, lacunas explícitas, recuperação monetária conciliada, dados/fontes residentes em worker e exportação progressiva. JSON/CSV/PPTX com auditoria agregada, gráficos/tabelas nativos e preservação zero/ausência no XLSX.
+- **Decisão de Lucas:** reutilizar páginas institucionais para 3T2026, deixando editáveis. Textos/números/nomes/contatos nativos e imagens substituíveis; outras edições sinalizam pendência editorial. `ReportLoading`/`ReportGenerationPanel` e navegação comum reutilizados. Modelos 02/03 preservados.
+- **Validação:** regressão integrada final 301 testes/28 arquivos, incluindo 35 testes 01 e contratos FIERGS; tipos/lint/build aprovados. Edge com 14 cenários de rede interceptada; nove JSON/CSV/PPTX e 310 páginas renderizadas/revisadas no PowerPoint. Alteração e gravação efetivas de nome, estatística, contato, gráfico e tabela em cópias confirmadas. Não confundir fixture com homologação numérica.
+- **Etapas/Pendências:** implementação local pronta. Falta autorizar publicação, conferir deploy e gerar com API autenticada, iniciando Luxo SP 3T2026. Sem token pessoal de script, sem coleta real, sem escrita Monday. Investigação do 02 permanece independente e local.
+- **Commits:** base `2ed839ab`; esta entrada acompanha o commit isolado `feat(rebrain): add Modelo 01 luxury and MCMV reports`. Um commit anterior do 02 já estava local na abertura; nenhum enviado nesta entrega. Fetch de fechamento encontrou dois commits remotos de Estimativas (`03b4db5e`, `b12fe11f`), integração solicitada ao usuário conforme protocolo de divergência.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 30/11/2026 — Imprensa cinco regiões e consultas para investigar lacunas — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Institucionais Imprensa, cobertura temporal e classificação. [Evidência e contrato](../features/relatorios-institucionais/modelo-02/INVESTIGACAO_CINCO_REGIOES_2026-11-30.md).
@@ -2436,6 +2446,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **30/11 — Modelo 01:** nove recortes implementados e validados localmente, instituições editáveis confirmadas no PowerPoint. Publicação e homologação autenticada pendentes; referências de 256 posições preservadas.
+
 - **30/11 — Imprensa/cinco regiões:** levantamento dos cinco JSONs concluído; consultas adicionais de investigação implementadas e testadas. Ainda sem execução autenticada real; cidades e critérios de cálculo preservados.
 
 - **30/11 — Imprensa/memória:** sessão residente de geração/exportação implementada e validada localmente; publicar com autorização e repetir Sudeste152no ambiente real. Lista de cidades permanece integral.
@@ -2672,6 +2684,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **30/11 — Modelo 01:** autorizar envio (há também um commit local anterior do 02), conferir deploy e gerar Luxo SP 3T2026 com login; validar números/ressalvas/exportações antes de homologar os demais oito. Novas edições precisam de aprovação editorial dos institucionais.
 
 - **30/11 — Imprensa/lacunas reais:** autorizar publicação das novas consultas, gerar as cinco regiões e comparar `coverageInvestigations` com a fonte original. Decidir recuperação conciliada ou encaminhamento ao provedor; não confundir `since`, ausência e zero. Relatório pessoal inclui26cidades por período e ocorrências adicionais do detalhamento.
 

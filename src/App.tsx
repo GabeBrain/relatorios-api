@@ -44,6 +44,7 @@ const FortalezaInstitutionalPage = lazy(() => import('./features/relatorios-inst
 const MaceioInstitutionalPage = lazy(() => import('./features/relatorios-institucionais/maceio/MaceioInstitutionalPage'));
 const Modelo03Page = lazy(() => import('./features/relatorios-institucionais/modelo-03/Modelo03Page'));
 const Modelo02Page = lazy(() => import('./features/relatorios-institucionais/modelo-02/Modelo02Page'));
+const Modelo01Page = lazy(() => import('./features/relatorios-institucionais/modelo-01/Modelo01Page'));
 const EmpresasEmpregadosPage = lazy(() => import('./features/empresas-empregados/pages/EmpresasEmpregadosPage.tsx'));
 const SindusconCuritibaPage = lazy(() => import('./features/sinduscon-curitiba/pages/SindusconCuritibaPage.tsx'));
 const EstimativasPage = lazy(() => import('./features/estimativas-vendas/EstimativasPage.tsx'));
@@ -104,6 +105,7 @@ const App = () => (
                 <Route path="/rebrain/relatorios-institucionais/modelo-03" element={<Modelo03Page />} />
                 <Route path="/rebrain/relatorios-institucionais/modelo-02" element={<Navigate to="/rebrain/relatorios-institucionais/institucionais-imprensa" replace />} />
                 <Route path="/rebrain/relatorios-institucionais/institucionais-imprensa" element={<Modelo02Page />} />
+                <Route path="/rebrain/relatorios-institucionais/modelo-01" element={<Modelo01Page />} />
                 <Route
                   path="/rebrain/aelo"
                   element={(

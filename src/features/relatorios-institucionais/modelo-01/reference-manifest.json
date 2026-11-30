@@ -1,0 +1,2742 @@
+{
+  "luxo-nacional": {
+    "source": "BRAIN_Mercado_Luxo_Nacional_2T2026_vAP_12ago_13h50.pptx",
+    "sha256": "bf0ffc464a1a5d087af2547aa34415f5bc5cae6509fbb8f12ef4e09d51f06780",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 32,
+    "quarterPoints": 9,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "opening-2",
+        "title": "Estudo de mercado",
+        "kind": "opening",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "cover-3",
+        "title": "Sobre este relatório",
+        "kind": "cover",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "institutional-6",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "scope-7",
+        "title": "Capitais pesquisadas",
+        "kind": "scope",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "highlights-8",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 9,
+        "key": "highlights-9",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 10,
+        "key": "section-10",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 11,
+        "key": "flow-11",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 12,
+        "key": "flow-12",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 13,
+        "key": "share-13",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 14,
+        "key": "comparison-14",
+        "title": "Variação de lançamentos por região",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 15,
+        "key": "flow-15",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 16,
+        "key": "flow-16",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 17,
+        "key": "share-17",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 18,
+        "key": "comparison-18",
+        "title": "Variação de vendas por região",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 19,
+        "key": "section-19",
+        "title": "Análise semestral",
+        "kind": "section",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 20,
+        "key": "flow-20",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 21,
+        "key": "flow-21",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 22,
+        "key": "comparison-22",
+        "title": "Variação de lançamentos por região",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 23,
+        "key": "flow-23",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 24,
+        "key": "flow-24",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 25,
+        "key": "comparison-25",
+        "title": "Variação de vendas por região",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 26,
+        "key": "section-26",
+        "title": "Análise de preço",
+        "kind": "section",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 27,
+        "key": "city-price-rank-27",
+        "title": "Capitais com maior preço por m² · Alto",
+        "kind": "city-price-rank",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "priceGroup": "Alto",
+        "charts": 1
+      },
+      {
+        "number": 28,
+        "key": "city-price-rank-28",
+        "title": "Capitais com maior preço por m² · Luxo",
+        "kind": "city-price-rank",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "priceGroup": "Luxo",
+        "charts": 1
+      },
+      {
+        "number": 29,
+        "key": "institutional-29",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 30,
+        "key": "institutional-30",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 31,
+        "key": "institutional-31",
+        "title": "Fique por dentro",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "follow",
+        "charts": 0
+      },
+      {
+        "number": 32,
+        "key": "institutional-32",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  },
+  "luxo-sul": {
+    "source": "BRAIN_Mercado_Luxo_Sul_2T2026_VAP_17ago.pptx",
+    "sha256": "26b50eb3becfcf5190447f201654b7488dfe4636651a8c24288c54a96d174303",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 27,
+    "quarterPoints": 9,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "cover-2",
+        "title": "Sobre este relatório",
+        "kind": "cover",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "institutional-3",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "section-6",
+        "title": "Destaques",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "highlights-7",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "section-8",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 9,
+        "key": "flow-9",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 10,
+        "key": "flow-10",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 11,
+        "key": "share-11",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 12,
+        "key": "comparison-12",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 13,
+        "key": "flow-13",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 14,
+        "key": "flow-14",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 15,
+        "key": "share-15",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 16,
+        "key": "comparison-16",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 17,
+        "key": "section-17",
+        "title": "Análise semestral",
+        "kind": "section",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 18,
+        "key": "flow-18",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 19,
+        "key": "flow-19",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 20,
+        "key": "comparison-20",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 21,
+        "key": "flow-21",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 22,
+        "key": "flow-22",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 23,
+        "key": "comparison-23",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 24,
+        "key": "institutional-24",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 25,
+        "key": "institutional-25",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 26,
+        "key": "institutional-26",
+        "title": "Fique por dentro",
+        "kind": "institutional",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "follow",
+        "charts": 0
+      },
+      {
+        "number": 27,
+        "key": "institutional-27",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  },
+  "luxo-rio": {
+    "source": "Mercado de Luxo_Rio de Janeiro_2T2026_vAP_28jul.pptx",
+    "sha256": "26a816a7f62137755c51f6dde1f34848cf880bec0563d5003502247259d551b2",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 23,
+    "quarterPoints": 8,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "cover-2",
+        "title": "Sobre este relatório",
+        "kind": "cover",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "institutional-3",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "section-6",
+        "title": "Destaques",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "highlights-7",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "highlights-8",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 9,
+        "key": "section-9",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 10,
+        "key": "flow-10",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 11,
+        "key": "flow-11",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 12,
+        "key": "share-12",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 13,
+        "key": "flow-13",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 14,
+        "key": "flow-14",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 15,
+        "key": "share-15",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 16,
+        "key": "section-16",
+        "title": "Análise de preço",
+        "kind": "section",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 17,
+        "key": "price-series-17",
+        "title": "Variação do preço por m²",
+        "kind": "price-series",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 18,
+        "key": "neighborhood-price-18",
+        "title": "Bairros com maior preço por m²",
+        "kind": "neighborhood-price",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 19,
+        "key": "neighborhood-variation-19",
+        "title": "Bairros com maior valorização de preço por m²",
+        "kind": "neighborhood-variation",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 20,
+        "key": "institutional-20",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 21,
+        "key": "institutional-21",
+        "title": "Fique por dentro",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "follow",
+        "charts": 0
+      },
+      {
+        "number": 22,
+        "key": "institutional-22",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 23,
+        "key": "institutional-23",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  },
+  "luxo-sp": {
+    "source": "Mercado de Luxo_Sao Paulo_1T2026_VAP_12maio_17h.pptx",
+    "sha256": "3a9813ac1bcf4f2236a62c9dcae27a4df42693c7b4beee2c6792aee2711f9b6d",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 30,
+    "quarterPoints": 8,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "cover-2",
+        "title": "Sobre este relatório",
+        "kind": "cover",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "institutional-3",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Nossa atuação",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "activities",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "institutional-6",
+        "title": "Estudos Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "studies",
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "institutional-7",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "institutional-8",
+        "title": "Aplicativo Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "app",
+        "charts": 0
+      },
+      {
+        "number": 9,
+        "key": "institutional-9",
+        "title": "Cases de sucesso",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "yearbook",
+        "charts": 0
+      },
+      {
+        "number": 10,
+        "key": "highlights-10",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 11,
+        "key": "highlights-11",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 12,
+        "key": "section-12",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 13,
+        "key": "flow-13",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 14,
+        "key": "band-flow-14",
+        "title": "Lançamentos por faixa de preço",
+        "kind": "band-flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 15,
+        "key": "band-share-15",
+        "title": "Lançamentos por faixa de preço · participação",
+        "kind": "band-share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 16,
+        "key": "flow-16",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 17,
+        "key": "share-17",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 18,
+        "key": "flow-18",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 19,
+        "key": "band-flow-19",
+        "title": "Vendas por faixa de preço",
+        "kind": "band-flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 20,
+        "key": "band-share-20",
+        "title": "Vendas por faixa de preço · participação",
+        "kind": "band-share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 21,
+        "key": "flow-21",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 22,
+        "key": "share-22",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 23,
+        "key": "section-23",
+        "title": "Análise de preço",
+        "kind": "section",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 24,
+        "key": "price-series-24",
+        "title": "Variação do preço por m²",
+        "kind": "price-series",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 25,
+        "key": "price-series-25",
+        "title": "Variação do ticket médio",
+        "kind": "price-series",
+        "window": "price",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 26,
+        "key": "neighborhood-price-26",
+        "title": "Bairros com maior preço por m²",
+        "kind": "neighborhood-price",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 27,
+        "key": "institutional-27",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 28,
+        "key": "institutional-28",
+        "title": "Fique por dentro",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "follow",
+        "charts": 0
+      },
+      {
+        "number": 29,
+        "key": "institutional-29",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 30,
+        "key": "institutional-30",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  },
+  "mcmv-nordeste": {
+    "source": "Mercado MCMV_Nordeste_2T2026_Vap_28ago_13h45.pptx",
+    "sha256": "b56121430821be5da5d63277f64a5c8a26c2a237fbf9549814a20e2bbe89da9b",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 34,
+    "quarterPoints": 9,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "cover-2",
+        "title": "Sobre este relatório",
+        "kind": "cover",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "institutional-3",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "section-6",
+        "title": "Destaques",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "highlights-7",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "highlights-8",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 9,
+        "key": "section-9",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 10,
+        "key": "flow-10",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 11,
+        "key": "flow-11",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 12,
+        "key": "share-12",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 13,
+        "key": "comparison-13",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "measures": "units",
+        "charts": 0
+      },
+      {
+        "number": 14,
+        "key": "comparison-14",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "measures": "money",
+        "charts": 0
+      },
+      {
+        "number": 15,
+        "key": "flow-15",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 16,
+        "key": "flow-16",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 17,
+        "key": "share-17",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 18,
+        "key": "comparison-18",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "measures": "units",
+        "charts": 0
+      },
+      {
+        "number": 19,
+        "key": "comparison-19",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "measures": "money",
+        "charts": 0
+      },
+      {
+        "number": 20,
+        "key": "section-20",
+        "title": "Análise semestral",
+        "kind": "section",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 21,
+        "key": "flow-21",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 22,
+        "key": "flow-22",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 23,
+        "key": "comparison-23",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "measures": "units",
+        "charts": 0
+      },
+      {
+        "number": 24,
+        "key": "comparison-24",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "releases",
+        "money": true,
+        "measures": "money",
+        "charts": 0
+      },
+      {
+        "number": 25,
+        "key": "flow-25",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 26,
+        "key": "flow-26",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 27,
+        "key": "comparison-27",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "measures": "units",
+        "charts": 0
+      },
+      {
+        "number": 28,
+        "key": "comparison-28",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "sales",
+        "money": true,
+        "measures": "money",
+        "charts": 0
+      },
+      {
+        "number": 29,
+        "key": "section-29",
+        "title": "Análise de preço",
+        "kind": "section",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 30,
+        "key": "price-table-30",
+        "title": "Variação do preço por m²",
+        "kind": "price-table",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 31,
+        "key": "institutional-31",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 32,
+        "key": "institutional-32",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 33,
+        "key": "institutional-33",
+        "title": "Fique por dentro",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "follow",
+        "charts": 0
+      },
+      {
+        "number": 34,
+        "key": "institutional-34",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  },
+  "mcmv-rio": {
+    "source": "Mercado MCMV_Rio de Janeiro_2T2026_VAP_28jul.pptx",
+    "sha256": "047a6942033d6005bb7e6a0dc2ce2bfb7e67b8dddfbab63937b2ed828041cc1e",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 22,
+    "quarterPoints": 8,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "cover-2",
+        "title": "Sobre este relatório",
+        "kind": "cover",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "institutional-3",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "highlights-6",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "section-7",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "flow-8",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 9,
+        "key": "flow-9",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 10,
+        "key": "share-10",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 11,
+        "key": "flow-11",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 12,
+        "key": "flow-12",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 13,
+        "key": "share-13",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 14,
+        "key": "section-14",
+        "title": "Análise de preço",
+        "kind": "section",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 15,
+        "key": "price-series-15",
+        "title": "Variação do preço por m²",
+        "kind": "price-series",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 16,
+        "key": "neighborhood-releases-16",
+        "title": "Bairros com mais unidades lançadas",
+        "kind": "neighborhood-releases",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 17,
+        "key": "neighborhood-variation-17",
+        "title": "Bairros com maior valorização de preço por m²",
+        "kind": "neighborhood-variation",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 18,
+        "key": "neighborhood-cheapest-18",
+        "title": "Bairros com menor preço por m²",
+        "kind": "neighborhood-cheapest",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 19,
+        "key": "institutional-19",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 20,
+        "key": "institutional-20",
+        "title": "Fique por dentro",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "follow",
+        "charts": 0
+      },
+      {
+        "number": 21,
+        "key": "institutional-21",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 22,
+        "key": "institutional-22",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  },
+  "mcmv-sp": {
+    "source": "Mercado MCMV_Sao Paulo_1T2026_VAP_14maio.pptx",
+    "sha256": "4d97730e2bf199da31031ba4144f6b3b58bbf1d4b61f8c93b09a4d4aa2f87a25",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 28,
+    "quarterPoints": 8,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "opening-2",
+        "title": "Estudo de mercado",
+        "kind": "opening",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "cover-3",
+        "title": "Sobre este relatório",
+        "kind": "cover",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Nossa atuação",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "activities",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "institutional-6",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "institutional-7",
+        "title": "Estudos Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "studies",
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "institutional-8",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 9,
+        "key": "institutional-9",
+        "title": "Aplicativo Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "app",
+        "charts": 0
+      },
+      {
+        "number": 10,
+        "key": "institutional-10",
+        "title": "Cases de sucesso",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "yearbook",
+        "charts": 0
+      },
+      {
+        "number": 11,
+        "key": "institutional-11",
+        "title": "Documentário Terreno de Mudanças",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "documentary",
+        "charts": 0
+      },
+      {
+        "number": 12,
+        "key": "highlights-12",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 13,
+        "key": "section-13",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 14,
+        "key": "flow-14",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 15,
+        "key": "flow-15",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 16,
+        "key": "share-16",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 17,
+        "key": "flow-17",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 18,
+        "key": "flow-18",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 19,
+        "key": "share-19",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 20,
+        "key": "section-20",
+        "title": "Análise de preço",
+        "kind": "section",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 21,
+        "key": "price-series-21",
+        "title": "Variação do ticket médio",
+        "kind": "price-series",
+        "window": "price",
+        "metric": "sales",
+        "money": true,
+        "charts": 1
+      },
+      {
+        "number": 22,
+        "key": "price-series-22",
+        "title": "Variação do preço por m²",
+        "kind": "price-series",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 23,
+        "key": "neighborhood-variation-23",
+        "title": "Bairros com maior valorização de preço por m²",
+        "kind": "neighborhood-variation",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 24,
+        "key": "neighborhood-releases-24",
+        "title": "Bairros com mais unidades lançadas",
+        "kind": "neighborhood-releases",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 1
+      },
+      {
+        "number": 25,
+        "key": "institutional-25",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 26,
+        "key": "institutional-26",
+        "title": "Fique por dentro",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "follow",
+        "charts": 0
+      },
+      {
+        "number": 27,
+        "key": "institutional-27",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 28,
+        "key": "institutional-28",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  },
+  "mcmv-sul": {
+    "source": "Mercado MCMV_Sul_2T2026_VAp_28ago_13H45.pptx",
+    "sha256": "ae2ee28b6e193e247570141f9cf9a6462d4cf35c839951f3fcd88cd9f912effe",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 29,
+    "quarterPoints": 9,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "cover-2",
+        "title": "Sobre este relatório",
+        "kind": "cover",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "institutional-3",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "section-6",
+        "title": "Destaques",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "highlights-7",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "section-8",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 9,
+        "key": "flow-9",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 10,
+        "key": "flow-10",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 11,
+        "key": "share-11",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 12,
+        "key": "comparison-12",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 13,
+        "key": "flow-13",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 14,
+        "key": "flow-14",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 15,
+        "key": "share-15",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 16,
+        "key": "comparison-16",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 17,
+        "key": "section-17",
+        "title": "Análise semestral",
+        "kind": "section",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 18,
+        "key": "flow-18",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 19,
+        "key": "flow-19",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 20,
+        "key": "comparison-20",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 21,
+        "key": "flow-21",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 22,
+        "key": "flow-22",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 23,
+        "key": "comparison-23",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 24,
+        "key": "section-24",
+        "title": "Análise de preço",
+        "kind": "section",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 25,
+        "key": "price-table-25",
+        "title": "Variação do preço por m²",
+        "kind": "price-table",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 26,
+        "key": "institutional-26",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 27,
+        "key": "institutional-27",
+        "title": "Imprensa",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "press",
+        "charts": 0
+      },
+      {
+        "number": 28,
+        "key": "institutional-28",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 29,
+        "key": "institutional-29",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "price",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  },
+  "luxo-nordeste": {
+    "source": "Mercado_Luxo_Nordeste_2T2026_VAP_17ago.pptx",
+    "sha256": "48d27baaf61621c793b379af0edfa1b5f0008706cd7706cf0e41f5be4c615f97",
+    "width": 1280,
+    "height": 720,
+    "sourceSlides": 31,
+    "quarterPoints": 9,
+    "slides": [
+      {
+        "number": 1,
+        "key": "brand-1",
+        "title": "Brain Inteligência Estratégica",
+        "kind": "brand",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 2,
+        "key": "opening-2",
+        "title": "Estudo de mercado",
+        "kind": "opening",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 3,
+        "key": "institutional-3",
+        "title": "Grupo Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "group",
+        "charts": 0
+      },
+      {
+        "number": 4,
+        "key": "institutional-4",
+        "title": "Sobre a Brain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "about",
+        "charts": 0
+      },
+      {
+        "number": 5,
+        "key": "institutional-5",
+        "title": "Plataforma Geobrain",
+        "kind": "institutional",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "institutionalRole": "platform",
+        "charts": 0
+      },
+      {
+        "number": 6,
+        "key": "section-6",
+        "title": "Destaques",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 7,
+        "key": "highlights-7",
+        "title": "Destaques",
+        "kind": "highlights",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 8,
+        "key": "section-8",
+        "title": "Análise trimestral",
+        "kind": "section",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 9,
+        "key": "flow-9",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 10,
+        "key": "flow-10",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 11,
+        "key": "share-11",
+        "title": "Participação de mercado · lançamentos",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 12,
+        "key": "comparison-12",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "releases",
+        "money": false,
+        "measures": "units",
+        "charts": 0
+      },
+      {
+        "number": 13,
+        "key": "comparison-13",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "releases",
+        "money": true,
+        "measures": "money",
+        "charts": 0
+      },
+      {
+        "number": 14,
+        "key": "flow-14",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 15,
+        "key": "flow-15",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "charts": 2
+      },
+      {
+        "number": 16,
+        "key": "share-16",
+        "title": "Participação de mercado · vendas",
+        "kind": "share",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "charts": 2
+      },
+      {
+        "number": 17,
+        "key": "comparison-17",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "sales",
+        "money": false,
+        "measures": "units",
+        "charts": 0
+      },
+      {
+        "number": 18,
+        "key": "comparison-18",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "quarter",
+        "metric": "sales",
+        "money": true,
+        "measures": "money",
+        "charts": 0
+      },
+      {
+        "number": 19,
+        "key": "section-19",
+        "title": "Análise semestral",
+        "kind": "section",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 0
+      },
+      {
+        "number": 20,
+        "key": "flow-20",
+        "title": "Histórico de unidades lançadas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 21,
+        "key": "flow-21",
+        "title": "Histórico de VGL lançado",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "releases",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 22,
+        "key": "comparison-22",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "releases",
+        "money": false,
+        "measures": "units",
+        "charts": 0
+      },
+      {
+        "number": 23,
+        "key": "comparison-23",
+        "title": "Variação de lançamentos por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "releases",
+        "money": true,
+        "measures": "money",
+        "charts": 0
+      },
+      {
+        "number": 24,
+        "key": "flow-24",
+        "title": "Histórico de unidades vendidas",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "charts": 3
+      },
+      {
+        "number": 25,
+        "key": "flow-25",
+        "title": "Histórico de VGV vendido",
+        "kind": "flow",
+        "window": "semester",
+        "metric": "sales",
+        "money": true,
+        "charts": 3
+      },
+      {
+        "number": 26,
+        "key": "comparison-26",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "measures": "units",
+        "charts": 0
+      },
+      {
+        "number": 27,
+        "key": "comparison-27",
+        "title": "Variação de vendas por capital",
+        "kind": "comparison",
+        "window": "semester",
+        "metric": "sales",
+        "money": true,
+        "measures": "money",
+        "charts": 0
+      },
+      {
+        "number": 28,
+        "key": "institutional-28",
+        "title": "Equipe técnica",
+        "kind": "institutional",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "team",
+        "charts": 0
+      },
+      {
+        "number": 29,
+        "key": "institutional-29",
+        "title": "Consultoria",
+        "kind": "institutional",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "consultants",
+        "charts": 0
+      },
+      {
+        "number": 30,
+        "key": "institutional-30",
+        "title": "Fique por dentro",
+        "kind": "institutional",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "follow",
+        "charts": 0
+      },
+      {
+        "number": 31,
+        "key": "institutional-31",
+        "title": "Encerramento",
+        "kind": "institutional",
+        "window": "semester",
+        "metric": "sales",
+        "money": false,
+        "institutionalRole": "closing",
+        "charts": 0
+      }
+    ]
+  }
+}
