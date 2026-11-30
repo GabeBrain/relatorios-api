@@ -837,6 +837,12 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 30/11/2026 — Estimativas de vendas: validação de Sorocaba e Votorantim — Edgar/Codex
+
+- **Evidência:** Edgar realizou as consultas de Sorocaba/SP e Votorantim/SP e confirmou que a consulta está de acordo após o commit `03b4db5e`. Validação informada pelo usuário; dados baixados não foram inspecionados pelo agente e a contagem exata de 419 não foi informada neste retorno.
+- **Etapas/Pendências:** conferência local dessas duas cidades concluída pelo usuário; sincronização com origin e upstream autorizada. São Paulo não foi mencionado nesta validação e continua pendente de conferência real.
+
+
 ### 30/11/2026 — Estimativas de vendas: paginação e identidade — Codex/Edgar
 
 - **Entrega:** removido o teto de 30 páginas da coleta de Estimativas de vendas. IDs repetidos preservam o primeiro cadastro na ordem das páginas e consultas, antes do processamento das tipologias, sem combinar históricos. IDs ausentes continuam bloqueando a consulta; falhas de transporte e paginação inconsistente continuam impedindo resultados parciais. Dashboard e demais ferramentas não alterados.
