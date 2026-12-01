@@ -15,3 +15,10 @@ it('percentual indefinido por base zero não prova lacuna; aviso de competência
  expect(auditCoverage(table('percent'),[])).toMatchObject({coverage:'complete',undefinedComparisons:1});
  expect(auditCoverage(table('percent'),['competências ausentes em releases (2024-09)']).coverage).toBe('partial');
 });
+
+it('preço não aplicável por estoque zero só é dispensado com contexto explícito; outras perdas permanecem',()=>{
+ const cells=[{tableIndex:0,rowIndex:0,columnIndex:0,reasonCode:'zero-stock-no-price'}];
+ expect(auditCoverage(table('money'),[],false,cells)).toMatchObject({coverage:'complete',missingValues:0,notApplicableValues:1});
+ expect(auditCoverage(table('money'),[]).coverage).toBe('partial');
+ expect(auditCoverage(table('money'),['fotografia incompleta; base parcial'],false,cells).coverage).toBe('partial');
+});

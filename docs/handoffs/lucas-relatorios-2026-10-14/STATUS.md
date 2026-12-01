@@ -1,4 +1,14 @@
 
+## 01/12/2026 — Imprensa: ranking sem estoque não é cobertura parcial — Codex/Lucas
+
+- **Pedido:** corrigir falso positivo no ranking de preço do Norte e explicar aumento de oito para 13 parciais.
+- **Diagnóstico:** quatro gráficos por padrão já tinham lacunas e passaram a ser corretamente contados; um ranking foi indevidamente marcado por quatro cidades sem oferta positiva. Valores originais não pioraram.
+- **Correção:** célula de preço null no ranking só é não aplicável quando a oferta detalhada da mesma linha é explicitamente zero. Registra `zero-stock-no-price` e contagem de não aplicáveis. Preço ausente com estoque positivo/desconhecido e exclusões reais continuam parciais. Dados permanecem null/zero, sem fabricar preço.
+- **Evidência:** reclassificação local do JSON real Norte, geração 01/12 16:12 UTC: 13 → 12 parciais, ranking completo com quatro preços não aplicáveis. Nenhuma nova coleta ou alteração de valores. 33 testes, tipos e lint aprovados.
+- **Etapas/Pendências:** correção local; validar nova geração após publicação autorizada. Política de ocultar períodos/excluir contribuintes permanece sem aplicação.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ## 01/12/2026 — Diagnóstico 01/02: revisão navegável e impacto sem aplicação — Codex/Lucas
 
 - **Pedido:** tornar JSON de ambos útil à revisão e mostrar causas/impacto de excluir contribuintes. Lucas determinou explicitamente **não aplicar regras**; ocultação de períodos/exclusão de cidades não foi implementada.

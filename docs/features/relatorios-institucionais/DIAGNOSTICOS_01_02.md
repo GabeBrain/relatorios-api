@@ -21,3 +21,7 @@ Não se conhece o volume ausente: `unknownExcludedValue` e `excludedSharePercent
 ## Privacidade e compatibilidade
 
 Somente agregados, cidades/UFs e mensagens sanitizadas já produzidas pelo motor. Sem credenciais, cabeçalhos, payloads individuais, endereços ou IDs de empreendimentos. Datas e duração refletem os registros disponíveis; duração inválida é null. A lista de páginas de uma célula corresponde ao slide, não ao posicionamento exato em suas continuações.
+
+## Valores não aplicáveis por oferta zero
+
+No ranking de preço do Modelo 02, preço indefinido com oferta detalhada zero na mesma linha é registrado como `not-applicable` / `zero-stock-no-price`. O preço continua null, não zero. `coverageAudit.notApplicableValues` conta essas células; `review.counts.notApplicableCells` separa-as de perdas de dados. Estoque desconhecido ou positivo não autoriza essa dispensa. Exclusões e falhas reais continuam afetando a cobertura.

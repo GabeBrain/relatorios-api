@@ -283,7 +283,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
   }
  }
  // Partial availability: a flow/stock cell without source is not the same as a complete series.
- for(const slide of slides)if(['data','map'].includes(slide.kind)){slide.coverageAudit=auditCoverage(slide.tables,slide.warnings,!!slide.map&&(slide.map.missingCoordinates>0||slide.map.excludedProjects>0));slide.coverage=slide.coverageAudit.coverage;}
+ for(const slide of slides)if(['data','map'].includes(slide.kind)){slide.coverageAudit=auditCoverage(slide.tables,slide.warnings,!!slide.map&&(slide.map.missingCoordinates>0||slide.map.excludedProjects>0),slide.id==='ranking-meter'?slide.tables.flatMap((t,tableIndex)=>t.rows.flatMap((r,rowIndex)=>r.values[0]===null&&r.values[1]===0?[{tableIndex,rowIndex,columnIndex:0,reasonCode:'zero-stock-no-price'}]:[])):[]);slide.coverage=slide.coverageAudit.coverage;}
  const ordered=editorialSequence(selection,slides);
  return {schema:'modelo-02-report-v1',selection,cities,missingUfs,startedAt,finishedAt:new Date().toISOString(),sources,slides:ordered,homologated:false};
 }

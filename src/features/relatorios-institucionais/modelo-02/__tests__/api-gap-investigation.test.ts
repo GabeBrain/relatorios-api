@@ -97,3 +97,17 @@ it('ressalva de fotografia não contamina o ranking posterior de lançamentos',(
  const coverage=report.slides.find(x=>x.id==='ranking-MCMV')!;
  expect(coverage.coverage).toBe('complete');expect(coverage.warnings.join(' ')).not.toContain('fotografia válida');
 });
+
+it('ranking sem estoque positivo registra preço não aplicável sem falso parcial e preserva preço ausente com estoque',()=>{
+ const s={...selection,region:'norte'},catalog=catalogFor(s.region),cities=citiesFor(s,catalog),sources=fixture(s,catalog),target=cities[0];
+ for(const source of sources.filter(x=>x.city===target.city)){
+  if(source.metric==='details')for(const b of source.rows)for(const row of b.typologies_history as Record<string,unknown>[])row.typology_stock=0;
+  if(source.metric==='stock')for(const row of source.rows)row.stock=0;
+ }
+ const run=()=>calculateReport(s,cities,[],sources,'2026-12-01');
+ const ranking=run().slides.find(x=>x.id==='ranking-meter')!;
+ expect(ranking.tables[0].rows.find(r=>r.label===`${target.city}-${target.uf}`)!.values).toEqual([null,0]);
+ expect(ranking.coverage).toBe('complete');expect(ranking.coverageAudit?.notApplicableValues).toBe(1);
+ for(const source of sources.filter(x=>x.city===target.city&&x.metric==='details'))for(const b of source.rows)for(const row of b.typologies_history as Record<string,unknown>[]){row.typology_stock=1;row.price=null;row.price_private_area=null;}
+ expect(run().slides.find(x=>x.id==='ranking-meter')!.coverage).toBe('partial');
+});
