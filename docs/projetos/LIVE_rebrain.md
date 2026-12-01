@@ -837,6 +837,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+## 01/12/2026 — Institucionais Imprensa: prioridade do detalhado — Codex/Lucas
+
+- **Decisão de Lucas:** divergência entre detalhado e municipal não bloqueia quadros detalhados; usar o detalhado, como no Modelo 03, mantendo a diferença no diagnóstico.
+- **Entrega:** preço por estado/capital e rankings de preço/valorização passam a exibir a oferta da mesma fotografia detalhada que pondera o preço nas cinco regiões. Ausência de fotografia deixa também essa oferta sem valor. Preços e mapas já aceitavam divergência; não foi identificado bloqueio por diferença isolada nesse caminho.
+- **Limite:** séries temporais municipais e recuperação monetária mantêm seus contratos. A decisão não autoriza estimar VGV líquido pelo preço nem tratar competência ausente como zero.
+- **Validação:** regressão controlada nas cinco regiões e checagem TypeScript; execução real autenticada e nova exportação ainda pendentes.
+- **Etapas/Pendências:** ajuste dos quadros detalhados preparado; validar saída real e investigar separadamente lacunas temporais. Sem publicação nesta entrega.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ### 30/11/2026 — Modelo 01: nove relatórios Luxo/MCMV por rota — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain, relatórios institucionais Modelo 01. [Contrato e nove referências](../features/relatorios-institucionais/modelo-01/README.md); [evidências e limites](../features/relatorios-institucionais/modelo-01/EVIDENCIAS.md).

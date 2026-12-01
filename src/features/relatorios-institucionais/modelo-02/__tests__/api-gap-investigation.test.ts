@@ -29,11 +29,21 @@ describe.each(REGIONS)('Investigação das lacunas · $label',region=>{
   expect(report.slides.find(x=>x.id==='releases-units-quarters')!.tables[0].rows.find(row=>row.label==='2T2026')!.values[0]).toBe(cities.length*6);
   expect(diagnostic(report).sources.find(x=>x.city===target.city&&x.metric==='releases')!.missingFields.vgv_release).toBe(1);
  });
+ it('prioriza o detalhado nos preços e na oferta associada mesmo com divergência municipal',()=>{
+  const sources=fixture(s,catalog);
+  for(const source of sources.filter(x=>x.city===target.city&&x.metric==='stock'))for(const row of source.rows)row.stock=999;
+  const report=run(sources),slide=report.slides.find(x=>x.id==='meter-states')!;
+  const row=slide.tables[0].rows.find(row=>row.label===target.uf)!;
+  expect(row.values[0]).toBe(10000);expect(row.values[3]).toBe(80);
+  expect(slide.warnings.join(' ')).toContain('quadros detalhados priorizam o histórico detalhado');
+  const ranking=report.slides.find(x=>x.id==='ranking-meter')!.tables[0].rows.find(row=>row.label===`${target.city}-${target.uf}`)!;
+  expect(ranking.values).toEqual([10000,80]);
+ });
  it('fotografia ausente pode bloquear preço mesmo com coleta e estoque municipal completos',()=>{
   const sources=fixture(s,catalog),source=sources.find(x=>x.city===target.city&&x.metric==='details')!;
   for(const building of source.rows)building.typologies_history=(building.typologies_history as Record<string,unknown>[]).filter(row=>String(row.period).slice(0,7)!=='2026-09');
   const report=run(sources),row=report.slides.find(x=>x.id==='meter-states')!.tables[0].rows.find(row=>row.label===target.uf)!;
-  expect(row.values[0]).toBeNull();expect(row.values[3]).toBe(80);
+  expect(row.values[0]).toBeNull();expect(row.values[3]).toBeNull();
   expect(source.complete).toBe(true);
  });
 });
