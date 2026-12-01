@@ -837,6 +837,18 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-01 — Empresas: seleção nacional e teste Rio do Sul/SC — Codex/Lucas
+
+- **Ambiente/funcionalidade:** `/rebrain/empresas-empregados` — aba Empresas.
+- **Pedido/entrega:** Lucas autorizou liberar municípios fora do monitoramento Geobrain e publicar após testar Rio do Sul/SC. Empresas reutiliza o catálogo nacional pesquisável de Empregados, com UF obrigatória, limpeza do município ao trocar UF e resolução IBGE no backend. Sessão Geobrain continua necessária; não é usada para restringir a lista geográfica de CNPJ. Dados/competência continuam sendo os efetivamente disponíveis no backend, sem data fixada na interface.
+- **Correção complementar:** ao mudar município, remove o resultado anterior durante a consulta; nenhuma consulta de Empresas sem sessão, cidade ou aba ativa. Reutilizados Select/Popover/Command e BrainLoadingState existentes, com rótulos próprios para Empresas.
+- **Validação:** 13 testes da feature, tipos/lint e build aprovados. Edge headless com Rio do Sul/SC em desktop claro e celular escuro: carregamento deliberadamente lento, sucesso, preparação automática, fonte indisponível, erro, sem token e troca de UF, sem consultar monitored-cities. Respostas da interface sintéticas. Consulta agregada real do BigQuery em `basedosdados.br_rf_cnpj.estabelecimentos` confirmou IBGE4214805 e, na janela fevereiro–julho/2026, maio como última competência retornada: 16.379 estabelecimentos ativos. Isso não comprova uma nova materialização autenticada no Rebrain.
+- **Arquivos/evidências:** seletor/página/hook em `src/features/empresas-empregados/`; roteiro `scripts/diagnostics/companies-national-scope-visual.mjs`; capturas locais ignoradas em `.local-inputs/empresas/national-scope-2026-12-01/`. SELECT real `job_Rdx4t32e8FakFf7vcFD2HcmB26K8`, sem acesso a registros individuais.
+- **Commits:** commit isolado desta entrega; publicação autorizada por Lucas. Correções Modelo02 continuam locais em entrega separada.
+- **Monday:** [reBrain — Empresas e Empregados](https://brain381753.monday.com/boards/18398428946/pulses/12880655319) — `12880655319`.
+- **Impacto em Etapas/Pendências:** seleção nacional implementada e validada localmente; conferir geração autenticada após publicação. Não exige migration ou alteração de Edge Functions; sem escrita Monday.
+
+
 ## 01/12/2026 — Imprensa: ranking sem estoque não é cobertura parcial — Codex/Lucas
 
 - **Pedido:** corrigir falso positivo no ranking de preço do Norte e explicar aumento de oito para 13 parciais.
@@ -2530,6 +2542,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **01/12 — Empresas:** seletor nacional implementado, Rio do Sul/SC validado em ensaio local e presença na fonte CNPJ confirmada; publicação autorizada.
+
 - **30/11 — Modelo 01:** nove recortes implementados e validados localmente, instituições editáveis confirmadas no PowerPoint. Publicação e homologação autenticada pendentes; referências de 256 posições preservadas.
 
 - **30/11 — Imprensa/cinco regiões:** levantamento dos cinco JSONs concluído; consultas adicionais de investigação implementadas e testadas. Ainda sem execução autenticada real; cidades e critérios de cálculo preservados.
@@ -2768,6 +2782,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **Empresas — seleção nacional01/12:** conferir Rio do Sul/SC no ambiente publicado, com a competência real informada pelo backend; dados sintéticos da interface não homologam a materialização real.
 
 - **30/11 — Modelo 01:** autorizar envio (há também um commit local anterior do 02), conferir deploy e gerar Luxo SP 3T2026 com login; validar números/ressalvas/exportações antes de homologar os demais oito. Novas edições precisam de aprovação editorial dos institucionais.
 

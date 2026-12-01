@@ -2,11 +2,11 @@
 
 Pasta de referência da nova página **Empresas e Empregados** do ambiente Rebrain.
 
-- **Rota planejada:** `/rebrain/empresas-empregados`
+- **Rota:** `/rebrain/empresas-empregados`
 - **Monday:** [reBrain — Empresas e Empregados](https://brain381753.monday.com/boards/18398428946/pulses/12880655319) — `12880655319`
 - **Fonte de Empregados:** RAIS, publicada pela Base dos Dados no BigQuery.
-- **Fonte futura de Empresas:** Dados Abertos de CNPJ da Receita Federal; fora da V1.
-- **Estado:** implementação local da V1 concluída; migration, secrets e função ainda aguardam aplicação remota autorizada.
+- **Fonte de Empresas:** CNPJ da Receita Federal via Base dos Dados/BigQuery, agregado municipal e cache publicado no backend.
+- **Estado:** Empresas e Empregados implementados; histórico abaixo descreve o escopo inicial da V1, não o estado atual de Empresas.
 - **Plano terminal:** [`PLAN_LUNA_EMPREGADOS_V1_2026-09-03.md`](PLAN_LUNA_EMPREGADOS_V1_2026-09-03.md).
 
 ## Materiais a depositar aqui
@@ -53,3 +53,11 @@ BigQuery para sua identidade vinculada.
 Empresas aparece apenas como capacidade desabilitada. O `DEVELOPMENT.md` descreve a futura fonte
 Receita/CNPJ e orienta seus contratos, mas nenhum download, batch, banco ou relatório de Empresas
 faz parte desta versão.
+
+## Empresas — seleção nacional (01/12/2026)
+
+Por autorização de Lucas, a seleção de Empresas usa o mesmo catálogo nacional pesquisável de Empregados. Não há limitação aos municípios monitorados do Geobrain. UF precede município, e a troca de UF limpa município e resultados. O catálogo é uma lista de seleção; não garante a existência de CNPJ em toda competência. O código IBGE é confirmado no backend e somente dados publicados/obtidos da fonte são exibidos, com sua competência real, sem impor uma competência nacional única.
+
+Autenticação Geobrain, cache, limites da preparação e tratamento de fonte vazia/erro continuam existentes. O navegador não consulta BigQuery nem tabelas diretamente. Não há consulta de Empresas antes de sessão e município válidos ou com a aba inativa.
+
+Validação: `node scripts/diagnostics/companies-national-scope-visual.mjs` testa Rio do Sul/SC (IBGE4214805), sucesso, carregamento, preparação, vazio, erro, sem token e troca de UF usando respostas sintéticas. SELECT real em `basedosdados.br_rf_cnpj.estabelecimentos`, janela fevereiro–julho/2026, retornou maio/2026 com 16.379 estabelecimentos ativos (`situacao_cadastral = '2'`); competência mais recente retornada nessa janela para a conta conectada. Não equivale a nova materialização no Rebrain. BigQuery job `job_Rdx4t32e8FakFf7vcFD2HcmB26K8`.

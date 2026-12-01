@@ -30,7 +30,7 @@ const sleep = (ms: number, signal: AbortSignal) =>
   });
 
 /**
- * Estado da aba Empresas para um escopo geográfico do GeoApiScopeEngine.
+ * Estado da aba Empresas para um município do catálogo nacional, validado pelo backend.
  * O código IBGE e os agregados vêm sempre do backend — o navegador nunca lê
  * tabelas ou views diretamente. Quando o município ainda não tem competência
  * publicada, a materialização é solicitada automaticamente (uma vez por
@@ -51,7 +51,7 @@ export function useCompaniesReport(scope: { uf: string; city: string }, ready: b
     }
     const controller = new AbortController();
     let active = true;
-    setState((prev) => ({ ...prev, isLoading: true, error: null }));
+    setState({ isLoading: true, error: null, municipality: null, report: null, available: false, materializing: false, materializeMessage: null });
 
     (async () => {
       const force = forceRef.current;
