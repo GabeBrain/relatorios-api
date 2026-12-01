@@ -841,7 +841,7 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 - **Ambiente/funcionalidade:** Rebrain, Relatórios Automatizados, Modelo 02.
 - **Pedido/entrega:** Lucas autorizou liberar para testes da equipe. Item **Institucionais Imprensa** aponta para `/rebrain/relatorios-institucionais/institucionais-imprensa`; reutiliza a pasta e o NavLink existentes. Cabeçalho informa testes com a equipe. Rota lazy e redirecionamento antigo preservados.
-- **Arquivos:** `AppLayout.tsx`, regressão existente de layout, `Modelo02Page.tsx` e README do modelo.
+- **Arquivos/commit:** `86374f5f`; `AppLayout.tsx`, regressão existente de layout, `Modelo02Page.tsx` e README do modelo.
 - **Validação:** testes de layout e TypeScript; menu móvel sobreposto coberto pelo teste de componente. Sem observação do deploy ou geração autenticada nesta alteração.
 - **Impacto em Etapas/Pendências:** acesso pelo menu concluído no código; homologação dos dados e aceite dos analistas permanecem pendentes.
 - **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
@@ -2570,8 +2570,6 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ## 2. Etapas
 
 - **01/12 — Institucionais Imprensa:** acesso pelo menu implementado para testes da equipe.
-
-- **01/12 ? Institucionais Imprensa:** acesso pelo menu implementado para testes da equipe, mediante pedido de Lucas.
 
 - ✅ **01/12 — Institucionais Imprensa:** períodos calculáveis, exclusão de até três empreendimentos mantendo cidade, fallback municipal pontual e rodapés nativos implementados/validados localmente. Homologação real separada.
 
