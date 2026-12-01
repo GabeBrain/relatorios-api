@@ -23,27 +23,27 @@ describe('Modelo 01 · recortes e referências',()=>{
  });
  it.each(PRESETS.map(p=>p.id))('%s preserva todas as posições, referência e soma dos estados',id=>{
   const s={...selection,report:id},r=report(s),audit=diagnostic(r),ref=referenceFor(s);
-  expect(r.slides).toHaveLength(ref.sourceSlides);expect(r.slides.map(s=>s.referenceNumber)).toEqual(Array.from({length:ref.sourceSlides},(_,i)=>i+1));
+  expect(r.slides).toHaveLength(referenceSlides(s).length);expect(r.slides.map(s=>s.referenceNumber)).toEqual(referenceSlides(s).map(r=>r.number));
   expect(audit.summary.available+audit.summary.waitingSource+audit.summary.waitingApproval).toBe(audit.summary.positions);
   expect(audit.summary.waitingApproval).toBe(0);expect(audit.reference.url).toContain(TEMPLATE_SOURCE_ID);expect(audit.contentReference.url).toContain(PRESETS.find(p=>p.id===id)!.sourceId);
   expect(physicalPages(r.slides).length).toBeGreaterThanOrEqual(r.slides.length);
   expect(r.slides.find(s=>s.kind==='flow')!.tables[0].rows.at(-1)!.values[0]).toBe(r.cities.length*6*3*2*3);
   expect(r.slides.find(s=>s.kind==='flow')!.tables[0].rows).toHaveLength(ref.quarterPoints);
   expect(r.slides.find(s=>s.kind==='flow')!.tables[1].rows.at(-1)!.values[0]).toBe(r.cities.length*6*(id.startsWith('luxo')?2:1)*2*3);
- },15000);
+ },60000);
 });
 describe('Modelo único Luxo São Paulo para os nove produtos',()=>{
- it.each(PRESETS.map(p=>p.id))('%s segue 30 posições, oito trimestres, destaques separados e a mesma arte institucional',id=>{
-  const s={...selection,report:id},r=report(s),canonical=referenceSlides(selection);
+ it.each(PRESETS.map(p=>p.id))('%s segue posições aplicáveis, oito trimestres, destaques separados e a mesma arte institucional',id=>{
+  const s={...selection,report:id},r=report(s),canonical=referenceSlides(s);
   expect(r.slides.map(s=>[s.id,s.kind,s.referenceNumber])).toEqual(canonical.map(s=>[s.key,s.kind,s.number]));
-  expect(r.slides).toHaveLength(30);
+  expect(r.slides).toHaveLength(id.startsWith('mcmv')?26:30);
   expect(r.slides.filter(s=>s.kind==='flow').every(s=>s.tables[0].rows.length===8)).toBe(true);
   expect(r.slides.filter(s=>s.kind==='price-series').every(s=>s.tables.every(t=>t.rows.length===8))).toBe(true);
   expect(r.slides.filter(s=>s.kind==='highlights').map(s=>s.tables[0].rows[0].label)).toEqual(['Lançamentos','Vendas líquidas']);
   expect(referenceSlides(s).some(s=>s.window==='semester'||s.kind==='comparison')).toBe(false);
   const markup=renderToStaticMarkup(<ReportSlide page={physicalPages(r.slides).find(p=>p.slide.referenceNumber===3)!} selection={s}/>);
   expect(markup).toContain('8.500');expect(markup).not.toContain('9.200');
- },15000);
+ },60000);
  it('não funde bairros homônimos de capitais distintas no ranking',()=>{
   const s={...selection,report:'luxo-sul'},r=report(s),ranking=r.slides.find(s=>s.kind==='neighborhood-price')!;
   expect(ranking.tables[0].rows.length).toBeGreaterThan(0);

@@ -837,6 +837,17 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+## 01/12/2026 — Varredura Modelos 01/02: cobertura e adequação MCMV — Codex/Lucas
+
+- **Pedido:** revisão dos dois motores e correções necessárias, sem presumir que slide preenchido tem cobertura integral.
+- **Correções:** avaliação comum separa lacuna de dados, divergência e nota metodológica. Preço ausente e mapa sem coordenadas entram como cobertura parcial; percentual indefinido sozinho não comprova lacuna (ex.: denominador zero). Ausência de fechamento real continua bloqueando o indicador. Diagnóstico inclui `coverageAudit`, com valores ausentes, comparações indefinidas e classificação dos avisos.
+- **Isolamento:** avisos acumulados no calculador compartilhado são limpos pelo consumidor 02 ao fechar cada slide; fotografias em cache reapresentam suas ressalvas. Isso evita contaminar slides seguintes com problemas de outras consultas. Método aditivo `clearNotices`, sem alterar cálculos/consumidores 03 existentes.
+- **MCMV:** quatro quadros de faixa herdados do Luxo removidos dos quatro produtos MCMV; 26 posições físicas, referências 14/15/19/20 omitidas explicitamente. Luxo mantém 30. Não inventados tetos do programa nem reclassificados imóveis por ticket.
+- **Validação:** regressão integrada 01/02/03 com 292 aprovados e dois Nacionais com timeout reexecutados isoladamente (2/2 aprovados); quatro testes dirigidos de cobertura/isolamento aprovados. Build e lint aprovados. Nove ensaios Edge/export JSON/CSV/PPTX aprovados, Luxo 30/MCMV 26, zero erros de navegador. Primeira execução com carga alta teve timeouts; sem atribuir falha numérica aos timeouts. Nenhum token/API de mercado real utilizado.
+- **Etapas/Pendências:** regras locais corrigidas; geração autenticada e homologação numérica/editorial continuam necessárias. Não houve preenchimento de lacunas históricas do Sul nem nova metodologia de calendário sem evidência. Push/deploy ainda pendentes.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ## 01/12/2026 — Modelo 01: exibir vendas líquidas negativas por faixa — Codex/Lucas
 
 - **Pedido:** preservar e exibir o saldo negativo observado, sem presumir quantidades separadas de vendas e distratos.

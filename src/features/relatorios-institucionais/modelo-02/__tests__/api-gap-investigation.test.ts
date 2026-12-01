@@ -87,3 +87,13 @@ it('reproduz a lacuna real de VGV vendido em Santa Cruz do Sul sem converter sal
  const missing=observations.filter(row=>Object.keys(row.missing).length);
  expect(missing).toMatchObject([{month:'2026-05',group:'Compacto',values:{liquid_sales:0,vgv_liquid_sales:null}}]);
 });
+
+it('ressalva de fotografia não contamina o ranking posterior de lançamentos',()=>{
+ const s={...selection},catalog=catalogFor(s.region),cities=citiesFor(s,catalog),sources=fixture(s,catalog);
+ const details=sources.find(x=>x.metric==='details')!;
+ for(const building of details.rows)for(const row of building.typologies_history as Record<string,unknown>[])if(String(row.period).startsWith('2026-09'))row.typology_stock=null;
+ const report=calculateReport(s,cities,[],sources,'2026-12-01');
+ expect(report.slides.find(x=>x.id==='meter-states')!.coverage).toBe('partial');
+ const coverage=report.slides.find(x=>x.id==='ranking-MCMV')!;
+ expect(coverage.coverage).toBe('complete');expect(coverage.warnings.join(' ')).not.toContain('fotografia válida');
+});

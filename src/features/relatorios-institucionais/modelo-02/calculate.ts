@@ -1,3 +1,4 @@
+import {auditCoverage} from '../shared/coverage-audit';
 import {editorialSequence,panel,FAMILY_COLORS,FAMILY_ORDER,QUARTER_COLORS,quarterLabel,cityColumns,type Trend,type ChartPanel,type CityChunk} from './presentation';
 import {createCalculator,num} from '../modelo-03/calculate';
 import {shift} from '../modelo-03/model';
@@ -80,7 +81,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
  const table=(columns:string[],rows:Table['rows'],formats:Table['formats'],unit:string):Table=>({columns,rows,formats,unit});
  const add=(id:string,title:string,tables:Table[]=[],sourceKeys:string[]=[],kind:Slide['kind']='data',note='')=>{
   if(missingUfs.length)warnings.add(`Recorte regional com acesso parcial: sem municípios autorizados em ${missingUfs.join(', ')}. Os totais não incluem essas UFs.`);
-  for(const engine of engines.values())for(const message of engine.notices())warnings.add(message);
+  for(const engine of engines.values()){for(const message of engine.notices())warnings.add(message);engine.clearNotices();}
   const available=kind!=='data'||id==='scope'||tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number')));
   slides.push({id,title,kind,status:available?'available':'waiting-source',tables,sourceKeys:[...new Set(sourceKeys)],warnings:[...warnings],note:note||'Mercado residencial vertical dos municípios monitorados autorizados. Ausência de cobertura não é zero.'});warnings.clear();if(milestones.includes(id))completed++;onProgress?.(completed,milestones.length,title);
  };
@@ -146,8 +147,9 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
   const shares=table([...ufs,'Região'],base.rows.map(row=>({label:row.label,values:[...row.values.map((v,j)=>ratio(v as number|null,totals[j])),ratio(sum(row.values as (number|null)[]),regionTotal)]})),Array(ufs.length+1).fill('percent'),'Participação na oferta final de cada UF (%)');
   shares.rows.push({label:'Total',values:[...totals.map(n=>ratio(n,n)),ratio(regionTotal,regionTotal)]});counts.tables.push(shares);counts.presentation={kind:'table',displayTable:shares};
  }
+ const snapshotNotices=new Map<string,string[]>();
  const snapshots=new Map<string,ReturnType<ReturnType<typeof createCalculator>['snapshot']>|null>();
- const snapshot=(c:City,m=p.end)=>{const key=`${keyOf(c)}/${m}`;if(!snapshots.has(key)){try{const frame=engines.get(keyOf(c))!.snapshot(c.city,'Vertical',m),municipal=temporal(c,'stock',m,m),detailed=frame.reduce((n,r)=>n+r.stock,0);if(municipal!==null&&municipal!==detailed)warnings.add(`${formatCity(c)}, ${m}: estoque detalhado ${detailed} versus municipal ${municipal}; quadros detalhados priorizam o histórico detalhado, inclusive a oferta que pondera os preços; divergência registrada, sem ajuste artificial.`);snapshots.set(key,frame);}catch(error){warnings.add(`${formatCity(c)}: ${error instanceof Error?error.message:'Histórico incompleto.'}`);snapshots.set(key,null);}}return snapshots.get(key)!;};
+ const snapshot=(c:City,m=p.end)=>{const key=`${keyOf(c)}/${m}`;if(!snapshots.has(key)){try{const frame=engines.get(keyOf(c))!.snapshot(c.city,'Vertical',m),municipal=temporal(c,'stock',m,m),detailed=frame.reduce((n,r)=>n+r.stock,0);if(municipal!==null&&municipal!==detailed)warnings.add(`${formatCity(c)}, ${m}: estoque detalhado ${detailed} versus municipal ${municipal}; quadros detalhados priorizam o histórico detalhado, inclusive a oferta que pondera os preços; divergência registrada, sem ajuste artificial.`);snapshotNotices.set(key,engines.get(keyOf(c))!.notices().filter(w=>w.includes(c.city)&&w.includes(m)));snapshots.set(key,frame);}catch(error){warnings.add(`${formatCity(c)}: ${error instanceof Error?error.message:'Histórico incompleto.'}`);snapshots.set(key,null);}}for(const notice of snapshotNotices.get(key)??[])warnings.add(notice);return snapshots.get(key)!;};
  const detailedStock=(scope:City[],m=p.end)=>sum(scope.map(c=>{const frame=snapshot(c,m);return frame===null?null:frame.reduce((n,r)=>n+r.stock,0);}));
  const weightedMeter=(scope:City[],m=p.end)=>{
   if(m<'2021-01'){warnings.add('Comparativo de preço anterior à cobertura inicial de 2021, mantido sem valor.');return null;}
@@ -275,7 +277,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
   }
  }
  // Partial availability: a flow/stock cell without source is not the same as a complete series.
- for(const slide of slides)if(slide.status==='available'&&slide.kind==='data'){const missing=slide.tables.reduce((n,t)=>n+t.rows.reduce((m,r)=>m+r.values.filter((v,j)=>v===null&&(t.formats[j]==='count'||t.formats[j]==='decimal')).length,0),0);slide.coverage=missing?'partial':'complete';if(missing)slide.warnings.push(`Disponível parcial: ${missing} célula(s) de fluxo/estoque sem valor de fonte; mantidas em branco, sem zero.`);}
+ for(const slide of slides)if(['data','map'].includes(slide.kind)){slide.coverageAudit=auditCoverage(slide.tables,slide.warnings,!!slide.map&&(slide.map.missingCoordinates>0||slide.map.excludedProjects>0));slide.coverage=slide.coverageAudit.coverage;}
  const ordered=editorialSequence(selection,slides);
  return {schema:'modelo-02-report-v1',selection,cities,missingUfs,startedAt,finishedAt:new Date().toISOString(),sources,slides:ordered,homologated:false};
 }

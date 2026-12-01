@@ -1,3 +1,12 @@
+## 01/12/2026 — Varredura 01/02: cobertura e MCMV
+
+- Modelo 01: 30 posições-base Luxo; MCMV com 26 páginas, omitindo explicitamente as referências 14/15/19/20 sem renumerar a referência. Removidos cortes de ticket do Luxo inadequados ao MCMV, sem inventar novos tetos. Tela Referências/JSON/README atualizados.
+- Cobertura compartilhada: `coverageAudit` distingue avisos de lacuna, divergência e metodologia, valores ausentes e comparações indefinidas. Preço ausente e perda cartográfica são considerados; nota de método ou denominador zero isolado não tornam base parcial. Exclusões reais permanecem parciais.
+- Modelo 02: isolamento dos avisos por slide e reapresentação de ressalvas da fotografia em cache, evitando contaminação de rankings posteriores. Regressão específica simula fotografia inválida sem contaminar ranking de lançamentos.
+- Ensaio Edge de nove produtos em `.local-inputs/relatorios-lucas/modelo-01/varredura-2026-12-01/results.json`: nove exports JSON/CSV/PPTX, Luxo 30/MCMV 26, zero waitingSource nas fixtures, nenhum erro de navegador e nenhuma chamada imobiliária real. Prévia MCMV inspecionada. Não se revalidou todo o layout do Modelo 02 no navegador nesta rodada; seu motor e exportação foram cobertos nos testes de contrato.
+- Build e lint dirigido aprovados. Regressão 01/02/03: 292 cenários aprovados e dois cenários Nacionais excederam 15s sob carga, com timeout RPC de worker; estes foram reexecutados isoladamente com limite proporcional de 60s. Regressão dirigida de cobertura/isolar aviso: quatro aprovados. Ver STATUS para resultado final da repetição.
+- Sem nova coleta real. Não se corrigem meses ausentes por inferência de frequência, não se excluem municípios automaticamente e não se aplica tolerância percentual não aprovada. A contagem real de parciais deve ser conferida nos novos diagnósticos após publicação; não se promete zerá-la.
+
 ## 01/12/2026 — Faixas de preço e formulários trimestrais
 
 Diagnóstico real recebido: `Desktop/Auditorias/modelo-01-luxo-sp-2026-3T-diagnostico.json`, geração UTC 2026-12-01T13:07:46.283Z. 26 disponíveis, quatro aguardando base, sete parciais (inclui os quatro aguardando). Sem competências municipais faltantes. Slides 14/15/19/20 bloqueados por fluxo detalhado ausente ou conciliação estrita; 24/25/26 têm valores preenchidos e ressalvas.

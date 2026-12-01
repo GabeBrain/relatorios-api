@@ -6,11 +6,11 @@ Rota lazy: **`/rebrain/relatorios-institucionais/modelo-01`**. Sem item no menu,
 
 ## Correção de referência única — 01/12/2026
 
-Lucas confirmou a instrução da planilha: **Modelo 1 — Usar referência Luxo São Paulo**. Os nove produtos usam exclusivamente `Mercado de Luxo_Sao Paulo_1T2026_VAP_12maio_17h.pptx` para estrutura e apresentação. São 30 posições originais e oito trimestres de fluxo/preço; os demais oito arquivos permanecem como fontes de conteúdo, sem selecionar sequência, janela semestral, equipe ou arte institucional diferentes.
+Lucas confirmou a instrução da planilha: **Modelo 1 — Usar referência Luxo São Paulo**. Os nove produtos usam exclusivamente `Mercado de Luxo_Sao Paulo_1T2026_VAP_12maio_17h.pptx` para estrutura e apresentação. São 30 posições-base (26 físicas para MCMV, omitindo os quatro quadros de faixas inadequadas ao segmento) e oito trimestres de fluxo/preço; os demais oito arquivos permanecem como fontes de conteúdo, sem selecionar sequência, janela semestral, equipe ou arte institucional diferentes.
 
 A referência única é resolvida em `reference.ts`, e vale para cálculo, prévia, PPTX, navegação e diagnóstico. O JSON distingue `reference` (modelo Luxo SP) de `contentReference` (original específico do produto). A tela Referências explica essa distinção. Recortes autorizados e equivalência Luxo/MCMV continuam específicos de cada produto.
 
-Todos usam dois destaques (lançamentos e vendas), quatro históricos total/segmento, quatro quadros de faixas, duas participações, duas séries de preços, ranking de bairros e o mesmo bloco institucional. MCMV usa sua família, mantendo as faixas nominais explícitas da referência única; essas faixas não definem enquadramento jurídico e podem concentrar os produtos de menor ticket na primeira faixa. Não foram inventados novos tetos para o programa.
+Todos usam dois destaques (lançamentos e vendas), quatro históricos total/segmento, duas participações, duas séries de preços, ranking de bairros e o mesmo bloco institucional. Somente Luxo usa os quatro quadros de faixas de ticket. MCMV omite as referências 14, 15, 19 e 20, sem inventar novos cortes; a numeração original é preservada no diagnóstico.
 
 No ranking de bairros de recortes com várias capitais, o rótulo inclui cidade e bairros homônimos não são somados. O mínimo de cinco empreendimentos ativos da referência é aplicado a todos os produtos nesse quadro. Os institucionais mantêm textos, nomes, cargos e fotos substituíveis da referência Luxo SP, autorizados para 3T2026. Não representa confirmação do quadro funcional atual.
 

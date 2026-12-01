@@ -1,3 +1,4 @@
+import {auditCoverage} from '../shared/coverage-audit';
 import {createCalculator,num} from '../modelo-03/calculate';
 import {expectedObservations,surveyCadence} from '../modelo-03/coverage';
 import {shift} from '../modelo-03/model';
@@ -160,7 +161,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
   if(missingCities.length)addWarning(`Recorte com acesso parcial: ${missingCities.join(', ')} sem autorização. Totais limitados às cidades listadas.`);
   const cells=slide.tables.flatMap(t=>t.rows.flatMap(r=>r.values)),analytical=!['brand','cover','opening','section','institutional'].includes(ref.kind);
   if(analytical&&!cells.some(v=>typeof v==='number'))slide.status='waiting-source';
-  if(analytical&&(warnings.size>0||cells.includes(null)))slide.coverage='partial';
+  if(analytical){slide.coverageAudit=auditCoverage(slide.tables,[...warnings]);slide.coverage=slide.coverageAudit.coverage;}
   slide.sourceKeys=[...used];slide.warnings=[...warnings];slides.push(slide);onProgress?.(slides.length,refs.length,slide.title);
  }
  return {schema:'modelo-01-report-v1',selection,cities,missingCities,startedAt,finishedAt:new Date().toISOString(),sources,slides,homologated:false};
