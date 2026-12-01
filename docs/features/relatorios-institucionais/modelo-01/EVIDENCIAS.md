@@ -1,3 +1,13 @@
+## 01/12/2026 — Faixas de preço e formulários trimestrais
+
+Diagnóstico real recebido: `Desktop/Auditorias/modelo-01-luxo-sp-2026-3T-diagnostico.json`, geração UTC 2026-12-01T13:07:46.283Z. 26 disponíveis, quatro aguardando base, sete parciais (inclui os quatro aguardando). Sem competências municipais faltantes. Slides 14/15/19/20 bloqueados por fluxo detalhado ausente ou conciliação estrita; 24/25/26 têm valores preenchidos e ressalvas.
+
+Correções: campo de mês removido de 01/02; três seletores, fechamento interno preservado. Faixas usam fluxo observado detalhado e registram diferença municipal; ausência pontual de fluxo excluída com base parcial explícita e denominador restrito. Sem fluxo válido e sem zero comprovado, quadro indisponível. Capacidade histórica da coorte recupera lançamento ausente apenas com conciliação ao total municipal do intervalo e sem exclusões de fluxo. Movimento observado zero não exige preço. Nenhum teto percentual de tolerância aprovado/aplicado.
+
+Validação: 70 testes em cinco arquivos aprovados na regressão integrada; após o caso adicional zero-sem-preço e guarda de ausência total, quatro testes dirigidos aprovados. Tipos/lint/build aprovados. Edge 01 com replay sintético, JSON/CSV/PPTX e formulário sem mês aprovado (`faixas-sem-mes-2026-12-01`); formulário 02 inspecionado com catálogo sintético em 1440/390 px, sem overflow (`modelo-02/sem-mes-2026-12-01/formulario-*.png`). O ensaio completo02 intermediário sofreu recarregamento HMR e timeout; não é evidência de geração válida. A conferência isolada de formulário passou e a aquisição/motor02 não foi alterada.
+
+Limite: não foi reexecutado o caso real porque o diagnóstico agregado não contém capacidade/data/preço por tipologia para reconstruir as faixas. A recuperação dos quatro slides reais não está comprovada; requer nova geração autenticada. A correção visual de referência única anterior não resolvia este contrato de dados. Dados de testes e exports nesta entrega são sintéticos.
+
 ## 01/12/2026 — Correção da referência única (vigente)
 
 Pedido: os nove produtos do Modelo 01 seguem Luxo São Paulo 1T2026 como template, conforme planilha confirmada por Lucas. Oito originais adicionais são fontes de conteúdo, sem selecionar decks distintos.

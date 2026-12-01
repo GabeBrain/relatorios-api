@@ -45,7 +45,7 @@ try{
   else{
    await page.getByText('Carregando municípios autorizados',{exact:true}).waitFor({state:'hidden'});await page.locator('#modelo01-report').click();await page.getByRole('option').filter({hasText:s.report==='luxo-sp'?'Mercado de Luxo São Paulo':s.report==='mcmv-sp'?'Mercado MCMV São Paulo':s.report==='luxo-rio'?'Mercado de Luxo Rio de Janeiro':s.report==='mcmv-rio'?'Mercado MCMV Rio de Janeiro':s.report==='luxo-nacional'?'Mercado de Luxo Nacional':s.report==='luxo-sul'?'Mercado de Luxo Capitais Sul':s.report==='luxo-nordeste'?'Mercado de Luxo Capitais Nordeste':s.report==='mcmv-sul'?'Mercado MCMV Capitais Sul':'Mercado MCMV Capitais Nordeste'}).click();
    fixture=await page.evaluate(async report=>{const m=await import('/src/features/relatorios-institucionais/modelo-01/__tests__/fixture.ts');return m.fixture({...m.selection,report});},s.report);
-   assert.equal(await page.locator('#modelo01-month').inputValue(),'setembro');
+   assert.equal(await page.locator('#modelo01-month').count(),0);
    await page.getByRole('button',{name:'Gerar relatório',exact:true}).click();
    const loading=page.getByLabel('Carregamento do Modelo 01');await loading.waitFor();assert.ok(await loading.locator('img').count()>0);
    const bounds=await loading.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.closest('main').getBoundingClientRect();return {left:a.left,right:a.right,mainLeft:b.left,mainRight:b.right};});assert.ok(bounds.left>=bounds.mainLeft&&bounds.right<=bounds.mainRight+1);

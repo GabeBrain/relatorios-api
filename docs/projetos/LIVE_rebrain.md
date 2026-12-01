@@ -837,6 +837,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+## 01/12/2026 — Modelos 01/02: formulário trimestral e faixas do Modelo 01 — Codex/Lucas
+
+- **Pedidos:** retirar mês de encerramento redundante dos dois modelos; corrigir slides aguardando base no diagnóstico real Luxo SP 3T2026 enviado por Lucas.
+- **Diagnóstico real:** 30 posições, 26 disponíveis, quatro aguardando fonte, sete parciais (os quatro indisponíveis já estão incluídos nos sete). Slides 14/15 lançamentos por faixa e 19/20 vendas por faixa sem valores. Slides 24/25/26 com valores preenchidos e ressalvas de detalhe. Coleta das cinco fontes completa, sem competências municipais faltantes. Campo de lançamento ausente em 550.228 registros do detalhe na janela auditada (todas categorias), não ausência do agregado municipal. Nas vendas, diferença 1.197 versus 1.196 bloqueava faixas; havia também fluxo ausente por tipologia.
+- **Entrega:** campo read-only removido e formulário com três colunas nos dois modelos; trimestre continua determinando o fechamento internamente. Fluxo detalhado explicitamente observado priorizado nas faixas, divergência municipal auditada. Tipologias com fluxo ausente ficam excluídas com aviso de base parcial e denominador limitado aos fluxos incluídos; ausência não vira zero. Lançamento sem fluxo pode usar capacidade histórica da coorte no intervalo de pesquisa, somente se conciliado com o total municipal e sem exclusões de fluxo. Fluxo observado zero dispensa preço na distribuição de faixas.
+- **Validação:** 70 testes integrados passaram antes do último caso adicional; quatro regressões dirigidas passaram depois, incluindo o novo caso zero-sem-preço. Ensaio Edge 01 com export JSON/CSV/PPTX sintético passou. Tipos/lint/build aprovados; formulário 02 validado isoladamente em desktop/celular, sem overflow. Ensaio completo02 intermediário invalidado por HMR/timeout, sem alegar geração aprovada. Sem token imobiliário real; o JSON agregado não contém qty/data/preço individuais para reexecutar a reconstrução e provar recuperação dos quatro slides reais.
+- **Etapas/Pendências:** correção local preparada; gerar novamente Luxo SP com login após publicação autorizada, conferir faixas/ressalvas e manter lacunas sem conciliação indisponíveis. Nenhum limite percentual de tolerância ou preenchimento por trimestre anterior foi adotado.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ## 01/12/2026 — Modelo 01: referência única Luxo São Paulo — Codex/Lucas
 
 - **Correção solicitada por Lucas:** planilha determina Luxo São Paulo como modelo dos nove produtos; os outros originais são referências de conteúdo.
@@ -1039,7 +1049,7 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ### 26/11/2026 — Modelo03 integrado: locação, cobertura, retiradas e menu
 
-**Fechamento:**142 testes/11arquivos e sete cenários de navegador aprovados, com menu, três periodicidades, exportações, vazio/erro/sem token/429. Tipos/lint aprovados; captura de locação inspecionada. Lucas autorizou o push ao concluir. Sem homologação de dados reais ou deploy observado.
+**Fechamento:**142 testes/11arquivos e sete cenários de navegador aprovados, com menu, três periodicidades, exportações, vazio/erro/sem token/429. Tipos/lint/build aprovados; captura de locação inspecionada. Lucas autorizou o push ao concluir. Sem homologação de dados reais ou deploy observado.
 
 - **Autor/origem:** Codex/Lucas; integração de `1c8790f7` com `2cec4cd9`, autorizada explicitamente sem push. Inclui três commits locais e três remotos desde `d3ceeaa0`, sem reescrever histórico.
 - **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.

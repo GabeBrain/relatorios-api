@@ -1,5 +1,5 @@
 import {createCalculator,num} from '../modelo-03/calculate';
-import {expectedObservations} from '../modelo-03/coverage';
+import {expectedObservations,surveyCadence} from '../modelo-03/coverage';
 import {shift} from '../modelo-03/model';
 import {sourceKey} from '../modelo-03/types';
 import {reportStandardFamily} from '../shared/standard-families';
@@ -66,15 +66,36 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
   return table([group==='total'?'Mercado total':preset.segment],ends.map(end=>({label:sem?`${end.endsWith('06')?'1':'2'}S${end.slice(0,4)}`:quarterLabel(end),values:[aggregate(scope,metric,shift(end,sem?-5:-2),end,money,group)]})),[money?'decimal':'count'],money?'R$ milhões · INCC-DI do fechamento':'Unidades');
  };
  const chart=(t:Table,color:string,box:ChartPanel['box'],title:string,percent=false):ChartPanel=>({...panel('columns',t,[color],box),title,percent,labelInside:true});
+ /** Historical cohort capacity is allowed only when it reconciles with the municipal flow.
+  * Observed detailed flows are authoritative; isolated missing flows are excluded with partial coverage. */
  const flowDetail=(scope:City[],metric:'releases'|'sales',a:string,b:string)=>{
   const result:{row:Detail;value:number;city:City}[]=[];
-  for(const c of scope){const src=source(c,metric);let actual=0;
-   for(const m of expectedObservations(src,a,b)){
+  for(const c of scope){const src=source(c,metric);let actual=0,derived=0,included=0,excluded=0;
+   const scheduled=expectedObservations(src,a,b);
+   for(const m of scheduled){
     const rows=history(c,m);
     if(rows.some(r=>!reportStandardFamily(r.pattern)))throw new Error(`${c.city}, ${m}: fluxo detalhado sem padrão histórico reconhecido.`);
-    for(const row of rows.filter(r=>belongs(r.pattern,'family'))){const value=metric==='sales'?row.sales:row.launches===null&&row.release<m?0:row.launches;if(value===null||!Number.isSafeInteger(value))throw new Error(`${c.city}, ${m}: fluxo por tipologia ausente; não inferido da capacidade ou do estoque.`);actual+=value;result.push({row,value,city:c});}
+    let missing=0;
+    for(const row of rows.filter(r=>belongs(r.pattern,'family'))){
+     let value=metric==='sales'?row.sales:row.launches;
+     if(metric==='releases'&&value===null){
+      // Cohort dates follow each scheduled research interval, not the current cadastral stock.
+      const start=shift(m,1-surveyCadence(src,m).months);
+      if(row.release<start){value=0;derived++;}
+      else if(row.release<=m&&row.qty!==null&&Number.isSafeInteger(row.qty)){value=row.qty;derived++;}
+     }
+     if(value===null||!Number.isSafeInteger(value)||metric==='releases'&&value<0){missing++;excluded++;continue;}
+     included++;actual+=value;result.push({row,value,city:c});
+    }
+    if(missing)addWarning(`${c.city}, ${m}: ${missing} tipologia(s) sem fluxo ${metric==='sales'?'de vendas':'de lançamentos'} válido excluída(s) das faixas. Base parcial: valores ausentes não viram zero; participação calculada somente sobre os fluxos detalhados incluídos.`);
    }
-   const expected=temporal(c,metric,a,b,false,'family');if(expected===null||actual!==expected)throw new Error(`${c.city}, ${a} a ${b}: fluxo detalhado ${actual} não reconciliado com municipal ${expected??'indisponível'}.`);
+   if(excluded&&!included)throw new Error(`${c.city}, ${a} a ${b}: nenhum fluxo detalhado válido no segmento; faixas indisponíveis.`);
+   const expected=temporal(c,metric,a,b,false,'family');
+   if(!included&&expected!==0)throw new Error(`${c.city}, ${a} a ${b}: nenhum fluxo detalhado observado no segmento; ausência não equivale a zero.`);
+   if(derived){
+    if(expected===null||actual!==expected||excluded)throw new Error(`${c.city}, ${a} a ${b}: lançamentos por capacidade histórica da coorte ${actual} não reconciliados com municipal ${expected??'indisponível'}; faixas não estimadas.`);
+    addWarning(`${c.city}, ${a} a ${b}: ${derived} tipologia(s) de lançamento calculada(s) pela capacidade histórica da coorte, reconciliada ao total municipal ${actual}.`);
+   }else if(expected===null||actual!==expected)addWarning(`${c.city}, ${a} a ${b}: fluxo detalhado observado ${actual} versus municipal ${expected??'indisponível'}; faixas priorizam o detalhado, sem redistribuir diferenças. ${excluded?'Base parcial por fluxos excluídos.':'Divergência registrada.'}`);
   }
   return result;
  };
@@ -115,7 +136,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
     const before=shift(p.end,-12);slide.tables=[table([quarterLabel(before),quarterLabel(p.end),'Variação (%)'],[...cities.map(c=>({label:c.city,values:[price([c],before),price([c],p.end),variation(price([c],p.end),price([c],before))]})),{label:'Média ponderada do recorte',values:[price(cities,before),price(cities,p.end),variation(price(cities,p.end),price(cities,before))]}],['money','money','percent'],'R$/m² · ponderado por estoque positivo')];
    }else if(ref.kind==='band-flow'||ref.kind==='band-share'){
     const labels=['Abaixo de R$ 2 milhões','R$ 2 a menos de 4 milhões','R$ 4 a menos de 6 milhões','R$ 6 a menos de 8 milhões','R$ 8 milhões ou mais'];
-    const rows=quarterEnds.map(end=>{try{const flows=flowDetail(cities,metric,shift(end,-2),end),values=[0,0,0,0,0];for(const f of flows){if(f.row.price===null||f.row.price<=0)throw new Error(`Preço histórico ausente para a faixa em ${end}.`);const price=f.row.price/1e6;values[price<2?0:price<4?1:price<6?2:price<8?3:4]+=f.value;}const total=values.reduce((a,b)=>a+b,0);return {label:quarterLabel(end),values:ref.kind==='band-share'?values.map(v=>ratio(v,total)):values};}catch(error){addWarning(error instanceof Error?error.message:'Fluxo por faixa indisponível.');return {label:quarterLabel(end),values:labels.map(()=>null)};}});
+    const rows=quarterEnds.map(end=>{try{const flows=flowDetail(cities,metric,shift(end,-2),end),values=[0,0,0,0,0];for(const f of flows){if(f.value===0)continue;if(f.row.price===null||f.row.price<=0)throw new Error(`Preço histórico ausente para a faixa em ${end}.`);const price=f.row.price/1e6;values[price<2?0:price<4?1:price<6?2:price<8?3:4]+=f.value;}const total=values.reduce((a,b)=>a+b,0);return {label:quarterLabel(end),values:ref.kind==='band-share'?values.map(v=>ratio(v,total)):values};}catch(error){addWarning(error instanceof Error?error.message:'Fluxo por faixa indisponível.');return {label:quarterLabel(end),values:labels.map(()=>null)};}});
     const t=table(labels,rows,labels.map(()=>ref.kind==='band-share'?'percent':'count'),'Preço nominal da tipologia na competência do fluxo; faixas não definem o padrão Luxo');slide.tables=[t];slide.charts=[{...panel('columns',t,['#8b7464','#4472c4','#ed7d31','#ffc000','#595959'],{x:85,y:215,w:1100,h:320}),lineSeries:[0,1,2,3,4],percent:ref.kind==='band-share'}];
    }else if(ref.kind==='city-price-rank'){
     const group=ref.priceGroup??'Alto',values=cities.flatMap(c=>{try{const rows=selectedHistory(c,p.end,group),projects=new Set(rows.map(r=>r.id.split('/').slice(0,-1).join('/'))).size,value=weighted(rows,'meter');if(projects<6){addWarning(`${c.city}: ranking ${group} exige mais de cinco empreendimentos ativos; recebidos ${projects}.`);return [];}return value===null?[]:[{label:`${c.city}/${c.uf}`,values:[value]}];}catch(error){addWarning(error instanceof Error?error.message:'Preço indisponível.');return [];}}).sort((a,b)=>Number(b.values[0])-Number(a.values[0])).slice(0,10);

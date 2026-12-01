@@ -89,9 +89,32 @@ describe('Modelo 01 · dados e editabilidade',()=>{
   const s={...selection,report:'luxo-nacional'},scope={SP:['SAO PAULO']},sources=fixture(selection).map(src=>({...src,city:'SAO PAULO'})),r=calculateReport(s,citiesFor(s,scope),missingCities(s,scope),sources,'2026-11-30');
   expect(r.slides.find(s=>s.kind==='flow')!.tables[0].rows.at(-1)!.values[0]).toBeGreaterThan(0);
  });
- it('não atribui a faixas os fluxos que não conciliam com o agregado municipal',()=>{
+ it('prioriza fluxos observados do detalhado nas faixas e registra divergência municipal',()=>{
   const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;for(const b of detail.rows)for(const row of b.typologies_history as Record<string,unknown>[])if(String(row.period).startsWith('2026-09'))row.releases_in_period=999;
-  const r=report(selection,sources),band=r.slides.find(s=>s.kind==='band-flow')!;expect(band.tables[0].rows.at(-1)!.values.every(v=>v===null)).toBe(true);expect(band.warnings.join(' ')).toMatch(/não reconciliado/);
+  const r=report(selection,sources),band=r.slides.find(s=>s.kind==='band-flow')!;expect(band.tables[0].rows.at(-1)!.values.reduce((n,v)=>Number(n)+Number(v),0)).toBe(6*2*(2+2+999));expect(band.warnings.join(' ')).toMatch(/faixas priorizam o detalhado/);
+ });
+ it('recupera lançamento pela capacidade histórica da coorte somente com conciliação municipal',()=>{
+  const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;
+  for(const building of detail.rows){building.release_date='2026-07-01';for(const row of building.typologies_history as Record<string,unknown>[]){row.releases_in_period=null;row.qty=6;}}
+  const r=report(selection,sources),band=r.slides.find(s=>s.kind==='band-flow')!;
+  expect(band.tables[0].rows.at(-1)!.values.reduce((n,v)=>Number(n)+Number(v),0)).toBe(72);
+  expect(band.warnings.join(' ')).toContain('reconciliada ao total municipal');
+  for(const row of sources.find(s=>s.metric==='releases')!.rows)row.releases_in_period=1;
+  expect(report(selection,sources).slides.find(s=>s.kind==='band-flow')!.tables[0].rows.at(-1)!.values.every(v=>v===null)).toBe(true);
+ });
+ it('exclui fluxo de venda ausente com base parcial em vez de perder o trimestre inteiro',()=>{
+  const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;
+  const row=(detail.rows[0].typologies_history as Record<string,unknown>[]).find(r=>String(r.period).startsWith('2026-08')&&r.pattern==='Alto')!;row.sold_in_period=null;
+  const band=report(selection,sources).slides.find(s=>s.kind==='band-flow'&&s.title.startsWith('Vendas'))!;
+  expect(band.status).toBe('available');expect(band.coverage).toBe('partial');
+  expect(band.tables[0].rows.at(-1)!.values.reduce((n,v)=>Number(n)+Number(v),0)).toBe(35);
+  expect(band.warnings.join(' ')).toContain('tipologia(s) sem fluxo de vendas válido excluída(s)');
+ });
+ it('fluxo observado zero não exige preço para distribuir as faixas',()=>{
+  const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;
+  const row=(detail.rows[0].typologies_history as Record<string,unknown>[]).find(r=>String(r.period).startsWith('2026-08')&&r.pattern==='Alto')!;row.sold_in_period=0;row.price=null;row.private_area=null;
+  const band=report(selection,sources).slides.find(s=>s.kind==='band-flow'&&s.title.startsWith('Vendas'))!;
+  expect(band.status).toBe('available');expect(band.tables[0].rows.at(-1)!.values.reduce((n,v)=>Number(n)+Number(v),0)).toBe(35);
  });
  it('JSON/CSV e prévia excluem históricos e dados privados, mas guardam categorias e critérios',()=>{
   const r=report(),audit=diagnostic(r),json=JSON.stringify(audit),csv=conferenceCsv(r),preview=JSON.stringify(previewReport(r));

@@ -1,6 +1,5 @@
 import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
 import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
 import {Alert,AlertTitle,AlertDescription} from '@/components/ui/alert';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 import {Tabs,TabsContent,TabsList,TabsTrigger} from '@/components/ui/tabs';
@@ -41,10 +40,9 @@ export default function Modelo02Page(){
  const years=Array.from({length:new Date().getFullYear()-2020},(_,i)=>2021+i).reverse();
  return <div className="relative mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
   <header className="space-y-2 border-b pb-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Relatórios institucionais regionais</p><h1 className="text-2xl font-semibold">Institucionais Imprensa</h1><p className="text-sm text-muted-foreground">Em implantação · trimestral · acesso apenas por rota.</p></header>
-  <section className="space-y-5 rounded-xl border bg-card p-4 sm:p-6" aria-label="Configuração de Institucionais Imprensa"><h2 className="font-semibold">Configure o relatório</h2><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <section className="space-y-5 rounded-xl border bg-card p-4 sm:p-6" aria-label="Configuração de Institucionais Imprensa"><h2 className="font-semibold">Configure o relatório</h2><div className="grid gap-4 sm:grid-cols-3">
    <div className="space-y-1.5"><label htmlFor="modelo02-region" className="text-sm font-medium">Região do Brasil</label><Select value={s.region} disabled={running||geo.isLoading||!geo.hasToken||!!geo.error} onValueChange={region=>change({region})}><SelectTrigger id="modelo02-region"><SelectValue placeholder="Selecionar região"/></SelectTrigger><SelectContent>{REGIONS.map(r=><SelectItem key={r.id} value={r.id} disabled={!citiesFor({...s,region:r.id},geo.citiesByUf).length}>{r.label}</SelectItem>)}</SelectContent></Select></div>
    <div className="space-y-1.5"><label htmlFor="modelo02-quarter" className="text-sm font-medium">Trimestre</label><Select value={String(s.quarter)} disabled={running} onValueChange={v=>change({quarter:Number(v)})}><SelectTrigger id="modelo02-quarter"><SelectValue/></SelectTrigger><SelectContent>{[1,2,3,4].map(q=><SelectItem key={q} value={String(q)}>{q}º trimestre</SelectItem>)}</SelectContent></Select></div>
-   <div className="space-y-1.5"><label htmlFor="modelo02-month" className="text-sm font-medium">Mês de encerramento</label><Input id="modelo02-month" readOnly value={['março','junho','setembro','dezembro'][s.quarter-1]} className="bg-muted"/></div>
    <div className="space-y-1.5"><label htmlFor="modelo02-year" className="text-sm font-medium">Ano</label><Select value={String(s.year)} disabled={running} onValueChange={v=>change({year:Number(v)})}><SelectTrigger id="modelo02-year"><SelectValue/></SelectTrigger><SelectContent>{years.map(y=><SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent></Select></div>
   </div>
   {geo.isLoading&&<BrainLoadingState variant="field" title="Carregando municípios autorizados"/>}

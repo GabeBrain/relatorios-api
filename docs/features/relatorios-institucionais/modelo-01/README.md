@@ -37,7 +37,7 @@ O manifesto arquiva os nove originais com hashSHA256, dimensão16:9, número ori
 
 ## Configuração e interface
 
-- Seletor dos nove produtos, trimestre, mês automático de fechamento e ano. Períodos em andamento são recusados.
+- Seletor dos nove produtos, trimestre e ano; fechamento calculado internamente, sem campo redundante. Períodos em andamento são recusados.
 - `useGeoApiScope` carrega o catálogo paginado autorizado; presets intersectam capitais nomeadas com esse catálogo. Não incluem outras cidades da UF nem RM. Falha no catálogo bloqueia a coleta pesada, sem fallbackIBGE. Capitais sem acesso são explicitadas; o total é do recorte autorizado.
 - `ReportSlideControls` para navegação numérica, Anterior/Próximo e ampliação, com posição mantida. `ReportLoading`/`ReportGenerationPanel` para etapas, cronômetro real, progresso de tarefas e cancelamento contidos na página, sem cobrir menu. Campos e operações locais usam `BrainLoadingState`.
 - Insights do analista reúnem critérios e ressalvas. Diagnóstico separa transporte completo de bloqueio por cobertura/campo/classificação; arquivos são preparados a partir da mesma geração.
@@ -76,3 +76,9 @@ Regressão final: **301 testes em 28 arquivos** dos modelos 01/02/03, shared, Ap
 Não houve geração imobiliária autenticada, homologação numérica, observação de deploy, push ou escrita noMonday. Desenvolvimento independente do02 não resolve lacunas da origem: se uma capital também tiver ausência histórica, o01 exibirá a pendência correspondente. Próximo passo após publicação autorizada: gerarLuxoSP3T2026 com login, revisarJSON/CSV/PPTX pareados e conferir os demais recortes com suas fontes reais.
 
 **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+## Faixas com fluxo incompleto — 01/12/2026
+
+Os slides 14/15 e 19/20 usam o fluxo detalhado observado, sem exigir igualdade com o agregado municipal. Tipologia sem fluxo numérico inteiro é excluída com base parcial explícita; participações se referem somente ao fluxo incluído. Se nenhum fluxo válido resta, o quadro permanece indisponível. Não há percentual de tolerância aprovado nem estimativa do volume excluído.
+
+Quando lançamento não traz fluxo explícito, a capacidade histórica da coorte pode ser utilizada, conforme calendário da pesquisa, se o total do intervalo conciliar com o municipal e não houver exclusões de fluxo. Não usa estoque cadastral atual. Sem conciliação, mantém o intervalo indisponível. Preço não é exigido em movimento observado zero. A correção foi verificada com fixtures; recuperação dos quatro slides reais depende de nova geração autenticada, pois o diagnóstico recebido não contém os registros individuais necessários.
