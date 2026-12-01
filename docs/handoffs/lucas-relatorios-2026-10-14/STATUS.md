@@ -1,4 +1,14 @@
 
+## 01/12/2026 — Modelo 01: referência única Luxo São Paulo — Codex/Lucas
+
+- **Correção solicitada por Lucas:** planilha determina Luxo São Paulo como modelo dos nove produtos; os outros originais são referências de conteúdo.
+- **Entrega:** seletor estrutural único com 30 posições, oito trimestres, destaques de lançamentos e vendas separados, capa/institucionais comuns e metadados distinguindo template e original de conteúdo. Bairro recebe cidade em recortes de múltiplas capitais; não agrega homônimos. Faixas nominais da referência permanecem explícitas, sem inventar tetos MCMV.
+- **Arquivos:** feature `modelo-01`, testes e ensaio visual; README e matriz corrigidos. Motor compartilhado e Modelo 02 não alterados nesta entrega.
+- **Validação:** 45 testes do Modelo 01, tipos, lint e build aprovados; nove ensaios Edge com JSON/CSV/PPTX, 270 páginas renderizadas no PowerPoint e edição de texto/estatística/contato/gráfico em cópia confirmada. Dados sintéticos, zero chamadas imobiliárias reais. Sem API imobiliária autenticada, sem observação de deploy; não alegar réplica pixel a pixel do original.
+- **Etapas/Pendências:** referência única implementada localmente; homologação dos números reais e aceite do analista permanecem pendentes.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ## 01/12/2026 — Institucionais Imprensa: prioridade do detalhado — Codex/Lucas
 
 - **Decisão de Lucas:** divergência entre detalhado e municipal não bloqueia quadros detalhados; usar o detalhado, como no Modelo 03, mantendo a diferença no diagnóstico.

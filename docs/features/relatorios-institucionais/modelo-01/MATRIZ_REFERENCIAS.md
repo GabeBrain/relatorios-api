@@ -1,3 +1,7 @@
+# Escopo desta matriz após 01/12/2026
+
+Inventário dos nove originais de conteúdo. A estrutura gerada é única: Luxo São Paulo 1T2026, 30 posições e oito trimestres para todos os produtos, conforme correção de Lucas. As sequências dos demais originais abaixo não definem mais o deck gerado. Ver README para o contrato vigente.
+
 # Matriz das referências do Modelo 01
 
 30/11/2026. Nove originais, 256 posições, leitura XML e renderização PowerPoint. Número original preservado; tabelas podem continuar em mais de uma página. Conteúdo institucional autorizado por Lucas para 3T2026, com texto e números editáveis.

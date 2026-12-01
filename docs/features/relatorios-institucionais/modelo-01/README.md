@@ -4,7 +4,20 @@
 
 Rota lazy: **`/rebrain/relatorios-institucionais/modelo-01`**. Sem item no menu, Home ou busca. Lucas autorizou seguir no01 enquanto o02 aguarda respostas da API. Depois autorizou reutilizar os institucionais, **“mas deixar editável”**, para a edição3T2026.
 
-## Relatórios e referências
+## Correção de referência única — 01/12/2026
+
+Lucas confirmou a instrução da planilha: **Modelo 1 — Usar referência Luxo São Paulo**. Os nove produtos usam exclusivamente `Mercado de Luxo_Sao Paulo_1T2026_VAP_12maio_17h.pptx` para estrutura e apresentação. São 30 posições originais e oito trimestres de fluxo/preço; os demais oito arquivos permanecem como fontes de conteúdo, sem selecionar sequência, janela semestral, equipe ou arte institucional diferentes.
+
+A referência única é resolvida em `reference.ts`, e vale para cálculo, prévia, PPTX, navegação e diagnóstico. O JSON distingue `reference` (modelo Luxo SP) de `contentReference` (original específico do produto). A tela Referências explica essa distinção. Recortes autorizados e equivalência Luxo/MCMV continuam específicos de cada produto.
+
+Todos usam dois destaques (lançamentos e vendas), quatro históricos total/segmento, quatro quadros de faixas, duas participações, duas séries de preços, ranking de bairros e o mesmo bloco institucional. MCMV usa sua família, mantendo as faixas nominais explícitas da referência única; essas faixas não definem enquadramento jurídico e podem concentrar os produtos de menor ticket na primeira faixa. Não foram inventados novos tetos para o programa.
+
+No ranking de bairros de recortes com várias capitais, o rótulo inclui cidade e bairros homônimos não são somados. O mínimo de cinco empreendimentos ativos da referência é aplicado a todos os produtos nesse quadro. Os institucionais mantêm textos, nomes, cargos e fotos substituíveis da referência Luxo SP, autorizados para 3T2026. Não representa confirmação do quadro funcional atual.
+
+A renderização é a reconstrução editável existente do Modelo 01; unificar o template não comprova réplica pixel a pixel do original. Validação real de números e aceite visual do analista continuam pendentes.
+
+## Originais de conteúdo — inventário
+
 
 Originais lidos pelo conector Drive, baixados integralmente e renderizados pelo PowerPoint em `.local-inputs/relatorios-lucas/modelo-01/`. Os256slides foram inventariados em XML e conferidos nas folhas de contato. Fonte bruta não foi versionada.
 
@@ -20,7 +33,7 @@ Originais lidos pelo conector Drive, baixados integralmente e renderizados pelo 
 | MCMV Capitais Sul |3capitais|2T2026|29|[Original](https://docs.google.com/presentation/d/1S510Iyo_oZlh5nDwQhacXpFPyrYDfmCg/edit)|
 | MCMV Capitais Nordeste |9capitais|2T2026|34|[Original](https://docs.google.com/presentation/d/11Aubkkq5Mfgljw6aQ_3LjaplqKuxfkRB/edit)|
 
-O manifesto executável contém hashSHA256, dimensão16:9, número original, tipo de quadro e janela. [Matriz completa](MATRIZ_REFERENCIAS.md). A posição original permanece no diagnóstico; tabelas extensas têm continuações físicas, sem descartar linhas.
+O manifesto arquiva os nove originais com hashSHA256, dimensão16:9, número original, tipo de quadro e janela; somente a entrada luxo-sp seleciona a estrutura executável. [Matriz completa](MATRIZ_REFERENCIAS.md). A posição original permanece no diagnóstico; tabelas extensas têm continuações físicas, sem descartar linhas.
 
 ## Configuração e interface
 
@@ -32,7 +45,7 @@ O manifesto executável contém hashSHA256, dimensão16:9, número original, tip
 ## Indicadores
 
 - Mercado residencial vertical total versus segmento. Equivalência global existente: **Luxo = Alto e Luxo; MCMV = Econômico**. Não se presume enquadramento jurídico individual no programa. Limiares de ticket descritos nos textos antigos não substituem essa regra confirmada de família.
-- Lançamentos e vendas líquidas, VGL/VGV e participação. Oito trimestres em SP/Rio; nove nos recortes de capitais, conforme contagem dos originais. Vendas assinadas preservadas; participação com numerador negativo ou denominador não positivo fica indisponível.
+- Lançamentos e vendas líquidas, VGL/VGV e participação. Oito trimestres em todos os nove produtos, conforme a referência única Luxo SP. Vendas assinadas preservadas; participação com numerador negativo ou denominador não positivo fica indisponível.
 - Valores monetários de fluxo em milhões, corrigidos pelo INCC-DI do fechamento. Campo nulo não vira zero porque vendas líquidas são zero. Reconsulta mensal por padrão e alternativa por tipologia seguem o contrato de recuperação monetária anterior: alternativa reconciliada recompõe somente o total, sem rateio por padrão.
 - Onde o original contém análise semestral, usa-se o **último semestre completo encerrado até o trimestre escolhido**, e a mesma metade do ano em três anos comparáveis. Em3T2026,1S2026; em1T2026,2S2025. Não chamar janeiro–setembro de semestre. Tabelas também preservam comparação de dois anos completos anteriores.
 - Preços/tickets na fotografia histórica de fechamento, ponderados por estoque positivo. R$/m² explícito ou derivado de preço/área da mesma competência. Alto/Luxo separados nos quadros que pedem essa granularidade. Padrão cadastral atual não preenche padrão histórico ausente.
@@ -52,7 +65,7 @@ Configuração/token entram na sessão de worker; coleta, cálculo e históricos
 
 PréviaSVG e PPTX derivam das mesmas tabelas/quadros. Gráficos nativos com planilha embutida para **Editar Dados**, tabelasDrawingML, textos e geometria editáveis. Lacunas permanecem em branco também na planilha dos gráficos; zeros observados permanecem numéricos. Rankings com variação zero usam rótulos escuros externos. Tickets nos gráficos são apresentados em R$ mil, com unidade explícita; tabelas e CSV mantêm reais integrais. O JSON integral da geração é embutido no PPTX como auditoria agregada.
 
-Institucionais reconstruídos em objetos: textos, estatísticas, nomes, cargos e contatos sãoeditáveis. Fotos, logos e ilustrações sãoimagens substituíveis, recortadas das referências autorizadas. Equipe/consultoria mantêm os nomes da referência; não representam conferência de quadro funcional atual. A reconstrução preserva identidade e conteúdo, sem alegar réplica pixel a pixel do raster original. Aprovação de reutilização limitada a3T2026; outras edições mostram pendência editorial.
+Institucionais da referência Luxo São Paulo reconstruídos em objetos: textos, estatísticas, nomes, cargos e contatos sãoeditáveis. Fotos, logos e ilustrações sãoimagens substituíveis, recortadas das referências autorizadas. Equipe/consultoria mantêm os nomes da referência; não representam conferência de quadro funcional atual. A reconstrução preserva identidade e conteúdo, sem alegar réplica pixel a pixel do raster original. Aprovação de reutilização limitada a3T2026; outras edições mostram pendência editorial.
 
 O exportador mantém **uma página por vez** no portal de conversão, com progresso por página. Evita montar todos os slides simultaneamente. Cancelamento/troca de geração descartam download tardio. BibliotecasPPTX carregam sob demanda; não há nova consulta de mercado na exportação.
 

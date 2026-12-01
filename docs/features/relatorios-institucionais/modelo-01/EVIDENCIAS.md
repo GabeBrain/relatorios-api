@@ -1,3 +1,15 @@
+## 01/12/2026 — Correção da referência única (vigente)
+
+Pedido: os nove produtos do Modelo 01 seguem Luxo São Paulo 1T2026 como template, conforme planilha confirmada por Lucas. Oito originais adicionais são fontes de conteúdo, sem selecionar decks distintos.
+
+- 45 testes em quatro arquivos do Modelo 01 aprovados. Cenários Nacionais usam limite de 15s por envolver 27 capitais; os dois primeiros testes excederam o limite genérico de 5s e passaram com o limite proporcional. TypeScript, lint dirigido e build aprovados.
+- Ensaio Edge com worker de replay sintético: nove produtos, desktop/celular, claro/escuro, carregamento deliberadamente lento, navegação/modal, JSON/CSV/PPTX. Todos com 30 posições/páginas, zero waitingSource nas fixtures, template Luxo SP no diagnóstico e seleção correta. Nenhuma chamada imobiliária real (heavy=0), nenhum erro de navegador.
+- A primeira execução foi descartada após HMR reiniciar um cenário enquanto os arquivos ainda eram editados; a execução final completa usa `referencia-unica-final-2026-12-01` e exige explicitamente a seleção correta em cada JSON. Não usar a pasta intermediária como evidência final.
+- Nove PPTXs abertos e renderizados pelo PowerPoint: 270 páginas. Conferência de composição nas folhas e montagem comparativa dos nove produtos; nomes, estatística institucional, contato e valor de série editados e salvos em cópia pelo PowerPoint. Não há requisito de tabela nativa no template canônico, portanto o ensaio de edição não procura o antigo comparativo tabular Nacional, removido da sequência.
+- Fonte original: 30 páginas renderizadas em `reference-luxo-sp`. Saída: `.local-inputs/relatorios-lucas/modelo-01/referencia-unica-final-2026-12-01/`, incluindo `results.json`, nove trios de arquivos, nove pastas `*-success-render`, montagem `comparacao-nove-produtos.jpg` e `office-check/resultado.json`.
+- A reconstrução editável existente conserva a família de layout, mas não é réplica pixel a pixel: artes institucionais foram reconstruídas e o MCMV tem um painel de preço por família, enquanto Luxo apresenta Alto/Luxo. Faixas nominais comuns da referência podem concentrar MCMV na primeira faixa. Não se inventaram novos tetos.
+- Limites: sem geração autenticada real, sem reconciliação com números de mercado atuais, sem observação de deploy ou aceite do analista. Loading/controles compartilhados existentes foram reutilizados; a aquisição, estados de erro/vazio e contratos 02/03 não foram alterados.
+
 # Modelo 01 — evidências de 30/11/2026
 
 Autor: Codex/Lucas. Base local `2ed839ab`, main; origin único (`GabeBrain/relatorios-api`), atualizado por fetch na abertura, sem atraso. O commit anterior de investigação do 02 permanece local. Nenhum push, deploy observado ou escrita no Monday nesta entrega. Novo fetch ao fechar encontrou dois commits remotos de Estimativas (`03b4db5e`, `b12fe11f`); main divergiu. Integração por merge solicitada ao usuário conforme AGENTS.md, sem execução presumida.

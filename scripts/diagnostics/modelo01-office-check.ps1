@@ -5,7 +5,7 @@ $checkRoot=Join-Path $root 'office-check'
 New-Item -ItemType Directory -Force -Path $checkRoot | Out-Null
 $office=New-Object -ComObject PowerPoint.Application
 $office.DisplayAlerts=1
-$result=@{name=$false;statistics=$false;contact=$false;chart=$false;table=$false;chartTestValue=12345}
+$result=@{name=$false;statistics=$false;contact=$false;chart=$false;chartTestValue=12345}
 try{
  $copy=Join-Path $checkRoot 'luxo-sp-editado.pptx'
  Copy-Item -LiteralPath (Join-Path $root 'luxo-sp-success.pptx') -Destination $copy -Force
@@ -23,15 +23,7 @@ try{
   Write-Output 'Salvando a copia com textos e grafico editados'
   $deck.Save()
  }finally{$deck.Close()}
- $copy=Join-Path $checkRoot 'luxo-nacional-editado.pptx'
- Copy-Item -LiteralPath (Join-Path $root 'luxo-nacional-success.pptx') -Destination $copy -Force
- $deck=$office.Presentations.Open($copy,0,0,0)
- try{
-  foreach($slide in $deck.Slides){foreach($shape in $slide.Shapes){if(!$result.table -and $shape.HasTable -eq -1){$shape.Table.Cell(1,2).Shape.TextFrame.TextRange.Text='TESTE CELULA EDITAVEL';$result.table=$true}}}
-  Write-Output 'Salvando a copia com tabela editada'
-  $deck.Save()
- }finally{$deck.Close()}
- if(!$result.name -or !$result.statistics -or !$result.contact -or !$result.chart -or !$result.table){throw ('Faltou objeto editavel: '+($result|ConvertTo-Json -Compress))}
+ if(!$result.name -or !$result.statistics -or !$result.contact -or !$result.chart){throw ('Faltou objeto editavel: '+($result|ConvertTo-Json -Compress))}
  $result|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $checkRoot 'resultado.json') -Encoding UTF8
  $result|ConvertTo-Json
 }finally{$office.Quit();[void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($office)}
