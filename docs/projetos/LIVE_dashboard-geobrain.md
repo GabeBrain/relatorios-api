@@ -33,6 +33,13 @@ gráficos e painel de filtros funcionais em runtime.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-01 — Ocultar menu na análise — Codex
+- **Ambiente/funcionalidade:** `/dash-geobrain` — uso da largura completa.
+- **O quê:** botão Ocultar menu / Mostrar menu no cabeçalho, com estado temporário exclusivo do Dashboard. O conteúdo permanece montado, preservando filtros e dados; solicitações de autenticação restauram o menu.
+- **Arquivos:** `src/components/layout/{AppLayout.tsx,AppLayout.test.tsx,MenuVisibilityContext.tsx}`, `src/features/dashboard-geobrain/Header.tsx`.
+- **Monday:** —
+- **Impacto em Etapas/Pendências:** etapa de interface mantida; conferência visual em navegador permanece pendente. Reutiliza Button e tokens existentes.
+
 ### 12/11/2026 — Grafia oficial Geobrain na navegação — Codex/Lucas
 
 **Commit/evidência:** `1611347d` (12/11/2026), local.46testes existentes em6arquivos e build de produção aprovados; busca estática confirma a grafia corrigida, mantendo apenas o contraexemplo negativo no teste. Sem publicação nesta entrega.

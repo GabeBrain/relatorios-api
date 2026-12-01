@@ -3,6 +3,12 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
+import { useMenuVisibility } from './MenuVisibilityContext';
+
+function DashboardMenuToggle() {
+  const menu = useMenuVisibility();
+  return <><button onClick={menu?.toggle}>{menu?.hidden ? 'Mostrar menu' : 'Ocultar menu'}</button><input aria-label="Filtro preservado" defaultValue="Curitiba" /></>;
+}
 
 vi.mock('./AuthBlock', () => ({ AuthBlock: () => null }));
 vi.mock('./CommandPalette', () => ({ CommandPalette: () => null }));
@@ -11,6 +17,17 @@ beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
 describe('marca do menu lateral', () => {
+  it('oculta e restaura o menu no Dashboard sem remontar o conteúdo', () => {
+    render(<MemoryRouter initialEntries={['/dash-geobrain']}><AppLayout><DashboardMenuToggle /></AppLayout></MemoryRouter>);
+    const field = screen.getByLabelText('Filtro preservado');
+    fireEvent.change(field, { target: { value: 'Londrina' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar menu' }));
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(field).toHaveValue('Londrina');
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar menu' }));
+    expect(screen.getByRole('complementary')).toBeVisible();
+    expect(screen.getByLabelText('Filtro preservado')).toBe(field);
+  });
   it('mantém Modelo 01 apenas por rota com menu móvel recolhido', () => {
     const media=vi.spyOn(window,'matchMedia').mockImplementation(() => ({matches:true,addEventListener:vi.fn(),removeEventListener:vi.fn()} as unknown as MediaQueryList));
     try {render(<MemoryRouter initialEntries={['/rebrain/relatorios-institucionais/modelo-01']}><AppLayout><p>Modelo 01</p></AppLayout></MemoryRouter>);expect(screen.getByRole('button',{name:'Expandir menu'})).toHaveAttribute('aria-expanded','false');fireEvent.click(screen.getByRole('button',{name:'Expandir menu'}));expect(screen.queryByRole('link',{name:/Modelo 01/})).toBeNull();expect(screen.getByRole('complementary')).toHaveClass('fixed');} finally {media.mockRestore();}
