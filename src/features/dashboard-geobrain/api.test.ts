@@ -9,7 +9,25 @@ const response = (data: unknown[], lastPage = 1) => ({
 describe('fetchBuildings', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('consulta cidades e tipos em sequência, pagina em blocos de cinco e preserva registros repetidos', async () => {
+  it('preserva o primeiro registro global e normaliza somente após deduplicar', async () => {
+    let call = 0;
+    const progress = vi.fn();
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      call++;
+      return response([
+        { building_id: call === 1 ? 42 : '42', name: `Ocorrência ${call}`, typologies_history: [{ typology_id: String(call), period: '2026-09-01', qty: call }] },
+        { name: `Sem ID ${call}`, typologies_history: [] },
+      ]);
+    }));
+    const buildings = await fetchBuildings({ city: 'Sorocaba', token: 'token', signal: new AbortController().signal, onProgress: progress });
+    expect(buildings).toHaveLength(4);
+    expect(buildings[0].name).toBe('Ocorrência 1');
+    expect(buildings[0].typologies.map((t) => t.typology_id)).toEqual(['1']);
+    expect(buildings.filter((b) => !b.building_id)).toHaveLength(3);
+    expect(progress.mock.calls.at(-1)?.[0].buildingsFound).toBe(4);
+  });
+
+  it('consulta cidades e tipos em sequência, pagina em blocos de cinco e deduplica registros', async () => {
     const requests: URL[] = [];
     const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
       const url = new URL(input);
@@ -29,8 +47,8 @@ describe('fetchBuildings', () => {
       uf: 'SP', city: ['Cidade A', 'Cidade B'], token: 'token', signal: new AbortController().signal,
     });
 
-    expect(buildings).toHaveLength(12);
-    expect(buildings.filter((building) => building.building_id === 'repetido')).toHaveLength(2);
+    expect(buildings).toHaveLength(11);
+    expect(buildings.filter((building) => building.building_id === 'repetido')).toHaveLength(1);
     expect(requests.map((url) => url.pathname)).toEqual(
       Array.from({ length: 12 }, () => '/public-api/v2/building-with-history-internal'),
     );

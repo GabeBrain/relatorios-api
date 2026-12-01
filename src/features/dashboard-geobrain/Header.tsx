@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useMenuVisibility } from '@/components/layout/MenuVisibilityContext';
-import { Button } from '@/components/ui/button';
 import { GeoApiScopeSelector } from '@/features/shared/geo-api-scope-engine';
 import type { GeoScope } from '@/features/shared/geo-api-scope-engine';
 import type { GeoLoadRequest } from '@/features/shared/geo-api-scope-engine/GeoApiScopeSelector';
@@ -53,9 +52,6 @@ export function Header({
 
   return (
     <header className="dg-header flex flex-wrap items-end gap-3 border-b border-[hsl(var(--dg-border))] bg-[hsl(var(--dg-card))] px-4 py-3">
-      {menu && <Button type="button" variant="outline" size="sm" aria-pressed={menu.hidden} onClick={menu.toggle}>
-        {menu.hidden ? 'Mostrar menu' : 'Ocultar menu'}
-      </Button>}
       <button
         type="button"
         onClick={onOpenSidebar}
@@ -124,6 +120,14 @@ export function Header({
           {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
         </button>
       </div>
+      {menu && <div className="dg-header-group">
+        <label className="dg-header-label">Menu</label>
+        <button type="button" className="dg-chip" data-active={menu.hidden} aria-pressed={menu.hidden}
+          title={menu.hidden ? 'Mostrar menu' : 'Ocultar menu'}
+          aria-label={menu.hidden ? 'Mostrar menu' : 'Ocultar menu'} onClick={menu.toggle}>
+          {menu.hidden ? <PanelLeftOpen className="h-3.5 w-3.5" /> : <PanelLeftClose className="h-3.5 w-3.5" />}
+        </button>
+      </div>}
     </header>
   );
 }
