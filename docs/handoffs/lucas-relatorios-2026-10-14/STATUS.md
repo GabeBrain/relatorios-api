@@ -1,4 +1,15 @@
 
+## 01/12/2026 — Diagnóstico 01/02: revisão navegável e impacto sem aplicação — Codex/Lucas
+
+- **Pedido:** tornar JSON de ambos útil à revisão e mostrar causas/impacto de excluir contribuintes. Lucas determinou explicitamente **não aplicar regras**; ocultação de períodos/exclusão de cidades não foi implementada.
+- **Entrega aditiva:** `diagnosticFormatVersion: 2.0.0`, bloco `review` com contagens disjuntas, fila de atenção, índice deduplicado de ocorrências, páginas físicas, referências originais, fonte/dependências, células indisponíveis, zeros e saldos negativos. Mantidos schema v1 e campos anteriores. Aviso tem classificação declarada por texto; não se inventa causalidade por célula.
+- **Causa e impacto:** somas agregadas que retornam null registram município, indicador, janela, recorte/filtro, unidade e motivo recebido do calculador. Simulação `applied:false` indica subtotal dos válidos e resultado de remover um bloqueador, sem alterar o valor produzido. Valor/participação do excluído ficam null quando desconhecidos. Sem somar universo vazio como zero; sem aplicar tolerância. Preços ponderados e exclusão de empreendimentos individuais não são simulados por falta de contrato/evidência específica, limitação explícita no JSON.
+- **Fontes:** transporte separado de conteúdo, competências ausentes segundo calendário cadastrado (não prova do calendário histórico), tentativas vazias/com registros/aplicadas e recuperação monetária resolvida/pendente. Sem tokens, cabeçalhos, IDs/endereço de empreendimentos ou históricos individuais.
+- **Validação:** 19 testes de revisão/impacto, integração 01/02 e sessões/export dos workers aprovados; tipos, lint e build aprovados. Os 59 cenários numéricos passaram novamente sem erros na repetição sem build concorrente (78 testes aprovados somando diagnóstico/workers). Execução intermediária teve timeout RPC sob carga, não usada como aprovação final. Sem nova API de mercado, sem deploy observado. Publicação autorizada por Lucas inclui o commit anterior de varredura.
+- **Etapas/Pendências:** diagnósticos preparados; conferir novos arquivos reais após publicação. Política CEO de períodos continua sem aplicação, conforme instrução posterior de Lucas.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ## 01/12/2026 — Varredura Modelos 01/02: cobertura e adequação MCMV — Codex/Lucas
 
 - **Pedido:** revisão dos dois motores e correções necessárias, sem presumir que slide preenchido tem cobertura integral.

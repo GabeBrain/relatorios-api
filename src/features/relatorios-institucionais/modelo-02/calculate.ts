@@ -1,3 +1,4 @@
+import {aggregationAudit,deduplicateAggregations,type AggregationAudit} from '../shared/aggregation-audit';
 import {auditCoverage} from '../shared/coverage-audit';
 import {editorialSequence,panel,FAMILY_COLORS,FAMILY_ORDER,QUARTER_COLORS,quarterLabel,cityColumns,type Trend,type ChartPanel,type CityChunk} from './presentation';
 import {createCalculator,num} from '../modelo-03/calculate';
@@ -63,7 +64,8 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
  const p=period(selection),warnings=new Set<string>(),slides:Slide[]=[],engines=new Map(cities.map(c=>[keyOf(c),createCalculator(citySelection(selection,c),effectiveSources)]));
  const milestones=['scope','highlights-Luxo','releases-states','sales-states','comparison','stock-Tipologia-states','coverage','closing'];let completed=0;
  const provenance=(metric:Source['metric'],group:Source['group']='Padrão',scope=cities)=>scope.map(c=>sourceKey({...c,segment:'Vertical',metric,group}));
- const safe=(c:City,f:()=>number|null)=>{try{return f();}catch(error){const message=error instanceof Error?error.message:'Fonte inválida.';warnings.add(message.startsWith('VGV ')?message:`${formatCity(c)}: ${message}`);return null;}};
+ let aggregationChecks:AggregationAudit[]=[],lastFailure:string|null=null;
+ const safe=(c:City,f:()=>number|null)=>{try{return f();}catch(error){const message=error instanceof Error?error.message:'Fonte inválida.';lastFailure=message;warnings.add(message.startsWith('VGV ')?message:`${formatCity(c)}: ${message}`);return null;}};
  const temporal=(c:City,metric:'releases'|'sales'|'stock',a:string,b:string,group:Source['group']='Padrão',money=false,filter?:(r:Record<string,unknown>)=>boolean)=>{
   if(a<'2021-01'){warnings.add(`${formatCity(c)}: comparação ${a} a ${b} anterior à cobertura inicial de 2021, mantida sem valor.`);return null;}
   return safe(c,()=>{const engine=engines.get(keyOf(c))!;
@@ -77,13 +79,17 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
    return engine.temporal(c.city,metric,a,b,group==='Tipologia'?'Tipologia':'Padrão',money,filter);
   });
  };
- const aggregate=(scope:City[],metric:'releases'|'sales'|'stock',a:string,b:string,group:Source['group']='Padrão',money=false,filter?:(r:Record<string,unknown>)=>boolean)=>sum(scope.map(c=>temporal(c,metric,metric==='stock'?b:a,b,group,money,filter)));
+ const aggregate=(scope:City[],metric:'releases'|'sales'|'stock',a:string,b:string,group:Source['group']='Padrão',money=false,filter?:(r:Record<string,unknown>)=>boolean)=>{
+  const start=metric==='stock'?b:a,values=scope.map(c=>{lastFailure=null;const value=temporal(c,metric,start,b,group,money,filter);return {...c,value,reasons:value===null?[lastFailure??'Valor indisponível; consultar ressalvas do slide.']:[]};});
+  const audit=aggregationAudit({metric,start,end:b,group,money,filterApplied:!!filter,unit:money?'R$ milhões corrigidos pelo INCC-DI':'unidades'},values);if(audit)aggregationChecks.push(audit);
+  return sum(values.map(v=>v.value));
+ };
  const table=(columns:string[],rows:Table['rows'],formats:Table['formats'],unit:string):Table=>({columns,rows,formats,unit});
  const add=(id:string,title:string,tables:Table[]=[],sourceKeys:string[]=[],kind:Slide['kind']='data',note='')=>{
   if(missingUfs.length)warnings.add(`Recorte regional com acesso parcial: sem municípios autorizados em ${missingUfs.join(', ')}. Os totais não incluem essas UFs.`);
   for(const engine of engines.values()){for(const message of engine.notices())warnings.add(message);engine.clearNotices();}
   const available=kind!=='data'||id==='scope'||tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number')));
-  slides.push({id,title,kind,status:available?'available':'waiting-source',tables,sourceKeys:[...new Set(sourceKeys)],warnings:[...warnings],note:note||'Mercado residencial vertical dos municípios monitorados autorizados. Ausência de cobertura não é zero.'});warnings.clear();if(milestones.includes(id))completed++;onProgress?.(completed,milestones.length,title);
+  slides.push({aggregationAudit:deduplicateAggregations(aggregationChecks),id,title,kind,status:available?'available':'waiting-source',tables,sourceKeys:[...new Set(sourceKeys)],warnings:[...warnings],note:note||'Mercado residencial vertical dos municípios monitorados autorizados. Ausência de cobertura não é zero.'});warnings.clear();aggregationChecks=[];if(milestones.includes(id))completed++;onProgress?.(completed,milestones.length,title);
  };
  const standards=rawGroups(sources,'Padrão'),beds=rawGroups(sources,'Tipologia'),ufs=region.capitals.map(([uf])=>uf).filter(uf=>cities.some(c=>c.uf===uf));
  const quarters=Array.from({length:9},(_,i)=>shift(p.end,(i-8)*3)).filter(m=>m>='2021-03');

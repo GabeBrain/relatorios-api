@@ -1,0 +1,23 @@
+# Diagnósticos dos Modelos 01 e 02
+
+Formato aditivo 2.0.0, 01/12/2026. `schema` e todos os campos anteriores são preservados; mesmos dados em download JSON e auditoria embutida no PPTX.
+
+## Onde começar
+
+1. `review.counts`: separa disponível completo, disponível parcial, aguardando fonte e aguardando aprovação. Fonte concluída não significa base íntegra.
+2. `review.attention`: slides a revisar, páginas físicas e IDs de ocorrência.
+3. `review.issues`: aviso original deduplicado, classificação, severidade, slides/páginas/dependências e encaminhamento sugerido. IDs valem somente nesta geração. Classificação por regras textuais não comprova causa na origem.
+4. `review.slides`: células de `slides[].tables` (inclusive tabelas auxiliares não necessariamente impressas) com tabela/linha/coluna, referências, páginas possíveis, zeros e negativos. `reasonCode: not-recorded-by-cell` significa que o motor não forneceu causalidade nessa granularidade; consultar ocorrências, sem atribuir motivo especulativo. Percentual indefinido pode ser denominador zero, sinal ou ausência.
+5. `review.sources`: coleta, faixa observada, competências cadastrais ausentes, campos faltantes, consultas adicionais e recuperações. Dependência não prova causalidade específica de uma célula.
+
+## Simulações que não alteram o relatório
+
+`review.slides[].aggregationAudit` registra somas bloqueadas: município, UF, métrica, janela exata, grupo, filtro aplicado, unidade e motivos retornados pelo calculador. `simulation.applied` permanece false. `knownSubtotal` soma apenas os contribuintes válidos da mesma chamada; zero observado conta como válido. `removeOne` só apresenta total quando não restarem outros bloqueadores. Sem contribuintes válidos, subtotal é null.
+
+Não se conhece o volume ausente: `unknownExcludedValue` e `excludedSharePercent` ficam null. O subtotal não mede o mercado inteiro nem prova tolerância aceitável. Comparações exigem universo comum. Filtro aplicado é indicado, mas sua função não é exportada como código; contexto é o slide/grupo da chamada.
+
+`impactAssessment` informa os limites: não há simulação automática de exclusão individual de empreendimentos/tipologias ou de médias ponderadas de preço. Períodos/cidades não são removidos. Células originais continuam intactas em `slides[].tables`. Novos metadados não constituem homologação nem autorização editorial.
+
+## Privacidade e compatibilidade
+
+Somente agregados, cidades/UFs e mensagens sanitizadas já produzidas pelo motor. Sem credenciais, cabeçalhos, payloads individuais, endereços ou IDs de empreendimentos. Datas e duração refletem os registros disponíveis; duração inválida é null. A lista de páginas de uma célula corresponde ao slide, não ao posicionamento exato em suas continuações.

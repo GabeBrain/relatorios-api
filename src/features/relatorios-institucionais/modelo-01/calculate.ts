@@ -1,3 +1,4 @@
+import {aggregationAudit,deduplicateAggregations,type AggregationAudit} from '../shared/aggregation-audit';
 import {auditCoverage} from '../shared/coverage-audit';
 import {createCalculator,num} from '../modelo-03/calculate';
 import {expectedObservations,surveyCadence} from '../modelo-03/coverage';
@@ -25,6 +26,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
  const preset=presetOf(selection);if(!preset||!cities.length)throw new Error('Recorte do Modelo 01 inválido.');
  const p=period(selection),effective=sources.map(recoveredPatternSource),slides:Slide[]=[],refs=referenceSlides(selection),engines=new Map(cities.map(c=>[keyOf(c),createCalculator(citySelection(selection,c),effective.filter(s=>s.uf===c.uf&&s.city===c.city))]));
  const valueCache=new Map<string,{value:number|null;warnings:string[]}>(),detailCache=new Map<string,{rows:Detail[];warnings:string[]}>();
+ let aggregationChecks:AggregationAudit[]=[];
  let warnings=new Set<string>(),used=new Set<string>();
  const addWarning=(message:string)=>warnings.add(message);
  const source=(c:City,metric:Metric|'details',group:Source['group']='Padrão')=>{const matches=effective.filter(s=>keyOf(s)===keyOf(c)&&s.metric===metric&&s.group===group&&s.segment==='Vertical');for(const s of matches)used.add(sourceKey(s));if(matches.length!==1||!matches[0].complete)throw new Error(`${c.city}/${c.uf}: fonte ${metric}/${group} não concluída.`);return matches[0];};
@@ -44,7 +46,11 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
   }catch(error){notices.push(error instanceof Error?error.message:'Fonte indisponível.');}
   notices.push(...engine.notices().filter(n=>!prior.has(n)));notices.forEach(addWarning);valueCache.set(cacheKey,{value,warnings:notices});return value;
  };
- const aggregate=(scope:City[],metric:Metric,a:string,b:string,money=false,group='total')=>scope.length?sum(scope.map(c=>temporal(c,metric,metric==='stock'?b:a,b,money,group))):null;
+ const aggregate=(scope:City[],metric:Metric,a:string,b:string,money=false,group='total')=>{
+  const start=metric==='stock'?b:a,values=scope.map(c=>{const value=temporal(c,metric,start,b,money,group),cached=valueCache.get(`${keyOf(c)}/${metric}/${start}/${b}/${money}/${group}`);return {...c,value,reasons:value===null?cached?.warnings??['Causa não registrada nesta consulta.']:[]};});
+  const audit=aggregationAudit({metric,start,end:b,group,money,filterApplied:group!=='total',unit:money?'R$ milhões corrigidos pelo INCC-DI':'unidades'},values);if(audit)aggregationChecks.push(audit);
+  return scope.length?sum(values.map(v=>v.value)):null;
+ };
  const history=(c:City,m:string):Detail[]=>{
   const key=`${keyOf(c)}/${m}`,cached=detailCache.get(key);if(cached){cached.warnings.forEach(addWarning);used.add(sourceKey({...c,metric:'details',group:'Empreendimento',segment:'Vertical'}));used.add(sourceKey({...c,metric:'stock',group:'Padrão',segment:'Vertical'}));return cached.rows;}
   const src=source(c,'details','Empreendimento'),engine=engines.get(keyOf(c))!,prior=new Set(engine.notices()),raw=new Map<string,unknown>();
@@ -101,7 +107,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
   return result;
  };
  for(const ref of refs){
-  warnings=new Set<string>();used=new Set<string>();
+  warnings=new Set<string>();used=new Set<string>();aggregationChecks=[];
   const slide:Slide={id:ref.key,referenceNumber:ref.number,title:ref.title,kind:ref.kind,status:'available',coverage:'complete',tables:[],charts:[],warnings:[],sourceKeys:[],note,paragraphs:[]};
   const sem=ref.window==='semester',metric=ref.metric??'releases',money=!!ref.money,colors=metric==='sales'?yellow:green,caption=sem?`Semestre encerrado ${semester.label}`:p.label;
   try{
@@ -162,6 +168,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
   const cells=slide.tables.flatMap(t=>t.rows.flatMap(r=>r.values)),analytical=!['brand','cover','opening','section','institutional'].includes(ref.kind);
   if(analytical&&!cells.some(v=>typeof v==='number'))slide.status='waiting-source';
   if(analytical){slide.coverageAudit=auditCoverage(slide.tables,[...warnings]);slide.coverage=slide.coverageAudit.coverage;}
+  slide.aggregationAudit=deduplicateAggregations(aggregationChecks);
   slide.sourceKeys=[...used];slide.warnings=[...warnings];slides.push(slide);onProgress?.(slides.length,refs.length,slide.title);
  }
  return {schema:'modelo-01-report-v1',selection,cities,missingCities,startedAt,finishedAt:new Date().toISOString(),sources,slides,homologated:false};
