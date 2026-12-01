@@ -837,6 +837,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-01 — Modelo 02: integração autorizada para publicação — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Institucionais Imprensa, cinco regiões.
+- **Commits:** implementação `b85a3822`; integração sem conflitos `371e2656`, preservando os commits remotos de Edgar `0e099914`/`5e995288`/`50d503f4`. Empresas já publicado em `eb4cca36`.
+- **Autorização:** Lucas autorizou integrar os três commits remotos e publicar. Merge aditivo, sem rebase/reset ou mudança de regras do Dashboard.
+- **Validação:** implementação com 181 testes aprovados e conferência do PPTX editável registrados na entrada anterior. Na integração, reexecutados testes do layout, API Dashboard, exclusões/períodos e diagnóstico compartilhado, além do build e check de documentos vivos. Sem nova geração autenticada nem deploy observado.
+- **Impacto em Etapas/Pendências:** entrega preparada para publicação autorizada. Após envio, analista deve gerar novamente nas cinco regiões para conferir períodos, nomes/motivos das exclusões e materialidade. Homologação continua aberta.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ### 2026-12-01 — Modelo 02: períodos disponíveis e exclusões pontuais auditadas — Codex/Lucas
 
 - **Ambiente/funcionalidade:** `/rebrain/relatorios-institucionais/modelo-02` — Institucionais Imprensa, cinco regiões.
