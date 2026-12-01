@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MenuVisibilityContext } from './MenuVisibilityContext';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   Map,
@@ -170,7 +171,12 @@ export function AppLayout({ children }: AppLayoutProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { dark, toggle } = useDarkMode();
   const location = useLocation();
+  const [dashboardMenuHidden, setDashboardMenuHidden] = useState(false);
+  const menuHidden = location.pathname === '/dash-geobrain' && dashboardMenuHidden;
   const session = useGeobrainSession();
+  useEffect(() => {
+    if (session.request) setDashboardMenuHidden(false);
+  }, [session.request]);
   const [compact, setCompact] = useState(() => window.innerWidth < 768);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const responsiveMobile = (location.pathname.startsWith('/corretor') || location.pathname.startsWith('/slide-maker') || location.pathname.startsWith('/rebrain/estimativas-vendas') || ['/rebrain/relatorios-institucionais/fortaleza','/rebrain/relatorios-institucionais/maceio','/rebrain/relatorios-institucionais/modelo-03','/rebrain/relatorios-institucionais/modelo-02','/rebrain/relatorios-institucionais/modelo-01','/rebrain/relatorios-institucionais/institucionais-imprensa'].includes(location.pathname)) && compact;
@@ -306,6 +312,8 @@ export function AppLayout({ children }: AppLayoutProps) {
 
       {/* Sidebar */}
       <aside
+        hidden={menuHidden}
+        style={menuHidden ? { display: 'none' } : undefined}
         className={cn(
           'flex flex-col h-full border-r border-border bg-card transition-all duration-200 shrink-0 print:hidden',
           collapsed ? 'w-14' : 'w-64',
@@ -496,7 +504,9 @@ export function AppLayout({ children }: AppLayoutProps) {
 
       {/* Main content */}
       <main className="flex-1 overflow-auto min-w-0">
-        {children}
+        <MenuVisibilityContext.Provider value={location.pathname === '/dash-geobrain' ? { hidden: menuHidden, toggle: () => setDashboardMenuHidden((value) => !value) } : null}>
+          {children}
+        </MenuVisibilityContext.Provider>
       </main>
     </div>
   );

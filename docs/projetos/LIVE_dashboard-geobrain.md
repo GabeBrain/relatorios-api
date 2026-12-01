@@ -15,8 +15,8 @@ Dashboard de KPIs e gráficos sobre a base de empreendimentos da **API pública 
   `https://app.geobrain.com.br/public-api/v2/building-with-history-internal` por `POST`, autenticado
   com o token global. Para cada cidade, percorre Comercial, Horizontal e Vertical sequencialmente;
   consulta a página 1, lê `meta.last_page` e busca as restantes em lotes de até 5, com 100 itens por
-  página e timeout de 60 segundos por requisição. Os registros são agregados sem deduplicação por
-  `building_id`.
+  página e timeout de 60 segundos por requisição. Os registros são deduplicados globalmente por
+  `building_id` antes da normalização, mantendo a primeira ocorrência; registros sem ID são preservados.
 - **Normalização — `RUNTIME`.** `normalizeBuilding()` + helpers (`toNum`, `toNumOrNull`,
   `parseDate`, `parseGarage`) saneiam o payload cru da API. Domínios conhecidos:
   tipos `Vertical | Horizontal | Comercial | Hotel`; status `Ativo | Esgotado`.
@@ -32,6 +32,19 @@ gráficos e painel de filtros funcionais em runtime.
 ---
 
 ## 1. Desenvolvimentos
+
+### 2026-12-01 — Deduplicação antes das tipologias e botão de menu — Codex
+- **Ambiente/funcionalidade:** `/dash-geobrain` — coleta e cabeçalho.
+- **O quê:** deduplicação global por `building_id` antes da normalização/expansão das tipologias, preservando integralmente a primeira ocorrência; registros sem ID permanecem individuais. Contagem de progresso reflete os registros únicos. Substitui a regra anterior de preservar IDs repetidos. Controle do menu agora é um ícone à direita de Tema, com o mesmo estilo e descrição acessível.
+- **Monday:** —
+- **Impacto em Etapas/Pendências:** testes cobrem repetições entre páginas/tipos, primeira ocorrência e registros sem ID; conferência autenticada de Sorocaba e visual no navegador pendentes.
+
+### 2026-12-01 — Ocultar menu na análise — Codex
+- **Ambiente/funcionalidade:** `/dash-geobrain` — uso da largura completa.
+- **O quê:** botão Ocultar menu / Mostrar menu no cabeçalho, com estado temporário exclusivo do Dashboard. O conteúdo permanece montado, preservando filtros e dados; solicitações de autenticação restauram o menu.
+- **Arquivos:** `src/components/layout/{AppLayout.tsx,AppLayout.test.tsx,MenuVisibilityContext.tsx}`, `src/features/dashboard-geobrain/Header.tsx`.
+- **Monday:** —
+- **Impacto em Etapas/Pendências:** etapa de interface mantida; conferência visual em navegador permanece pendente. Reutiliza Button e tokens existentes.
 
 ### 12/11/2026 — Grafia oficial Geobrain na navegação — Codex/Lucas
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useMenuVisibility } from '@/components/layout/MenuVisibilityContext';
 import { GeoApiScopeSelector } from '@/features/shared/geo-api-scope-engine';
 import type { GeoScope } from '@/features/shared/geo-api-scope-engine';
 import type { GeoLoadRequest } from '@/features/shared/geo-api-scope-engine/GeoApiScopeSelector';
@@ -41,6 +42,7 @@ export function Header({
   onGranularityChange,
   onOpenSidebar,
 }: Props) {
+  const menu = useMenuVisibility();
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const toggleDark = () => {
     const next = !dark;
@@ -118,6 +120,14 @@ export function Header({
           {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
         </button>
       </div>
+      {menu && <div className="dg-header-group">
+        <label className="dg-header-label">Menu</label>
+        <button type="button" className="dg-chip" data-active={menu.hidden} aria-pressed={menu.hidden}
+          title={menu.hidden ? 'Mostrar menu' : 'Ocultar menu'}
+          aria-label={menu.hidden ? 'Mostrar menu' : 'Ocultar menu'} onClick={menu.toggle}>
+          {menu.hidden ? <PanelLeftOpen className="h-3.5 w-3.5" /> : <PanelLeftClose className="h-3.5 w-3.5" />}
+        </button>
+      </div>}
     </header>
   );
 }

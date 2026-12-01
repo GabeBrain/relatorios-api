@@ -211,11 +211,16 @@ export async function fetchBuildings({ uf, ufs, city, token, signal, onProgress 
   if (scopes.length === 0) throw new Error('Selecione uma região, UF ou município para carregar os dados.');
 
   const progress: FetchProgress = { lanesTotal: scopes.length * ALL_TYPES.length, lanesDone: 0, pagesDone: 0, buildingsFound: 0 };
-  const result: Building[] = [];
+  const result: Record<string, unknown>[] = [];
+  const seenIds = new Set<string>();
 
   const consumePage = (payload: { data?: unknown[] }) => {
     for (const item of payload.data ?? []) {
-      result.push(normalizeBuilding(item as Record<string, unknown>));
+      const raw = item as Record<string, unknown>;
+      const id = String(raw.building_id ?? '');
+      if (id && seenIds.has(id)) continue;
+      if (id) seenIds.add(id);
+      result.push(raw);
       progress.buildingsFound++;
     }
     progress.pagesDone++;
@@ -254,5 +259,5 @@ export async function fetchBuildings({ uf, ufs, city, token, signal, onProgress 
     }
   }
 
-  return result;
+  return result.map(normalizeBuilding);
 }
