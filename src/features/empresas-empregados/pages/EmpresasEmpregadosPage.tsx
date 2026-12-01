@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { AlertCircle, Building2, Clock3, LockKeyhole, Users } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -6,9 +6,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BrainLoadingState } from '@/components/feedback/BrainLoadingState';
-import { GeoApiScopeSelector, useGeoApiScope, type GeoScope } from '@/features/shared/geo-api-scope-engine';
 import { useAuthStore } from '@/store/auth-store';
 import { useCompaniesReport } from '../use-companies-report';
+import RaisMunicipalitySelector from '../components/RaisMunicipalitySelector';
 
 import CompaniesMaterializeButton from '../components/CompaniesMaterializeButton';
 
@@ -22,10 +22,8 @@ function WorkspaceLoading() {
 export default function EmpresasEmpregadosPage() {
   const hasToken = useAuthStore((state) => state.hasValidToken());
   const [tab, setTab] = useState('employees');
-  const [scope, setScope] = useState<GeoScope>({ uf: '', city: '' });
-  const onScopeChange = useCallback((next: GeoScope) => setScope(next), []);
-  const { strictReady } = useGeoApiScope({ value: scope, onChange: onScopeChange });
-  const companies = useCompaniesReport(scope, strictReady);
+  const [scope, setScope] = useState({ uf: '', city: '' });
+  const companies = useCompaniesReport(scope, hasToken && tab === 'companies' && Boolean(scope.uf && scope.city));
 
 
   const companiesReport = companies.report;
@@ -38,7 +36,7 @@ export default function EmpresasEmpregadosPage() {
     <Tabs value={tab} onValueChange={setTab} className="space-y-5"><TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto"><TabsTrigger value="employees" className="gap-2"><Users className="h-4 w-4" />Empregados</TabsTrigger><TabsTrigger value="companies" className="gap-2"><Building2 className="h-4 w-4" />Empresas</TabsTrigger></TabsList>
       <TabsContent value="employees" className="mt-0"><Suspense fallback={<WorkspaceLoading />}><EmployeesReportWorkspace /></Suspense></TabsContent>
       <TabsContent value="companies" className="mt-0 space-y-5">
-        <Card className="border-primary/15 shadow-sm"><CardContent className="space-y-3 p-4 sm:p-5"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Escopo geográfico · Empresas</p><GeoApiScopeSelector value={scope} onChange={onScopeChange} />{companies.isLoading && <BrainLoadingState variant="field" title="Verificando competência de Empresas publicada" />}{companies.municipality && !companies.isLoading && !companies.materializing && <CompaniesMaterializeButton municipality={companies.municipality} onSuccess={companies.reload} />}{companies.materializing && <BrainLoadingState variant="field" title="Preparando os dados de Empresas deste município" />}{companies.materializeMessage && <p className="text-xs leading-5 text-muted-foreground">{companies.materializeMessage}</p>}{companies.available && !companies.isLoading && <p className="text-xs leading-5 text-muted-foreground">Este município já está preparado e fica guardado para todos os usuários. A leitura é imediata; a verificação de competências mais recentes pode consultar a fonte novamente após 24 horas.</p>}<p className="text-xs leading-5 text-muted-foreground">Simples/MEI representa o estado cadastral atual da fonte, não uma foto histórica da competência.</p></CardContent></Card>
+        <Card className="border-primary/15 shadow-sm"><CardContent className="space-y-3 p-4 sm:p-5"><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Escopo geográfico · Empresas</p><RaisMunicipalitySelector uf={scope.uf} city={scope.city} onChange={setScope} disabled={!hasToken} idPrefix="company" /><p className="text-xs leading-5 text-muted-foreground">Municípios do catálogo nacional. A disponibilidade de Empresas é confirmada na fonte CNPJ; o monitoramento do Geobrain não limita esta seleção.</p>{companies.isLoading && <BrainLoadingState variant="field" title="Verificando competência de Empresas publicada" />}{companies.municipality && !companies.isLoading && !companies.materializing && <CompaniesMaterializeButton municipality={companies.municipality} onSuccess={companies.reload} />}{companies.materializing && <BrainLoadingState variant="field" title="Preparando os dados de Empresas deste município" />}{companies.materializeMessage && <p className="text-xs leading-5 text-muted-foreground">{companies.materializeMessage}</p>}{companies.available && !companies.isLoading && <p className="text-xs leading-5 text-muted-foreground">Este município já está preparado e fica guardado para todos os usuários. A leitura é imediata; a verificação de competências mais recentes pode consultar a fonte novamente após 24 horas.</p>}<p className="text-xs leading-5 text-muted-foreground">Simples/MEI representa o estado cadastral atual da fonte, não uma foto histórica da competência.</p></CardContent></Card>
         {companies.error && <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertTitle>Não foi possível consultar Empresas</AlertTitle><AlertDescription>{companies.error}</AlertDescription></Alert>}
         {companies.available && companies.report?.available && companies.municipality ? <Suspense fallback={<WorkspaceLoading />}><CompaniesWorkspace municipality={companies.municipality} meta={companies.report.meta} rows={companies.report.rows} /></Suspense> : !companies.isLoading && !companies.error && showEmptyState ? <Card className="border-dashed"><CardContent className="flex min-h-40 flex-col items-center justify-center gap-3 p-6 text-center"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground"><Clock3 className="h-5 w-5" /></span><div><p className="font-medium">Dados de Empresas ainda não materializados para este município.</p><p className="mt-1 max-w-md text-sm leading-6 text-muted-foreground">Use o botão acima para solicitar a preparação dos dados ou escolha outro município.</p></div></CardContent></Card> : null}
       </TabsContent>
