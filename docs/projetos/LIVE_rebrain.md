@@ -837,6 +837,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 01/12/2026 — Institucionais Imprensa: menu para testes da equipe — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain, Relatórios Automatizados, Modelo 02.
+- **Pedido/entrega:** Lucas autorizou liberar para testes da equipe. Item **Institucionais Imprensa** aponta para `/rebrain/relatorios-institucionais/institucionais-imprensa`; reutiliza a pasta e o NavLink existentes. Cabeçalho informa testes com a equipe. Rota lazy e redirecionamento antigo preservados.
+- **Arquivos:** `AppLayout.tsx`, regressão existente de layout, `Modelo02Page.tsx` e README do modelo.
+- **Validação:** testes de layout e TypeScript; menu móvel sobreposto coberto pelo teste de componente. Sem observação do deploy ou geração autenticada nesta alteração.
+- **Impacto em Etapas/Pendências:** acesso pelo menu concluído no código; homologação dos dados e aceite dos analistas permanecem pendentes.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ### 2026-12-01 — Modelo 02: integração autorizada para publicação — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Institucionais Imprensa, cinco regiões.
@@ -2559,6 +2569,10 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **01/12 — Institucionais Imprensa:** acesso pelo menu implementado para testes da equipe.
+
+- **01/12 ? Institucionais Imprensa:** acesso pelo menu implementado para testes da equipe, mediante pedido de Lucas.
+
 - ✅ **01/12 — Institucionais Imprensa:** períodos calculáveis, exclusão de até três empreendimentos mantendo cidade, fallback municipal pontual e rodapés nativos implementados/validados localmente. Homologação real separada.
 
 - ✅ **01/12 — Empresas:** seletor nacional implementado, Rio do Sul/SC validado em ensaio local e presença na fonte CNPJ confirmada; publicação autorizada.
@@ -2803,6 +2817,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **01/12 — Institucionais Imprensa:** conferir publicação do menu e homologar gerações reais com a equipe.
 
 - [ ] **Modelo02 — períodos/exclusões01/12:** publicar o commit local autorizado para esta metodologia e conferir nova geração/JSON/PPTX das cinco regiões; validar nomes/IDs, motivos e materialidade das exclusões com o analista. Não inferir VGV ausente de preço×unidades.
 

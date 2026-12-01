@@ -32,9 +32,9 @@ describe('marca do menu lateral', () => {
     const media=vi.spyOn(window,'matchMedia').mockImplementation(() => ({matches:true,addEventListener:vi.fn(),removeEventListener:vi.fn()} as unknown as MediaQueryList));
     try {render(<MemoryRouter initialEntries={['/rebrain/relatorios-institucionais/modelo-01']}><AppLayout><p>Modelo 01</p></AppLayout></MemoryRouter>);expect(screen.getByRole('button',{name:'Expandir menu'})).toHaveAttribute('aria-expanded','false');fireEvent.click(screen.getByRole('button',{name:'Expandir menu'}));expect(screen.queryByRole('link',{name:/Modelo 01/})).toBeNull();expect(screen.getByRole('complementary')).toHaveClass('fixed');} finally {media.mockRestore();}
   });
-  it('mantém Modelo 02 apenas por rota com menu móvel recolhido', () => {
+  it('disponibiliza Institucionais Imprensa com menu móvel recolhido', () => {
     const media=vi.spyOn(window,'matchMedia').mockImplementation(() => ({matches:true,addEventListener:vi.fn(),removeEventListener:vi.fn()} as unknown as MediaQueryList));
-    try {render(<MemoryRouter initialEntries={['/rebrain/relatorios-institucionais/modelo-02']}><AppLayout><p>Modelo 02</p></AppLayout></MemoryRouter>);expect(screen.getByRole('button',{name:'Expandir menu'})).toHaveAttribute('aria-expanded','false');fireEvent.click(screen.getByRole('button',{name:'Expandir menu'}));expect(screen.queryByRole('link',{name:/Modelo 02/})).toBeNull();expect(screen.getByRole('complementary')).toHaveClass('fixed');} finally {media.mockRestore();}
+    try {render(<MemoryRouter initialEntries={['/rebrain/relatorios-institucionais/institucionais-imprensa']}><AppLayout><p>Modelo 02</p></AppLayout></MemoryRouter>);expect(screen.getByRole('button',{name:'Expandir menu'})).toHaveAttribute('aria-expanded','false');fireEvent.click(screen.getByRole('button',{name:'Expandir menu'}));expect(screen.getByRole('link',{name:'Institucionais Imprensa'})).toHaveAttribute('href','/rebrain/relatorios-institucionais/institucionais-imprensa');expect(screen.getByRole('complementary')).toHaveClass('fixed');} finally {media.mockRestore();}
   });
   it('disponibiliza Modelo 03 no menu e preserva o menu sobreposto no celular', () => {
     const media=vi.spyOn(window,'matchMedia').mockImplementation(() => ({matches:true,addEventListener:vi.fn(),removeEventListener:vi.fn()} as unknown as MediaQueryList));

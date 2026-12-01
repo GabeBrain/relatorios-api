@@ -10,7 +10,7 @@ Rota atual: `/rebrain/relatorios-institucionais/institucionais-imprensa`; a rota
 
 ## Acesso e configuração
 
-Rota lazy `/rebrain/relatorios-institucionais/modelo-02`, sem item em menu, Home ou busca. Formulário: região do Brasil, trimestre, **mês automático de encerramento** e ano. A periodicidade inicial é somente trimestral. Lucas confirmou março/junho/setembro/dezembro; períodos ainda não encerrados são recusados.
+Acesso pelo menu **Rebrain → Relatórios Automatizados → Institucionais Imprensa**, liberado para testes da equipe em 01/12/2026. A página permanece lazy na rota atual; o endereço antigo redireciona. Formulário: região do Brasil, trimestre e ano, com fechamento automático. Períodos ainda não encerrados são recusados.
 
 Regiões disponíveis conforme municípios autorizados do token. `useGeoApiScope` carrega o catálogo paginado compartilhado; o adaptador regional deriva os municípios das UFs oficiais da região e valida esse recorte antes das chamadas pesadas. Não há fallback IBGE nem seleção de cidades de outra região. UFs sem municípios autorizados são listadas, e totais referem-se apenas ao recorte com acesso, sem afirmar cobertura integral do estado/região.
 
@@ -49,7 +49,7 @@ Até60empreendimentos por continuação, com subdivisão espacial adicional para
 
 ## Interface, arquivos e privacidade
 
-Reutilizados `ReportLoading`/`ReportGenerationPanel` do SP e `ReportSlideControls` de Maceió, com etapas/percentuais reais, tempo, pausa e cancelar, dentro da página sem cobrir o menu. Menu móvel recolhe em sobreposição, mantendo o02oculto na navegação. `Select`, `Input`, `Button`, `Tabs`, `Alert` e `BrainLoadingState` existentes; Insights sob demanda. Cálculos e JSON/CSV em worker cancelável. Mudança de região/período/token descarta geração/exportação anterior.
+Reutilizados `ReportLoading`/`ReportGenerationPanel` do SP e `ReportSlideControls` de Maceió, com etapas/percentuais reais, tempo, pausa e cancelar, dentro da página sem cobrir o menu. Menu móvel recolhe em sobreposição, com acesso pelo item Institucionais Imprensa. `Select`, `Input`, `Button`, `Tabs`, `Alert` e `BrainLoadingState` existentes; Insights sob demanda. Cálculos e JSON/CSV em worker cancelável. Mudança de região/período/token descarta geração/exportação anterior.
 
 JSON `modelo-02-diagnostic-v1`: identidade, seleção/mês/período, referência, municípios/UFs/capitais, critérios, fontes/HTTP sanitizados, categorias, meses observados/exigidos/ausentes, campos de preços faltantes, agregados, resumo de estados, todas as células/ressalvas e mapa de páginas físicas. Dados individuais dos empreendimentos e coordenadas não são serializados no JSON; mapas exportam contagens/cobertura. Sem token, headers, senha, endereço, contato ou corpo bruto.
 
