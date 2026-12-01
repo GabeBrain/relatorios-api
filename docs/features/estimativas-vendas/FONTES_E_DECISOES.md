@@ -71,3 +71,17 @@ Gabriel pediu pasta dedicada no repo Rebrain com documentação e manifesto deta
 ## Integridade e portabilidade
 
 PPTX:`Equacao_vendas_horizontais_Brain  -  Reparado.pptx`, SHA256:`70fd2c238abf36ecbf54d5101951b8a7f266f551b6f6e31030b3f419fdd5a923`,576.215bytes,10slides. Local:`.local-inputs/estimativas-vendas/2026-10-21/` na raiz do repo, ignorado. Texto por slide e dados dos gráficos nativos estão no derivado versionável desta pasta; imagens e aparência podem exigir o PPTX local. A extração não faz reconhecimento de texto em imagens nem valida a matemática. Original de Downloads e pacote inicial da raizSE preservados.
+
+
+## 23/10/2026 — Nova referência de bases: email Edgar de15/10
+
+**Referência fornecida por Gabriel para a próxima retomada do estimador:** [pasta de novos dados no Drive](https://drive.google.com/drive/folders/11HdSWctV4QKN8B2Ri_97qowv8agh-sHo?usp=drive_link).
+
+Fonte complementar: captura do email “RES: Dados Curva de Vendas”, remetente Edgar, data visível15/outubro (ano/horário completos não legíveis na captura). Edgar informa envio ao Finoti de bases atualizadas com os campos solicitados:
+- data de lançamento;
+- dormitórios (1,2,3,4 eStudio);
+- tipologia (Padrão,Cobertura,Garden,etc.).
+
+Anexos visíveis: “base ivv 20261015 - esgotados.xlsb” (13,4MB) e outro XLSB com nome parcialmente truncado, contendo “a partir de2020” (4,4MB). Não reconstruir o nome completo do segundo. O remetente informa inclusão de Gabriel na cadeia a partir desse email.
+
+**Estado: referência registrada, conteúdo ainda não listado/baixado/auditado nesta inclusão.** Não presumir que os anexos são os mesmos arquivos da pasta, que esta pasta substitui Bases_Qlik ou que todos os arquivos são inéditos. Na próxima sessão: inventariar arquivos, comparar nomes/tamanhos/hashes/campos/competências com AUDITORIA_BASES_EDGAR_2026-10-22.md, identificar efetivas novidades e avaliar uso de lançamento/dormitórios/tipologia nos modelos e testes retrospectivos. Preservar insumos brutos em .local-inputs/estimativas-vendas/; documentação/manifestos pequenos permanecem versionáveis. Nenhuma macro, cálculo, alteração do modelo ou atualização Monday nesta anotação.

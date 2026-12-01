@@ -368,20 +368,16 @@ A pedido deGabriel, geradoPDF derivado da matriz deste documento, com7paginas: c
 
 Arquivo: `FIERGS_Gramado_Canela_Retorno_Finoti_Checklist_2026-11-04.pdf`, em `.local-inputs/panorama-review-support-2026-11-04/` e copia na pasta de revisao do usuario. PDF e snapshot derivado, nao segunda fonte de regras. Script e renderizacoes locais preservados junto do arquivo; todos46IDs conferidos na extracao de texto e paginas revisadas visualmente. A depend?nciaReportLab foi instalada somente emdeps local ignorada, sem alterar dependencias do produto.
 
-### Roteiro de revisao apos cada geracao
+### Orientacoes praticas vigentes para os analistas
 
-1. Conferir cidades, UF, janela e fechamento em selecao, capa e subtitulos; distinguir trimestre, fotografia e acumulados.
-2. Conferir correspondencia da capa e institucionais ao recorte; nao usar identidade do preset oficial em conjunto diferente.
-3. AbrirAvisos eAuditoriaCSV da mesma geracao; apurar cobertura e divergencias antes de interpretar ou alterar um numero.
-4. Conferir controles de oferta/vendas/IVV e universos de preco; preservar zeros observados, nulos e sinais negativos.
-5. Avaliar inicio do monitoramento, picos e coordenadas isoladas sem suavizar ou excluir dados por aparencia.
-6. Decidir relevancia de paginas pouco informativas como acabamento editorial; registrar supressoes manuais, sem atribui-las a erro numerico.
-7. Ler matrizes/graficos no tamanho de apresentacao; conferir fontes, cabecalhos, rotulos, percentuais, setas e limites.
-8. Rever fontes e nomenclaturas. Neste arquivo ainda e recomendado simplificar a expressao cubo granular da pagina16.
-9. Guardar original e editar copia com versao/data/responsavel; registrar mudancas e paginas excluidas.
-10. Textos e conteudo das celulas editaveis; graficos/quadros anuais e decoracao em imagem. Editar o texto nao recalcula totais, cores, graficos ouCSV; corrigir origem/gerador quando houver problema de dados.
-11. Apos excluir/reordenar, atualizar sumario/referencias; salvar, fechar e reabrir oPPT para conferirposicoes/fontes.
-12. Se editar oPPT, gerar oPDF da propria copia final; oPDF do site nao incorpora mudancas locais.
-13. Enviar versao e ressalvas para aceite do consultor naquele recorte; nao presumir extensao a outros estudos.
+Revisao solicitada porGabriel: substituir o checklist longo por cinco orientacoes simples, semCSV, conferencia de formulas ou comparacao numerica:
+
+1. Excluir slides pouco uteis: poucos lancamentos, unico empreendimento ou informacao repetida, conforme o objetivo da apresentacao.
+2. Incluir/retirar comentarios, conclusoes e destaques; ajustar titulos/subtitulos preservando cidades e periodo.
+3. Ajustar fonte, largura e posicao dos textos; conferir leitura em modo de apresentacao.
+4. Textos/conteudo das celulas editaveis; graficos/quadros anuais e decoracao emimagem, sem atualizacao automatica por edicao de texto.
+5. Trabalhar em copia, atualizar sumario apos excluir/reordenar slides, salvar/reabrir e exportarPDF da propria versao final.
+
+O PDFcombinado7paginas anterior e referencia historica, nao o anexo a enviar. Substituido por dois PDFs: `FIERGS_Retorno_Finoti_por_slide_2026-11-04.pdf` (2paginas,46comentarios agrupados nos33slidescomentados, colunas slideantigo/novo, Comentario doFinoti e Oquefoifeito, sem introducao) e `FIERGS_Orientacoes_rapidas_analistas_2026-11-04.pdf` (1pagina, somente acabamentos praticos). NomeFinoti emvez deconsultor. As ressalvas reais de origem e a pequena fontepagina16 permanecem no retorno, sem tratar tudo como corrigido. Ambos renderizados/conferidos e copiados para revisao_3nov_finoti; scripts/QA em.local-inputs/panorama-review-support-2026-11-04. Nenhum codigo do produto alterado.
 
 Resposta de e-mail sugerida deve apresentar o estudo e este PDF como materiais separados, explicar o alcance doPPT editavel e orientar a revisao humana; envio porGabriel, sem envio automatico pelo agente. O residuo editorial e as pendencias de origem continuam visiveis no anexo, sem alegar que todos os pedidos foram literalmente encerrados.

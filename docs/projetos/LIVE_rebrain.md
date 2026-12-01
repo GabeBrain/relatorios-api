@@ -1648,7 +1648,6 @@ Novo diagnóstico do usuário (SHA-256 `504aa4d5fd114879fb8ff4af4719655b0ea94af6
 - **Monday:** [Fortaleza — SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406420) — `13149406420`.
 - **Impacto em Etapas/Pendências:** mensal1–60implementado como prévia; receber JSON real e revisar fontes/estética/metodologia/exportação. Trimestral89mantém dez iniciais. Usuário indicou depois refinamentos estéticos/diagnóstico SP; SP e motores paralelos não alterados nesta fatia.
 
-
 ### 10/11/2026 — Panorama: somente consolidado e ressalvas acessíveis — Gabriel / Codex
 
 - **Mudança:** seleção com2+cidades permite Somente consolidado, semnomesougruposobrigatórios; opções2/3grupos preservadas. O manifesto compartilhado omite comparativosmunicipais/territoriais, incluindo antigosSecovi eFIERGS31, mantendo todascidades e análisesconsolidadas. Cidadeúnica continua direta. Novidadesnãoalteramcálculos ouguardas.
@@ -2112,7 +2111,6 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 - **Próximo:** plano técnico conforme contrato; verificar referência territorial e tratamentos históricos aplicáveis, sem pressupor erro/correção da API. Não houve autorização de push ou de ensaio real nesta resposta.
 - **Monday:** [Desafio relatórios automatizados](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`; referência apenas.
 
-
 ### 2026-11-03 — Panorama: levantamento visual da revisão Finoti — Gabriel / Codex
 
 - **Resultado:** 46 caixas amarelas em 33 slides e 11 marcações auxiliares mapeadas por posição/alvo; 69 slides renderizados no PowerPoint em leitura. [Fonte única, inventário espacial, evidências e nove decisões abertas](../features/Relatorios%20Secovi_FIERGS/REVISAO_FINOTI_GRAMADO_CANELA_2026-11-03.md).
@@ -2120,18 +2118,15 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 - **Próximo:** incorporar respostas de Gabriel às perguntas e então planejar implementação automática/editorial e reconciliações. Insumo/cópia/renders em `.local-inputs/fiergs-finoti-revisao-2026-11-03/`; original intocado. Sem push autorizado nesta revisão.
 - **Monday:** [Desafio relatórios automatizados](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`; referência apenas.
 
-
 ### 2026-11-03 — Panorama: um único PPT público — Gabriel / Codex
 
 - **Decisão posterior:** Gabriel pediu remover a opção em imagens e mostrar somente `Baixar PPT`, direcionado ao gerador nativo editável. Progresso e confirmação também usam `PPT`. PDF, dados e alertas preservados; caminho raster legado mantido somente como compatibilidade interna, sem botão público.
 - **Validação/próximo:** teste do botão real verifica ação única e `pptxMode: editable`; testes focados do host/alertas e tipos antes do envio autorizado. Próximo conferir no site após publicação, sem novo estudo real pelo agente. [Contrato vigente](../features/Relatorios%20Secovi_FIERGS/PLAN_PPTX_EDITAVEL_PANORAMA_2026-11-03.md).
 
-
 ### 2026-11-03 — Panorama: rótulo PPT e publicação autorizada — Gabriel / Codex
 
 - **Pedido/mudança:** Gabriel pediu apresentar o formato anterior apenas como `PPT`; toolbar, progresso e confirmação de alertas atualizados. `PPT editável` permanece distinto. Sem mudança em dados ou serialização.
 - **Integração/publicação:** seis commits SP integrados com autorização em `3e09422`, sem conflito; alteração local do LIVE guardada/reaplicada e materiais paralelos preservados. Push autorizado concluído até `92eeef0`, confirmado em origin/main com0/0; 14 testes focados e tipos aprovados após integração. Publicado no Git, não verificado no site; deploy e ensaio real G6 continuam pendentes. [Fonte do upgrade](../features/Relatorios%20Secovi_FIERGS/PLAN_PPTX_EDITAVEL_PANORAMA_2026-11-03.md).
-
 
 ### 2026-11-03 — Panorama: PowerPoint nativo editável, validação local — Gabriel / Codex
 
@@ -2139,7 +2134,6 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 - **Evidência/estado:** 39 testes focados, dez modelos congelados compilados sem mutação, quatro decks sintéticos com paridade de todas as células numéricas dos gráficos/workbooks; tipos, lint dirigido e build aprovados. Office abriu as amostras, permitiu edição/salvamento de texto/tabela/dados e reabertura; Chromium local baixou o arquivo sem API externa/erro JS/deck de captura nativo. Validado localmente; não publicado.
 - **Etapas/pendências:** G0–G5 executados no escopo local, com sete artes institucionais FIERGS e bases cartográficas ainda rasterizadas, identificadas explicitamente. Conferência real no site e aceite visual/exceções por Gabriel/Finoti pendentes no G6; não anunciar arquivo inteiro 100% editável. Merge inicial autorizado `e6c8385`; commits SP que chegaram depois não integrados. Sem push, API ou estudo real nesta execução.
 - **Monday:** [Desafio relatórios automatizados](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — somente referência.
-
 
 ### 2026-11-03 — Panorama FIERGS/Secovi: plano do PowerPoint editável — Gabriel / Codex
 
@@ -2772,6 +2766,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 **29/10 — SP, correção após teste e coleta granular:** setembro confirmado nas três séries por respostas do usuário, apesar da raiz de agosto. Descoberta do período pelas séries; diferença de balanço diagnóstica. Contagem do cadastro leve implementada sem bloquear municipal; agora no slide13original. Reteste publicado/cobertura real pendentes; raiz não limita séries.
 
 **29/10 — SP Institucional:** estrutura original85restaurada, com pendentes explícitos; lote analítico13–22implementado localmente, usando cadastro existente e série municipal de unidades.149testes e QA local; validar cobertura histórica/classificação/valores reais.85posições não são85conteúdos prontos. Publicação verificada/exportação/homologação integral permanecem pendentes.
+
+**28/10 — FIERGS:** incidente de exportação em novos municípios encerrado para o chamado: Juliana respondeu por e-mail “Agora deu certo, obrigada!”, evidência compartilhada por Gabriel na sessão de estratégia. Aceite de uso do consumidor; sem nova exportação observada pelo agente e sem afirmar correção da origem Miradero. Monday: [Desafio relatórios automatizados](https://brain381753.monday.com/boards/18398428946/pulses/12880538203), referência apenas. Registros27/10 abaixo permanecem históricos.
 
 **29/10 — Estimativas:** Gabriel reabriu a frente para prévia configurável no modal:50linhas, ordem/ocultação aplicadas ao Excel completo. Implementada e validada localmente (122testes), publicação/aceite desta revisão pendentes. Interface anterior aceita em produção por Gabriel em28/10 após envio`9d14f2a`. Fonte/limites na seção13 do plano essencial. Contrato final de saída Nicolas/Belogic, importação e avaliação independente continuam abertos.
 

@@ -32,6 +32,8 @@ Listas territoriais paginadas a cada 18 cidades; distribuições municipais a ca
 
 ## G4 — arquivos, auditoria e regressão (validado localmente)
 
+Atualização posterior G5 em 13/10: PDF/CSV do conjunto Canoas/Esteio/São Leopoldo após `b9cc1e8` conferidos; capas simétricas, 69 páginas, três coletas concluídas, 265 empreendimentos e 42 guardas com delta zero. [Reteste e ressalvas](PLAN_REFINAMENTO_CAPAS_CUSTOMIZADAS_FIERGS_2026-10-13.md#reteste-recebido-após-publicação--1310). Validação real deste conjunto aprovada sem novo bloqueio; auditorias preset/cidade isolada e nova omissão do placeholder no PDF isolado ainda não comprovadas. G5 integral/G6 permanecem pendentes; não reabre aceite do preset.
+
 - Preset exato conserva `panorama-fiergs-rs-2T2026.pdf` e `auditoria-fiergs-2t2026.csv`. Cidade única: exemplo `panorama-fiergs-pr-curitiba-1T2023-2T2026.pdf`; PPT usa mesma identidade. Conjunto maior usa prefixo municipal, quantidade e identificador estável do conjunto completo para não colidir pelo prefixo. Ordem das cidades não muda o nome.
 - CSV acrescenta registro de escopo e contexto em todas as linhas: geração, UF, modo, preset, cidades, início/fim. Rejeições e omissões continuam presentes. Rótulos desconhecidos geram aviso, sem nova heurística ou alteração da política aceita; a auditoria histórica (2) contém 131 rejeições por subtipo indefinido, portanto esses itens não foram reclassificados nem silenciosamente adicionados.
 - UI testada localmente com mocks do catálogo/API: preset → cidade única → conjunto → preset; troca RS→PR limpa seleção; seleção parcialmente não autorizada não chama coleta; resultado anterior desaparece e sessão é substituída. Isso não prova disponibilidade real de Curitiba no token de Gabriel.

@@ -193,3 +193,16 @@ Publicar no Lovable após o push e gerar São Leopoldo,1T2020–3T2026, com CSV/
 ### 10/11 — Ressalvas de médias no painel de alertas
 
 O item informativo`GEOBRAIN_PRICE_TOTAL_METHOD_REVIEW` identifica “Médias gerais de preço e área”, explica que os totais vêm das contribuições primitivas e que aequivalência com outros totais doGeobrain ainda depende de confirmação de fórmula/filtros/competência epayload datado. Não afirma que abase mudou. Éumaviso porcategoria, semnúmerosfixos oubloqueio. “Classificação de produtos” jáinformaosregistros eestoques excluídos. Isso permite mencionar ambasasressalvas noemail sem afirmar que osprints foramtodosreconciliados. Teste decontrato confirma oaviso e amesma média numérica. O envioaoGit anterior está confirmado atéa1db2ba5; publicaçãoLovable/ensaio site continuam pendentes. Aescolha deconsolidado semcomparação édocumentada no plano territorial05/11, fonteúnica dessa interface.
+# Conferência de saída do site — São Leopoldo, 10/11/2026
+
+Gabriel forneceu CSV/PPTX da geração São Leopoldo/RS, 1T2023–3T2026, gerada em 10/11/2026 às 19:55:50Z. Originais preservados em Downloads; cópias, hashes, extração de texto, verificação e oito renderizações Office em `.local-inputs/fiergs-sao-leopoldo-2026-11-10/site/`. `verification.json` é o manifesto local. Sem coleta nova, edição do material, integração ou push.
+
+- 121 controles críticos: todos `match`, delta zero. Controle independente de fluxo: 781 + 480 − 370 = 891. Cinco controles cadastrais independentes indisponíveis, sem presumir igualdade; não são cinco deltas numéricos confirmados.
+- Slides 36/37: Oferta Lançada ativa 2.923; por tipologia 260/2.374/289 e por padrão 220/1.918/735/50, reproduzindo os valores dos prints Geobrain recebidos. Oferta Final 891.
+- Slide 40: oferta anterior 781, lançamentos 480, vendas líquidas 370, estoque 891, IVV 29,3%. As dez faixas correspondem ao comparativo recebido, inclusive venda −1 preservada.
+- Slides 47/49: ticket geral R$335.505, área arredondada 50m² e R$6.743/m² coerentes entre as tabelas. Isso ainda difere dos 48m² e R$6.603/m² do print Geobrain; Econômico R$5.564/m² versus R$5.577/m² e dois dormitórios R$6.025/m² versus R$5.965/m² também seguem sem equivalência comprovada. Não atribuir essas diferenças a atualização da base sem snapshot/fórmula da consulta de referência.
+- Horizontal: slide 58 inclui Condomínio de Casas (6 lançadas/5 estoque), Loteamento Aberto (1.122/300), Fechado (588/303); estoque classificado 608. Sete registros recusados por classificação insuficiente; dois têm estoque positivo, 120+1=121 unidades, explicitadas em avisos/CSV e fora dos produtos classificados. Não declarar paridade horizontal integral.
+- PPTX abriu no PowerPoint com 69 slides; conferência visual dirigida aos slides 36/37/40/42/47/49/58/60. Download do PPTX/CSV evidenciado pelos arquivos fornecidos; PDF não fornecido nem exportação PDF no site verificada. Recorte de cidade única não comprova o fluxo Somente consolidado para múltiplas cidades.
+
+Resultado: correções principais observadas na saída real fornecida; pendências de preços e classificação da origem permanecem abertas. Não antecipar novo aceite externo nem afirmar que todos os dados coincidem com o Geobrain.
+

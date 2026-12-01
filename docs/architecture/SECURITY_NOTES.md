@@ -2,6 +2,12 @@
 
 Registro das decisões de segurança e pendências, para não se perderem.
 
+## Revisão do Lovable — 10/11/2026
+
+Fetch/revisão de `origin/main` até `e7a00db3`, sem integração da árvore local: nove commits novos. O diff troca HTML interpolado por nós de texto no tooltip do mapa legado e neutraliza prefixos de fórmula nos CSVs de calibração/auditoria do Corretor. Verificação isolada das duas funções CSV: fórmulas recebem apóstrofo, zero e escape de aspas preservados; números negativos também viram texto (efeito colateral a considerar nesses CSVs, sem alteração nos CSVs do Panorama). Evidência local: `.local-inputs/lovable-security-2026-11-10/review.json`.
+
+Também foram alterados o reconhecimento dos hosts de preview no armazenamento Supabase (UUID genérico e `live--`), duas dependências de desenvolvimento do Lovable/lock Bun, caches TypeScript e a descrição de objetivo do produto. O domínio publicado habitual não corresponde ao padrão de preview e mantém o caminho de armazenamento local. Não houve diff em migrations, políticas RLS, funções de backend ou cálculos do Panorama. Esta revisão não confirma o estado do banco: a alegação de zero contas e os 24 achados restantes são relato do Lovable, não consulta independente. Publicação por “Update anyway” foi informada por Gabriel; comportamento publicado ainda não verificado. Não habilitar Auth nem restringir políticas indiscriminadamente sem mapear os fluxos atuais.
+
 ## 1. RLS do Corretor aberta a anon (DÍVIDA TÉCNICA — aceita por ora)
 
 **Estado atual:** as tabelas `projects`, `slides`, `slide_errors` e o bucket

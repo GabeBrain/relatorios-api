@@ -27,11 +27,11 @@ Pacote inicial de contexto técnico e continuidade, preparado em **21/10/2026** 
 
 ## Onde avançar
 
-Repositório: `Relatorios API/relatorios-api`, dentro da raiz SE. Motor, ensaio e interface em `src/features/estimativas-vendas/`; rota `/rebrain/estimativas-vendas` criada. A integração de retorno ao Geobrain continua em aberto.
+Repositório: `Rebrain/relatorios-api`, dentro da raiz SE. Motor, ensaio e interface em `src/features/estimativas-vendas/`; rota `/rebrain/estimativas-vendas` criada. A integração de retorno ao Geobrain continua em aberto.
 
 Fontes brutas locais: `.local-inputs/estimativas-vendas/2026-10-21/`, na raiz do repo. Contém PPTX, cópia do manifesto de integridade, extração JSON e transcrição do corpo do email. O diretório já é ignorado pelo `.gitignore`. Um clone remoto recebe os derivados/documentação, mas precisa receber o PPTX local separadamente.
 
-Exportações Geobrain recebidas em22/10 e preservadas em `.local-inputs/estimativas-vendas/2026-10-22-geobrain-temporal/`, com hashes na [auditoria](AUDITORIA_EXPORT_TEMPORAL_2026-10-22.md): `relatorio_analitico.xlsx` é relatório agregado da Análise Temporal; `empreendimentos_export_22-10-2026T10_37_55.xlsx` é cadastro de204 verticais. Nenhum contém base horizontal por competência/flag ou contrato de retorno. O manual da plataforma pode ser consultado no repo `Assistente IA - Linkages/manual-assistant-web/content/manual/`.
+Exportações Geobrain recebidas em22/10 e preservadas em `.local-inputs/estimativas-vendas/2026-10-22-geobrain-temporal/`, com hashes na [auditoria](AUDITORIA_EXPORT_TEMPORAL_2026-10-22.md): `relatorio_analitico.xlsx` é relatório agregado da Análise Temporal; `empreendimentos_export_22-10-2026T10_37_55.xlsx` é cadastro de204 verticais. Nenhum contém base horizontal por competência/flag ou contrato de retorno. O manual da plataforma pode ser consultado no repo `Assistentes-IA/geobrain-manual-assistant-v1/content/manual/`.
 
 Antes da implementação, ler `AGENTS.md` do repo e da raiz SE. Manter `docs/projetos/LIVE_rebrain.md`, diário pessoal e plano semanal de Gabriel atualizados. UI nova exige System Design Geobrain e diretrizes frontend do repo. Filtros/API geográficos devem seguir GeoApiScopeEngine. Não criar AGENTS/CLAUDE paralelos para substituir essas regras.
 
@@ -67,3 +67,9 @@ Ensaio local no navegador, com a API real e sem escrita: 371/371 na lista; filtr
 
 
 **22/10 — expansão solicitada por Gabriel:** [Plano de modelos, retrospectiva e faixas de previsão](PLANO_EXPANSAO_MODELOS_E_FAIXAS_2026-10-22.md) preparado para horizontais, verticais, comerciais e mistos. Distingue limites do ajuste Finotti de proteções do adaptador; prevê extrapolação identificada, parâmetros próprios, modelos de fluxos e faixas calibradas de 50%/80%. Plano com testes e critérios de promoção; nenhuma nova curva ou banda implementada nesta etapa.
+
+
+**Referência adicional recebida em23/10:** [novas bases indicadas por Gabriel](https://drive.google.com/drive/folders/11HdSWctV4QKN8B2Ri_97qowv8agh-sHo?usp=drive_link), contextualizadas no email Edgar15/10: lançamento,dormitórios e tipologia. Ver FONTES_E_DECISOES.md, seção23/10. Pasta ainda não inspecionada nesta inclusão; comparar com bases já auditadas antes de assumir novidades ou substituir modelos.
+
+## Baseline operacional reconciliada — 27/10/2026
+Retomar pela [missão, premissas, contratos e plano](BASELINE_OPERACIONAL_E_PLANO_2026-10-27.md) e pelo [inventário](INVENTARIO_CONTEXTO_2026-10-27.md). Consolidação de e-mails, estudos de preço, reuniões e Monday. Próxima entrega: seleção operacional e lote revisável para Nicolas/Belogic. Contrato de importação e política de preço ainda pendentes.

@@ -55,3 +55,13 @@ Validações:
 Evidências de entrada por SHA-256: preset PDF `baac41d70c072305ec3f4ed2c7bb874facc2b6830658952212316910556b1201`; Canoas PDF `dd54e0230f0b18c5d155f3e6000ab1f9f80e9174d901b76d006ae6869b0ec6c3`; conjunto PDF `cf0454e8ae4f6da4ee0526419a55bcd40bb6c913e4d109b6660ab3f039d11e20`; CSV conjunto `51c8b5cec5d40263ec00c3de762fc0c0b71b7f38aee0f1038a59c908cceb6657`.
 
 Pendências: publicação desta revisão e nova saída real para validar pipeline/fontes de exportação; dois CSVs faltantes para conferência numérica dos outros recortes. G5/G6 ainda não fechados; nenhum e-mail enviado.
+
+## Reteste recebido após publicação — 13/10
+
+Revisão `b9cc1e8` publicada, fetch nesta sessão confirmou main/origin 0/0 antes do registro documental. Gabriel forneceu novo PDF de Canoas/Esteio/São Leopoldo, janela 1T2023–2T2026, 69 páginas, e CSV da mesma geração (`2026-10-13T17:47:11.552Z`). SHA-256 PDF `7773a0db1dcdcfddfba2ca18682f35802bd211e8058135e6eac43d0c7545ceff`; CSV `d67b2cbaceb9e8b253b28542738edc159ebd54315c94c6ed300150d7c225d4a7`.
+
+Conferidas todas as páginas em folhas de contato e ampliadas capas, títulos suspeitos e tabelas. Páginas 2/7: nomes centralizados em três posições simétricas, sem cortes ou sobreposição, UF/janela/fechamento corretos; sem capa/mapa territorial das dez cidades. Sumário/69 páginas coerentes, institucional com 23 anos, comparativos e mapas presentes. CSV: três cidades concluídas em uma tentativa, 265 empreendimentos, 42 reconciliações `match`, todas com delta zero. Vendas verticais 233 + 122 + 59 = 414; oferta final vertical 2.495; consolidado oferta lançada na janela 7.077 vertical + 1.178 horizontal = 8.255, final 2.495 + 566 = 3.061. Valores conferidos no PDF/CSV, não alterados.
+
+Não identificado novo bloqueio para este conjunto. Mantidos sete avisos já existentes e 29 exclusões por classificação não autoritativa. Ressalvas: p.48 tem ticket/área ausentes em 4 ou mais dormitórios, embora haja R$/m² observado; não é página inteiramente vazia nem autorização para inventar valores. P.27 mantém proximidade dos rótulos das duas curvas em 4T2024, melhoria estética possível, sem corte de título ou falha de exportação. Não confundir 42 guardas com prova de correção dos dados de origem ou dos empreendimentos excluídos.
+
+Estado: nova saída real do conjunto verificada; não fecha G5 integral, pois faltam CSVs de cidade isolada/preset e o novo PDF isolado para verificar a omissão de preço sem série no exportador real. Aceite anterior do preset preservado, sem novo aceite da ampliação. Nenhum teste/API/estudo real executado por agente; somente leitura e rasterização dos arquivos fornecidos, em `.local-inputs/fiergs-reteste-20261013/`. Sem alteração de runtime, commit/push ou envio de e-mail nesta revisão.
