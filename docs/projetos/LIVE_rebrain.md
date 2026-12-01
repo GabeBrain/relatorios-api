@@ -837,6 +837,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+## 01/12/2026 — Modelo 01: exibir vendas líquidas negativas por faixa — Codex/Lucas
+
+- **Pedido:** preservar e exibir o saldo negativo observado, sem presumir quantidades separadas de vendas e distratos.
+- **Entrega:** participação por faixa de vendas aceita numerador negativo quando o total líquido é positivo; unidades já preservavam o sinal. Prévia e gráfico editável de linhas ajustam a escala para negativos e percentuais acima de 100, sem corte. Denominador nulo/zero/negativo continua sem participação; lançamentos não mudam de regra.
+- **Caso real:** no JSON Luxo SP 3T2026 recebido, primeira faixa do 2T2026 tem -8 unidades e total líquido das faixas 548; participação calculável -1,459854%. Não se infere zero venda + oito distratos: fonte traz saldo.
+- **Validação:** regressões de cálculo/CSV, prévia SVG, gráfico PPTX e planilha embutida com negativos/percentual acima de 100; quatro testes dirigidos, tipos e lint aprovados. Sem nova geração autenticada ou observação de deploy.
+- **Etapas/Pendências:** ajuste local; conferir na próxima geração autenticada após publicação autorizada.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ## 01/12/2026 — Modelos 01/02: formulário trimestral e faixas do Modelo 01 — Codex/Lucas
 
 - **Pedidos:** retirar mês de encerramento redundante dos dois modelos; corrigir slides aguardando base no diagnóstico real Luxo SP 3T2026 enviado por Lucas.

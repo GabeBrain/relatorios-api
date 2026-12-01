@@ -116,6 +116,15 @@ describe('Modelo 01 · dados e editabilidade',()=>{
   const band=report(selection,sources).slides.find(s=>s.kind==='band-flow'&&s.title.startsWith('Vendas'))!;
   expect(band.status).toBe('available');expect(band.tables[0].rows.at(-1)!.values.reduce((n,v)=>Number(n)+Number(v),0)).toBe(35);
  });
+ it('preserva saldo negativo e exibe participação líquida negativa por faixa',()=>{
+  const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;
+  for(const building of detail.rows)for(const row of building.typologies_history as Record<string,unknown>[])if(row.pattern==='Alto')row.price=1500000;
+  const row=(detail.rows[0].typologies_history as Record<string,unknown>[]).find(r=>String(r.period).startsWith('2026-08')&&r.pattern==='Alto')!;row.sold_in_period=-25;
+  const r=report(selection,sources),units=r.slides.find(s=>s.referenceNumber===19)!,share=r.slides.find(s=>s.referenceNumber===20)!;
+  expect(units.tables[0].rows.at(-1)!.values).toEqual([-8,0,0,18,0]);
+  expect(share.tables[0].rows.at(-1)!.values).toEqual([-80,0,0,180,0]);
+  expect(conferenceCsv(r)).toContain('"-80"');
+ });
  it('JSON/CSV e prévia excluem históricos e dados privados, mas guardam categorias e critérios',()=>{
   const r=report(),audit=diagnostic(r),json=JSON.stringify(audit),csv=conferenceCsv(r),preview=JSON.stringify(previewReport(r));
   for(const forbidden of ['PRIVATE_PROJECT','PRIVATE_NAME','PRIVATE_ADDRESS','typologies_history']){expect(json).not.toContain(forbidden);expect(csv).not.toContain(forbidden);expect(preview).not.toContain(forbidden);}
