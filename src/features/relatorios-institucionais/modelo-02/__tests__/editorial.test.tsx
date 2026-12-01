@@ -36,8 +36,8 @@ describe('Modelo 02 · contrato editorial regional',()=>{
   const sources=fixture();for(const source of sources.filter(s=>s.metric==='releases')){source.rows=source.rows.filter(r=>!String(r.period).startsWith('2026-08'));for(const row of source.rows)if(row.group==='Standard')row.group='Padrão novo';}
   const report=calculateReport(selection,citiesFor(selection,catalogFor()),[],sources,'2026-11-26'),slide=report.slides.find(s=>s.id==='releases-units-standards')!,page=physicalPages([slide])[0],chart=page.charts[0];
   expect(page.table).toBeNull();expect(chart.kind).toBe('stacked-area');expect(chart.table.columns).toContain('Padrão novo');
-  expect(chart.table.rows.at(-1)?.values.every(v=>v===null)).toBe(true);
-  expect(renderToStaticMarkup(<Chart chart={chart}/>)).toContain('Sem dado');
+  expect(chart.table.rows.some(r=>r.label==='3T2026')).toBe(false);expect(slide.tables[1].rows.at(-1)?.values.every(v=>v===null)).toBe(true);
+  expect(renderToStaticMarkup(<Chart chart={chart}/>)).not.toContain('Sem dado');
   expect(conferenceCsv(report)).toContain('Padrão novo');
  });
  it('recompõe cidades em blocos UF e separa os preços do Nordeste em duas páginas',()=>{

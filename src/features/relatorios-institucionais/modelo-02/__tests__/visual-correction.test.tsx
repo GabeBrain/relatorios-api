@@ -64,12 +64,12 @@ describe('Modelo 02 · correção visual das cinco regiões',()=>{
   const html=renderToStaticMarkup(<ReportSlide page={physicalPages([slide])[0]} selection={selection}/>);
   expect((html.match(/<polygon[^>]*fill="#6aa040"/g)??[]).length).toBe(1);expect((html.match(/<polygon[^>]*fill="#ff0000"/g)??[]).length).toBe(1);expect(html).toContain('—');
  });
- it('série trimestral: colchete e setas usam as mesmas células; lacuna aparece como "Sem dado" e suprime a comparação',()=>{
+ it('série trimestral: colchete e setas usam as mesmas células; período sem base é omitido e suprime a comparação',()=>{
   const sources=fixture();for(const s of sources.filter(s=>s.metric==='releases'))s.rows=s.rows.filter(r=>!String(r.period).startsWith('2025-08'));
   const report=calculateReport(selection,citiesFor(selection,catalogFor()),[],sources,started),slide=report.slides.find(s=>s.id==='releases-units-quarters')!,trend=slide.presentation!.trend!;
   const rows=slide.tables[0].rows;expect(rows[4].values[0]).toBeNull();expect(trend.annual).toBeNull();expect(trend.quarter).toBe(0);
   const html=renderToStaticMarkup(<svg><TrendMarks charts={slide.presentation!.charts!} trend={trend}/></svg>);
-  expect(html).toContain('Sem dado');expect(html).not.toContain('<polyline');expect(html).toContain('data-modelo02-overlay');expect(slide.coverage).toBe('partial');
+  expect(html).not.toContain('Sem dado');expect(slide.periodPolicy?.omittedLabels).toContain('3T2025');expect(html).not.toContain('<polyline');expect(html).toContain('data-modelo02-overlay');expect(slide.coverage).toBe('partial');
   const full=reportFor().slides.find(s=>s.id==='sales-money-quarters')!;expect(full.title).toBe('VGV por trimestre (em R$ milhões)');
   const complete=renderToStaticMarkup(<svg><TrendMarks charts={full.presentation!.charts!} trend={full.presentation!.trend!}/></svg>);expect(complete).toContain('<polyline');expect((complete.match(/<polygon/g)??[]).length).toBe(3);
  });

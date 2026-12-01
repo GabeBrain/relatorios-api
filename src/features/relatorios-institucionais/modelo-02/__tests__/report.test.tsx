@@ -46,7 +46,7 @@ describe('Modelo 02 regional',()=>{
  it('fonte não concluída não vira zero e mantém a chave da pendência',()=>{
   const catalog=catalogFor(),sources=fixture(),failed=sources.find(s=>s.city==='Curitiba'&&s.metric==='releases')!;failed.complete=false;failed.failure='Fonte não concluída (HTTP 503).';
   const report=calculateReport(selection,citiesFor(selection,catalog),[],sources,started),slide=report.slides.find(s=>s.id==='highlights-Residencial vertical')!;
-  expect(slide.tables[0].rows[0].values[0]).toBeNull();expect(slide.warnings.join(' ')).toMatch(/não concluída/);expect(slide.sourceKeys).toContain('PR/Curitiba/Vertical/releases/Padrão');
+  expect(slide.tables[0].rows[0].values[0]).toBe(12);expect(slide.exclusionFootnotes?.join(' ')).toContain('Curitiba');expect(slide.warnings.join(' ')).toMatch(/não concluída/);expect(slide.sourceKeys).toContain('PR/Curitiba/Vertical/releases/Padrão');
  });
  it.each(REGIONS)('região $label com coleta comprovadamente vazia mostra zero e preço sem base, sem falso bloqueio',region=>{
   const s={...selection,region:region.id},catalog=catalogFor(region.id),sources=fixture(s,catalog);sources.forEach(source=>{source.rows=[];});const report=calculateReport(s,citiesFor(s,catalog),[],sources,started);

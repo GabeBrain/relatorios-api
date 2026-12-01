@@ -31,10 +31,10 @@ it('Modelo 02 liga ocorrência de fonte às páginas físicas sem alterar célul
  source.rows=source.rows.filter(r=>!String(r.period).startsWith('2026-06'));
  const r=calculate02(selection02,cities02(selection02,catalog),[],sources,'2026-12-01T12:00:00Z'),d=diagnostic02(r);
  const row=d.review.slides.find(s=>s.id==='releases-units-quarters')!;
- expect(row.unavailableCells.some(c=>c.row==='2T2026')).toBe(true);
+ expect(row.unavailableCells.some(c=>c.row==='2T2026')).toBe(false);
  const audit=row.aggregationAudit.find(c=>c.metric==='releases'&&c.start==='2026-04'&&c.end==='2026-06')!;
  expect(audit.blockers[0].reasons.length).toBeGreaterThan(0);expect(audit.simulation).toMatchObject({applied:false,remainingCities:2,knownSubtotal:12,excludedSharePercent:null});
- expect(r.slides.find(s=>s.id===row.id)!.tables[0].rows.find(r=>r.label==='2T2026')!.values[0]).toBeNull();expect(row.pages).toEqual(d.pages.filter(p=>p.id===row.id).map(p=>p.page));
+ expect(r.slides.find(s=>s.id===row.id)!.tables[0].rows.find(r=>r.label==='2T2026')!.values[0]).toBe(12);expect(audit.treatment?.applied).toBe(true);expect(row.pages).toEqual(d.pages.filter(p=>p.id===row.id).map(p=>p.page));
  expect(d.review.sources.find(s=>s.key.includes('/releases/'))!.usedBySlideIds).toContain(row.id);
  expect(JSON.stringify(d.review)).not.toMatch(/PRIVATE_ADDRESS|typologies_history/);
 });

@@ -837,6 +837,19 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-01 — Modelo 02: períodos disponíveis e exclusões pontuais auditadas — Codex/Lucas
+
+- **Ambiente/funcionalidade:** `/rebrain/relatorios-institucionais/modelo-02` — Institucionais Imprensa, cinco regiões.
+- **Decisão:** Lucas/gestor autorizaram períodos calculáveis e exclusões pontuais. Refinamento explícito: se houver problema em um a três empreendimentos identificáveis, excluir esses empreendimentos da análise específica, manter a cidade e registrar quais foram. Fallback municipal limitado inicialmente a duas cidades por cálculo, conforme exemplos/comunicação nesta sessão; sem tolerância percentual presumida. [Contrato](../features/relatorios-institucionais/modelo-02/POLITICA_PERIODOS_VALIDOS_2026-12-01.md).
+- **Entrega:** recálculo da cidade com valores históricos válidos, sem excluir/editar a fonte; mesma base nas participações. Séries começam no primeiro período calculável e omitem períodos inteiramente indisponíveis/fora dos limites. Comparações e setas com bases diferentes são suprimidas, inclusive variações de preço. Totais regionais por UF não contornam o limite somando exclusões estaduais. Valores zero/negativos observados são preservados.
+- **PPTX/diagnóstico:** nomes/IDs dos empreendimentos, cidade/UF, indicador, janela e motivo no rodapé editável e CSV; notas extensas recebem continuação. `projectExclusions` distingue cidade retida; `priceCityExclusions` explica médias ponderadas com exclusão municipal; `aggregationAudit.treatment/treatmentDecision` distingue aplicação e recusa. Simulações permanecem `applied:false`. `periodPolicy` e posições omitidas explicam a apresentação. Cobertura parcial não é artificialmente convertida em completa.
+- **Validação:** 181 testes Modelo02/diagnóstico compartilhado e regressão Modelo01 aprovados, tipos/lint/build; ensaios Edge com rede externa bloqueada e downloads JSON/CSV/PPTX reais dos componentes. Cenários de cidade excluída do VGV do2T2026, empreendimento excluído das vendas mantendo Curitiba, três versus quatro empreendimentos, perda histórica inicial/intermediária, preço/unidades segregados e notas extensas. PowerPoint local renderizado e rodapés com cidade/empreendimento editados/salvos em cópias. Evidências ignoradas em `.local-inputs/relatorios-lucas/modelo-02/period-policy-2026-12-01/`; roteiro versionado `modelo02-period-policy-visual.mjs`.
+- **Limite real:** não houve nova geração imobiliária autenticada. VGV individual só pode ser recalculado com campo monetário histórico explícito; null municipal não identifica empreendimento e preço×vendas não é substituto. Confirmar nova geração nas cinco regiões antes de homologar números. Santa Cruz do Sul/maio2026 corresponde ao2T2026.
+- **Arquivos/commits:** motor/apresentação/exportação/diagnóstico/testes Modelo02, auditoria compartilhada aditiva, contrato e STATUS do handoff. Commit isolado desta entrega local sobre Empresas já publicado em `eb4cca36`; Modelo01/03 sem alteração de regras. Componentes de navegação/carregamento existentes preservados; sem novo fluxo de coleta ou backend.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+- **Impacto em Etapas/Pendências:** implementação local concluída; publicar mediante autorização e conferir novo JSON/PPTX real com analista. Homologação visual/números reais permanecem pendentes. Sem escrita Monday.
+
+
 ### 2026-12-01 — Empresas: seleção nacional e teste Rio do Sul/SC — Codex/Lucas
 
 - **Ambiente/funcionalidade:** `/rebrain/empresas-empregados` — aba Empresas.
@@ -2542,6 +2555,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **01/12 — Institucionais Imprensa:** períodos calculáveis, exclusão de até três empreendimentos mantendo cidade, fallback municipal pontual e rodapés nativos implementados/validados localmente. Homologação real separada.
+
 - ✅ **01/12 — Empresas:** seletor nacional implementado, Rio do Sul/SC validado em ensaio local e presença na fonte CNPJ confirmada; publicação autorizada.
 
 - **30/11 — Modelo 01:** nove recortes implementados e validados localmente, instituições editáveis confirmadas no PowerPoint. Publicação e homologação autenticada pendentes; referências de 256 posições preservadas.
@@ -2782,6 +2797,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **Modelo02 — períodos/exclusões01/12:** publicar o commit local autorizado para esta metodologia e conferir nova geração/JSON/PPTX das cinco regiões; validar nomes/IDs, motivos e materialidade das exclusões com o analista. Não inferir VGV ausente de preço×unidades.
 
 - [ ] **Empresas — seleção nacional01/12:** conferir Rio do Sul/SC no ambiente publicado, com a competência real informada pelo backend; dados sintéticos da interface não homologam a materialização real.
 

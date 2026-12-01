@@ -1,4 +1,6 @@
 export interface AggregationAudit {
+ treatment?:{applied:true;policy:string;originalTotal:null;publishedSubtotal:number;excludedCities:string[]};
+ treatmentDecision?:{eligible:boolean;maxExcludedCities:number;blockedCities:number;reason:'within-city-limit'|'too-many-blocking-cities'|'no-valid-contributors'};
  metric:string;start:string;end:string;group:string;money:boolean;filterApplied:boolean;unit:string;scopeCities:number;
  blockers:{city:string;uf:string;reasons:string[]}[];
  simulation:{applied:false;excludedCities:string[];remainingCities:number;knownSubtotal:number|null;unknownExcludedValue:null;excludedSharePercent:null;removeOne:{city:string;uf:string;stillBlockedCities:number;candidateTotal:number|null}[];limitation:string};

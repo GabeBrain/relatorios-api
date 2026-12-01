@@ -112,6 +112,7 @@ export function ReportSlide({page,selection,exporting=false}:{page:PhysicalPage;
  const {slide,table,part,parts,charts}=page,region=regionOf(selection),p=period(selection),cover=slide.kind==='cover',section=slide.kind==='section',closing=slide.kind==='closing',presentation=slide.presentation;
  const art=arts[`./assets/editorial/${presentation?.asset??`${selection.region}-${slide.id}`}.jpg`],institution=presentation?.kind==='institutional';
  const highlights=presentation?.kind==='highlights',cities=presentation?.kind==='cities',narrative=presentation?.kind==='narrative'||(institution&&!art);
+ if(page.notesOnly)return <svg viewBox="0 0 1280 720" width="100%" data-modelo02-slide={slide.id} style={{fontFamily:'Arial, sans-serif',background:'white'}}><rect width="1280" height="720" fill="white"/><SlideTitle title={`${slide.title} - notas de exclusão (${part}/${parts})`}/>{page.exclusionNotes?.map((line,i)=><text key={i} x="64" y={190+i*18} fontSize="12" fill="#333">{line}</text>)}</svg>;
  const footnote=[presentation?.note,cities?null:(table??charts[0]?.table)?.unit].filter(Boolean).join(' · ');
  return <svg viewBox="0 0 1280 720" className="block h-auto w-full" role="img" aria-label={`${slide.title} · ${p.label}`} data-modelo02-slide={slide.id} style={{fontFamily:'Arial, sans-serif'}}>
   <rect width="1280" height="720" fill="white"/>
@@ -131,6 +132,7 @@ export function ReportSlide({page,selection,exporting=false}:{page:PhysicalPage;
     {presentation?.trend&&slide.status==='available'&&<TrendMarks charts={charts} trend={presentation.trend}/>}
     {presentation?.annotation&&wrap(presentation.annotation,140).map((line,i)=><text key={i} x="64" y={626+i*20} fontSize="13" fill="#555">{line}</text>)}
    </>}
+   {!!page.exclusionNotes?.length&&<g data-modelo02-overlay="true" data-exclusion-footnotes="true">{page.exclusionNotes.map((line,i)=><text key={i} x="64" y={622+i*16} fontSize="12" fill="#333">{line}</text>)}</g>}
    {!section&&!closing&&!cities&&slide.kind!=='map'&&!(institution&&art)&&<><text x="10" y="707" fontSize="11" fontWeight="700" fill="#333">FONTE: GEOBRAIN | ELABORAÇÃO: BRAIN</text>{footnote&&<text x="262" y="707" fontSize="11" fill="#555">{footnote.length>120?`${footnote.slice(0,117)}…`:footnote}</text>}<text x="1090" y="687" textAnchor="end" fontSize="12" fill={GREEN}>Região {region?.label} · {p.label}</text></>}
   </>}
  </svg>;

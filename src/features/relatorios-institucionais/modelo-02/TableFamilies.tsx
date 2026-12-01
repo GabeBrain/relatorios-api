@@ -10,7 +10,7 @@ const fit=(text:string,size:number,width:number,bold=true)=>Math.max(9,Math.min(
 
 /** "Unidades lançadas/vendidas - Por estado" as in the originals. */
 export function StateTable({table,presentation}:{table:Table;presentation:Presentation}){
- const n=table.columns.length,first=158,variationWidth=124,count=n-3,valueWidth=(1110-first-3*variationWidth)/(count),widths=[first,...Array(count).fill(valueWidth),...Array(3).fill(variationWidth)],x=(1280-widths.reduce((a,b)=>a+b,0))/2,y=table.rows.length>6?172:262;
+ const n=table.columns.length,first=158,variationWidth=124,variations=table.formats.filter(f=>f==='percent').length,count=n-variations,valueWidth=(1110-first-variations*variationWidth)/Math.max(1,count),widths=[first,...Array(count).fill(valueWidth),...Array(variations).fill(variationWidth)],x=(1280-widths.reduce((a,b)=>a+b,0))/2,y=table.rows.length>6?172:262;
  const emphasis=new Set(presentation.emphasisColumns??[]);
  const header:NativeCell[]=[{text:'Estado',fill:GREEN,color:'#ffffff',bold:true,size:14},...table.columns.map((c,j)=>({text:c,fill:GREEN,color:'#ffffff',bold:true,size:j>=count?12.5:fit(c,14,widths[j+1]),padding:[3,3] as [number,number]}))];
  const rows=table.rows.map(r=>{const total=r.label==='Total';return [{text:r.label,fill:total?GREY:LIGHT,bold:true,size:fit(r.label,14,first)},...r.values.map((v,j)=>({text:formatValue(v,table.formats[j]),fill:total?GREY:'#ffffff',bold:total||emphasis.has(j),size:14,color:INK}))];});

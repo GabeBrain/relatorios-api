@@ -66,3 +66,7 @@ PPTX usa o mesmo SVG da prévia com `native-pptx`: texto, tabelas, gráficos e m
 - Sem migration, Edge Function ou backend novo. Publicação exige autorização de Lucas; sem escrita Monday.
 
 **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+## 01/12/2026 — períodos e exclusões autorizados
+
+[Política vigente](POLITICA_PERIODOS_VALIDOS_2026-12-01.md): períodos calculáveis, prioridade de exclusão de até três empreendimentos identificados mantendo a cidade, fallback pontual de até duas cidades por cálculo, notas editáveis e tratamentos rastreáveis. Não significa fonte completa ou homologação. Sem repetir trimestre ou inventar VGV; modelos 01/03 preservados.

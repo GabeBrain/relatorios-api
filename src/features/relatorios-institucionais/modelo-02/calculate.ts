@@ -1,3 +1,6 @@
+import {wrapByWidth} from './text-metrics';
+import {applyAvailablePeriods,MAX_EXCLUDED_CITIES_PER_CALCULATION} from './available-periods';
+import {reviewProjectExclusions,recoveredProjectValue,MAX_EXCLUDED_PROJECTS_PER_CALCULATION,type ProjectRecovery,type ProjectExclusionAudit,type ProjectReview} from './project-exclusions';
 import {aggregationAudit,deduplicateAggregations,type AggregationAudit} from '../shared/aggregation-audit';
 import {auditCoverage} from '../shared/coverage-audit';
 import {editorialSequence,panel,FAMILY_COLORS,FAMILY_ORDER,QUARTER_COLORS,quarterLabel,cityColumns,type Trend,type ChartPanel,type CityChunk} from './presentation';
@@ -8,7 +11,7 @@ import {reportStandardFamily,REPORT_STANDARD_FAMILIES} from '../shared/standard-
 import {citySelection,keyOf,norm,period,regionOf,type Selection,type City} from './model';
 import {cityPopulation,statePopulation,POPULATION_LABEL} from './population';
 import {direction,signedPercent,formatValue} from './format';
-import type {Report,Source,Slide,Table,MapPoint} from './types';
+import type {Report,Source,Slide,Table,MapPoint,PriceCityExclusion} from './types';
 import {recoveredPatternSource,recoveredMonetaryTotal,recoveryAudit} from './monetary-recovery';
 
 const MONTHS=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
@@ -64,7 +67,10 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
  const p=period(selection),warnings=new Set<string>(),slides:Slide[]=[],engines=new Map(cities.map(c=>[keyOf(c),createCalculator(citySelection(selection,c),effectiveSources)]));
  const milestones=['scope','highlights-Luxo','releases-states','sales-states','comparison','stock-Tipologia-states','coverage','closing'];let completed=0;
  const provenance=(metric:Source['metric'],group:Source['group']='Padrão',scope=cities)=>scope.map(c=>sourceKey({...c,segment:'Vertical',metric,group}));
- let aggregationChecks:AggregationAudit[]=[],lastFailure:string|null=null;
+ let aggregationChecks:AggregationAudit[]=[],projectChecks:ProjectExclusionAudit[]=[],priceCityChecks:PriceCityExclusion[]=[],lastFailure:string|null=null;
+ const projectCache=new Map<string,ProjectReview>();
+ const projectReview=(c:City,metric:'releases'|'sales'|'stock'|'price',a:string,b:string,group='Padrão',money=false)=>{const key=JSON.stringify([keyOf(c),metric,a,b,group,money]);if(!projectCache.has(key))projectCache.set(key,reviewProjectExclusions(selection,c,effectiveSources,metric,a,b,group,money));return projectCache.get(key)!;};
+ const attachChecks=(slide:Slide)=>{for(const engine of engines.values()){engine.notices().forEach(n=>warnings.add(n));engine.clearNotices();}slide.warnings=[...new Set([...slide.warnings,...warnings])];warnings.clear();slide.priceCityExclusions=[...new Map([...(slide.priceCityExclusions??[]),...priceCityChecks].map(a=>[JSON.stringify(a),a])).values()];slide.aggregationAudit=deduplicateAggregations([...(slide.aggregationAudit??[]),...aggregationChecks]);slide.projectExclusions=[...new Map([...(slide.projectExclusions??[]),...projectChecks].map(a=>[JSON.stringify(a),a])).values()];for(const a of projectChecks)slide.sourceKeys.push(sourceKey({...a,segment:'Vertical',metric:'details',group:'Empreendimento'}));slide.sourceKeys=[...new Set(slide.sourceKeys)];aggregationChecks=[];projectChecks=[];priceCityChecks=[];};
  const safe=(c:City,f:()=>number|null)=>{try{return f();}catch(error){const message=error instanceof Error?error.message:'Fonte inválida.';lastFailure=message;warnings.add(message.startsWith('VGV ')?message:`${formatCity(c)}: ${message}`);return null;}};
  const temporal=(c:City,metric:'releases'|'sales'|'stock',a:string,b:string,group:Source['group']='Padrão',money=false,filter?:(r:Record<string,unknown>)=>boolean)=>{
   if(a<'2021-01'){warnings.add(`${formatCity(c)}: comparação ${a} a ${b} anterior à cobertura inicial de 2021, mantida sem valor.`);return null;}
@@ -79,9 +85,29 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
    return engine.temporal(c.city,metric,a,b,group==='Tipologia'?'Tipologia':'Padrão',money,filter);
   });
  };
+ const scopeExclusions=new Map<string,Map<string,string[]>>(),scopeProjects=new Map<string,Map<string,ProjectRecovery>>();
  const aggregate=(scope:City[],metric:'releases'|'sales'|'stock',a:string,b:string,group:Source['group']='Padrão',money=false,filter?:(r:Record<string,unknown>)=>boolean)=>{
-  const start=metric==='stock'?b:a,values=scope.map(c=>{lastFailure=null;const value=temporal(c,metric,start,b,group,money,filter);return {...c,value,reasons:value===null?[lastFailure??'Valor indisponível; consultar ressalvas do slide.']:[]};});
-  const audit=aggregationAudit({metric,start,end:b,group,money,filterApplied:!!filter,unit:money?'R$ milhões corrigidos pelo INCC-DI':'unidades'},values);if(audit)aggregationChecks.push(audit);
+  const start=metric==='stock'?b:a,scopeKey=JSON.stringify([scope.map(keyOf).sort(),metric,start,b,group,money]),base=filter?scopeExclusions.get(scopeKey):undefined,retained=filter?scopeProjects.get(scopeKey):undefined;
+  const candidates=new Map<string,ProjectRecovery>();
+  const values=scope.map(c=>{
+   if(base?.has(keyOf(c)))return {...c,value:null,reasons:base.get(keyOf(c))!};
+   const selected=retained?.get(keyOf(c));
+   if(selected){candidates.set(keyOf(c),selected);return {...c,value:recoveredProjectValue(selected,filter),reasons:[]};}
+   lastFailure=null;const value=temporal(c,metric,start,b,group,money,filter),reasons=value===null?[lastFailure??'Valor indisponível; consultar ressalvas do slide.']:[];
+   if(value===null){const review=projectReview(c,metric,start,b,group,money);if(review.recovery)candidates.set(keyOf(c),review.recovery);else reasons.push(review.reason);}
+   return {...c,value,reasons};
+  });
+  const excludedProjects=[...candidates.values()].reduce((n,r)=>n+r.audit.excludedProjects.length,0);
+  if(excludedProjects<=MAX_EXCLUDED_PROJECTS_PER_CALCULATION)for(const city of values){const recovery=candidates.get(keyOf(city));if(recovery){city.value=recoveredProjectValue(recovery,filter);if(city.value!==null){city.reasons=[];projectChecks.push({...recovery.audit,filterApplied:!!filter,publishedValue:city.value});}}}
+  else {candidates.clear();for(const city of values)if(city.value===null)city.reasons.push('Exclusão individual não aplicada: mais de três empreendimentos no cálculo.');}
+  if(!filter){scopeExclusions.set(scopeKey,new Map(values.filter(v=>v.value===null).map(v=>[keyOf(v),v.reasons])));scopeProjects.set(scopeKey,candidates);}
+  const audit=aggregationAudit({metric,start,end:b,group,money,filterApplied:!!filter,unit:money?'R$ milhões corrigidos pelo INCC-DI':'unidades'},values);
+  if(audit){
+   const value=audit.simulation.knownSubtotal,eligible=value!==null&&audit.blockers.length<=MAX_EXCLUDED_CITIES_PER_CALCULATION;
+   audit.treatmentDecision={eligible,maxExcludedCities:MAX_EXCLUDED_CITIES_PER_CALCULATION,blockedCities:audit.blockers.length,reason:value===null?'no-valid-contributors':eligible?'within-city-limit':'too-many-blocking-cities'};
+   if(eligible)audit.treatment={applied:true,policy:'valid-cities-per-indicator-period-v1',originalTotal:null,publishedSubtotal:value!,excludedCities:audit.simulation.excludedCities};
+   aggregationChecks.push(audit);return eligible?value:null;
+  }
   return sum(values.map(v=>v.value));
  };
  const table=(columns:string[],rows:Table['rows'],formats:Table['formats'],unit:string):Table=>({columns,rows,formats,unit});
@@ -89,7 +115,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
   if(missingUfs.length)warnings.add(`Recorte regional com acesso parcial: sem municípios autorizados em ${missingUfs.join(', ')}. Os totais não incluem essas UFs.`);
   for(const engine of engines.values()){for(const message of engine.notices())warnings.add(message);engine.clearNotices();}
   const available=kind!=='data'||id==='scope'||tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number')));
-  slides.push({aggregationAudit:deduplicateAggregations(aggregationChecks),id,title,kind,status:available?'available':'waiting-source',tables,sourceKeys:[...new Set(sourceKeys)],warnings:[...warnings],note:note||'Mercado residencial vertical dos municípios monitorados autorizados. Ausência de cobertura não é zero.'});warnings.clear();aggregationChecks=[];if(milestones.includes(id))completed++;onProgress?.(completed,milestones.length,title);
+  slides.push({aggregationAudit:deduplicateAggregations(aggregationChecks),id,title,kind,status:available?'available':'waiting-source',tables,sourceKeys:[...new Set(sourceKeys)],warnings:[...warnings],note:note||'Mercado residencial vertical dos municípios monitorados autorizados. Ausência de cobertura não é zero.'});warnings.clear();attachChecks(slides.at(-1)!);if(milestones.includes(id))completed++;onProgress?.(completed,milestones.length,title);
  };
  const standards=rawGroups(sources,'Padrão'),beds=rawGroups(sources,'Tipologia'),ufs=region.capitals.map(([uf])=>uf).filter(uf=>cities.some(c=>c.uf===uf));
  const quarters=Array.from({length:9},(_,i)=>shift(p.end,(i-8)*3)).filter(m=>m>='2021-03');
@@ -120,7 +146,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
   for(const money of [false,true]){
    const quarterly=slides.find(s=>s.id===`${metric}-${money?'money':'units'}-quarters`)!;
    const years=table(['Acumulado'],[selection.year-1,selection.year].map(year=>({label:accumulatedLabel(year,p.end.slice(5)),values:[aggregate(cities,metric,`${year}-01`,`${year}-${p.end.slice(5)}`,'Padrão',money)]})),[money?'decimal':'count'],quarterly.tables[0].unit);
-   quarterly.tables.push(years);
+   quarterly.tables.push(years);attachChecks(quarterly);
    const series=quarterly.tables[0].rows.map(r=>r.values[0] as number|null),n=series.length,acc=years.rows.map(r=>r.values[0] as number|null);
    const peak=(values:(number|null)[])=>Math.max(1,...values.filter((v):v is number=>typeof v==='number'));
    const digits=money&&peak(series)<100?1:0;
@@ -131,12 +157,19 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
    const rank=(label:string)=>{const i=FAMILY_ORDER.indexOf(label);return i<0?FAMILY_ORDER.length:i;};
    const labels=[...new Set(standards.map(label=>reportStandardFamily(label)??label))].sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,'pt-BR'));
    const composition=table(labels,quarters.map(end=>{const total=aggregate(cities,metric,shift(end,-2),end,'Padrão',money);return {label:quarterLabel(end),values:labels.map(label=>{const value=aggregate(cities,metric,shift(end,-2),end,'Padrão',money,r=>(reportStandardFamily(r.group)??String(r.group))===label);return total===0&&value===0?0:ratio(value,total);})};}),labels.map(()=>'percent'),'Participação no trimestre (%)');
+   attachChecks(standard);
    standard.tables.push(composition);standard.presentation={kind:'stacked-area',charts:[{...panel('stacked-area',composition,labels.map(label=>{const index=['Compactos','MCMV','Médio Padrão','Luxo'].indexOf(label);return index<0?'#8b7464':FAMILY_COLORS[index];})),percent:true}]};
    standard.warnings=[...new Set([...standard.warnings,...warnings])];warnings.clear();
   }
   add(`${metric}-states`,`Unidades ${metric==='releases'?'lançadas':'vendidas'} - Por estado`,[table([...quarters.slice(-5).map(quarterLabel),`Jan–${p.end.slice(5)}/${selection.year-1}`,`Jan–${p.end.slice(5)}/${selection.year}`,'Variação trimestre anterior (%)','Variação anual do trimestre (%)','Variação acumulado (%)'],ufs.map(uf=>{const scope=cities.filter(c=>c.uf===uf),now=aggregate(scope,metric,`${selection.year}-01`,p.end),before=aggregate(scope,metric,`${selection.year-1}-01`,shift(p.end,-12));return {label:uf,values:[...quarters.slice(-5).map(end=>aggregate(scope,metric,shift(end,-2),end)),before,now,variation(aggregate(scope,metric,p.start,p.end),aggregate(scope,metric,shift(p.start,-3),shift(p.end,-3))),variation(aggregate(scope,metric,p.start,p.end),aggregate(scope,metric,shift(p.start,-12),shift(p.end,-12))),variation(now,before)]};}),[...Array(Math.min(5,quarters.length)+2).fill('count'),'percent','percent','percent'],'Unidades · cidades monitoradas de cada UF')],provenance(metric));
  }
- for(const metric of ['releases','sales']){const slide=slides.find(s=>s.id===`${metric}-states`)!,t=slide.tables[0],count=Math.min(5,quarters.length),sums=t.columns.map((_,j)=>j<count+2?sum(t.rows.map(r=>r.values[j] as number|null)):null);sums[count+2]=variation(sums[count-1],count>=2?sums[count-2]:null);sums[count+3]=variation(sums[count-1],count>=5?sums[count-5]:null);sums[count+4]=variation(sums[count+1],sums[count]);t.rows.push({label:'Total',values:sums});}
+ for(const metric of ['releases','sales'] as const){
+  const slide=slides.find(s=>s.id===`${metric}-states`)!,t=slide.tables[0],ends=quarters.slice(-5),count=ends.length;
+  // Recalculate the regional row with the same exclusion bound; summing UF subtotals could bypass it.
+  const sums:(number|null)[]=[...ends.map(end=>aggregate(cities,metric,shift(end,-2),end)),aggregate(cities,metric,`${selection.year-1}-01`,shift(p.end,-12)),aggregate(cities,metric,`${selection.year}-01`,p.end)];
+  sums.push(variation(sums[count-1],count>=2?sums[count-2]:null),variation(sums[count-1],count>=5?sums[count-5]:null),variation(sums[count+1],sums[count]));
+  t.rows.push({label:'Total',values:sums});attachChecks(slide);
+ }
  add('section-comparison','Comparativo de lançamentos, vendas e estoque',[],[],'section');
  add('comparison','Lançamentos, vendas e estoque',[table(['Lançamentos','Vendas líquidas','Oferta final'],quarters.map(end=>({label:`${Math.ceil(Number(end.slice(5))/3)}T${end.slice(0,4)}`,values:[aggregate(cities,'releases',shift(end,-2),end),aggregate(cities,'sales',shift(end,-2),end),aggregate(cities,'stock',end,end)]})),['count','count','count'],'Unidades')],[...provenance('releases'),...provenance('sales'),...provenance('stock')]);
  add('section-analysis','Análise geral',[],[],'section');
@@ -157,13 +190,26 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
  const snapshots=new Map<string,ReturnType<ReturnType<typeof createCalculator>['snapshot']>|null>();
  const snapshot=(c:City,m=p.end)=>{const key=`${keyOf(c)}/${m}`;if(!snapshots.has(key)){try{const frame=engines.get(keyOf(c))!.snapshot(c.city,'Vertical',m),municipal=temporal(c,'stock',m,m),detailed=frame.reduce((n,r)=>n+r.stock,0);if(municipal!==null&&municipal!==detailed)warnings.add(`${formatCity(c)}, ${m}: estoque detalhado ${detailed} versus municipal ${municipal}; quadros detalhados priorizam o histórico detalhado, inclusive a oferta que pondera os preços; divergência registrada, sem ajuste artificial.`);snapshotNotices.set(key,engines.get(keyOf(c))!.notices().filter(w=>w.includes(c.city)&&w.includes(m)));snapshots.set(key,frame);}catch(error){warnings.add(`${formatCity(c)}: ${error instanceof Error?error.message:'Histórico incompleto.'}`);snapshots.set(key,null);}}for(const notice of snapshotNotices.get(key)??[])warnings.add(notice);return snapshots.get(key)!;};
  const detailedStock=(scope:City[],m=p.end)=>sum(scope.map(c=>{const frame=snapshot(c,m);return frame===null?null:frame.reduce((n,r)=>n+r.stock,0);}));
+ const priceBases=new Map<string,string>(),priceBaseKey=(scope:City[],m:string)=>JSON.stringify([scope.map(keyOf).sort(),m]);
+ const priceVariation=(scope:City[],now:number|null,before:number|null)=>{if(priceBases.get(priceBaseKey(scope,p.end))!==priceBases.get(priceBaseKey(scope,shift(p.end,-12)))){warnings.add('Comparativo de preço omitido: empreendimentos excluídos diferem entre os fechamentos.');return null;}return variation(now,before);};
  const weightedMeter=(scope:City[],m=p.end)=>{
   if(m<'2021-01'){warnings.add('Comparativo de preço anterior à cobertura inicial de 2021, mantido sem valor.');return null;}
-  const frames=scope.map(c=>snapshot(c,m));if(frames.some(f=>f===null))return null;
-  const rows=frames.flatMap(f=>f??[]).filter(r=>r.stock>0),stock=rows.reduce((n,r)=>n+r.stock,0);
+  const entries=scope.map(c=>{const frame=snapshot(c,m),partial=!!snapshotNotices.get(`${keyOf(c)}/${m}`)?.some(n=>n.includes('empreendimento(s) excluído(s)'));
+   const invalid=frame===null||partial||frame.some(r=>r.stock>0&&(r.meter===null||r.meter<=0));
+   return {c,frame,invalid,recovery:invalid?projectReview(c,'price',m,m).recovery:null};
+  });
+  const projectBudgetExceeded=entries.reduce((n,e)=>n+(e.recovery?.audit.excludedProjects.length??0),0)>MAX_EXCLUDED_PROJECTS_PER_CALCULATION;
+  const excluded=entries.filter(e=>e.invalid&&(!e.recovery||projectBudgetExceeded)),kept=entries.filter(e=>!excluded.includes(e));
+  if(excluded.length>MAX_EXCLUDED_CITIES_PER_CALCULATION||!kept.length){warnings.add('Preço indisponível: exclusões excedem os limites pontuais ou não restam contribuintes válidos.');return null;}
+  let total=0,stock=0;
+  for(const entry of kept){
+   if(entry.recovery){for(const r of entry.recovery.rows){total+=r.value*r.weight;stock+=r.weight;}projectChecks.push(entry.recovery.audit);}
+   else for(const row of entry.frame??[])if(row.stock>0){total+=row.meter!*row.stock;stock+=row.stock;}
+  }
   if(!stock){warnings.add(`${scope.map(formatCity).join(', ')}, ${m}: sem oferta positiva para calcular preço médio.`);return null;}
-  if(rows.some(r=>r.meter===null||r.meter<=0)){warnings.add('Há oferta contribuinte sem preço por m² válido; preço mantido sem valor, sem excluir unidades silenciosamente.');return null;}
-  return rows.reduce((n,r)=>n+r.meter!*r.stock,0)/stock;
+  if(excluded.length)priceCityChecks.push({applied:true,metric:'price',start:m,end:m,includedCities:kept.length,includedStock:stock,publishedValue:total/stock,excludedCities:excluded.map(e=>({...e.c,reason:projectBudgetExceeded?'Mais de três empreendimentos inválidos no cálculo; exclusão individual não aplicada.':projectReview(e.c,'price',m,m).reason}))});
+  priceBases.set(priceBaseKey(scope,m),JSON.stringify([...kept.flatMap(e=>e.recovery?.audit.excludedProjects.map(project=>`${keyOf(e.c)}/${project.id}`)??[]),...excluded.map(e=>`cidade:${keyOf(e.c)}`)].sort()));
+  return total/stock;
  };
  const f=(v:number|null,unit='unidades')=>v===null?'sem valor disponível':`${new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(v)} ${unit}`;
  const cur=`${selection.quarter}T${selection.year}`,annualRef=quarterLabel(shift(p.end,-12)),units=(v:number)=>formatValue(v,'count');
@@ -173,15 +219,17 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
  const share=(v:number)=>stock?formatValue(v/stock*100,'percent'):'—',familyName=(label:string)=>label==='Compactos'?'compactas':label==='MCMV'?'do segmento MCMV':label==='Luxo'?'de padrão luxo':'de médio padrão';
  const offer=stock===null?`Caracterização da oferta: estoque da região ${region.label} sem valor disponível no fechamento; consulte o diagnóstico.`:`Caracterização da oferta: A região ${region.label} conta com um estoque de ${units(stock)} unidades${familyStock.length?`, sendo ${familyStock.slice(0,2).map(r=>`${units(r.value)} unidades ${familyName(r.label)} (${share(r.value)} do total)`).join(' e ')}`:''}.${familyStock.length>2?` A região possui, ainda, ${units(familyStock[2].value)} unidades ${familyName(familyStock[2].label)}, o que representa ${share(familyStock[2].value)} das unidades disponíveis.`:''}`;
  add('summary','Resumo geral',[],[...provenance('releases'),...provenance('sales'),...provenance('stock')],'institutional');slides.at(-1)!.presentation={kind:'narrative',paragraphs:[releases===null?`Lançamentos: No ${cur}, os lançamentos da região ${region.label} estão sem valor disponível; consulte o diagnóstico.`:`Lançamentos: No ${cur} foram lançadas ${units(releases)} unidades na região ${region.label}, ${change(releases,aggregate(cities,'releases',shift(p.start,-12),shift(p.end,-12)))}.`,sales===null?`Vendas: No ${cur}, as vendas da região ${region.label} estão sem valor disponível; consulte o diagnóstico.`:`Vendas: No ${cur} foram ${units(sales)} unidades vendidas, ${change(sales,aggregate(cities,'sales',shift(p.start,-12),shift(p.end,-12)))}.`,offer]};
+ attachChecks(slides.at(-1)!);
  add('summary-prices','Resumo geral · preços e segmentos',[],provenance('details','Empreendimento'),'institutional');slides.at(-1)!.presentation={kind:'narrative',paragraphs:[`Preço médio privativo: ${f(weightedMeter(cities),'R$/m²')}, ponderado pelas unidades em oferta na fotografia de fechamento.`,`VGV vendido: ${f(aggregate(cities,'sales',p.start,p.end,'Padrão',true),'R$ milhões')}, corrigidos pelo INCC-DI do fechamento.`,`MCMV: ${f(aggregate(cities,'releases',p.start,p.end,'Padrão',false,r=>family(r.group,'MCMV')))} lançadas no trimestre. Enquadramento pela equivalência editorial dos padrões.`]};
- add('meter-states','Preço por m² privativo geral (R$/m²) - Residencial vertical',[table(['R$/m² atual','R$/m² ano anterior','Variação (%)','Oferta atual'],ufs.map(uf=>{const scope=cities.filter(c=>c.uf===uf),now=weightedMeter(scope),before=weightedMeter(scope,shift(p.end,-12));return {label:uf,values:[now,before,variation(now,before),detailedStock(scope)]};}),['money','money','percent','count'],'Médias ponderadas pelas unidades em oferta no fechamento')],provenance('details','Empreendimento'),'data','Preço nominal do histórico da competência, ponderado pelo estoque. Sem atualização por preço cadastral ou média simples entre municípios.');
+ attachChecks(slides.at(-1)!);
+ add('meter-states','Preço por m² privativo geral (R$/m²) - Residencial vertical',[table(['R$/m² atual','R$/m² ano anterior','Variação (%)','Oferta atual'],ufs.map(uf=>{const scope=cities.filter(c=>c.uf===uf),now=weightedMeter(scope),before=weightedMeter(scope,shift(p.end,-12));return {label:uf,values:[now,before,priceVariation(scope,now,before),detailedStock(scope)]};}),['money','money','percent','count'],'Médias ponderadas pelas unidades em oferta no fechamento')],provenance('details','Empreendimento'),'data','Preço nominal do histórico da competência, ponderado pelo estoque. Sem atualização por preço cadastral ou média simples entre municípios.');
  const priceSlide=slides.at(-1)!,priceTable=priceSlide.tables[0],regionMeter=weightedMeter(cities);
  /** Original price family: bars with internal values, simultaneous mean line, deviation marks over each bar. */
  const priceColumns=(rows:{label:string;value:number|null}[],mean:number|null,names:[string,string],unit:string)=>{
   const peak=Math.max(1,...rows.map(r=>r.value??0),mean??0);
   return {kind:'columns' as const,deviation:{mean,label:names[1]},charts:[{...panel('columns',table(names,rows.map(r=>({label:r.label,values:[r.value,mean]})),['money','money'],unit),['#335224','#ffc000'],{x:150,y:215,w:1000,h:345}),lineSeries:[1],scaleMax:peak*1.32,gapPct:rows.length>5?45:160,labelDigits:0,labelInside:true}]};
  };
- priceSlide.presentation=priceColumns(priceTable.rows.map(row=>({label:statePopulation(row.label)?.name??row.label,value:row.values[0] as number|null})),regionMeter,['Preço médio estado',`Preço médio Região ${region.label}`],'R$/m² · fotografia do fechamento');
+ priceSlide.presentation=priceColumns(priceTable.rows.map(row=>({label:statePopulation(row.label)?.name??row.label,value:row.values[0] as number|null})),regionMeter,['Preço médio estado',`Preço médio Região ${region.label}`],'R$/m² · fotografia do fechamento');attachChecks(priceSlide);
  if(selection.region==='nordeste'){
   const capitals=region.capitals.map(([uf,name])=>cities.find(c=>c.uf===uf&&norm(c.city)===norm(name))),complete=capitals.every(Boolean),scope=capitals.filter((c):c is City=>!!c),mean=complete?weightedMeter(scope):null;
   if(!complete)warnings.add('Preço médio das capitais: capital ausente no catálogo autorizado. Média conjunta mantida sem valor, sem substituição por RM ou municípios restantes.');
@@ -196,7 +244,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
  }
  const meters=cities.map(c=>({label:rankingCity(c),values:[weightedMeter([c]),detailedStock([c])]})).sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity));
  add('ranking-meter',`Maior R$/m² médio | ${cur}`,[table(['R$/m²','Oferta final'],meters,['money','count'],`Fotografia de ${MONTHS[Number(p.end.slice(5))-1].toLowerCase()}/${selection.year}, último mês do ${cur} · Top 10 no slide; todos na conferência CSV`)],provenance('details','Empreendimento'));
- if(['norte','centro-oeste'].includes(selection.region))add('ranking-variation',`Valorização do R$/m² médio | ${annualRef} × ${cur}`,[table(['Variação (%)','Oferta final'],cities.map(c=>({label:rankingCity(c),values:[variation(weightedMeter([c]),weightedMeter([c],shift(p.end,-12))),detailedStock([c])]})).sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity)),['percent','count'],'Fechamento atual versus mesmo mês do ano anterior · Top 10 no slide; todos na conferência CSV')],provenance('details','Empreendimento'));
+ if(['norte','centro-oeste'].includes(selection.region))add('ranking-variation',`Valorização do R$/m² médio | ${annualRef} × ${cur}`,[table(['Variação (%)','Oferta final'],cities.map(c=>{const now=weightedMeter([c]),before=weightedMeter([c],shift(p.end,-12));return {label:rankingCity(c),values:[priceVariation([c],now,before),detailedStock([c])]};}).sort((a,b)=>(b.values[0]??-Infinity)-(a.values[0]??-Infinity)),['percent','count'],'Fechamento atual versus mesmo mês do ano anterior · Top 10 no slide; todos na conferência CSV')],provenance('details','Empreendimento'));
  for(const c of cities){const pattern=temporal(c,'stock',p.end,p.end),typology=temporal(c,'stock',p.end,p.end,'Tipologia');if(pattern!==null&&typology!==null&&pattern!==typology)warnings.add(`${formatCity(c)}: estoque por padrão ${pattern} versus por tipologia ${typology}; valores da API preservados.`);}
  add('coverage','Conferência de cobertura',[table(['Fontes concluídas','Fontes previstas'],cities.map(c=>({label:formatCity(c),values:[sources.filter(src=>src.city===c.city&&src.uf===c.uf&&src.complete).length,5]})),['count','count'],'Coleta não equivale à validação dos campos históricos')],sources.map(sourceKey));
  add('section-maps','Localização dos empreendimentos nas capitais',[],[],'section');
@@ -281,21 +329,31 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
    const text=highlightText(region.label,slide.id==='highlights-MCMV'?' MCMV':slide.id==='highlights-Luxo'?' de luxo':'',cur,annualRef,prevRef,annualValues,quarterValues);
    slide.tables.push(comparisons);slide.presentation={kind:'highlights',displayTable:comparisons,headline:text.headline,bullets:text.bullets,paragraphs:[text.headline,...text.bullets].filter((v):v is string=>!!v)};
   }
+  if(aggregationChecks.length||projectChecks.length||priceCityChecks.length)attachChecks(slide);
  }
  // Partial availability: a flow/stock cell without source is not the same as a complete series.
+ applyAvailablePeriods(slides,selection);
  for(const slide of slides)if(['data','map'].includes(slide.kind)){slide.coverageAudit=auditCoverage(slide.tables,slide.warnings,!!slide.map&&(slide.map.missingCoordinates>0||slide.map.excludedProjects>0),slide.id==='ranking-meter'?slide.tables.flatMap((t,tableIndex)=>t.rows.flatMap((r,rowIndex)=>r.values[0]===null&&r.values[1]===0?[{tableIndex,rowIndex,columnIndex:0,reasonCode:'zero-stock-no-price'}]:[])):[]);slide.coverage=slide.coverageAudit.coverage;}
  const ordered=editorialSequence(selection,slides);
  return {schema:'modelo-02-report-v1',selection,cities,missingUfs,startedAt,finishedAt:new Date().toISOString(),sources,slides:ordered,homologated:false};
 }
-export interface PhysicalPage {slide:Slide;table:Table|null;charts:ChartPanel[];part:number;parts:number;tableIndex:number;cityColumns?:CityChunk[][]}
-export function physicalPages(slides:Slide[]):PhysicalPage[]{return slides.flatMap((slide):PhysicalPage[]=>{
+export interface PhysicalPage {slide:Slide;table:Table|null;charts:ChartPanel[];part:number;parts:number;tableIndex:number;cityColumns?:CityChunk[][];exclusionNotes?:string[];notesOnly?:boolean}
+function basePhysicalPages(slides:Slide[]):PhysicalPage[]{return slides.filter(s=>!s.periodPolicy?.omitSlide).flatMap((slide):PhysicalPage[]=>{
  const presentation=slide.presentation;
  if(presentation?.kind==='cities'){
   const table=slide.tables[0],columns=cityColumns(table),parts=Math.max(1,Math.ceil(columns.length/3));
   return Array.from({length:parts},(_,i)=>{const pageColumns=columns.slice(i*3,(i+1)*3);return {slide,table:{...table,rows:pageColumns.flatMap(column=>column.flatMap(block=>block.rows))},charts:[],part:i+1,parts,tableIndex:0,cityColumns:pageColumns};});
  }
- if(presentation?.charts?.length){const rows=presentation.charts[0].table.rows,size=presentation.rowsPerPage??(presentation.kind==='bars'?RANKING_TOP:Math.max(1,rows.length)),parts=Math.max(1,Math.ceil(rows.length/size));return Array.from({length:parts},(_,i)=>({slide,table:null,charts:presentation.charts!.filter(c=>!c.firstPageOnly||i===0).map(c=>({...c,table:{...c.table,rows:c.firstPageOnly?c.table.rows:c.table.rows.slice(i*size,(i+1)*size)}})),part:i+1,parts,tableIndex:0}));}
+ if(presentation?.charts?.length){const rows=presentation.charts[0].table.rows,size=presentation.rowsPerPage??(presentation.kind==='bars'?RANKING_TOP:Math.max(1,...presentation.charts.map(c=>c.table.rows.length))),parts=Math.max(1,Math.ceil(rows.length/size));return Array.from({length:parts},(_,i)=>({slide,table:null,charts:presentation.charts!.filter(c=>!c.firstPageOnly||i===0).map(c=>({...c,table:{...c.table,rows:c.firstPageOnly?c.table.rows:c.table.rows.slice(i*size,(i+1)*size)}})),part:i+1,parts,tableIndex:0}));}
  const tables=presentation?.displayTable?[presentation.displayTable]:slide.tables;
  return tables.length?tables.flatMap((table,tableIndex)=>{const size=12,parts=Math.max(1,Math.ceil(table.rows.length/size));return Array.from({length:parts},(_,i)=>({slide,table:{...table,rows:table.rows.slice(i*size,(i+1)*size)},charts:[],part:i+1,parts,tableIndex}));}):[{slide,table:null,charts:[],part:1,parts:1,tableIndex:0}];
 });}
-export const criteria={monetaryRecovery:'Lacunas de VGV acionam nova consulta mensal da API por padrão. Persistindo a ausência, o total pode vir da consulta por tipologia se as unidades mensais coincidirem; essa recuperação não preenche a distribuição por padrão. Respostas originais e recuperação ficam auditadas.',monetaryMissing:'VGV sem valor válido ou recuperação conciliada permanece indisponível nas janelas e grupos afetados. Saldo líquido de unidades zero não comprova VGV zero; valores monetários zero e negativos observados são preservados. Sem estimar por preço atual ou omitir contribuições desconhecidas.',families:REPORT_STANDARD_FAMILIES,scope:'Municípios autorizados e monitorados nas UFs da região; o IBGE (Censo 2022) só acrescenta população e participação na UF, nunca municípios. Sem fallback IBGE para o catálogo.',flows:'Somados no calendário de pesquisa municipal; estoques são fotografias no fechamento.',money:'VGL/VGV de fluxo corrigidos pelo INCC-DI do fechamento antes da soma, em milhões.',prices:'Preços históricos por m² ponderados pelo estoque positivo, sem substituição cadastral.',maps:'Somente capitais, oferta positiva no fechamento. Cores por faixa de preço histórico por m² ponderado pelo estoque do empreendimento: até 5 mil, até 8 mil, até 12 mil, até 16 mil e acima de 16 mil; cinza sem preço válido. Até 60 empreendimentos por continuação, sem descarte de pontos válidos.',limitations:'Coordenadas são cadastrais atuais, não comprovação de georreferenciamento histórico. Não foi feita validação por polígono municipal. Apresentações adaptadas, sem copiar populações do original 4T2025 (população recalculada pelo Censo 2022), projeções ou números institucionais antigos. Rankings mostram o Top 10 da referência; demais municípios na conferência CSV.'};
+/** Notes are editable SVG text. Long exclusions continue on dedicated pages rather than being truncated. */
+export function physicalPages(slides:Slide[]):PhysicalPage[]{return slides.flatMap(slide=>{
+ const base=basePhysicalPages([slide]);if(!base.length)return [];
+ const lines=(slide.exclusionFootnotes??[]).flatMap(note=>wrapByWidth(note,12,1150));
+ const pages:PhysicalPage[]=base.map(page=>({...page,exclusionNotes:lines.slice(0,4)}));
+ for(let i=4;i<lines.length;i+=24)pages.push({slide,table:null,charts:[],part:1,parts:1,tableIndex:0,notesOnly:true,exclusionNotes:lines.slice(i,i+24)});
+ return pages.map((page,i)=>({...page,part:i+1,parts:pages.length}));
+});}
+export const criteria={projectExclusions:'Prioriza excluir até três empreendimentos identificados por cálculo, mantendo a cidade e recalculando os valores históricos restantes. Nome, ID, motivo e janela no rodapé editável e projectExclusions. Fonte íntegra; VGV exige dinheiro histórico explícito, nunca preço × vendas. Sem isolamento verificável, avalia exclusão municipal pontual; sem base calculável, omite o período.',monetaryRecovery:'Lacunas de VGV acionam nova consulta mensal da API por padrão. Persistindo a ausência, o total pode vir da consulta por tipologia se as unidades mensais coincidirem; essa recuperação não preenche a distribuição por padrão. Respostas originais e recuperação ficam auditadas.',monetaryMissing:'VGV sem valor válido ou recuperação conciliada exclui o município apenas da soma do indicador/janela afetados. Publica-se o subtotal com até duas cidades excluídas por cálculo, nota editável e auditoria; acima disso ou sem contribuintes válidos, o período não é exibido. Saldo líquido de unidades zero não comprova VGV zero; valores monetários zero e negativos observados são preservados, sem estimar por preço atual.',families:REPORT_STANDARD_FAMILIES,scope:'Municípios autorizados e monitorados nas UFs da região; o IBGE (Censo 2022) só acrescenta população e participação na UF, nunca municípios. Sem fallback IBGE para o catálogo.',flows:'Somados no calendário de pesquisa municipal; estoques são fotografias no fechamento. Municípios sem contribuição válida são excluídos somente do indicador/período, com nota editável. A série começa no primeiro período calculável, omite períodos inteiramente indisponíveis e não compara universos de cidades distintos.',money:'VGL/VGV de fluxo corrigidos pelo INCC-DI do fechamento antes da soma, em milhões.',prices:'Preços históricos por m² ponderados pelo estoque positivo, sem substituição cadastral.',maps:'Somente capitais, oferta positiva no fechamento. Cores por faixa de preço histórico por m² ponderado pelo estoque do empreendimento: até 5 mil, até 8 mil, até 12 mil, até 16 mil e acima de 16 mil; cinza sem preço válido. Até 60 empreendimentos por continuação, sem descarte de pontos válidos.',limitations:'Coordenadas são cadastrais atuais, não comprovação de georreferenciamento histórico. Não foi feita validação por polígono municipal. Apresentações adaptadas, sem copiar populações do original 4T2025 (população recalculada pelo Censo 2022), projeções ou números institucionais antigos. Rankings mostram o Top 10 da referência; demais municípios na conferência CSV.'};

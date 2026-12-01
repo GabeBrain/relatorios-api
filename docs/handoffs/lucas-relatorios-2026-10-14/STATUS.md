@@ -1,3 +1,12 @@
+## 01/12/2026 — Modelo 02: períodos e exclusões pontuais autorizados — Codex/Lucas
+
+- **Decisão atual:** substitui a orientação anterior de não aplicar regras. Até três empreendimentos identificados podem ser excluídos do indicador/janela com recálculo e permanência da cidade; sem recuperação individual verificável, até duas cidades por cálculo. Demais lacunas omitem o período da apresentação, sem zero/carry-forward. [Contrato e limites](../../features/relatorios-institucionais/modelo-02/POLITICA_PERIODOS_VALIDOS_2026-12-01.md).
+- **Entrega:** rodapé com nomes/IDs/motivos e período, nativo editável e com continuação; base comum nas participações e supressão de comparações com exclusões diferentes. Diagnóstico distingue empreendimentos, cidades, recusas, omissões e simulações não aplicadas. Modelo01 preservado; classificação parcial não é ocultada.
+- **Validação:** 181 testes das suítes afetadas e regressão Modelo01 aprovados; tipos/lint, prévia local e downloads JSON/CSV/PPTX sintéticos. Gráficos/textos nativos conferidos; PowerPoint renderizado e nota editada/salva em cópia. Sem nova geração imobiliária autenticada/homologação. Evidências locais ignoradas em `.local-inputs/relatorios-lucas/modelo-02/period-policy-2026-12-01/`.
+- **Ambiente:** main, origin único atualizado via fetch; Empresas publicado separadamente em `eb4cca36` com autorização de Lucas. Alterações deste Modelo02 seguem isoladas para commit/revisão; não afirmar deploy.
+- **Pendências:** publicação e nova geração real nas cinco regiões para conferência dos empreendimentos/cidades efetivamente excluídos. VGV agregado nulo não identifica empreendimento: exclusão individual só com valores históricos monetários explícitos, sem preço × vendas.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 
 ## 01/12/2026 — Imprensa: ranking sem estoque não é cobertura parcial — Codex/Lucas
 

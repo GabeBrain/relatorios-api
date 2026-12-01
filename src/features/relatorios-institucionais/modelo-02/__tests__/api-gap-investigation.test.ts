@@ -11,11 +11,11 @@ import sulSalesGap from './sul-sales-gap-2026-11-27.json';
 describe.each(REGIONS)('Investigação das lacunas · $label',region=>{
  const s={...selection,region:region.id},catalog=catalogFor(region.id),cities=citiesFor(s,catalog),target=cities[0];
  const run=(sources:ReturnType<typeof fixture>)=>calculateReport(s,cities,[],sources,'2026-11-27T12:00:00Z');
- it('propaga uma competência municipal ausente ao total regional sem apagar as demais',()=>{
+ it('exclui município sem competência da soma com nota e preserva as demais',()=>{
   const sources=fixture(s,catalog),source=sources.find(x=>x.city===target.city&&x.metric==='releases')!;
   source.rows=source.rows.filter(row=>String(row.period).slice(0,7)!=='2026-06');
   const report=run(sources),slide=report.slides.find(x=>x.id==='releases-units-quarters')!;
-  expect(slide.tables[0].rows.find(row=>row.label==='2T2026')!.values[0]).toBeNull();
+  expect(slide.tables[0].rows.find(row=>row.label==='2T2026')!.values[0]).toBe((cities.length-1)*6);expect(slide.exclusionFootnotes?.join(' ')).toContain(target.city);
   expect(slide.tables[0].rows.find(row=>row.label==='3T2026')!.values[0]).toBe(cities.length*6);
   expect(slide.warnings.join(' ')).toContain(target.city);
   expect(slide.warnings.join(' ')).toContain('competências ausentes');
@@ -25,7 +25,7 @@ describe.each(REGIONS)('Investigação das lacunas · $label',region=>{
   const sources=fixture(s,catalog),source=sources.find(x=>x.city===target.city&&x.metric==='releases')!;
   delete source.rows.find(row=>String(row.period).slice(0,7)==='2026-06')!.vgv_release;
   const report=run(sources);
-  expect(report.slides.find(x=>x.id==='releases-money-quarters')!.tables[0].rows.find(row=>row.label==='2T2026')!.values[0]).toBeNull();
+  expect(report.slides.find(x=>x.id==='releases-money-quarters')!.tables[0].rows.find(row=>row.label==='2T2026')!.values[0]).toBeTypeOf('number');
   expect(report.slides.find(x=>x.id==='releases-units-quarters')!.tables[0].rows.find(row=>row.label==='2T2026')!.values[0]).toBe(cities.length*6);
   expect(diagnostic(report).sources.find(x=>x.city===target.city&&x.metric==='releases')!.missingFields.vgv_release).toBe(1);
  });

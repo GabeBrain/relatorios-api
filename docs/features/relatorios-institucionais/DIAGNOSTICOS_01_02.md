@@ -16,7 +16,7 @@ Formato aditivo 2.0.0, 01/12/2026. `schema` e todos os campos anteriores são pr
 
 Não se conhece o volume ausente: `unknownExcludedValue` e `excludedSharePercent` ficam null. O subtotal não mede o mercado inteiro nem prova tolerância aceitável. Comparações exigem universo comum. Filtro aplicado é indicado, mas sua função não é exportada como código; contexto é o slide/grupo da chamada.
 
-`impactAssessment` informa os limites: não há simulação automática de exclusão individual de empreendimentos/tipologias ou de médias ponderadas de preço. Períodos/cidades não são removidos. Células originais continuam intactas em `slides[].tables`. Novos metadados não constituem homologação nem autorização editorial.
+`impactAssessment` informa os limites: não há simulação automática de exclusão individual de empreendimentos/tipologias ou de médias ponderadas de preço. No Modelo 01, períodos/cidades não são removidos. No Modelo 02, a política autorizada de 01/12 abaixo distingue apresentação e tratamento efetivo; comparativos suprimidos são null, com motivo registrado. Novos metadados não constituem homologação nem autorização editorial.
 
 ## Privacidade e compatibilidade
 
@@ -25,3 +25,11 @@ Somente agregados, cidades/UFs e mensagens sanitizadas já produzidas pelo motor
 ## Valores não aplicáveis por oferta zero
 
 No ranking de preço do Modelo 02, preço indefinido com oferta detalhada zero na mesma linha é registrado como `not-applicable` / `zero-stock-no-price`. O preço continua null, não zero. `coverageAudit.notApplicableValues` conta essas células; `review.counts.notApplicableCells` separa-as de perdas de dados. Estoque desconhecido ou positivo não autoriza essa dispensa. Exclusões e falhas reais continuam afetando a cobertura.
+
+## Modelo 02 — aplicação autorizada em 01/12
+
+[Contrato completo](modelo-02/POLITICA_PERIODOS_VALIDOS_2026-12-01.md). Prioriza excluir até três empreendimentos identificados e recalcular a cidade, mantendo seus demais empreendimentos. `slides[].projectExclusions` informa ID/nome, cidade/UF, motivo, indicador/janela e valor obtido; a divulgação desses identificadores/nomes nas exclusões aplicadas foi solicitada por Lucas. Não exporta endereço nem histórico bruto.
+
+Se a falha não puder ser isolada/recalculada individualmente, `aggregationAudit.treatment` registra o subtotal com até duas cidades excluídas por cálculo. `treatmentDecision` registra também recusas. A simulação continua `applied:false`; a aplicação real não deve ser inferida dela. `periodTreatment` declara limites e aplicação observada nesta geração; `review.slides[].impactAssessment.applied` considera tratamentos municipais e de empreendimentos.
+
+`periodPolicy`, `summary.omittedPositions/omittedIds` e `editorial.action: omitted-unavailable-periods` explicam períodos/posições sem base publicável. Notas completas em `exclusionFootnotes`, CSV e PPTX editável; continuações podem aumentar as páginas físicas. Cobertura original permanece auditável e pode continuar parcial apesar do slide calculável. Modelo 01 conserva as regras anteriores.

@@ -13,8 +13,8 @@ describe('Tratamento do VGV',()=>{
   const source=sources.find(x=>x.city===city.city&&x.metric==='sales')!,row=source.rows.find(r=>r.period==='2026-05-01')!;
   row.liquid_sales=0;row.vgv_liquid_sales=null;
   const report=calculateReport(s,cities,[],sources,'2026-11-27T12:00:00Z'),slide=report.slides.find(x=>x.id==='sales-money-quarters')!;
-  expect(slide.tables[0].rows.find(r=>r.label==='2T2026')!.values[0]).toBeNull();
-  expect(slide.tables[1].rows.find(r=>r.label==='Jan–Set/2026')!.values[0]).toBeNull();
+  expect(slide.tables[0].rows.find(r=>r.label==='2T2026')!.values[0]).toBeTypeOf('number');expect(slide.exclusionFootnotes?.join(' ')).toContain(city.city);
+  expect(slide.tables[1].rows.find(r=>r.label==='Jan–Set/2026')!.values[0]).toBeTypeOf('number');
   expect(slide.tables[0].rows.find(r=>r.label==='3T2026')!.values[0]).toBeTypeOf('number');
   expect(report.slides.find(x=>x.id==='sales-units-quarters')!.tables[0].rows.find(r=>r.label==='2T2026')!.values[0]).toBe(cities.length*6-1);
   expect(slide.coverage).toBe('partial');
