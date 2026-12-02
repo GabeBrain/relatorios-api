@@ -1,5 +1,17 @@
 # Execução G0–G4 — contratos de histórico FIERGS
 
+## 02/12/2026 — Sorocaba/SP: conflito de metadado administrativo reproduzido
+
+Relato Juliana/Gabriel: Secovi-SP, Sorocaba, 1T2023–2T2026, coleta bloqueada para IDs 90157/90154. Reproduzido via credencial profissional em nove chamadas do cadastro interno (sete páginas Vertical, duas Horizontal), todas HTTP200. A rota de cadastro do site não recebe a janela temporal; não foi necessário consultar as séries nem gerar estudo para reproduzir a guarda.
+
+Chamadas mínimas: `POST https://app.geobrain.com.br/public-api/v2/building-with-history-internal?type=Vertical&city=Sorocaba&uf=SP&per_page=100&page=1` e a mesma URL com `type=Horizontal`. Autenticação Bearer Geobrain; nenhum token faz parte da evidência.
+
+Confirmado: 844 registros, 422 IDs únicos (342 verticais/80 horizontais), todos repetidos duas vezes. Em cada um dos 422 pares, somente `administrative_area` difere: `Sorocaba` versus `Macro Metropolitana Paulista`; todos os demais campos, inclusive arrays históricos, são iguais após a normalização interna efetivamente usada pelo site. Exemplos: 90154, The Garden Horto, duas ocorrências na primeira página Vertical; 90157, Unique Ibiti - Fase 1, duas na primeira página Horizontal. O primeiro erro depende da ordem de chegada dessas duas coletas concorrentes. Não é repetição entre páginas nem falha HTTP nesta captura.
+
+O comparador de `insertBuilding` ignora proveniência `__panorama*`, mas inclui `administrative_area`, logo classifica as duas representações administrativas como conteúdo conflitante. A guarda original, compilada sem alterações, reproduziu os 422 erros. Experimento offline removendo exclusivamente esse metadado antes da comparação produziu 422 IDs sem conflito, sem alterar quantidades, preços, status, coordenadas ou histórico. Não há consumo de `administrative_area` no motor Panorama/seleção geográfica pesquisados. Brutos, scripts e diagnóstico em `.local-inputs/secovi-sorocaba-2026-12-02/`; `diagnosis.json` resume os testes.
+
+Proposta, ainda não implementada: o provedor deve evitar multiplicar empreendimentos por associações administrativas (hipótese de join 1:N, não comprovada no servidor) e representar tais associações separadamente. No consumidor, definir contrato específico para metadado administrativo multivalorado: deduplicar somente quando todos os demais campos coincidirem, conservar os rótulos/proveniências em auditoria e continuar impedindo qualquer conflito de valores, competências, identidade, cidade/UF ou histórico. Não escolher uma cópia arbitrariamente, somar cópias, ignorar campos indiscriminadamente ou usar fallback para esconder a falha. Alterar essa regra de equivalência depende da próxima etapa de implementação. Sem mudança de runtime, nova coleta fora de Sorocaba, geração completa, push ou publicação nesta rodada.
+
 Estado inicial desta execução: main `a0a6d39`; fetch0atrás/6locais à frente, sem integração nova ou envio. Alterações paralelas documentais FIERGS/estimativas/LIVE e pasta Corretor preservadas fora dos commits.
 
 ## G0 — evidência congelada e escopo

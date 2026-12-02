@@ -837,6 +837,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 02/12/2026 — Secovi/Sorocaba: diagnóstico de coleta — Gabriel/Codex
+
+- **Feito:** reproduzidos os bloqueios 90154/90157; nove respostas HTTP200 trazem 422 empreendimentos em duplicidade (844 registros), divergindo somente em `administrative_area`. Sem alteração de runtime.
+- **Evidência:** [contrato e análise](../features/Relatorios%20Secovi_FIERGS/EVIDENCIAS_CONTRATOS_HISTORICO_FIERGS_2026-10-27.md#02122026--sorocabasp-conflito-de-metadado-administrativo-reproduzido); brutos/replay em `.local-inputs/secovi-sorocaba-2026-12-02/`; guarda original reproduz422erros e equivalência sem esse metadado validada offline422pares.
+- **Pendente:** regra explícita de metadados administrativos e correção da duplicação na origem; hipótese de join não confirmada. Site permanece sem correção/novo aceite nesta rodada.
+- **Próximo:** preservar associações administrativas na auditoria, comparar estritamente dados de negócio/históricos e validar Sorocaba antes de publicar; sem push autorizado. Monday: [Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203).
+- **Arquivos/Git:** motor somente leitura; fonte técnica e este handoff atualizados. Fast-forward `6e57c34f..bf7d9a8e` trouxe dois commits da Imprensa; pastas locais paralelas preservadas.
+
 ### 01/12/2026 — Institucionais Imprensa: menu para testes da equipe — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain, Relatórios Automatizados, Modelo 02.
