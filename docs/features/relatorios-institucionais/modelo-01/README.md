@@ -82,3 +82,11 @@ Não houve geração imobiliária autenticada, homologação numérica, observa�
 Os slides 14/15 e 19/20 usam o fluxo detalhado observado, sem exigir igualdade com o agregado municipal. Tipologia sem fluxo numérico inteiro é excluída com base parcial explícita; participações se referem somente ao fluxo incluído. Se nenhum fluxo válido resta, o quadro permanece indisponível. Não há percentual de tolerância aprovado nem estimativa do volume excluído.
 
 Quando lançamento não traz fluxo explícito, a capacidade histórica da coorte pode ser utilizada, conforme calendário da pesquisa, se o total do intervalo conciliar com o municipal e não houver exclusões de fluxo. Não usa estoque cadastral atual. Sem conciliação, mantém o intervalo indisponível. Preço não é exigido em movimento observado zero. A correção foi verificada com fixtures; recuperação dos quatro slides reais depende de nova geração autenticada, pois o diagnóstico recebido não contém os registros individuais necessários.
+
+## Varredura de fontes — 02/12/2026
+
+Corrigidos três bloqueios reproduzidos por regressão: os quadros de faixas 14/15/19/20 não exigem estoque preenchido para usar lançamentos/vendas explicitamente observados; falha de transporte municipal não apaga esses fluxos detalhados, mantendo ressalva de base parcial; preços separados Alto/Luxo normalizam maiúsculas/minúsculas e espaços da mesma maneira que a equivalência compartilhada.
+
+`flow-history.ts` valida ID, data, competência, integridade da fotografia e duplicatas independentemente dos campos de estoque. Não preenche estoque, preço ou fluxo. Capacidade histórica derivada continua exigindo conciliação municipal; duplicatas conflitantes, ausência de fotografia e preço ausente em fluxo contribuinte continuam impeditivos ou explicitamente parciais conforme o contrato anterior. Falta de estoque continua bloqueando preços ponderados. A leitura de fluxos fica restrita ao Modelo 01; calculadores 02/03 e políticas Secovi/FIERGS não foram alterados.
+
+Versão de processamento: `2026-12-02-flow-history-v1`. [Evidência da varredura](VARREDURA_FONTES_2026-12-02.md). Sem nova geração imobiliária autenticada: as correções não comprovam recuperação dos quatro slides do diagnóstico real anterior. Para conferir, gerar novamente o recorte/edição e comparar diagnóstico, CSV e PPTX da mesma sessão.

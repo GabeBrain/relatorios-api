@@ -1,3 +1,11 @@
+## 02/12/2026 — Modelo 01: revisão dos slides sem fonte — Codex/Lucas
+
+- **Ambiente desta sessão:** Windows/Lucas, Node 24.19.0 e dependências presentes. `main`, origin único, fetch atualizado, base `f6e4db03`, 0/0 e árvore limpa antes da entrega. Fetch precisou de execução fora do sandbox; preflight offline retornou Git não legível no processo filho, mas comandos Git diretos comprovaram o estado. Nenhum segredo lido/impresso. Drive/Lovable e API imobiliária autenticada não verificados.
+- **Entrega:** três bloqueios reproduzidos/corrigidos no Modelo 01: fluxo explícito não exige estoque nem série municipal concluída; grafia normalizada nos preços Alto/Luxo. Mantidas ressalvas de ausência/divergência e conciliação para capacidade derivada. [Varredura](../../features/relatorios-institucionais/modelo-01/VARREDURA_FONTES_2026-12-02.md).
+- **Evidência:** 333 testes/30 arquivos, tipos/lint/build aprovados; seis cenários Edge com rede interceptada e downloads JSON/CSV/PPTX. Sucesso sintético com 30 páginas/zero sem fonte. Reutilizados worker, navegação e painel Brain; sem nova interface.
+- **Retomada:** após publicação autorizada, gerar novamente o recorte real e conferir `processingVersion: 2026-12-02-flow-history-v1`. Sem diagnóstico real novo ou coleta autenticada, não declarar recuperação dos slides reais. Sem push/deploy/Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ## 01/12/2026 — Modelo 02: períodos e exclusões pontuais autorizados — Codex/Lucas
 
 - **Decisão atual:** substitui a orientação anterior de não aplicar regras. Até três empreendimentos identificados podem ser excluídos do indicador/janela com recálculo e permanência da cidade; sem recuperação individual verificável, até duas cidades por cálculo. Demais lacunas omitem o período da apresentação, sem zero/carry-forward. [Contrato e limites](../../features/relatorios-institucionais/modelo-02/POLITICA_PERIODOS_VALIDOS_2026-12-01.md).

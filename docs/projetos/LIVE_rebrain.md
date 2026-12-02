@@ -837,6 +837,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 02/12/2026 — Modelo 01: varredura e correção de bloqueios de fonte — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Modelo 01, nove produtos Luxo/MCMV; faixas 14/15/19/20 e preços históricos separados Alto/Luxo. [Achados e evidências](../features/relatorios-institucionais/modelo-01/VARREDURA_FONTES_2026-12-02.md).
+- **Entrega:** leitura de fluxo histórico independente de estoque preenchido; fluxo explícito detalhado não é apagado por falha municipal, com ressalva parcial. Normalização de caixa/acentos/espaços nos padrões separados de preço. Mantidas guardas de fotografia/identidade/duplicatas e preço contribuinte; capacidade derivada continua exigindo conciliação municipal. Sem alterações nos motores 02/03 ou Secovi/FIERGS.
+- **Validação:** três falhas reproduzidas antes da correção; 333 testes integrados em 30 arquivos aprovados, tipos/lint/build e diff sem erros. Edge headless com API interceptada: seis cenários aprovados, incluindo carregamento lento Brain, sucesso/vazio/erro/escopo inválido/cancelamento e downloads JSON/CSV/PPTX. Sucesso sintético com 30 páginas e zero aguardando fonte; captura de preços e painel Brain inspecionada. Navegação/carregamento/exportadores existentes reutilizados.
+- **Limite:** sem novo diagnóstico real ou coleta imobiliária autenticada; não comprova recuperação dos quatro slides reais anteriores. Conferir nova geração com `processingVersion: 2026-12-02-flow-history-v1`. Sem push/deploy/Monday.
+- **Commits:** base `f6e4db03`; commit isolado `fix(modelo-01): decouple historical flows from stock availability` acompanha esta entrada.
+- **Impacto em Etapas/Pendências:** correções locais validadas; publicação autorizada e homologação real continuam pendentes.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 02/12/2026 — Compatibilidade transitória das associações administrativas
 Consumidor aceita formato antigo e lista proposta pelo Edgar; evidências e pendência de homologação no [plano](../features/Relatorios%20Secovi_FIERGS/PLAN_DEDUPLICACAO_METADADOS_ADMINISTRATIVOS_2026-12-02.md). Validado localmente; publicação e resposta real do novo contrato pendentes.
 
@@ -2597,6 +2607,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **02/12 — Modelo 01/fontes:** bloqueios indevidos de fluxo e grafia dos padrões corrigidos e validados localmente; homologação autenticada permanece separada.
+
 - **01/12 — Institucionais Imprensa:** acesso pelo menu implementado para testes da equipe.
 
 - ✅ **01/12 — Institucionais Imprensa:** períodos calculáveis, exclusão de até três empreendimentos mantendo cidade, fallback municipal pontual e rodapés nativos implementados/validados localmente. Homologação real separada.
@@ -2843,6 +2855,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **02/12 — Modelo 01/fontes:** autorizar publicação, gerar o recorte/edição com login e conferir faixas 14/15/19/20 e preços 24/25 no novo JSON/CSV/PPTX. Versão `2026-12-02-flow-history-v1`; não assumir recuperação de campos realmente ausentes na API.
 
 - **01/12 — Institucionais Imprensa:** conferir publicação do menu e homologar gerações reais com a equipe.
 

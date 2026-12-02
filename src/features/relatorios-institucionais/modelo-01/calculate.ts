@@ -13,6 +13,7 @@ import {cityPopulation,POPULATION_LABEL} from '../modelo-02/population';
 import {presetOf,period,citySelection,keyOf,norm,quarterLabel,semesterWindow,type Selection,type City} from './model';
 import {referenceFor,referenceSlides,institutionalApproved} from './reference';
 import type {Report,Source,Table,Slide,Page} from './types';
+import {flowHistory,type FlowHistoryRow} from './flow-history';
 
 type Metric='releases'|'sales'|'stock';
 type Detail=ReturnType<ReturnType<typeof createCalculator>['snapshot']>[number]&{pattern:string|null};
@@ -25,12 +26,12 @@ const note='Residencial vertical; Luxo = Alto e Luxo; MCMV = Econômico. Fluxos 
 export function calculateReport(selection:Selection,cities:City[],missingCities:string[],sources:Source[],startedAt:string,onProgress?:(completed:number,total:number,message:string)=>void):Report{
  const preset=presetOf(selection);if(!preset||!cities.length)throw new Error('Recorte do Modelo 01 inválido.');
  const p=period(selection),effective=sources.map(recoveredPatternSource),slides:Slide[]=[],refs=referenceSlides(selection),engines=new Map(cities.map(c=>[keyOf(c),createCalculator(citySelection(selection,c),effective.filter(s=>s.uf===c.uf&&s.city===c.city))]));
- const valueCache=new Map<string,{value:number|null;warnings:string[]}>(),detailCache=new Map<string,{rows:Detail[];warnings:string[]}>();
+ const valueCache=new Map<string,{value:number|null;warnings:string[]}>(),detailCache=new Map<string,{rows:Detail[];warnings:string[]}>(),flowCache=new Map<string,ReturnType<typeof flowHistory>>();
  let aggregationChecks:AggregationAudit[]=[];
  let warnings=new Set<string>(),used=new Set<string>();
  const addWarning=(message:string)=>warnings.add(message);
  const source=(c:City,metric:Metric|'details',group:Source['group']='Padrão')=>{const matches=effective.filter(s=>keyOf(s)===keyOf(c)&&s.metric===metric&&s.group===group&&s.segment==='Vertical');for(const s of matches)used.add(sourceKey(s));if(matches.length!==1||!matches[0].complete)throw new Error(`${c.city}/${c.uf}: fonte ${metric}/${group} não concluída.`);return matches[0];};
- const belongs=(pattern:unknown,group:string)=>group==='total'||group==='family'&&reportStandardFamily(pattern)===preset.segment||group!=='family'&&String(pattern??'').trim()===group;
+ const belongs=(pattern:unknown,group:string)=>group==='total'||group==='family'&&reportStandardFamily(pattern)===preset.segment||group!=='family'&&norm(pattern)===norm(group);
  const temporal=(c:City,metric:Metric,a:string,b:string,money=false,group='total'):number|null=>{
   const cacheKey=`${keyOf(c)}/${metric}/${a}/${b}/${money}/${group}`,cached=valueCache.get(cacheKey);
   if(cached){cached.warnings.forEach(addWarning);used.add(sourceKey({...c,metric,segment:'Vertical',group:'Padrão'}));return cached.value;}
@@ -76,11 +77,11 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
  /** Historical cohort capacity is allowed only when it reconciles with the municipal flow.
   * Observed detailed flows are authoritative; isolated missing flows are excluded with partial coverage. */
  const flowDetail=(scope:City[],metric:'releases'|'sales',a:string,b:string)=>{
-  const result:{row:Detail;value:number;city:City}[]=[];
-  for(const c of scope){const src=source(c,metric);let actual=0,derived=0,included=0,excluded=0;
+  const result:{row:FlowHistoryRow;value:number;city:City}[]=[];
+  for(const c of scope){const detailSource=source(c,'details','Empreendimento'),src=effective.find(s=>keyOf(s)===keyOf(c)&&s.metric===metric&&s.group==='Padrão'&&s.segment==='Vertical'&&s.complete)??detailSource;let actual=0,derived=0,included=0,excluded=0;
    const scheduled=expectedObservations(src,a,b);
    for(const m of scheduled){
-    const rows=history(c,m);
+    const key=`${keyOf(c)}/${m}`,frame=flowCache.get(key)??flowHistory(detailSource,m);flowCache.set(key,frame);frame.warnings.forEach(addWarning);const rows=frame.rows;
     if(rows.some(r=>!reportStandardFamily(r.pattern)))throw new Error(`${c.city}, ${m}: fluxo detalhado sem padrão histórico reconhecido.`);
     let missing=0;
     for(const row of rows.filter(r=>belongs(r.pattern,'family'))){

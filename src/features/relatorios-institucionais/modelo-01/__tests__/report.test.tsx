@@ -52,6 +52,41 @@ describe('Modelo único Luxo São Paulo para os nove produtos',()=>{
  });
 });
 describe('Modelo 01 · dados e editabilidade',()=>{
+ it('fluxos por faixa não dependem de estoque preenchido na fotografia',()=>{
+  const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;
+  for(const b of detail.rows)for(const row of b.typologies_history as Record<string,unknown>[])row.typology_stock=null;
+  const r=report(selection,sources);
+  expect(r.slides.find(s=>s.referenceNumber===14)!.tables[0].rows.at(-1)!.values).toEqual([0,36,0,36,0]);
+  expect(r.slides.find(s=>s.referenceNumber===19)!.tables[0].rows.at(-1)!.values).toEqual([0,18,0,18,0]);
+  expect(r.slides.find(s=>s.kind==='price-series')!.status).toBe('waiting-source');
+ });
+ it('fluxo explícito detalhado permanece disponível quando a série municipal falha',()=>{
+  const sources=fixture();sources.find(s=>s.metric==='releases')!.complete=false;
+  const r=report(selection,sources),band=r.slides.find(s=>s.referenceNumber===14)!;
+  expect(band.status).toBe('available');expect(band.tables[0].rows.at(-1)!.values).toEqual([0,36,0,36,0]);
+  expect(band.warnings.join(' ')).toContain('municipal indisponível');
+  expect(band.coverage).toBe('partial');
+  for(const building of sources.find(s=>s.metric==='details')!.rows)for(const row of building.typologies_history as Record<string,unknown>[])row.releases_in_period=null;
+  expect(report(selection,sources).slides.find(s=>s.referenceNumber===14)!.status).toBe('waiting-source');
+ });
+ it('preço histórico ausente continua bloqueando faixas com fluxo positivo',()=>{
+  const sources=fixture();for(const b of sources.find(s=>s.metric==='details')!.rows)for(const row of b.typologies_history as Record<string,unknown>[])row.price=null;
+  const r=report(selection,sources);
+  for(const number of [14,15,19,20])expect(r.slides.find(s=>s.referenceNumber===number)!.status).toBe('waiting-source');
+ });
+ it('ressalva de fotografia parcial acompanha todos os quadros que reutilizam a mesma base',()=>{
+  const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;
+  detail.rows.push({...detail.rows[0],building_id:'INVALID_HISTORY',typologies_history:[]});
+  const r=report(selection,sources);
+  for(const slide of r.slides.filter(s=>s.kind==='price-series')){
+   expect(slide.coverage).toBe('partial');expect(slide.warnings.join(' ')).toContain('excluído');
+  }
+ });
+ it('normaliza grafia do padrão histórico também nos preços Alto e Luxo separados',()=>{
+  const sources=fixture();for(const b of sources.find(s=>s.metric==='details')!.rows)for(const row of b.typologies_history as Record<string,unknown>[])row.pattern=` ${String(row.pattern).toUpperCase()} `;
+  const price=report(selection,sources).slides.find(s=>s.kind==='price-series')!;
+  expect(price.tables.map(t=>t.rows.at(-1)!.values[0])).toEqual([30000,60000]);
+ });
  it('recorte Nacional parcial conserva ressalva e não muda o modelo estrutural',()=>{
   const s={...selection,report:'luxo-nacional'},scope={SP:['São Paulo']},r=calculateReport(s,citiesFor(s,scope),missingCities(s,scope),fixture(selection),'2026-11-30');
   expect(r.slides).toHaveLength(30);expect(r.slides.some(s=>s.kind==='comparison')).toBe(false);
