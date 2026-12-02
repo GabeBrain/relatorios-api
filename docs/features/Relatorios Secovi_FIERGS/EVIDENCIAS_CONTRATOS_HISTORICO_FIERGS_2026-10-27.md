@@ -2,6 +2,8 @@
 
 ## 02/12/2026 — Sorocaba/SP: conflito de metadado administrativo reproduzido
 
+Execução proposta: [plano de deduplicação administrativa G0–G5](PLAN_DEDUPLICACAO_METADADOS_ADMINISTRATIVOS_2026-12-02.md). Histórico Git: `building-source.ts` foi introduzido/ajustado em 27/10 (`25258d87`, `67869e35`); não há alteração recente desse comparador que explique isoladamente o início do incidente. Isso não determina quando a API passou a devolver duas associações por ID. Não foi localizada evidência anterior de Sorocaba validada nesta análise.
+
 Relato Juliana/Gabriel: Secovi-SP, Sorocaba, 1T2023–2T2026, coleta bloqueada para IDs 90157/90154. Reproduzido via credencial profissional em nove chamadas do cadastro interno (sete páginas Vertical, duas Horizontal), todas HTTP200. A rota de cadastro do site não recebe a janela temporal; não foi necessário consultar as séries nem gerar estudo para reproduzir a guarda.
 
 Chamadas mínimas: `POST https://app.geobrain.com.br/public-api/v2/building-with-history-internal?type=Vertical&city=Sorocaba&uf=SP&per_page=100&page=1` e a mesma URL com `type=Horizontal`. Autenticação Bearer Geobrain; nenhum token faz parte da evidência.
