@@ -837,6 +837,10 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 02/12/2026 — Compatibilidade transitória das associações administrativas
+Consumidor aceita formato antigo e lista proposta pelo Edgar; evidências e pendência de homologação no [plano](../features/Relatorios%20Secovi_FIERGS/PLAN_DEDUPLICACAO_METADADOS_ADMINISTRATIVOS_2026-12-02.md). Validado localmente; publicação e resposta real do novo contrato pendentes.
+
+
 ### 02/12/2026 — Amostra de duplicação administrativa — Gabriel/Codex
 
 - Feito: dez cidades monitoradas sorteadas sem reposição, excluindo Sorocaba;20chamadas de cadastro autorizadas, sem séries/estudos.

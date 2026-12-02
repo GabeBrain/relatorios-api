@@ -21,7 +21,7 @@ Ler instruções vigentes, conferir remotos/identidade e fetch. Preservar altera
 
 ## G1 — Implementação na fronteira
 
-Em `domain/building-source.ts`, separar comparação de conteúdo de negócio e agregação de metadados administrativos. Criar helper pequeno para união estável e proveniência, sem dependência nova. Validar formato aceito do campo (texto/null/ausente); estruturas inesperadas não devem desaparecer na comparação. Garantir funcionamento para duas, três ou mais ocorrências, na mesma página ou em páginas distintas. Conferir normalização interna e fallback público sem modificar política de fallback. Avaliar cache apenas se houver persistência de payload anterior que afete o novo contrato. Aceite: 844registros reais resultam em422IDs,342verticais/80horizontais, com todas as associações recuperáveis e dados numéricos intactos.
+Em `domain/building-source.ts`, separar comparação de conteúdo de negócio e agregação de metadados administrativos. Criar helper pequeno para união estável e proveniência, sem dependência nova. Validar formato aceito do campo (texto/null/ausente ou lista de objetos com name textual não vazio); estruturas inesperadas não devem desaparecer na comparação. Garantir funcionamento para duas, três ou mais ocorrências, na mesma página ou em páginas distintas. Conferir normalização interna e fallback público sem modificar política de fallback. Avaliar cache apenas se houver persistência de payload anterior que afete o novo contrato. Aceite: 844registros reais resultam em422IDs,342verticais/80horizontais, com todas as associações recuperáveis e dados numéricos intactos.
 
 ## G2 — Aviso e auditoria
 
@@ -49,7 +49,7 @@ Preparar mensagem técnica ao provedor com as duas URLs da primeira página, IDs
 
 G0: main em85493fcf, fetch profissional GabeBrain,2locais/0remotos, somente pastas paralelas não versionadas preservadas. Consumidores compartilhados SP identificados e testados. Sem integração nova nem consulta API.
 
-G1: `insertBuilding` compara todos os campos exceto `administrative_area` validado como texto/null/ausente; arrays/objetos são rejeitados. Proveniência guarda cada associação com presença/valor/fonte/página. Campo escalar fica null quando há múltiplos rótulos, sem eleger arbitrariamente uma região. Erro material é verificado antes de qualquer mutação. Paginação continua usando contagens brutas.
+G1: `insertBuilding` compara todos os campos exceto `administrative_area` validado como texto/null/ausente; listas de objetos com name textual não vazio são aceitas na adaptação transitória; demais formatos são rejeitados. Proveniência guarda cada associação com presença/valor/fonte/página. Campo escalar fica null quando há múltiplos rótulos, sem eleger arbitrariamente uma região. Erro material é verificado antes de qualquer mutação. Paginação continua usando contagens brutas.
 
 G2: coluna CSV `associacoes_administrativas` guarda JSON das ocorrências; aviso único `ADMINISTRATIVE_DUPLICATES_MERGED` conta empreendimentos consolidados no cubo. Nenhuma alteração de componente visual, PDF ou PPT. Metadados permanecem em HistoryAudit.source.
 
@@ -62,3 +62,11 @@ G4: implementação e evidências locais preparadas para commit explícito. G5 a
 - Pendente: implementar G0–G4 e obter autorização para publicação.
 - Próximo: executar CTA; ensaio real de Gabriel no G5.
 - Arquivos: este plano, fonte de evidências, building-source, auditoria/avisos e testes afetados.
+
+
+### Compatibilidade transitória — 02/12/2026
+- Feito: aceitos texto/null/ausente e lista de objetos com name não vazio, preservando objetos completos (inclusive IDs) e fonte/página na auditoria. Registro único com lista não produz aviso de deduplicação; somente ocorrências realmente repetidas.
+- Evidência: 61 testes passaram, 1 skip preexistente; replay local Sorocaba 844 registros → 422 IDs; teste de mistura dos formatos nas duas ordens, inválidos e conflitos materiais.
+- Pendente: confirmação de publicação pelo Edgar e resposta real com o novo formato; nenhuma coleta nova nesta rodada.
+- Próximo passo: autorizar push, publicar e conferir os dois formatos no ambiente relevante antes de homologar.
+- Arquivos: building-source.ts, generation-notices.ts, building-source-contract.test.ts e este plano.

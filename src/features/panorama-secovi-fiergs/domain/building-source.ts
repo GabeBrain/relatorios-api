@@ -31,13 +31,23 @@ export function insertBuilding(target: Map<string, Record<string, unknown>>, bui
   if (!id) throw new BuildingSourceContractError('Empreendimento sem ID na resposta.');
   const previous = target.get(id);
   for (const entry of [previous, building]) {
-    if (entry && entry.administrative_area !== undefined && entry.administrative_area !== null && typeof entry.administrative_area !== 'string')
+    if (entry && entry.administrative_area !== undefined && entry.administrative_area !== null && typeof entry.administrative_area !== 'string'
+      && !(Array.isArray(entry.administrative_area) && entry.administrative_area.every((area) =>
+        area && typeof area === 'object' && !Array.isArray(area) && typeof area.name === 'string' && area.name.trim())))
       throw new BuildingSourceContractError('Associação administrativa em formato inválido.');
   }
   const content = (b: Record<string, unknown>) => Object.fromEntries(Object.entries(b).filter(([key]) => !key.startsWith('__panorama') && key !== 'administrative_area'));
   if (previous && historyFingerprint(content(previous)) !== historyFingerprint(content(building)))
     throw new BuildingSourceContractError(`Empreendimento ${id} repetido com conteúdos conflitantes.`);
-  if (!previous) target.set(id, building);
+  if (!previous) {
+    const source = (building.__panoramaSource ??= {}) as Record<string, unknown>;
+    source.administrativeAssociations = [{
+      source: source.source, page: source.page,
+      present: Object.prototype.hasOwnProperty.call(building, 'administrative_area'),
+      value: building.administrative_area ?? null,
+    }];
+    target.set(id, building);
+  }
   else {
     const source = (previous.__panoramaSource ??= {}) as Record<string, unknown>;
     const received = (building.__panoramaSource ?? {}) as Record<string, unknown>;
@@ -45,7 +55,7 @@ export function insertBuilding(target: Map<string, Record<string, unknown>>, bui
       present: Object.prototype.hasOwnProperty.call(entry, 'administrative_area'), value: entry.administrative_area ?? null });
     const associations = [...(Array.isArray(source.administrativeAssociations) ? source.administrativeAssociations : [observation(previous, source)]), observation(building, received)];
     source.administrativeAssociations = associations;
-    const labels = [...new Set(associations.filter((a) => a.present && typeof a.value === 'string').map((a) => a.value as string))].sort();
+    const labels = [...new Set(associations.flatMap((a) => typeof a.value === 'string' ? [a.value] : Array.isArray(a.value) ? a.value.map((area) => area.name as string) : []))].sort();
     // Scalar consumers receive an unambiguous value only; all original labels remain in provenance.
     previous.administrative_area = labels.length === 1 ? labels[0] : null;
     source.repeatedPages = [...(Array.isArray(source.repeatedPages) ? source.repeatedPages : []), { source: received.source, page: received.page }];

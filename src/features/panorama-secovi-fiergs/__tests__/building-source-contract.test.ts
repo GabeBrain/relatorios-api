@@ -16,6 +16,28 @@ describe('Panorama source contract', () => {
       expect(() => insertBuilding(map, { ...first, ...change })).toThrow(BuildingSourceContractError);
     expect(JSON.stringify(first)).toBe(snapshot);
   });
+  it('accepts native association lists and mixed legacy responses preserving IDs and lineage', () => {
+    for (const reverse of [false, true]) {
+      const map = new Map<string, Record<string, unknown>>();
+      const areas = [{ name: 'City', id: 7 }, { name: 'Region', id: 'r' }];
+      const native = { building_id: 2, total_units: 0, administrative_area: areas };
+      const legacy = { building_id: 2, total_units: 0, administrative_area: 'City' };
+      insertBuilding(map, reverse ? legacy : native);
+      const source = map.get('2')!.__panoramaSource as Record<string, unknown>;
+      expect(source.repeatedPages).toBeUndefined();
+      insertBuilding(map, reverse ? native : legacy);
+      expect(map.size).toBe(1);
+      expect(JSON.stringify(source.administrativeAssociations)).toContain('"id":7');
+      expect(source.repeatedPages).toHaveLength(1);
+      expect(() => insertBuilding(map, { ...native, total_units: null })).toThrow();
+    }
+    for (const administrative_area of [[], null, undefined]) {
+      expect(() => insertBuilding(new Map(), { building_id: 3, administrative_area })).not.toThrow();
+    }
+    for (const administrative_area of [[{ name: null }], [{}], [null], { name: 'City' }]) {
+      expect(() => insertBuilding(new Map(), { building_id: 3, administrative_area })).toThrow();
+    }
+  });
   it('rejects malformed or mismatched pages instead of treating them as empty', () => {
     for (const p of [{ meta: { last_page: 1 } }, { data: [], meta: { last_page: 1.2 } }, { data: [], meta: { last_page: 1, current_page: 2 } }])
       expect(() => readBuildingPage(p, scope, 1, 'internal-v2')).toThrow(BuildingSourceContractError);
