@@ -4,7 +4,7 @@ import { scopeExportPeriod, scopeFileSlug } from '../types';
 import { panoramaScopeIdentity } from '../scope-identity';
 
 const columns = ['tipo_registro','cidade','building_id','empreendimento','segmento','subtipo_horizontal','padrao','trimestre_lancamento','unidades_lancadas','unidades_vendidas','oferta_final','vgv_lancado_milhoes','ticket_medio','area_media','preco_m2','cobertura','motivo_rejeicao','metrica','fonte','formula','universo','periodo_observado','total_canonico','total_dimensional','delta','tolerancia','status','critico','codigo_aviso','severidade','paginas_afetadas','slides_oficiais_afetados','decisao_exibicao','operacao_coleta','tentativas','requisicoes','duracao_ms','gerado_em','uf_recorte','modo_recorte','preset_id','cidades_recorte','inicio_recorte','fim_recorte',
-  'classe_verificacao','contrato_identidade','contrato_capacidade','competencia_cadastro','competencia_fechamento','unidades_lancamento_original','capacidade_derivada','total_cadastral','controle_cadastral_compativel','linhas_recebidas','linhas_conservadas','duplicatas_removidas','identidade_historica','indices_origem','codigo_integridade','modo_identidade','modo_apresentacao','territorio_id','territorio_nome','cidades_territorio','valores_municipais','valores_territoriais','classificacao_composicao','percentual_composicao','unidade_composicao','planta_id','tipo_planta','status_planta','oferta_ativa'] as const;
+  'classe_verificacao','contrato_identidade','contrato_capacidade','competencia_cadastro','competencia_fechamento','unidades_lancamento_original','capacidade_derivada','total_cadastral','controle_cadastral_compativel','linhas_recebidas','linhas_conservadas','duplicatas_removidas','identidade_historica','indices_origem','codigo_integridade','modo_identidade','modo_apresentacao','territorio_id','territorio_nome','cidades_territorio','valores_municipais','valores_territoriais','classificacao_composicao','percentual_composicao','unidade_composicao','planta_id','tipo_planta','status_planta','oferta_ativa','associacoes_administrativas'] as const;
 
 function cell(value: unknown): string {
   if (value === null || value === undefined) return '';
@@ -36,6 +36,7 @@ export function buildFiergsAuditCsv(report: PanoramaReportModel): string {
     oferta_final: project.finalUnits, vgv_lancado_milhoes: project.launchedVgvMillions, ticket_medio: project.averageTicket,
     area_media: project.averageArea, preco_m2: project.averagePricePerMeter, cobertura: project.coverage, motivo_rejeicao: '',
     fonte: project.historyAudit?.source?.source ?? 'cubo / entrada direta',
+    associacoes_administrativas: JSON.stringify(project.historyAudit?.source?.administrativeAssociations ?? []),
     contrato_identidade: project.historyAudit?.identityVersion, contrato_capacidade: project.historyAudit?.capacityVersion,
     competencia_cadastro: project.historyAudit?.registryMonth, competencia_fechamento: project.historyAudit?.closingMonth,
     unidades_lancamento_original: project.historyAudit?.releaseObservedUnits, capacidade_derivada: project.historyAudit?.capacityAtClosing,

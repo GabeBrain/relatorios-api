@@ -45,6 +45,18 @@ Preparar mensagem técnica ao provedor com as duas URLs da primeira página, IDs
 
 ## Handoff
 
+### Execução G0–G4 — 02/12
+
+G0: main em85493fcf, fetch profissional GabeBrain,2locais/0remotos, somente pastas paralelas não versionadas preservadas. Consumidores compartilhados SP identificados e testados. Sem integração nova nem consulta API.
+
+G1: `insertBuilding` compara todos os campos exceto `administrative_area` validado como texto/null/ausente; arrays/objetos são rejeitados. Proveniência guarda cada associação com presença/valor/fonte/página. Campo escalar fica null quando há múltiplos rótulos, sem eleger arbitrariamente uma região. Erro material é verificado antes de qualquer mutação. Paginação continua usando contagens brutas.
+
+G2: coluna CSV `associacoes_administrativas` guarda JSON das ocorrências; aviso único `ADMINISTRATIVE_DUPLICATES_MERGED` conta empreendimentos consolidados no cubo. Nenhuma alteração de componente visual, PDF ou PPT. Metadados permanecem em HistoryAudit.source.
+
+G3: replay offline real844→422IDs, sem erro; 60testes aprovados/1skip anterior, cobrindo fonte, auditoria, contratos editoriais e consumidores SP.11controles locais2T2026/4T2025 e outros recortes passaram sem divergência crítica, fluxo independente fechado e séries de preço equivalentes. Tipos aprovados. Limite: não houve geração completa Sorocaba nem exportações reais; novas colunas/aviso devem ser conferidos no G5 junto à geração publicada.
+
+G4: implementação e evidências locais preparadas para commit explícito. G5 aguarda autorização de push/publicação e ensaio de Gabriel. Sem homologação externa presumida.
+
 - Feito: plano geral preparado a partir da reprodução real de Sorocaba.
 - Evidência: diagnóstico local422pares; origem de infraestrutura não confirmada.
 - Pendente: implementar G0–G4 e obter autorização para publicação.

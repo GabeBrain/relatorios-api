@@ -125,6 +125,10 @@ export function buildGenerationNotices(report: PanoramaReportModel): ReportGener
     source: 'Contrato Finoti D09', displayDecision: 'Identificado como Média das taxas, sem alterar o denominador histórico das linhas.' });
 
   const identified = report.cube.projects.filter((p) => p.historyAudit?.identityMode === 'identified');
+  const administrative = identified.filter((p) => Array.isArray(p.historyAudit?.source?.administrativeAssociations));
+  if (administrative.length) add({ code: 'ADMINISTRATIVE_DUPLICATES_MERGED', severity: 'info', indicator: 'Associações administrativas',
+    reason: `${administrative.length} empreendimento(s) com registros equivalentes consolidados uma única vez; associações administrativas preservadas.`,
+    source: 'building-history-v2', displayDecision: 'Valores e históricos conservados; associações e páginas de origem disponíveis na Auditoria CSV.' });
   const removed = identified.reduce((sum, p) => sum + p.historyAudit!.duplicates.reduce((n, d) => n + d.removed, 0), 0);
   const issues = identified.reduce((sum, p) => sum + p.historyAudit!.issues.length, 0);
   if (removed) add({ code: 'HISTORY_DUPLICATES_REMOVED', severity: 'info', indicator: 'Integridade do histórico',

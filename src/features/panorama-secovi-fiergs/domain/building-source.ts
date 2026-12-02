@@ -30,13 +30,24 @@ export function insertBuilding(target: Map<string, Record<string, unknown>>, bui
   const id = String(building.building_id ?? building.id ?? '');
   if (!id) throw new BuildingSourceContractError('Empreendimento sem ID na resposta.');
   const previous = target.get(id);
-  const content = (b: Record<string, unknown>) => Object.fromEntries(Object.entries(b).filter(([key]) => !key.startsWith('__panorama')));
+  for (const entry of [previous, building]) {
+    if (entry && entry.administrative_area !== undefined && entry.administrative_area !== null && typeof entry.administrative_area !== 'string')
+      throw new BuildingSourceContractError('Associação administrativa em formato inválido.');
+  }
+  const content = (b: Record<string, unknown>) => Object.fromEntries(Object.entries(b).filter(([key]) => !key.startsWith('__panorama') && key !== 'administrative_area'));
   if (previous && historyFingerprint(content(previous)) !== historyFingerprint(content(building)))
     throw new BuildingSourceContractError(`Empreendimento ${id} repetido com conteúdos conflitantes.`);
   if (!previous) target.set(id, building);
   else {
-    const source = previous.__panoramaSource as Record<string, unknown>;
-    const received = building.__panoramaSource as Record<string, unknown>;
+    const source = (previous.__panoramaSource ??= {}) as Record<string, unknown>;
+    const received = (building.__panoramaSource ?? {}) as Record<string, unknown>;
+    const observation = (entry: Record<string, unknown>, origin: Record<string, unknown>) => ({ source: origin.source, page: origin.page,
+      present: Object.prototype.hasOwnProperty.call(entry, 'administrative_area'), value: entry.administrative_area ?? null });
+    const associations = [...(Array.isArray(source.administrativeAssociations) ? source.administrativeAssociations : [observation(previous, source)]), observation(building, received)];
+    source.administrativeAssociations = associations;
+    const labels = [...new Set(associations.filter((a) => a.present && typeof a.value === 'string').map((a) => a.value as string))].sort();
+    // Scalar consumers receive an unambiguous value only; all original labels remain in provenance.
+    previous.administrative_area = labels.length === 1 ? labels[0] : null;
     source.repeatedPages = [...(Array.isArray(source.repeatedPages) ? source.repeatedPages : []), { source: received.source, page: received.page }];
   }
 }

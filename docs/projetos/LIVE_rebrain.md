@@ -837,6 +837,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 02/12/2026 — Sorocaba: equivalência administrativa implementada — Gabriel/Codex
+
+- Feito: G0–G4 do [plano](../features/Relatorios%20Secovi_FIERGS/PLAN_DEDUPLICACAO_METADADOS_ADMINISTRATIVOS_2026-12-02.md), metadados com proveniência, CSV e aviso agrupado; conflitos materiais continuam impeditivos.
+- Evidência: replay844→422IDs,60testes/1skip,11regressões locais sem deltas críticos e tipos aprovados.
+- Pendente: saída real de Sorocaba e conferência das associações/aviso em produção; G5 não concluído.
+- Próximo: autorização de push e geração por Gabriel; nenhuma nova coleta realizada.
+- Arquivos: building-source, fiergs-audit, generation-notices, teste da fonte e plano. Monday: [Estudos Entidades](https://brain381753.monday.com/boards/18398428946/pulses/12880538203).
+
 ### 02/12/2026 — Secovi/Sorocaba: diagnóstico de coleta — Gabriel/Codex
 
 - **Feito:** reproduzidos os bloqueios 90154/90157; nove respostas HTTP200 trazem 422 empreendimentos em duplicidade (844 registros), divergindo somente em `administrative_area`. Sem alteração de runtime.
