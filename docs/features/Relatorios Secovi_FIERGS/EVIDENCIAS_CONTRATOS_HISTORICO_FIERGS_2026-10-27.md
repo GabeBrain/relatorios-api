@@ -2,6 +2,18 @@
 
 ## 02/12/2026 — Sorocaba/SP: conflito de metadado administrativo reproduzido
 
+### Amostra adicional de dez cidades — 02/12
+
+Gabriel autorizou dez cidades aleatórias para avaliar frequência. Sorteio uniforme sem reposição sobre pares cidade/UF distintos do catálogo monitorado acessível à credencial profissional, excluindo Sorocaba. Seleção registrada antes das consultas; uma página de100registros por tipo Vertical/Horizontal,20chamadas de cadastro, todasHTTP200. Em todos os casos a API declarou página única por tipo, portanto o recorte de cadastro foi completo, não apenas amostra de primeira página. Nenhuma série temporal ou estudo completo consultado.
+
+Resultados (registros/IDs únicos): Paço do Lumiar/MA48/48; Viamão/RS72/72; Itapira/SP48/48; Jacareí/SP80/80; Uberaba/MG105/105; Tibau/RN22/22; Boituva/SP64/64; Anápolis/GO125/125; São Vicente/SP54/54; Igarassu/PE47/47. Total665/665, zeroIDs repetidos nas dez cidades. Isso não estima uma taxa populacional robusta e não demonstra ausência nas demais cidades; Sorocaba foi escolhida pelo incidente e não faz parte da amostra aleatória.
+
+Brutos, seleção/metodologia, tempos e bytes em `.local-inputs/api-duplicatas-10-cidades-2026-12-02/selection.json` e `results.json`. Credenciais não foram copiadas para os insumos. As medições são de resposta/rede cliente, não de CPU, banco, faturamento ou compressão de transporte do provedor.
+
+Recomendação ao provedor: confirmar se a cardinalidade pretendida é empreendimento ou associação administrativa e se Sorocaba tem duas associações válidas. Se a unidade for empreendimento, retornar um único objeto porID e associações em array separado (ou recurso de relacionamento), com `meta.total`/paginação coerentes com IDs únicos. Preservar histórico e dados de negócio, sem escolher região arbitrariamente nem aplicar DISTINCT sobre valores parciais. Ajustar por versão/compatibilidade e testar Sorocaba + controles sem duplicatas. Hipótese de join1:N permanece a confirmar com Belogic.
+
+Decisão recomendada: conservar a proteção no consumidor; vale corrigir o formato na origem porque repetir históricos não agrega informação e amplia payload/páginas. Em Sorocaba,684verticais+160horizontais exigiram9páginas;342+80IDs caberiam em5páginas de100. Quatro chamadas extras do cadastro, sem inferir duplicação de todo o custo do estudo. Não há motivo observado para mudar os dados das dez cidades de controle. Mensagem ao Edgar preparada no chat; nenhum envio automático.
+
 Execução proposta: [plano de deduplicação administrativa G0–G5](PLAN_DEDUPLICACAO_METADADOS_ADMINISTRATIVOS_2026-12-02.md). Histórico Git: `building-source.ts` foi introduzido/ajustado em 27/10 (`25258d87`, `67869e35`); não há alteração recente desse comparador que explique isoladamente o início do incidente. Isso não determina quando a API passou a devolver duas associações por ID. Não foi localizada evidência anterior de Sorocaba validada nesta análise.
 
 Relato Juliana/Gabriel: Secovi-SP, Sorocaba, 1T2023–2T2026, coleta bloqueada para IDs 90157/90154. Reproduzido via credencial profissional em nove chamadas do cadastro interno (sete páginas Vertical, duas Horizontal), todas HTTP200. A rota de cadastro do site não recebe a janela temporal; não foi necessário consultar as séries nem gerar estudo para reproduzir a guarda.

@@ -837,6 +837,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 02/12/2026 — Amostra de duplicação administrativa — Gabriel/Codex
+
+- Feito: dez cidades monitoradas sorteadas sem reposição, excluindo Sorocaba;20chamadas de cadastro autorizadas, sem séries/estudos.
+- Evidência:665registros/665IDs, zero duplicatas; todas as cidades completas em página única por tipo. [Resultado e proposta](../features/Relatorios%20Secovi_FIERGS/EVIDENCIAS_CONTRATOS_HISTORICO_FIERGS_2026-10-27.md#amostra-adicional-de-dez-cidades--0212); brutos em `.local-inputs/api-duplicatas-10-cidades-2026-12-02/`.
+- Pendente: Belogic confirmar cardinalidade/associações de Sorocaba; amostra não comprova ausência em outras cidades.
+- Próximo: Gabriel encaminhar dúvida/proposta ao Edgar; manter deduplicação e solicitar um objeto porID com associações separadas.
+- Arquivos: fonte de evidências e este handoff; sem alteração de produto/push. Monday: [Estudos Entidades](https://brain381753.monday.com/boards/18398428946/pulses/12880538203).
+
 ### 02/12/2026 — Sorocaba: equivalência administrativa implementada — Gabriel/Codex
 
 - Feito: G0–G4 do [plano](../features/Relatorios%20Secovi_FIERGS/PLAN_DEDUPLICACAO_METADADOS_ADMINISTRATIVOS_2026-12-02.md), metadados com proveniência, CSV e aviso agrupado; conflitos materiais continuam impeditivos.
