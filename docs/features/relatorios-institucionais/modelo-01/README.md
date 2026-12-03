@@ -4,6 +4,16 @@
 
 Rota lazy: **`/rebrain/relatorios-institucionais/modelo-01`**. Sem item no menu, Home ou busca. Lucas autorizou seguir no01 enquanto o02 aguarda respostas da API. Depois autorizou reutilizar os institucionais, **“mas deixar editável”**, para a edição3T2026.
 
+## Apresentação institucional comum — 03/12/2026
+
+Conforme as cinco imagens fornecidas por Lucas, a abertura passa a “Estudo de Mercado”, seguida da identificação do estudo com o tablet. Nome/segmento, local e trimestre são dinâmicos e editáveis. As artes de abertura/tablet/foto foram extraídas sem edição do original Luxo Nacional 2T2026 da pasta `Modelo 01 - Materiais de referencia` no Desktop (media image7.png/image8.png/image9.jpeg). A estrutura analítica continua na referência Luxo SP.
+
+Grupo Brain, Sobre a Brain e plataforma Geobrain reutilizam `SP_INSTITUTIONAL_ASSETS` e `SpInstitutionalText`, já usados pelo SP institucional. Números e textos sobrepostos são objetos editáveis; logos, títulos decorativos e ilustrações permanecem nas artes substituíveis. Conteúdo institucional conforme as imagens aprovadas: 23 anos, 1.000 cidades, 9.200 estudos, R$ 380bi; indicadores Geobrain +12.500/+18.000/+650.000/6,6M/+45.000/R$ 434 Bi. São números editoriais da referência, sem alegar atualização por consulta externa.
+
+## Remoção de Cases de Sucesso — 03/12/2026
+
+Por solicitação de Lucas, a posição original 9 (Cases de Sucesso/Anuário) é omitida dos nove produtos, na prévia e nas exportações. Luxo passa a 29 posições e MCMV a 25, antes das continuações. O diagnóstico lista a omissão; a numeração de referência e os originais permanecem preservados.
+
 ## Correção de referência única — 01/12/2026
 
 Lucas confirmou a instrução da planilha: **Modelo 1 — Usar referência Luxo São Paulo**. Os nove produtos usam exclusivamente `Mercado de Luxo_Sao Paulo_1T2026_VAP_12maio_17h.pptx` para estrutura e apresentação. São 30 posições-base (26 físicas para MCMV, omitindo os quatro quadros de faixas inadequadas ao segmento) e oito trimestres de fluxo/preço; os demais oito arquivos permanecem como fontes de conteúdo, sem selecionar sequência, janela semestral, equipe ou arte institucional diferentes.

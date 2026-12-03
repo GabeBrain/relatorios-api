@@ -1,3 +1,8 @@
+## 03/12/2026 — Modelo 01: Cases de Sucesso removido — Codex/Lucas
+
+- Main limpa na abertura, origin único atualizado por fetch, 0/0, base `1ab69f19`. Remoção autorizada da posição 9 nos nove produtos; omissão auditada no JSON e aplicada à lista comum da prévia/exportações. Apresentação Brain adaptada às cinco imagens posteriores de Lucas, reutilizando textos/artes do SP institucional e abertura/tablet do original Luxo Nacional.
+- Validação: 50 testes, tipos/lint/build, ensaios Edge Luxo/MCMV com JSON/CSV/PPTX e renderização Office; edição de estatística/contato/nome/gráfico confirmada em cópia. Publicação e conferência autenticada pendentes. Nenhuma alteração no limite de exclusões do Modelo 02.
+
 ## 02/12/2026 — Modelo 01: revisão dos slides sem fonte — Codex/Lucas
 
 - **Ambiente desta sessão:** Windows/Lucas, Node 24.19.0 e dependências presentes. `main`, origin único, fetch atualizado, base `f6e4db03`, 0/0 e árvore limpa antes da entrega. Fetch precisou de execução fora do sandbox; preflight offline retornou Git não legível no processo filho, mas comandos Git diretos comprovaram o estado. Nenhum segredo lido/impresso. Drive/Lovable e API imobiliária autenticada não verificados.

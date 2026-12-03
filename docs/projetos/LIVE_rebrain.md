@@ -837,6 +837,17 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 03/12/2026 — Modelo 01: apresentação institucional comum e remoção de Cases de Sucesso — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain, nove produtos do Modelo 01.
+- **Pedido/entrega:** remover a página Cases de Sucesso mostrada por Lucas. Filtro central da referência omite a posição 9 de prévia/exportação; diagnóstico registra a omissão editorial. Luxo: 29 posições; MCMV: 25, antes das continuações. Originais e numeração de referência preservados.
+- **Apresentação:** novo pedido com cinco imagens: capa Estudo de Mercado e tablet adaptados ao recorte/trimestre; artes extraídas do original Luxo Nacional, mantendo sequência analítica Luxo SP. Grupo Brain/Sobre a Brain/Geobrain reutilizam artes e textos do SP institucional, incluindo números editoriais confirmados nas imagens. Conteúdo dinâmico e estatísticas são textos nativos; títulos decorativos/logos/ilustrações continuam nas artes substituíveis. Máscaras compartilhadas ganham sobreposição de 1,2px entre faixas para evitar frestas na exportação.
+- **Arquivos:** `reference.ts`, `diagnostic.ts`, `Introduction.tsx` e artes, `ReportSlide.tsx`, `Institutional.tsx`, `SpInstitutionalText.tsx`, roteiro visual, regressões e README.
+- **Validação:** 50 testes (nove produtos e institucional SP), tipos/lint/build; ensaios Edge Luxo SP (29 páginas) e MCMV SP (25 páginas) com rede externa bloqueada e JSON/CSV/PPTX reais dos componentes. Renderizações no PowerPoint local conferidas; nome, estatística, contato e gráfico editados/salvos em cópia. Evidências ignoradas em `.local-inputs/relatorios-lucas/modelo-01/institucional*-2026-12-03/`. Base `1ab69f19`, commit isolado desta entrega. Cálculos sintéticos; nenhuma coleta imobiliária autenticada nesta alteração.
+- **Etapas/Pendências:** remoção implementada; publicação e conferência na próxima geração real pendentes. Regra de exclusões do Modelo 02 continua sem alteração.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ### 02/12/2026 — Modelo 01: varredura e correção de bloqueios de fonte — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Modelo 01, nove produtos Luxo/MCMV; faixas 14/15/19/20 e preços históricos separados Alto/Luxo. [Achados e evidências](../features/relatorios-institucionais/modelo-01/VARREDURA_FONTES_2026-12-02.md).
@@ -2607,6 +2618,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **03/12 — Modelo 01:** Cases de Sucesso omitido e apresentação institucional alinhada às imagens de Lucas; 29 posições Luxo/25 MCMV, antes das continuações.
+
 - ✅ **02/12 — Modelo 01/fontes:** bloqueios indevidos de fluxo e grafia dos padrões corrigidos e validados localmente; homologação autenticada permanece separada.
 
 - **01/12 — Institucionais Imprensa:** acesso pelo menu implementado para testes da equipe.
@@ -2855,6 +2868,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **03/12 — Modelo 01:** publicar alterações institucionais mediante autorização e conferir a próxima geração real; testes sintéticos não homologam os números de mercado.
 
 - [ ] **02/12 — Modelo 01/fontes:** autorizar publicação, gerar o recorte/edição com login e conferir faixas 14/15/19/20 e preços 24/25 no novo JSON/CSV/PPTX. Versão `2026-12-02-flow-history-v1`; não assumir recuperação de campos realmente ausentes na API.
 

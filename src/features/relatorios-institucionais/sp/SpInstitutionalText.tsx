@@ -5,14 +5,14 @@ import backgrounds from './institutional-text-background.json';
 
 function TextBackground({page}:{page:number}) {
   const id=useId().replace(/:/g,'_');
-  return <g aria-hidden="true">{backgrounds.filter(region=>region.page===page).map((region,index)=><g key={index}>{region.bands.map((band,i)=><g key={i}><defs><linearGradient id={`${id}-${index}-${i}`}><stop stopColor={band.left}/><stop offset="1" stopColor={band.right}/></linearGradient></defs><rect x={region.x*4/3} y={(region.y+band.offset)*4/3} width={region.width*4/3} height={band.height*4/3+.2} fill={`url(#${id}-${index}-${i})`}/></g>)}</g>)}</g>;
+  return <g aria-hidden="true">{backgrounds.filter(region=>region.page===page).map((region,index)=><g key={index}>{region.bands.map((band,i)=><g key={i}><defs><linearGradient id={`${id}-${index}-${i}`}><stop stopColor={band.left}/><stop offset="1" stopColor={band.right}/></linearGradient></defs><rect x={region.x*4/3} y={(region.y+band.offset)*4/3} width={region.width*4/3} height={band.height*4/3+1.2} fill={`url(#${id}-${index}-${i})`}/></g>)}</g>)}</g>;
 }
 
 /** Preserve the original artwork, replacing its text regions with native SVG labels.
  * The PPTX exporter removes these labels from the art and writes editable text boxes.
  * Logos, the map, QR and interface screenshots remain illustrations.
  */
-export function SpInstitutionalText({page,report}:{page:number;report:SpPreview}) {
+export function SpInstitutionalText({page,report}:{page:number;report?:SpPreview}) {
   // Artwork is 960x540; native coordinates use the exporter's 1280x720 canvas.
   const p=(value:number)=>value*4/3;
   if(page===84)return <svg role="img" aria-label="Imprensa Brain" viewBox="0 0 1280 720" className="absolute inset-0 h-full w-full">
@@ -36,7 +36,7 @@ export function SpInstitutionalText({page,report}:{page:number;report:SpPreview}
       {x:128,value:'23',lines:['anos de','empresa']},{x:305,value:'1.000',lines:['cidades','brasileiras']},{x:483,value:'9.200',lines:['estudos de','mercado']},{x:660,value:'50.000',lines:['entrevistas','anualmente']},{x:835,value:'R$ 380bi',lines:['em VGV','pesquisados']},
     ].map((card,i)=><g key={i}><rect x={p(card.x-66)} y={p(395)} width={p(132)} height={p(72)} fill="#f2f2f2"/><text x={p(card.x)} y={p(419)} fontSize={p(i===4?22:24)} fontWeight="bold" textAnchor="middle" fill="#5b7638">{card.value}</text>{card.lines.map((line,j)=><text key={j} x={p(card.x)} y={p(442+j*17)} fontSize={p(17)} textAnchor="middle" fill="#5b7638">{line}</text>)}</g>)}
   </svg>;
-  if(page===7)return <svg role="img" aria-label="Perfil da cidade de São Paulo" viewBox="0 0 1280 720" className="absolute inset-0 h-full w-full" style={{fontFamily:'Tahoma, sans-serif'}}>
+  if(page===7&&report)return <svg role="img" aria-label="Perfil da cidade de São Paulo" viewBox="0 0 1280 720" className="absolute inset-0 h-full w-full" style={{fontFamily:'Tahoma, sans-serif'}}>
     <rect x={p(390)} y={p(85)} width={p(560)} height={p(380)} fill="#f8f8f8"/>
     <text x={p(413)} y={p(140)} fontSize={p(48)} fontWeight="bold" fill="#203211">CIDADE DE</text>
     <text x={p(413)} y={p(197)} fontSize={p(48)} fontWeight="bold" fill="#203211">SÃO PAULO</text>

@@ -1,3 +1,4 @@
+import {Introduction} from './Introduction';
 import {Chart} from './Chart';
 import {NativeTable} from '../modelo-02/NativeTable';
 import {formatValue,signedPercent} from '../modelo-02/format';
@@ -13,9 +14,7 @@ function Lines({text,x,y,width,size=24,bold=false,color='#333',center=false}:{te
 export function ReportSlide({page,selection,exporting=false}:{page:Page;selection:Selection;exporting?:boolean}){
  const {slide}=page,preset=presetOf(selection)!,p=period(selection),ref=referenceSlides(selection).find(r=>r.number===slide.referenceNumber),subtitle=ref?.window==='semester'?`${preset.label} · ${semesterWindow(selection).label} · semestre completo`:`${preset.label} · ${p.label}`,tables=page.table?[page.table]:slide.tables;
  let content;
- if(slide.kind==='brand')content=<image href={asset('brand')} x="0" y="0" width="1280" height="720"/>;
- else if(slide.kind==='opening')content=<g><image href={asset('brand')} width="1280" height="720"/><rect x="80" y="130" width="1120" height="420" rx="30" fill="#385723"/><text x="125" y="245" fontSize="58" fontWeight="700" fill="#ffcf00">ESTUDO DE MERCADO</text><Lines text={preset.label} x={125} y={345} width={1010} size={38} color="#ffffff" bold/><text x="125" y="470" fill="#ffcf00" fontSize="32">{selection.quarter}T{selection.year}</text></g>;
- else if(slide.kind==='cover')content=<g><rect width="1280" height="720" fill="#385723"/><image href={asset('luxo-sp-cover-photo')} x="660" y="0" width="620" height="720"/><text x="75" y="108" fill="#ffcf00" fontSize="28" fontWeight="700">SOBRE ESTE RELATÓRIO</text>{[['Tipo de estudo',preset.label],['Local do estudo',preset.territory==='nacional'?'Nacional · capitais':preset.territory==='sul'?'Capitais da Região Sul':preset.territory==='nordeste'?'Capitais da Região Nordeste':`${preset.capitals[0][1]} / ${preset.capitals[0][0]}`],['Período de realização',`${selection.quarter}T${selection.year}`]].map(([label,value],i)=><g key={label}><rect x="70" y={160+i*158} width="550" height="128" rx="24" fill="white"/><text x="96" y={195+i*158} fontSize="17" fill={GREEN}>{label}</text><Lines text={value} x={96} y={232+i*158} width={490} size={25} bold/></g>)}</g>;
+ if(['brand','opening','cover'].includes(slide.kind))content=<Introduction selection={selection} details={slide.kind==='cover'}/>;
  else if(slide.kind==='institutional'&&slide.status==='available')content=<Institutional role={ref?.institutionalRole??'closing'} selection={selection}/>;
  else if(slide.kind==='section')content=<g><image href={asset('brand')} width="1280" height="720"/><rect x="130" y="245" width="1020" height="210" rx="32" fill="#f2f2f2"/><Lines text={slide.title.toLocaleUpperCase('pt-BR')} x={640} y={340} width={950} size={40} bold center/><text x="640" y="410" fontSize="21" textAnchor="middle" fill={GREEN}>{ref?.window==='semester'?semesterWindow(selection).label:`${selection.quarter}T${selection.year}`}</text></g>;
  else content=<g>
