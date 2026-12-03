@@ -1,6 +1,6 @@
 import monthly from './assets/monthly/layout.json';
 import quarterly from './assets/quarterly/layout.json';
-import { buildMaceioLaunchSeries, buildMaceioPattern, maceioSlideIssue, type MaceioIntroData, type MaceioSeries } from './intro-data';
+import { buildMaceioLaunchSeries, buildMaceioPattern, maceioPatternChart, maceioSlideIssue, type MaceioIntroData, type MaceioSeries } from './intro-data';
 import { maceioCities, maceioPeriod, type MaceioSelection } from './model';
 import {buildMaceioMarketSlide,type MonetaryPolicy} from './market-slides-data';
 import MaceioGroupedChart from './MaceioGroupedChart';
@@ -10,11 +10,14 @@ import {buildRemainingSlide} from './remaining-data';
 import MaceioRemainingChart from './MaceioRemainingChart';
 import {buildCagedSlide} from './caged';
 import MaceioCagedChart from './MaceioCagedChart';
+import {monotonePath,stackLabelsAbove} from './line-geometry';
 
 const artworks=import.meta.glob('./assets/*/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 interface TextLine {text:string;x:number;y:number;size:number;bold:boolean;italic:boolean;color:string}
 interface Layout {texts:TextLine[];slots:{kind:string;x:number;y:number;width:number;height:number}[]}
 const colors=['#5B7537','#FFC000'];
+// Plain value labels take a darker tone of their series, so stacked labels stay attributable.
+const valueColors=['#425428','#856700'];
 function Pending({message}:{message:string}){
   return <g data-maceio-pending><rect x={290} y={290} width={700} height={150} rx={16} fill="#EDF2E6"/><text x={640} y={346} textAnchor="middle" fill="#425428" fontSize={25} fontWeight={700}>Aguardando conferência da fonte</text><text x={640} y={388} textAnchor="middle" fill="#425428" fontSize={18}>{message}</text></g>;
 }
@@ -22,8 +25,11 @@ function LineChart({series,rolling,selection,page,money=false,stock=false}:{seri
   const number=(value:number)=>value.toLocaleString('pt-BR',{maximumFractionDigits:money?1:0});
   const values=[series.capital,series.rm],max=Math.max(1,...values.flat()),min=Math.min(0,...values.flat());
   const quarterly=selection.periodicity==='quarterly'&&!rolling&&!stock;
-  const left=64,right=quarterly?985:1230,top=[22,33].includes(page)?270:230,bottom=510,x=(i:number)=>left+(right-left)*i/Math.max(1,series.labels.length-1),y=(v:number)=>bottom-(v-min)/(max-min)*(bottom-top);
+  // Headroom above the plot lets value labels stack upward when the two series meet (never below the point).
+  const left=64,right=quarterly?985:1230,top=([22,33].includes(page)?270:230)+28,bottom=510,x=(i:number)=>left+(right-left)*i/Math.max(1,series.labels.length-1),y=(v:number)=>bottom-(v-min)/(max-min)*(bottom-top);
   const first=0,last=series.labels.length-1,prior=rolling?last-12:last-(series.labels.length===17?4:12);
+  const labelSize=rolling?11:13;
+  const baselines=series.labels.map((_,i)=>{const boxed=[first,last,prior].includes(i);return stackLabelsAbove(values.map(items=>({point:y(items[i]),height:boxed?28:labelSize+2,descent:boxed?8:3})));});
   const delta=(now:number|undefined,before:number|undefined)=>now===undefined||before===undefined||before===0?'—':`${now>=before?'+':''}${((now-before)/before*100).toLocaleString('pt-BR',{maximumFractionDigits:1})}%`;
   const yearStep=series.labels.length===17?4:12;
   const columns=rolling?3:2,cell=445/columns;
@@ -38,9 +44,9 @@ function LineChart({series,rolling,selection,page,money=false,stock=false}:{seri
       {values.map((items,k)=><g key={k}>{Array.from({length:columns},(_,i)=><g key={i}><rect x={i*cell} y={60+k*30} width={cell} height={30} fill={colors[k]} stroke="#262626"/><text x={cell/2+i*cell} y={81+k*30} fill={k?'#262626':'white'} fontSize={19} fontWeight={700}>{delta(items[last-(columns-1-i)*yearStep],items[last-(columns-i)*yearStep])}</text></g>)}</g>)}
     </g>
     <line x1={left} x2={right} y1={y(0)} y2={y(0)} stroke="#D4D4D4"/>
+    {values.map((items,k)=><path key={k} data-maceio-curve d={monotonePath(items.map((v,i)=>({x:x(i),y:y(v)})))} stroke={colors[k]} strokeWidth={4} fill="none"/>)}
     {values.map((items,k)=><g key={k} fill={colors[k]}>
-      <polyline points={items.map((v,i)=>`${x(i)},${y(v)}`).join(' ')} stroke={colors[k]} strokeWidth={4} fill="none"/>
-      {items.map((value,i)=>{const close=Math.abs(y(values[0][i])-y(values[1][i]))<70;const labelY=close?(k?Math.max(y(values[0][i]),y(values[1][i]))+28:Math.min(y(values[0][i]),y(values[1][i]))-12):y(value)+(k?22:-12);return <g key={i}>{[first,last,prior].includes(i)?<><line x1={x(i)} x2={x(i)} y1={y(value)} y2={labelY-8} stroke={colors[k]}/><rect x={x(i)-25} y={labelY-20} width={50} height={28} fill={colors[k]}/><text x={x(i)} y={labelY} textAnchor="middle" fontWeight={700} fontSize={Math.min(18,75/number(value).length)} fill={k?'#262626':'white'}>{number(value)}</text></>:(!rolling||i%2===0)&&<text x={x(i)} y={labelY} textAnchor="middle" fill="#777" fontSize={rolling?11:13}>{number(value)}</text>}</g>;})}
+      {items.map((value,i)=>{const boxed=[first,last,prior].includes(i);if(!boxed&&rolling&&i%2)return null;const labelY=baselines[i][k];return <g key={i} data-maceio-value-label={k} data-point-y={y(value)} data-label-bottom={labelY+(boxed?8:3)}>{boxed?<><line x1={x(i)} x2={x(i)} y1={y(value)} y2={labelY+8} stroke={colors[k]}/><rect x={x(i)-25} y={labelY-20} width={50} height={28} fill={colors[k]}/><text x={x(i)} y={labelY} textAnchor="middle" fontWeight={700} fontSize={Math.min(18,75/number(value).length)} fill={k?'#262626':'white'}>{number(value)}</text></>:<text x={x(i)} y={labelY} textAnchor="middle" fill={valueColors[k]} fontSize={labelSize}>{number(value)}</text>}</g>;})}
     </g>)}
     {series.labels.map((label,i)=><text key={i} x={x(i)} y={548} transform={quarterly?undefined:`rotate(-48 ${x(i)} 548)`} textAnchor={quarterly?'middle':'end'} fill="#262626" fontSize={rolling?12:16}>{label}</text>)}
     <g fontSize={20} fontWeight={700}><line x1={quarterly?240:380} x2={quarterly?270:410} y1={610} y2={610} stroke={colors[0]} strokeWidth={4}/><text x={quarterly?278:418} y={616}>Maceió</text><line x1={quarterly?440:580} x2={quarterly?470:610} y1={610} y2={610} stroke={colors[1]} strokeWidth={4}/><text x={quarterly?478:618} y={616}>Região Metropolitana</text></g>
@@ -48,12 +54,9 @@ function LineChart({series,rolling,selection,page,money=false,stock=false}:{seri
   </g>;
 }
 function PatternChart({selection,data}:{selection:MaceioSelection;data:MaceioIntroData|null}){
-  const pattern=buildMaceioPattern(selection,data),palette=['#425428','#829667','#FFC000','#B9CBA8'];
+  const pattern=buildMaceioPattern(selection,data);
   if(pattern.issue)return <Pending message="Confira os padrões e o cadastro de empreendimentos."/>;
-  const x=(i:number)=>140+i*198,base=540,height=310;
-  const shares=pattern.values.map(values=>{const total=values.reduce((a,b)=>a+b,0);return values.map(v=>total?v/total:0);});
-  const cumulative=(i:number,k:number)=>shares[i].slice(0,k).reduce((a,b)=>a+b,0);
-  return <g data-maceio-chart>{pattern.names.map((name,k)=><polygon key={name} fill={palette[k]} points={[...shares.map((_,i)=>`${x(i)},${base-cumulative(i,k+1)*height}`),...shares.map((_,i)=>i).reverse().map(i=>`${x(i)},${base-cumulative(i,k)*height}`)].join(' ')}/>)}{shares.map((values,i)=><g key={i}>{values.map((v,k)=>v>.05&&<text key={k} x={x(i)} y={base-(cumulative(i,k)+v/2)*height+6} textAnchor="middle" fontSize={18} fill={k<2?'white':'#262626'}>{Math.round(v*100)}%</text>)}<text x={x(i)} y={572} textAnchor="middle" fontSize={21}>{pattern.years[i]}{i===5?'*':''}</text></g>)}{pattern.names.map((name,i)=><g key={name}><rect x={230+i*220} y={604} width={16} height={16} fill={palette[i]}/><text x={253+i*220} y={618} fontSize={17}>{name}</text></g>)}</g>;
+  return <MaceioGroupedChart model={maceioPatternChart(pattern)}/>;
 }
 export default function MaceioReportSlide({page,selection,data,monetaryPolicy='unconfirmed',pricePolicy='unconfirmed'}:{page:number;selection:MaceioSelection;data:MaceioIntroData|null;monetaryPolicy?:MonetaryPolicy;pricePolicy?:PricePolicy}){
   const kind=selection.periodicity,layouts=(kind==='monthly'?monthly:quarterly) as Record<string,Layout>,layout=layouts[String(page)];

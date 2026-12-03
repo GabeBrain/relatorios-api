@@ -1,12 +1,22 @@
 import { maceioHistoricalLaunch, historicalLaunchNotice } from './historical-launch';
 import { maceioStockDecision, maceioDetailedClosingCells } from './stock-policy';
-import { maceioPatternFamily,maceioBedroomIndex } from './classification';
+import { maceioPatternFamily,maceioBedroomIndex,maceioCurrentStandard,maceioRetiredStandardNotice } from './classification';
 import { maceioCities, maceioPeriod, type MaceioSelection } from './model';
 import { marketMonth, normalizeMarketText, type MarketRow } from './market';
 import { shiftMonth } from './intro-data';
 import { readCells, readNumber, type MaceioMarketSlidesData } from './market-slides-data';
 import {partialNotice,excludeInvalidProjects} from './partial-data';
 import {projectsForSnapshot} from './project-validation';
+import ivvReference from './assets/ivv-liquido-referencia.json';
+
+/** Dev decision 03/12/2026 (audit ago/2026, slide 46, reading B): the IVV calendar shows 2024 onwards. */
+export const MACEIO_IVV_DISPLAY_FROM = 2024;
+export interface IvvCellOrigin { month: string; origin: 'referência' | 'motor' | 'sem valor'; value: number | null; reference: number | null; engine: number | null; engineIssue?: string }
+/** Official analyst table, versioned in assets/ivv-liquido-referencia.json; null outside its coverage. */
+export function maceioIvvReference(month: string): number | null {
+  const [year, position] = month.split('-'), value = (ivvReference.values as Record<string, (number | null)[]>)[year]?.[Number(position) - 1];
+  return typeof value === 'number' ? value : null;
+}
 
 export type PricePolicy = 'unconfirmed' | 'stock-weighted';
 export interface OfferPriceSlide {
@@ -23,8 +33,10 @@ export interface OfferPriceSlide {
   tableKind?: 'calendar' | 'area';
   emptyOffer?: boolean;
   averages?: {label:string;value:number|null}[];
+  ivvOrigins?: IvvCellOrigin[];
 }
-const standards = ['Compacto', 'Econômico', 'Standard', 'Médio', 'Médio-Alto', 'Alto', 'Luxo', 'Super Luxo'];
+// Super Luxo left the GeoBrain list (audit ago/2026); remaining records are counted as Luxo in snapshots().
+const standards = ['Compacto', 'Econômico', 'Standard', 'Médio', 'Médio-Alto', 'Alto', 'Luxo'];
 const bands = ['Até 35 m²', 'De 35 a 40 m²', 'De 40 a 50 m²', 'De 50 a 60 m²', 'De 60 a 70 m²', 'De 70 a 80 m²', 'De 80 a 85 m²', 'Acima de 85 m²'];
 const total = (values: number[]) => {
   const value = values.reduce((sum, item) => sum + item, 0);
@@ -72,7 +84,7 @@ function snapshots(data: MaceioMarketSlidesData, cities: readonly string[], mont
     const sources = data.sources.filter(item => normalizeMarketText(item.city) === normalizeMarketText(city) && item.metric === 'details');
     if (sources.length !== 1 || !sources[0].complete) throw new Error(`${city}: histórico granular incompleto.`);
     const checked=projectsForSnapshot(sources[0].rows,city,'Vertical',month,warnings,excludedProjects);
-    let excludedSnapshots=checked.excludedCount,excludedStock=checked.excludedStock;
+    let excludedSnapshots=checked.excludedCount,excludedStock=checked.excludedStock,retiredRecords=0,retiredUnits=0;
     const ids = new Set<string>();
     for (const building of checked.rows) {
       const id = String(building.building_id ?? building.id ?? '').trim(), release = marketMonth(building.release_date);
@@ -91,7 +103,9 @@ function snapshots(data: MaceioMarketSlidesData, cities: readonly string[], mont
         seen.add(typology); observed = true;
         if(readNumber(row.typology_stock,false)===null){invalidSnapshot=true;continue;}
         const launch = resolveLaunches ? maceioHistoricalLaunch(row, release, month) : null;
-        result.push({ id:`${city}/${id}`, derivedLaunch: launch?.origin === 'historical-launch-cohort', city, standard: String(row.pattern??building.standard??''), bedroom: row.number_bedroom, area: row.private_area, price: row.price, stock: requiredNumber(row.typology_stock), releases: launch ? launch.value : row.releases_in_period, sales: row.sold_in_period });
+        const current = maceioCurrentStandard(row.pattern??building.standard);
+        if(current.retired){retiredRecords++;retiredUnits+=readNumber(row.typology_stock,false)??0;}
+        result.push({ id:`${city}/${id}`, derivedLaunch: launch?.origin === 'historical-launch-cohort', city, standard: current.standard, bedroom: row.number_bedroom, area: row.private_area, price: row.price, stock: requiredNumber(row.typology_stock), releases: launch ? launch.value : row.releases_in_period, sales: row.sold_in_period });
       }
       if (invalidSnapshot || !observed || [...established].some(id => !seen.has(id))){
         excludedProjects?.add(`${city}/${id}`);
@@ -99,6 +113,7 @@ function snapshots(data: MaceioMarketSlidesData, cities: readonly string[], mont
         for(let i=result.length-1;i>=0;i--)if(result[i].id===`${city}/${id}`)result.splice(i,1);
       }
     }
+    maceioRetiredStandardNotice(warnings,`${city}, ${month}`,retiredRecords,retiredUnits);
     const actual = total(result.filter(row => row.city === city).map(row => row.stock)), expected = quantity(data, city, 'stock', month,false);
     if(excludedSnapshots)partialNotice(warnings,`${city}, ${month}: ${excludedSnapshots} empreendimento(s) com fotografia incompleta desconsiderado(s); estoque observado excluído ${excludedStock}. Estoque coberto ${actual}, total municipal ${expected}. Ausências não foram preenchidas.`);
     const observedStock=actual+excludedStock;
@@ -132,6 +147,7 @@ export function buildOfferPriceSlide(page: number, selection: MaceioSelection, d
       const comparisonMonths=[`${selection.year-1}${end.slice(4)}`,end];
       const typology = logical === 42, read = readCells(selection, data, 'stock', typology ? 'Tipologia' : 'Padrão', false, 'unconfirmed',comparisonMonths,result.warnings);
       if (read.issue) throw new Error(read.issue);
+      if(!typology){const retired=read.cells.filter(cell=>comparisonMonths.includes(cell.month)&&maceioCurrentStandard(cell.group).retired&&cell.value!==0);maceioRetiredStandardNotice(result.warnings,'oferta final por padrão',retired.length,retired.reduce((sum,cell)=>sum+cell.value,0));}
       result.kind='shares';result.unit = 'percent'; result.groups = typology ? ['1 dorm', '2 dorm', '3 dorm', '4 ou + dorm'] : ['Compactos', 'MCMV', 'Médio Padrão', 'Luxo'];
       for (const year of [selection.year - 1, selection.year]) {
         const month = `${year}${end.slice(4)}`, values = result.groups.map(() => 0);
@@ -158,7 +174,7 @@ export function buildOfferPriceSlide(page: number, selection: MaceioSelection, d
       if(excluded.size)partialNotice(result.warnings,`${excluded.size} empreendimento(s) fora de toda a janela de escoamento; mesma base para estoque e média de vendas.`);
       if(!current.length&&!history.length)throw new Error('Nenhum empreendimento válido para o escoamento.');
       for(const month of months){const actual=total(covered(monthly.get(month)!).map(row=>requiredNumber(row.sales,true))),expected=quantity(data,'Maceió','sales',month);if(actual!==expected){if(excluded.size)partialNotice(result.warnings,`${month}, escoamento: vendas cobertas ${actual}, total municipal ${expected}.`);else throw new Error('Vendas granulares do escoamento divergem do total municipal.');}}
-      result.groups = ['Econômico', 'Alto', 'Compacto', 'Luxo', 'Médio', 'Médio-Alto', 'Standard', 'Super Luxo']; result.unit = 'months';
+      result.groups = ['Econômico', 'Alto', 'Compacto', 'Luxo', 'Médio', 'Médio-Alto', 'Standard']; result.unit = 'months';
       const valid=excludeInvalidProjects([...current,...history],row=>{if(!result.groups.some(group=>normalizeMarketText(group)===normalizeMarketText(row.standard)))throw new Error('Padrão sem correspondência explícita com o escoamento do original.');},result.warnings,'escoamento');
       const validIds=new Set(valid.map(row=>row.id));
       if(!validIds.size)throw new Error('Nenhum empreendimento com padrão válido para o escoamento.');
@@ -176,16 +192,31 @@ export function buildOfferPriceSlide(page: number, selection: MaceioSelection, d
         result.kind = 'series'; result.groups = months.map(labelMonth); result.series = [{label:'Vertical',values:months.map(month => {try{return ivv(data,month);}catch(error){partialNotice(result.warnings,`${month}: IVV sem valor. ${error instanceof Error?error.message:'Fonte não reconciliada.'}`);return null;}})}];
         if(result.series[0].values.every(value=>value===null))throw new Error('Nenhuma competência com IVV reconciliado.');
       } else {
-        result.kind = 'table';result.tableKind='calendar'; const years = Array.from({length:Math.max(1,selection.year-2012)},(_,i)=>2013+i);
+        result.kind = 'table';result.tableKind='calendar';
+        const first=Math.min(MACEIO_IVV_DISPLAY_FROM,selection.year),years = Array.from({length:selection.year-first+1},(_,i)=>first+i),origins:IvvCellOrigin[]=[];
         result.columns = years.map(String);
         result.rows = Array.from({length:12},(_,i)=>({label:new Intl.DateTimeFormat('pt-BR',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2020,i,1))),values:years.map(year=>{
           const month = `${year}-${String(i+1).padStart(2,'0')}`;
-          if (month > end || shiftMonth(month,-1) < data.start) return null;
-          try { return ivv(data,month); } catch(error) { result.warnings.push(`${month}: ${error instanceof Error?error.message:'IVV indisponível'}`); return null; }
+          if (month > end) return null;
+          const reference = year >= MACEIO_IVV_DISPLAY_FROM ? maceioIvvReference(month) : null;
+          let engine: number | null = null, engineIssue: string | undefined;
+          if (shiftMonth(month,-1) < data.start) engineIssue = `fora da janela coletada (início ${data.start})`;
+          else try { engine = ivv(data,month); } catch(error) { engineIssue = error instanceof Error?error.message:'IVV indisponível'; }
+          if (reference !== null) { origins.push({month,origin:'referência',value:reference,reference,engine,...(engineIssue?{engineIssue}:{})}); return reference; }
+          if (engineIssue && shiftMonth(month,-1) >= data.start) result.warnings.push(`${month}: ${engineIssue}`);
+          origins.push({month,origin:engine===null?'sem valor':'motor',value:engine,reference:null,engine,...(engineIssue?{engineIssue}:{})});
+          return engine;
         })}));
+        result.ivvOrigins = origins.sort((a,b)=>a.month.localeCompare(b.month));
+        const compared = origins.filter(cell=>cell.reference!==null&&cell.engine!==null).map(cell=>({month:cell.month,gap:cell.engine!-cell.reference!}));
+        if (compared.length) {
+          const largest = compared.reduce((a,b)=>Math.abs(b.gap)>Math.abs(a.gap)?b:a), mean = compared.reduce((sum,cell)=>sum+Math.abs(cell.gap),0)/compared.length;
+          const fmt = (value:number)=>value.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+          result.warnings.push(`IVV referência × motor: ${compared.length} competência(s) com os dois valores; diferença absoluta média ${fmt(mean)} p.p., maior ${fmt(largest.gap)} p.p. em ${largest.month}. Exibido o valor da referência; o motor não foi ajustado. Pode indicar diferença de critério (líquido × bruto, base de oferta). Detalhe por célula em ivvOrigins.`);
+        }
         if(result.rows.every(row=>row.values.every(value=>value===null)))throw new Error('Nenhuma competência histórica com IVV válido.');
         result.rows.push({label:'Média do ano',values:years.map((_,i)=>{const values=result.rows.map(row=>row.values[i]).filter((v):v is number=>v!==null);return values.length?total(values)/values.length:null;})});
-        result.warnings.push('— indica competência futura, sem cobertura ou sem balanço reconciliado; a coleta atual começa em '+data.start+'. Médias anuais usam somente os meses cobertos e reconciliados; consulte as competências excluídas nas advertências.');
+        result.warnings.push(`A partir de ${MACEIO_IVV_DISPLAY_FROM}: valores oficiais da tabela de referência do analista (${ivvReference.coverage.start} a ${ivvReference.coverage.end}, assets/ivv-liquido-referencia.json); meses posteriores calculados pelo motor. — indica competência futura ou sem balanço reconciliado; a coleta atual começa em ${data.start}. Médias anuais usam somente os meses exibidos. Origem de cada célula em ivvOrigins.`);
       }
     } else if (logical === 47 || logical === 48) {
       const months = Array.from({length:logical===48?12:1},(_,i)=>shiftMonth(end,i-(logical===48?11:0))), opening = shiftMonth(months[0],-1);

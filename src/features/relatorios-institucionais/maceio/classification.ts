@@ -10,9 +10,25 @@ export function maceioBedroomIndex(value:unknown):number|null {
   return Math.min(4,count)-1;
 }
 
-/** Grouping explicitly confirmed by Lucas on 17/11/2026, for both editions. */
+/**
+ * Super Luxo no longer exists in the GeoBrain standard list (analyst, audit ago/2026, slides 63/69).
+ * Dev decision of 03/12/2026: it leaves every Maceió display list, and any record still classified
+ * as Super Luxo is counted as Luxo, never dropped, with a notice in the slide warnings/diagnostic.
+ */
+export const MACEIO_RETIRED_STANDARDS: Readonly<Record<string,string>> = { 'super luxo': 'Luxo' };
+export function maceioCurrentStandard(value: unknown): { standard: string; retired: string | null } {
+  const raw = String(value ?? ''), target = MACEIO_RETIRED_STANDARDS[normalizeMarketText(raw)];
+  return target ? { standard: target, retired: raw.trim() } : { standard: raw, retired: null };
+}
+export function maceioRetiredStandardNotice(warnings: string[], context: string, records: number, units: number) {
+  if (!records) return;
+  const notice = `Super Luxo (padrão descontinuado no GeoBrain) somado a Luxo · ${context}: ${records} registro(s), volume ${units.toLocaleString('pt-BR')}. Decisão do dev em 03/12/2026.`;
+  if (!warnings.includes(notice)) warnings.push(notice);
+}
+
+/** Grouping explicitly confirmed by Lucas on 17/11/2026, for both editions. Super Luxo counts as Luxo (03/12/2026). */
 export function maceioPatternFamily(value: unknown): string | null {
-  return reportStandardFamily(value);
+  return reportStandardFamily(maceioCurrentStandard(value).standard);
 }
 
 export const MACEIO_PRODUCT_FIELDS = ['building_subtype', 'subtype', 'product_type', 'horizontal_type', 'work', 'standard'] as const;

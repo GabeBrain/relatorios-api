@@ -1,6 +1,6 @@
 import { maceioHistoricalLaunch, historicalLaunchNotice } from './historical-launch';
 import { maceioDetailedClosingCells } from './stock-policy';
-import { maceioPatternFamily,maceioBedroomIndex } from './classification';
+import { maceioPatternFamily,maceioBedroomIndex,maceioCurrentStandard,maceioRetiredStandardNotice } from './classification';
 import { checkMaceioNext, scopeMaceioRow, MACEIO_HISTORY_URL, MaceioSourceError, sourceFailure } from './source-contract';
 import { readBuildingPage } from '@/features/panorama-secovi-fiergs/domain/building-source';
 import { httpRequest } from '@/lib/http-client';
@@ -119,6 +119,8 @@ function calculateMaceioMarketSlide(page:number,selection:MaceioSelection,data:M
  const result:MaceioChartData={kind,series:emptySeries,groups:[],values:[],years:[],ranking:[],cities:[],issue:null,note,money};
  const block=(issue:string)=>({...result,issue});if(!data)return block('Gere o relatório para consultar as fontes deste bloco.');
  const read=readCells(selection,data,metric,'Padrão',money,policy,undefined,result.warnings??=[]);if(read.issue)return block(read.issue);
+ const retired=read.cells.filter(cell=>maceioCurrentStandard(cell.group).retired&&cell.value!==0);
+ maceioRetiredStandardNotice(result.warnings??=[],'fonte municipal por padrão',retired.length,retired.reduce((sum,cell)=>sum+cell.value,0));
  let cells=read.cells.map(cell=>({...cell,group:maceioPatternFamily(cell.group)??cell.group}));const months=maceioSourceMonths(selection),end=months.at(-1)!;
  const unavailable=read.unavailableMonths??[];
  if(unavailable.length)partialNotice(result.warnings??=[],`INCC-DI ausente em ${unavailable.length} competência(s), de ${unavailable[0]} a ${unavailable.at(-1)}. Somente janelas integralmente cobertas são exibidas; sem usar índice de outro mês.`);

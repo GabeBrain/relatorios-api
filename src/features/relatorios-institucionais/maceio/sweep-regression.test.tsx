@@ -59,10 +59,15 @@ describe('varredura mensal e trimestral: semântica e preservação dos dados',(
    expect(buildMaceioMarketSlide(34,selected,data).issue).toBeNull();
    const empty=buildOfferPriceSlide(periodicity==='monthly'?51:50,selected,data,'stock-weighted');expect(empty.issue).toBeNull();expect(empty.emptyOffer).toBe(true);expect(empty.series[0].values.every(value=>value===null)).toBe(true);
   });
-  it(`Super Luxo permanece como categoria declarada / ${periodicity}`,()=>{
-   const data=remainingFixture(selected);data.sources.find(source=>source.city==='Maceió'&&source.metric==='details')!.rows[0].standard='Super Luxo';
-   const model=buildOfferPriceSlide(periodicity==='monthly'?57:56,selected,data,'stock-weighted');expect(model.issue).toBeNull();expect(model.series[0].values[model.groups.indexOf('Super Luxo')]).toBeGreaterThan(0);
-   const remaining=buildRemainingSlide(periodicity==='monthly'?63:62,selected,data);expect(remaining.issue).toBeNull();const table=remaining.tables[0];expect(table.rows.find(row=>row.label==='Super Luxo')?.values[0]).toBe('—');
+  // Dev decision 03/12/2026 (audit ago/2026): Super Luxo left the GeoBrain list; records are counted as Luxo, never dropped.
+  it(`Super Luxo remanescente é somado a Luxo, com aviso / ${periodicity}`,()=>{
+   const baseline=remainingFixture(selected),data=remainingFixture(selected);data.sources.find(source=>source.city==='Maceió'&&source.metric==='details')!.rows[0].standard='Super Luxo';
+   const before=buildOfferPriceSlide(periodicity==='monthly'?57:56,selected,baseline,'stock-weighted'),model=buildOfferPriceSlide(periodicity==='monthly'?57:56,selected,data,'stock-weighted');
+   expect(model.issue).toBeNull();expect(model.groups).not.toContain('Super Luxo');expect(model.series[0].values[model.groups.indexOf('Luxo')]).toBeGreaterThan(0);
+   expect(model.warnings.join(' ')).toMatch(/Super Luxo .* somado a Luxo/);expect(before.warnings.join(' ')).not.toContain('Super Luxo');
+   const remaining=buildRemainingSlide(periodicity==='monthly'?63:62,selected,data),plain=buildRemainingSlide(periodicity==='monthly'?63:62,selected,baseline);expect(remaining.issue).toBeNull();
+   for(const table of remaining.tables){expect(table.rows.map(row=>row.label)).not.toContain('Super Luxo');expect(table.rows.at(-1)!.values).toEqual(plain.tables[remaining.tables.indexOf(table)].rows.at(-1)!.values);}
+   expect(remaining.warnings.join(' ')).toMatch(/Super Luxo .* somado a Luxo/);
   });
   for(const fault of ['date','id','history','typology','period','duplicate-photo','duplicate-project'] as const)it(`isola cadastro ${fault} em todos os blocos sem bloquear outros empreendimentos / ${periodicity}`,()=>{
    const data=remainingFixture(selected),source=data.sources.find(source=>source.city==='Maceió'&&source.metric==='details')!,building=source.rows[0],history=building.typologies_history as MarketRow[];

@@ -1,11 +1,11 @@
-import { maceioPatternFamily } from './classification';
+import { maceioCurrentStandard, maceioPatternFamily, maceioRetiredStandardNotice } from './classification';
 import { checkMaceioNext, scopeMaceioRow, MaceioSourceError, sourceFailure } from './source-contract';
 import { requestWithRetry } from '@/features/panorama-secovi-fiergs/lib/request-with-retry';
 import { httpRequest } from '@/lib/http-client';
 import { marketMonth, normalizeMarketText, type MarketRow } from './market';
 import { maceioPeriod, maceioScope, type MaceioSelection } from './model';
 import type { MaceioEnvelope, MaceioRequest } from './api';
-import type { MaceioMarketSlidesData } from './market-slides-data';
+import type { MaceioChartData, MaceioMarketSlidesData } from './market-slides-data';
 import {cagedIssue,type CagedSource} from './caged';
 
 export interface LaunchCitySource { city:string; units:MarketRow[]; buildings:MarketRow[]; unitsComplete:boolean; buildingsComplete:boolean; issues:string[]; failures?:{source:string;code:string;httpStatus:number|null}[] }
@@ -107,16 +107,23 @@ export function buildMaceioPattern(selection:MaceioSelection,data:MaceioIntroDat
   const values=years.map(()=>names.map(()=>0));
   if(!data||!maceioScope(selection,data.cities.map(item=>item.city)).valid||data.cities.length!==maceioScope(selection,data.cities.map(item=>item.city)).cities.length||new Set(data.cities.map(item=>normalizeMarketText(item.city))).size!==data.cities.length||data.cities.some(item=>!item.buildingsComplete))return {years,names,values,issue:'Cadastro completo e único por município ainda não disponível.'};
   const end=maceioPeriod(selection).end.slice(0,7);
+  let retired=0;
   for(const source of data.cities){
     const seen=new Set<string>();
     for(const row of source.buildings){
       const month=marketMonth(row.release_date),id=String(row.building_id??row.id??'');
       if(!month||!id||seen.has(id))return {years,names,values,issue:'Cadastro sem identificação ou data de lançamento confiável.'};
       seen.add(id);const year=years.indexOf(Number(month.slice(0,4)));if(year<0||month>end)continue;
+      if(maceioCurrentStandard(row.standard).retired)retired++;
       const pattern=names.findIndex(name=>normalizeMarketText(name)===normalizeMarketText(maceioPatternFamily(row.standard)));
       if(pattern<0)return {years,names,values,issue:'A correspondência entre os padrões da API e Luxo, Médio Padrão, MCMV e Compactos precisa de confirmação.'};
       values[year][pattern]++;
     }
   }
-  return {years,names,values,issue:null};
+  const warnings:string[]=[];maceioRetiredStandardNotice(warnings,'empreendimentos lançados',retired,retired);
+  return {years,names,values,issue:null,warnings};
+}
+/** Slide 17 renders through the same area chart as slide 21 (palette, labels, legend), per the ago/2026 audit. */
+export function maceioPatternChart(pattern:ReturnType<typeof buildMaceioPattern>):MaceioChartData{
+  return {kind:'area',series:{labels:[],capital:[],rm:[],issue:null,note:''},groups:pattern.names,values:pattern.values,years:pattern.years.map(String),ranking:[],cities:[],issue:pattern.issue,note:'',money:false};
 }

@@ -67,12 +67,14 @@ describe('Maceió: classificações confirmadas e fontes independentes', () => {
       expect(buildRemainingSlide(page,selection,data)).toEqual(before);
     });
     it(`mantém meses válidos de IVV e sinaliza balanço divergente · ${periodicity}`, () => {
-      const data=offerPriceFixture(selection),page=periodicity==='monthly'?46:45;
-      data.sources.find(s=>s.city==='Maceió'&&s.metric==='stock')!.rows.find(r=>String(r.period).startsWith('2021-03'))!.stock=1;
-      const model=buildOfferPriceSlide(page,selection,data);
-      expect(model.issue).toBeNull();expect(model.rows[2].values[8]).toBeNull();
-      expect(model.rows[0].values[13]).not.toBeNull();
-      expect(model.warnings.some(w=>w.includes('2021-03')&&w.includes('Balanço'))).toBe(true);
+      // Since 03/12/2026 the calendar shows 2024+; months after the analyst reference (ago/2026) come from the engine.
+      const closing={...selection,year:2026,position:periodicity==='monthly'?12:4},calendar=offerPriceFixture(closing),page=periodicity==='monthly'?46:45;
+      calendar.sources.find(s=>s.city==='Maceió'&&s.metric==='stock')!.rows.find(r=>String(r.period).startsWith('2026-10'))!.stock=1;
+      const model=buildOfferPriceSlide(page,closing,calendar),column=model.columns.indexOf('2026');
+      expect(model.issue).toBeNull();expect(model.rows[9].values[column]).toBeNull();
+      expect(model.rows[8].values[column]).not.toBeNull();expect(model.rows[0].values[column]).toBe(10.2);
+      expect(model.warnings.some(w=>w.includes('2026-10')&&w.includes('Balanço'))).toBe(true);
+      const data=offerPriceFixture(selection);
       // The monthly series also retains valid months and marks only the bad rate.
       (data.sources.find(s=>s.city==='Maceió'&&s.metric==='stock')!.rows.at(-1) as MarketRow).stock=1;
       const series=buildOfferPriceSlide(periodicity==='monthly'?45:44,selection,data);expect(series.issue).toBeNull();expect(series.series[0].values.at(-1)).toBeNull();expect(series.warnings.join(' ')).toContain('Balanço');
