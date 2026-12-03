@@ -853,6 +853,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 03/12/2026 — Modelo 03: legibilidade dos gráficos e rodapé — Codex
+- **Ambiente/funcionalidade:** Rebrain / Modelo 03, prévia e PowerPoint.
+- **O quê:** logo proporcional ao rodapé; rótulos próximos das séries afastados; variação em destaque; espaço para parêntese de fechamento no ranking; legenda regional simplificada para “RM de Curitiba” e equivalente nas outras sedes. Linha de locação Total / média preservada a pedido de Lucas.
+- **Validação:** 147 testes Modelo 03; ensaio visual sintético de prévia/PPTX, sem nova geração autenticada. Reutilizados renderizador, marca e exportação existentes; estados de carregamento não alterados.
+- **Etapas/Pendências:** validar nova geração após publicação autorizada.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ### 03/12/2026 — Modelo 03: correções de panoramas e diagnóstico autenticado de locação — Codex
 
 - **Ambiente/funcionalidade:** Rebrain / Relatórios Institucionais / Modelo 03, todos os recortes e periodicidades. [Matriz, decisões e evidências](../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-03.md).

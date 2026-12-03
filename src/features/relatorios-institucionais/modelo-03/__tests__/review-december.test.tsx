@@ -37,7 +37,7 @@ describe('Revisão Modelo 03 · dezembro/2026',()=>{
  });
  it.each([47,50,58,62])('compara ano acumulado com duas bases próprias na referência %s',ref=>{
   const slide=calculator().evaluate(def(ref)),t=slide.tables[0];
-  expect(t.columns).toEqual(['Curitiba','RM de Curitiba (sem a capital)']);expect(t.rows.at(-1)?.label).toBe('9M 2026');
+  expect(t.columns).toEqual(['Curitiba','RM de Curitiba']);expect(t.rows.at(-1)?.label).toBe('9M 2026');
   expect(slide.tables[1].rows[0].values).toHaveLength(2);
  });
  it.each([['monthly',2,'2M 2026','Fev/26'],['quarterly',2,'6M 2026','Jun/26'],['semiannual',1,'6M 2026','Jun/26']] as const)('não fixa mês nem trimestre na edição %s',(periodicity,position,annual,closing)=>{

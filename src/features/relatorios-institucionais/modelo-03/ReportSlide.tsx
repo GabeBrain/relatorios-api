@@ -26,19 +26,25 @@ function Chart({table}:{table:Table}){
  const horizontal=table.chart==='comparison'||table.chart==='ranking',ranking=table.chart==='ranking',values=table.rows.flatMap(r=>(ranking?r.values.slice(0,1):r.values).filter((v):v is number=>typeof v==='number'));
  const min=Math.min(0,...values),max=Math.max(1,...values,...table.means?.flatMap(m=>m.value===null?[]:[m.value])??[]),range=max-min||1;
  if(horizontal){
-  const left=330,width=680,top=270,height=260,step=height/Math.max(1,table.rows.length),x=(v:number)=>left+(v-min)/range*width,zero=x(0),series=ranking?1:table.columns.length;
+  const left=330,width=680,top=270,height=260,step=height/Math.max(1,table.rows.length),x=(v:number)=>left+(v-min)/range*(ranking?600:width),zero=x(0),series=ranking?1:table.columns.length;
   return <g data-modelo03-chart={table.chart}>{!ranking&&<Legend table={table}/>}
    {table.rows.map((row,i)=><g key={row.label}><TextLines text={row.label} x={64} y={top+i*step+step*.5} width={245} font={ranking?17:18}/>{row.values.slice(0,series).map((v,j)=>{const bar=Math.min(20,(step-8)/series),y=top+i*step+j*bar;return <g key={j}>{typeof v==='number'&&<rect x={Math.min(zero,x(v))} y={y} width={Math.max(.5,Math.abs(x(v)-zero))} height={bar-2} fill={color(j)}/>}<text x={typeof v==='number'?x(v)+8:zero+8} y={y+bar*.78} fontSize="16" fill="#333333">{fmt(v,table.formats[j])}{ranking?`  (${fmt(row.values[1],'percent')})`:''}</text></g>;})}</g>)}
-   <line x1={left} x2={left+width} y1={540} y2={540} stroke="#cccccc"/><text x={left} y="561" textAnchor="middle" fontSize="14" fill="#555555">{fmt(min,table.formats[0])}</text><text x={left+width} y="561" textAnchor="middle" fontSize="14" fill="#555555">{fmt(max,table.formats[0])}</text>
+   <line x1={left} x2={left+(ranking?600:width)} y1={540} y2={540} stroke="#cccccc"/><text x={left} y="561" textAnchor="middle" fontSize="14" fill="#555555">{fmt(min,table.formats[0])}</text><text x={left+(ranking?600:width)} y="561" textAnchor="middle" fontSize="14" fill="#555555">{fmt(max,table.formats[0])}</text>
    {table.means?.map((mean,j)=><g key={mean.label}>{mean.value!==null&&<line x1={x(mean.value)} x2={x(mean.value)} y1={top-12} y2={top+height} stroke={color(j)} strokeWidth="2" strokeDasharray="6 4"/>}<TextLines text={`${mean.label}: ${fmt(mean.value,'money')}`} x={64+j*1152/Math.max(1,table.means!.length)} y={600} width={1152/Math.max(1,table.means!.length)-20} font={16} bold fill={color(j)}/></g>)}
    <text x="64" y="244" fontSize="16" fill="#555555">{ranking?'Quantidade e participação no total da cidade no período':table.unit}</text>
   </g>;
  }
  const line=table.chart==='line',left=100,width=1080,top=320,bottom=495,y=(v:number)=>bottom-(v-min)/range*(bottom-top),zero=y(0),n=table.rows.length;
+ const labelY=(i:number,j:number)=>{
+  const value=table.rows[i].values[j];if(typeof value!=='number')return bottom-10-j*20;
+  const ordered=table.rows[i].values.map((v,k)=>({v,k})).filter((item):item is {v:number;k:number}=>typeof item.v==='number').sort((a,b)=>y(a.v)-y(b.v)||a.k-b.k);
+  const positions:number[]=[];for(const item of ordered){const ideal=y(item.v)-12;positions.push(Math.max(ideal,(positions.at(-1)??-Infinity)+26));}
+  const excess=Math.max(0,(positions.at(-1)??0)-(bottom-5));return positions[ordered.findIndex(item=>item.k===j)]-excess;
+ };
  const px=(i:number)=>line?left+i*width/Math.max(1,n-1):left+(i+.5)*width/Math.max(1,n);
  return <g data-modelo03-chart={line?'line':'bar'}><Legend table={table}/><text x="64" y="270" fontSize="17" fill="#555555">{table.unit}</text><line x1={left-10} x2={left+width+10} y1={zero} y2={zero} stroke="#cccccc"/>
   {line&&table.columns.flatMap((_,j)=>smoothPaths(table.rows.map((r,i)=>typeof r.values[j]==='number'?{x:px(i),y:y(Number(r.values[j]))}:null)).map((d,k)=><path key={`${j}-${k}`} d={d} fill="none" stroke={color(j)} strokeWidth="4"/>))}
-  {table.rows.map((r,i)=><g key={i}>{r.values.map((v,j)=>{const w=Math.min(60,width/Math.max(1,n)/(table.columns.length+1)),x=px(i)+(j-(table.columns.length-1)/2)*w;return <g key={j}>{typeof v==='number'&&(line?<circle cx={px(i)} cy={y(v)} r="4" fill={color(j)}/>:<rect x={x-w/2} y={Math.min(y(v),zero)} width={w-4} height={Math.max(.5,Math.abs(y(v)-zero))} fill={color(j)}/>)}<text x={line?px(i):x} y={typeof v==='number'?y(v)-12-(line?j*18:0):bottom-10-j*20} textAnchor="middle" fontSize={n>9?13:16} fontWeight="600" fill="#333333">{fmt(v,table.formats[j])}</text></g>;})}<TextLines text={r.label} x={px(i)} y={525} width={Math.max(65,width/n-4)} font={n>9?13:16} center/></g>)}
+  {table.rows.map((r,i)=><g key={i}>{r.values.map((v,j)=>{const w=Math.min(60,width/Math.max(1,n)/(table.columns.length+1)),x=px(i)+(j-(table.columns.length-1)/2)*w;return <g key={j}>{typeof v==='number'&&(line?<circle cx={px(i)} cy={y(v)} r="4" fill={color(j)}/>:<rect x={x-w/2} y={Math.min(y(v),zero)} width={w-4} height={Math.max(.5,Math.abs(y(v)-zero))} fill={color(j)}/>)}<text x={line?px(i):x} y={line?labelY(i,j):typeof v==='number'?y(v)-12:bottom-10-j*20} textAnchor="middle" fontSize={n>9?13:16} fontWeight="600" fill="#333333">{fmt(v,table.formats[j])}</text></g>;})}<TextLines text={r.label} x={px(i)} y={525} width={Math.max(65,width/n-4)} font={n>9?13:16} center/></g>)}
  </g>;
 }
 function DataTable({table}:{table:Table}){
@@ -65,9 +71,9 @@ export function ReportSlide({page,selection}:{page:PresentationPage;selection:Se
   {!editorial&&slide.status!=='available'&&<><text x="64" y="320" fontSize="29" fill={GREEN}>Aguardando fonte para este indicador</text><text x="64" y="368" fontSize="18" fill="#555555">Consulte os detalhes e o diagnóstico desta geração.</text></>}
   {table&&(slide.status==='available'||n===7)&&(chartable(table)?<Chart table={table}/>:<DataTable table={table}/>)}
   {table?.legend&&<g aria-label="Faixas de preço por padrão">{table.legend.map((line,i)=><text key={i} x={64+(i%2)*576} y={566+Math.floor(i/2)*16} fontSize="13" fill="#555555">{line}</text>)}<text x="1216" y="628" textAnchor="end" fontSize="11" fill="#666666">{table.legendSource}</text></g>}
-  {page.supplement&&<g><rect x="64" y="577" width="1152" height="42" fill="#e4ead9"/>{page.supplement.rows[0].values.map((v,i)=><text key={i} x={80+i*1152/page.supplement!.columns.length} y="604" fontSize="16" fill="#333333">Variação · {page.supplement!.columns[i]}: {fmt(v,'percent')}</text>)}</g>}
+  {page.supplement&&<g><rect x="64" y="577" width="1152" height="42" fill="#e4ead9"/><text x="80" y="603" fontSize="14" fill="#333333">Variação sobre o período anterior</text>{page.supplement.rows[0].values.map((v,i)=><text key={i} x={500+i*690/page.supplement!.columns.length} y="604" textAnchor="middle" fontSize="18" fontWeight="700" fill="#333333">{page.supplement!.columns[i]}: {fmt(v,'percent')}</text>)}</g>}
   {!dark&&<><rect x="0" y="652" width="1280" height="68" rx="22" fill={GREEN}/><text x="64" y="692" fontSize="14" fill="#ffffff">{editorial?`Panorama de ${studyLabel(selection)}`:p.label}</text></>}
-  {!cover&&<image href={logo} x="1040" y="662" width="176" height="54.8" aria-label="Brain Inteligência Estratégica"/>}{cover&&selection.city!=='Curitiba'&&<image href={logo} x="64" y="630" width="200" height="62.3"/>}
+  {!cover&&<image href={logo} x="1085" y="670" width="128" height="39.9" aria-label="Brain Inteligência Estratégica"/>}{cover&&selection.city!=='Curitiba'&&<image href={logo} x="64" y="630" width="200" height="62.3"/>}
   {!editorial&&<text x="64" y="638" fontSize="12" fill="#555555">{slide.definition.role?.startsWith('rental-')?'Fonte: anúncios Geobrain · Coletados no período; não são contratos ou estoque histórico ativo':'Fonte: Geobrain'}{['vgv-release','vgv-sales'].includes(slide.definition.role??'')?' · INCC-DI':''} · {p.label}{page.parts>1?` · ${page.part}/${page.parts}`:''}</text>}
  </svg>;
 }
