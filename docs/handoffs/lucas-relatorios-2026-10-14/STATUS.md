@@ -1,3 +1,12 @@
+## 03/12/2026 — SP: detalhado prioritário em preços — Codex/Lucas
+
+- Lucas recebeu diagnóstico real 3T2026 e determinou priorizar o detalhado nos três gráficos de preço com divergência municipal; também pediu lista mensal janeiro–dezembro, com dezembro por último quando disponível.
+- Ambiente: `main`, origin único, base `6c1d5489`, fetch0/0 e árvore limpa na abertura, autoria Codex/Lucas. Arquivo externo do usuário somente lido. Sem nova API de mercado/credencial nesta sessão.
+- Implementação mantém 53/55/57 pelo detalhado, ponderado pelo estoque positivo; diferenças de conciliação ficam na auditoria e não tornam preço parcial. Lacunas reais e estoque negativo no fechamento continuam protegidos. Não altera regras Secovi/FIERGS ou outros modelos. [Decisão](../../features/relatorios-institucionais/sp/DECISOES.md).
+- Validação: 371/371 testes SP em 41 arquivos; tipos/lint/build aprovados. 24 cenários visuais de gráficos/destaques em desktop/mobile e claro/escuro; lista crescente dos meses observada no formulário real em 1440 claro/390 escuro. Tentativas visuais iniciais excederam tempo sob compilação concorrente; repetição isolada com timeout de inicialização adequado passou, sem erros de página. Dados sintéticos; não substitui nova geração real.
+- Publicação e nova geração real dependem de autorização/conferência. Sem escrita Monday.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
 ## 03/12/2026 — SP mensal adicionado à trimestral — Codex/Lucas
 
 - Lucas solicitou adaptação mensal e confirmou manter a trimestral. [Referência do Drive, implementação e evidências](../../features/relatorios-institucionais/sp/MENSAL_2026-12-03.md). Maio/2026 existe; original baixado e caches conferidos, sem alteração remota.

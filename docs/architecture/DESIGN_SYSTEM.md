@@ -4,6 +4,8 @@
 
 A grafia oficial é **Geobrain**, com G maiúsculo e b minúsculo. Aplicar em páginas, menus, autenticação, acessibilidade, mensagens, fontes dos relatórios, prévias e arquivos exportados. Identificadores técnicos, URLs e evidências históricas mantêm seus contratos e conteúdo original.
 
+**Gênero confirmado por Lucas em 03/12/2026:** Geobrain é masculino: “o Geobrain”, “do Geobrain”, “no Geobrain” e “pelo Geobrain”. Quando o substantivo explícito for API ou plataforma, a concordância acompanha esse substantivo: “pela API do Geobrain”.
+
 Guia de referência completo para reprodução da identidade visual e padrões de layout em novos projetos React + Tailwind CSS + shadcn/ui.
 
 ---

@@ -43,7 +43,7 @@ describe('SP preços informados pela fonte municipal', () => {
     expect(reviewSpSlides(r).find(slide => slide.number === 54)!.state).toBe('available');
     const svg = renderToStaticMarkup(<SpDetailSlide report={r} slide={54}/>);
     expect(svg).toContain('19.300'); expect(svg).not.toContain('Áreas e preços em conferência');
-    expect(svg).toContain('Preços nominais informados pela Geobrain');
+    expect(svg).toContain('Preços nominais informados pelo Geobrain');
   });
   it('não inventa média geral quando a consulta sem agrupamento retorna padrões', () => {
     const data = sources();
@@ -114,9 +114,10 @@ describe('SP preços informados pela fonte municipal', () => {
     data.find(source=>source.grouping==='overall'&&source.metric==='medium-prices-meter')!.rows.splice(3,1);
     r.municipalPrices=buildSpMunicipalPrices(data,r);
     const displayed=spDisplayPrices(r)!;
-    expect(displayed.seriesMethods[53]).toBe('municipal-reported');
-    expect(displayed.series[53][2].value).toBeNull();
-    expect(displayed.series[53][3].variation).toBeNull();
+    expect(displayed.seriesMethods[53]).toBe('granular-stock-weighted');
+    expect(displayed.series[53]).toEqual(r.granularDetails.prices.series[53]);
+    expect(r.municipalPrices.series[53][2].value).toBeNull();
+    expect(r.municipalPrices.series[53][3].variation).toBeNull();
   });
   it('distingue 4 e 4+ sem unir observações das duas populações',()=>{
     const data=sources(),r=report();

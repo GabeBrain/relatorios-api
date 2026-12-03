@@ -151,7 +151,7 @@ try {
     priceDelaySeen=false;
     await page.setViewportSize({width,height:1000});
     await page.goto('about:blank');
-    await page.goto(`${base}/rebrain/relatorios-institucionais/sp`);
+    await page.goto(`${base}/rebrain/relatorios-institucionais/sp`,{waitUntil:'domcontentloaded',timeout:60000});
     await page.getByRole('heading',{name:'SP institucional',exact:true}).waitFor();
     if(width<640&&await page.getByRole('button',{name:'Recolher menu',exact:true}).count())await page.getByRole('button',{name:'Recolher menu',exact:true}).click();
     await page.evaluate(value=>document.documentElement.classList.toggle('dark',value),dark);
@@ -164,8 +164,12 @@ try {
       slow=true;await setup(width,dark);
       await page.locator('#sp-edition').click();await page.getByRole('option',{name:'Mensal',exact:true}).click();
       await page.locator('#sp-year').click();await page.getByRole('option',{name:'2026',exact:true}).click();
-      await page.locator('#sp-month').click();await page.getByRole('option',{name:'agosto',exact:true}).click();
+      await page.locator('#sp-month').click();
+      const monthLabels=await page.getByRole('option').allTextContents();assert.equal(monthLabels[0],'janeiro');assert.equal(monthLabels.at(-1),'novembro');
+      await page.screenshot({path:resolve(output,`monthly-${width}-month-order.png`)});
+      await page.getByRole('option',{name:'agosto',exact:true}).click();
       await page.screenshot({path:resolve(output,`monthly-${width}-form.png`)});
+      if(process.env.SP_MONTH_ORDER_ONLY==='1'){results.push({monthOrder:true,width,dark,first:monthLabels[0],last:monthLabels.at(-1)});continue;}
       await generate();
       const loading=page.getByRole('region',{name:'Etapas de geração',exact:true});await loading.waitFor();
       assert.ok(await loading.locator('img').count());

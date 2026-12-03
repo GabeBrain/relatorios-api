@@ -44,6 +44,15 @@ describe('SP diagnóstico real de preços 2T2026, 12/11',()=>{
       expect(svg).toContain('média geral calculada');expect(svg).toContain('Barras: preços informados');
     }
   });
+  it('prioriza a série detalhada geral mesmo quando o município oferece outra média',()=>{
+    const report=replay();
+    report.municipalPrices!.series[53]=report.municipalPrices!.series[54].map(row=>({...row,value:99999}));
+    const prices=spDisplayPrices(report)!;
+    expect(prices.series[53]).toEqual(report.granularDetails!.prices.series[53]);
+    expect(prices.seriesMethods[53]).toBe('granular-stock-weighted');
+    expect(prices.seriesMethods[54]).toBe('municipal-reported');
+    expect(prices.notices.find(row=>row.slides.includes(53))!.reason).toContain('prioritária');
+  });
   it('não apaga os recortes reais MCMV/MAP nem mistura médias municipais no card',()=>{
     const report=replay(),market=spDisplayMarket(report)!;
     expect(market.prices).toEqual(diagnostic.bedroomPrices);

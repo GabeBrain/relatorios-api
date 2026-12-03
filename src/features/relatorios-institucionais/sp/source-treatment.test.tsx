@@ -44,24 +44,29 @@ describe('SP — tratamento explícito dos dados fornecidos, sem alterar a fonte
       expect(point.value,kind).toBeNull();expect(point.partial).toBeUndefined();
     }
   });
-  it.each([-24,24])('preserva a média histórica observada com diferença de estoque %s, sem comparar parciais',delta=>{
+  it.each([-24,24])('prioriza o detalhado com diferença de estoque %s, auditando sem marcar parcial',delta=>{
     const {report,buildings}=setup(),rows=histories(buildings[0]);
     const row=rows.find(row=>row.period==='2023-09-01')!;
     row.typology_stock=Number(row.typology_stock)+delta;
     const data=buildSpGranularDetails(buildings,report);
     for(const slide of [53,55,57]){
       const points=data.prices.series[slide],index=points.findIndex(point=>point.month==='2023-09');
-      expect(points[index].value).not.toBeNull();expect(points[index].partial).toBe(true);
-      expect(points[index].issue).toContain('Estoque em 2023-09');
-      expect(points[index].variation).toBeNull();expect(points[index+1].variation).toBeNull();
+      expect(points[index].value).not.toBeNull();expect(points[index].partial).toBeUndefined();
+      expect(points[index].issue).toBeUndefined();
+      expect(points[index].variation).not.toBeNull();expect(points[index+1].variation).not.toBeNull();
     }
     expect(data.prices.series[53].filter(point=>point.value!==null)).toHaveLength(13);
+    expect(data.priceSourceAudit!.find(row=>row.month==='2023-09')).toMatchObject({source:'detailed',delta,missingProjects:0,invalidStocks:0,sourceIssues:0});
+    const preview={...report,granularDetails:data};
+    for(const number of [53,55,57])expect(reviewSpSlides(preview).find(row=>row.number===number)!.state).toBe('available');
+    expect(spReviewSnapshot(preview,reviewSpSlides(preview)).numericAudit.details.priceSourceAudit).toEqual(data.priceSourceAudit);
   });
   it('a mesma divergência no fechamento continua bloqueando a média geral e os quadros',()=>{
     const {report,buildings}=setup(),row=histories(buildings[0]).find(row=>row.period==='2026-08-01')!;
     row.typology_stock=Number(row.typology_stock)+24;
     const data=buildSpGranularDetails(buildings,report);
     expect(data.prices.overall.meter).toBeNull();expect(data.market!.status).toBe('blocked');
+    for(const slide of [53,55,57])expect(data.prices.series[slide].at(-1)).toMatchObject({value:expect.any(Number),variation:expect.any(Number)});
   });
   it('deriva vendido somente de capacidade e oferta válidas, sem tocar vendas mensais ou sold original',()=>{
     const {report,buildings}=setup(),row=histories(buildings[0]).find(row=>row.period==='2026-08-01')!,flow=row.sold_in_period;

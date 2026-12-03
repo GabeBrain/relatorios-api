@@ -853,6 +853,19 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 03/12/2026 — SP: prioridade do detalhado em preços e ordem dos meses — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / SP Institucional, preços 53/55/57 e seletor mensal.
+- **Decisão de Lucas:** após diagnóstico real 3T2026 com três gráficos parciais por divergência de estoque, priorizar o detalhado. Preços observados preservados; diferença municipal permanece auditada, sem marcar parcial ou suprimir variação por si só. Fonte detalhada prioritária na série geral completa; outros métodos/guardas preservados. [Contrato e limites](../features/relatorios-institucionais/sp/DECISOES.md).
+- **Entrega:** validação da integridade detalhada separada da conciliação municipal; auditoria agregada por competência/padrão com estoque assinado/positivo, municipal, delta e contagens de cobertura. Lacunas reais, dados inválidos e estoque negativo no fechamento mantêm proteção. Mensal e trimestral recebem a mesma regra. Meses listados em ordem janeiro–dezembro, limitados à disponibilidade; último mês continua selecionado inicialmente.
+- **Terminologia:** Lucas confirmou Geobrain no masculino. Textos dos slides de preços/Insights/avisos SP corrigidos para “pelo Geobrain”; convenção adicionada ao Design System. Histórico documental e identificadores técnicos preservados.
+- **Conferência complementar:** 22 testes de auditoria/guardas FIERGS aprovados, incluindo 2T2026/4T2025; após ajuste editorial, 32 testes de preços/diagnóstico SP aprovados. Sem alteração dos outros motores.
+- **Evidência:** arquivo real do usuário lido sem alteração; 13 valores por gráfico e sete parciais históricos por divergência, sem nova coleta. Testes e visual local reproduzem diferenças positivas/negativas, classificação, faltas reais e prioridade da série inteira, sem inferir causa cadastral dos deltas reais. Padrões existentes de renderização, Select e Insights reutilizados; carregamento preservado.
+- **Validação final:** 371/371 testes SP em 41 arquivos, tipos/lint/build aprovados. 24 cenários visuais locais dos gráficos/destaques em 1440/390 e claro/escuro, com preços preservados e sem parcial por simples divergência; ordem janeiro–novembro verificada no formulário real em desktop claro e celular escuro, zero erros de página/sem nova consulta de mercado. Dezembro seguirá por último quando disponível. Evidências ignoradas em `.local-inputs/sp-detailed-priority-2026-12-03/` e `.local-inputs/relatorios-lucas/sp/monthly-2026-12-03/visual/`. Nova geração autenticada após publicação permanece pendente.
+- **Base:** `6c1d5489`, `main`, origin único, fetch 0/0 e árvore limpa na abertura; autoria Codex/Lucas.
+- **Impacto em Etapas/Pendências:** política local atualizada; publicar com autorização e conferir nova geração real do 3T2026. O diagnóstico anterior não é modificado nem tomado como nova execução do motor. Sem escrita no Monday.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
 ### 03/12/2026 — SP Institucional mensal e trimestral — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / SP Institucional — edição mensal adicionada à trimestral existente.
@@ -2674,6 +2687,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **03/12 — SP/preços detalhados:** fonte detalhada priorizada em 53/55/57; diferença municipal preservada na auditoria, sem falsa parcial. Meses em ordem crescente.
+
 - ✅ **03/12 — SP mensal:** periodicidade adicionada e validada localmente; trimestral preservada. Referência mensal encontrada no Drive. Homologação real separada.
 
 - ✅ **03/12 — SP slide 46:** regra de escoamento confirmada pelo analista via Lucas e implementada com janela móvel de 12 meses e inteiro mais próximo. Publicação/conferência real pendentes.
@@ -2930,6 +2945,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **03/12 — SP/preços prioritários:** publicar com autorização e gerar novamente 3T2026; conferir 53/55/57, variações e `priceSourceAudit` no JSON/PPTX. Não presumir que lacunas reais desaparecerão se a fonte mudar.
 
 - [ ] **03/12 — SP mensal:** autorizar publicação, gerar um mês com login e conferir gráficos/JSON/PPTX com o analista; manter validação trimestral como edição independente. Referência maio/2026 disponível, sem necessidade de solicitar novo modelo.
 

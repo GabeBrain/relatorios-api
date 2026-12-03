@@ -50,7 +50,8 @@ describe('SP — guardas limitadas às dimensões usadas por cada slide',()=>{
   it('isola MCMV e segmentos quando Econômico troca com outro segmento',()=>{
     const {report}=fixture(['Econômico','Compacto']),data=report.granularDetails;
     for(const slide of [53,54,56,58,59])expect(state(report,slide).state).toBe('available');
-    for(const slide of [55,57])expect(state(report,slide).state).toBe('blocked');
+    for(const slide of [55,57])expect(state(report,slide).state).toBe('available');
+    expect(data.priceSourceAudit!.at(-1)!.patterns.some(row=>row.detailedStock!==row.municipalStock)).toBe(true);
     expect(data.area.status).toBe('blocked');expect(state(report,77).state).toBe('blocked');
     expect(state(report,76).state).toBe('available');
     for(const slide of [63,64])expect(state(report,slide).state).toBe('partial');
@@ -73,7 +74,8 @@ describe('SP — guardas limitadas às dimensões usadas por cada slide',()=>{
       if(kind==='total')rows[index].typology_stock=Number(rows[index].typology_stock)+1;else rows[index].typology_stock=null;
       const data=buildSpGranularDetails(buildings,report);
       expect(data.prices.overall.meter).toBeNull();expect(data.market!.status).toBe('blocked');expect(data.area.status).toBe('blocked');
-      expect(data.prices.series[53].at(-1)!.value).toBeNull();expect(data.prices.series[53][0].value).not.toBeNull();
+      if(kind==='missing')expect(data.prices.series[53].at(-1)!.value).toBeNull();else expect(data.prices.series[53].at(-1)!.value).not.toBeNull();
+      expect(data.prices.series[53][0].value).not.toBeNull();
     }
   });
   it('não exige classificação do estoque intermediário que a tabela de área não apresenta',()=>{

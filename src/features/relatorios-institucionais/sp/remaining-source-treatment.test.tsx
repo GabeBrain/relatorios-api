@@ -20,7 +20,7 @@ describe('SP — projeção de oferta comprovada e VGV monetário parcial',()=>{
     for(const slide of [53,55,57]){
       expect(data.prices.series[slide]).toHaveLength(13);
       expect(data.prices.series[slide].every(point=>point.value!==null)).toBe(true);
-      expect(data.prices.series[slide].slice(0,-1).every(point=>point.partial&&point.variation===null)).toBe(true);
+      expect(data.prices.series[slide].slice(0,-1).every(point=>!point.partial&&point.variation!==null)).toBe(true);
     }
     histories(buildings[0]).find(row=>String(row.period).slice(0,7)===report.throughMonth)!.typology_stock=-1;
     const invalidClosing=buildSpGranularDetails(buildings,report);
@@ -40,8 +40,8 @@ describe('SP — projeção de oferta comprovada e VGV monetário parcial',()=>{
     const mismatch=buildSpGranularDetails(buildings,report);
     expect(mismatch.area.status).toBe('blocked');
     const sample=mismatch.prices.series[53].find(row=>row.month==='2026-06')!;
-    expect(sample.value).not.toBeNull();expect(sample.partial).toBe(true);expect(sample.variation).toBeNull();
-    expect(sample.issue).toContain('Estoques negativos não ponderam');
+    expect(sample.value).not.toBeNull();expect(sample.partial).toBeUndefined();expect(sample.variation).not.toBeNull();
+    expect(mismatch.priceSourceAudit!.find(row=>row.month==='2026-06')!.delta).not.toBe(0);
   });
   it('mantém quantidades e VGV final quando falta preço apenas em tipologia esgotada',()=>{
     const {report,buildings}=setup();

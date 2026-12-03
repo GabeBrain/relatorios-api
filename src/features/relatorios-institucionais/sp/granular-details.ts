@@ -22,6 +22,7 @@ export interface SpPriceValue { units: number; ticket: number | null; meter: num
 export interface SpPricePoint { label: string; month: string; value: number | null; variation: number | null; issue?: string; partial?:boolean }
 export interface SpAreaRow { label: string; openingStock: number; stock: number; launches: number; sales: number; stockShare: number | null; launchShare: number | null; salesShare: number | null; ivv: number | null }
 export interface SpGranularDetails {
+  priceSourceAudit?: { month:string; source:'detailed'; slides:number[]; detailedStock:number|null; positiveStock:number|null; municipalStock:number|null; delta:number|null; missingProjects:number; invalidStocks:number; sourceIssues:number; patterns:{group:string;detailedStock:number|null;municipalStock:number|null}[] }[];
   priceMethodComparison?: SpPriceMethodComparison[];
   diagnostics?: { month:string; issueCount:number; samples:string[] }[];
   warnings?: string[];
@@ -95,18 +96,26 @@ class DetailBuilder {
     const result = this.validateFrame(month); this.validations.set(month,result); return result;
   }
   validateFrame(month: string): string | null {
+    const sourceIssue=this.validateDetailedFrame(month);
+    if(sourceIssue)return sourceIssue;
+    const frame=this.frames.get(month)!;
+    const expected = this.expected(month);
+    if (expected.length !== SP_API_PATTERNS.length) return 'A série municipal de oferta não comprovou esta competência.';
+    const actual = frame.rows.reduce((sum,row)=>sum+row.stock!,0), total = expected.reduce((sum,row)=>sum+row.value,0);
+    const positive=frame.rows.reduce((sum,row)=>sum+Math.max(0,row.stock!),0);
+    if(actual!==total&&Number.isSafeInteger(positive)&&positive===total&&frame.rows.some(row=>row.stock!<0))this.stockProjection.add(month);
+    if (!Number.isSafeInteger(total) || actual !== total&&!this.stockProjection.has(month)) return `Estoque em ${month}: empreendimentos ${actual}; municipal ${total}. As tipologias não somam o estoque municipal nesta competência.`;
+    return null;
+  }
+  /** Integrity of the detailed source, independent of agreement with municipal totals. */
+  validateDetailedFrame(month: string): string | null {
     if (this.issues.size) return [...this.issues][0];
     const frame = this.frames.get(month)!;
     if (frame.issues.size) return [...frame.issues][0];
     if (frame.missing.size) return [...frame.missing][0];
     const missingStock=frame.rows.find(row => row.stock === null);
     if (missingStock) return `Empreendimento ${missingStock.project}, tipologia ${missingStock.typology}, competência ${month}: estoque ausente ou inválido em typology_stock${missingStock.stock===null?'':` (valor ${missingStock.stock})`}.`;
-    const expected = this.expected(month);
-    if (expected.length !== SP_API_PATTERNS.length) return 'A série municipal de oferta não comprovou esta competência.';
-    const actual = frame.rows.reduce((sum,row)=>sum+row.stock!,0), total = expected.reduce((sum,row)=>sum+row.value,0);
-    const positive=frame.rows.reduce((sum,row)=>sum+Math.max(0,row.stock!),0);
-    if(actual!==total&&Number.isSafeInteger(positive)&&positive===total&&frame.rows.some(row=>row.stock!<0))this.stockProjection.add(month);
-    if (!Number.isSafeInteger(actual) || !Number.isSafeInteger(total) || actual !== total&&!this.stockProjection.has(month)) return `Estoque em ${month}: empreendimentos ${actual}; municipal ${total}. As tipologias não somam o estoque municipal nesta competência.`;
+    if(!Number.isSafeInteger(frame.rows.reduce((sum,row)=>sum+row.stock!,0)))return 'O estoque detalhado excede a precisão segura.';
     return null;
   }
   stock(month:string,row:Observation):number {
@@ -121,15 +130,14 @@ class DetailBuilder {
     const expected=this.expected(month).filter(row=>groups.includes(row.group)).reduce((sum,row)=>sum+row.value,0);
     return actual===expected ? null : `Estoque de ${groups.join(' / ')} em ${month}: empreendimentos ${actual}; municipal ${expected}. Classificação ainda não reconciliada para este recorte.`;
   }
-  price(month: string, filter: (row: Observation) => boolean = () => true, groups?: readonly string[]): SpPriceValue {
-    const problem = groups ? this.classification(month,groups) : this.validate(month);
+  price(month: string, filter: (row: Observation) => boolean = () => true, groups?: readonly string[], preferDetailed=false): SpPriceValue {
     const frame=this.frames.get(month)!, expected=this.expected(month),observedStock=frame.rows.reduce((sum,row)=>sum+(row.stock??0),0);
-    // Historical sample means do not claim the municipal population is
-    // reconciled. An overcount is also a coverage discrepancy: preserve it,
-    // mark the sample partial, and never compute variations across it.
-    // Negative stocks cannot weight an offer price. They remain in the
-    // coverage audit; the observed sample below uses positive stocks only.
-    // This does not reconcile inventories or relax closing-period checks.
+    const detailedProblem=this.validateDetailedFrame(month)??(month===this.report.throughMonth&&frame.rows.some(row=>row.stock!==null&&row.stock<0)?'A oferta final contém estoque negativo informado; confira a fotografia detalhada antes de calcular preços.':null);
+    const problem = preferDetailed ? detailedProblem : groups ? this.classification(month,groups) : this.validate(month);
+    // Genuine historical source gaps remain partial. In strict callers,
+    // municipal discrepancies also keep the previous reconciliation policy.
+    // The three detailed-priority series ignore comparison-only differences,
+    // while preserving missing snapshots, invalid fields and positive weights.
     const partial=!!problem&&!!this.validate(month)&&month!==this.report.throughMonth&&!frame.issues.size&&!this.issues.size&&frame.rows.length>0&&frame.rows.every(row=>row.stock!==null)&&expected.length===SP_API_PATTERNS.length&&Number.isSafeInteger(observedStock)&&observedStock>=0;
     if (problem&&!partial) return { units: 0, ticket: null, meter: null, issues: [problem] };
     const rows = this.frames.get(month)!.rows.filter(row => row.stock! > 0 && filter(row)), units = rows.reduce((sum,row) => sum + row.stock!,0);
@@ -152,7 +160,7 @@ class DetailBuilder {
       const bedroom = ({ 54:1,55:1,56:2,57:2,58:3,59:4 } as Record<number,number>)[number], excludeMcmv = number === 55 || number === 57;
       const filter = (row: Observation) => (!bedroom || row.bedrooms === bedroom) && (!excludeMcmv || row.standard !== 'Econômico');
       const value = (month: string) => {
-        const price = this.price(month, filter, excludeMcmv ? ['Econômico'] : undefined);
+        const price = this.price(month, filter, excludeMcmv ? ['Econômico'] : undefined, [53,55,57].includes(number));
         if (bedroom && this.frames.get(month)!.rows.some(row => row.stock! > 0 && row.bedrooms === null)) return { ...price, meter: null, issues: ['Há oferta sem número de dormitórios para validar o recorte.'] };
         return price;
       };
@@ -202,11 +210,23 @@ class DetailBuilder {
       if(month===closing&&market.status==='ready'&&!market.vgv.ready)for(const issue of market.vgv.issues)issues.add(issue);
       return {month,issueCount:issues.size,samples:[...issues].slice(0,5)};
     }).filter(row=>row.issueCount>0).sort((a,b)=>a.month.localeCompare(b.month));
+    const priceSourceAudit=this.quarters.map(({month})=>{
+      const frame=this.frames.get(month)!,expected=this.expected(month);
+      const sum=(rows:Observation[],positive=false)=>{
+        if(rows.some(row=>row.stock===null))return null;
+        const total=rows.reduce((sum,row)=>sum+(positive?Math.max(0,row.stock!):row.stock!),0);
+        return Number.isSafeInteger(total)?total:null;
+      };
+      const detailedStock=sum(frame.rows),positiveStock=sum(frame.rows,true),municipalStock=expected.length===SP_API_PATTERNS.length?expected.reduce((sum,row)=>sum+row.value,0):null;
+      const delta=detailedStock!==null&&municipalStock!==null?detailedStock-municipalStock:null;
+      if(delta!==null&&delta!==0)warnings.push(`${month}: preços dos slides 53/55/57 priorizam o detalhado; estoque detalhado ${detailedStock}, municipal ${municipalStock}, diferença ${delta}. Divergência preservada na auditoria; não representa ausência na fonte detalhada.`);
+      return {month,source:'detailed' as const,slides:[53,55,57],detailedStock,positiveStock,municipalStock,delta,missingProjects:frame.missing.size,invalidStocks:frame.rows.filter(row=>row.stock===null).length,sourceIssues:this.issues.size+frame.issues.size,patterns:SP_API_PATTERNS.map(group=>({group,detailedStock:sum(frame.rows.filter(row=>row.standard===group)),municipalStock:expected.find(row=>row.group===group)?.value??null}))};
+    });
     const priceMethodComparison=this.quarters.flatMap(({month})=>{
       const rows=this.frames.get(month)!.rows.map(row=>({...row,stock:row.stock===null?null:this.stock(month,row)}));
       return [53,55,57].map(slide=>compareSpPriceMethods(rows,month,slide,this.validate(month)));
     });
-    return { status: 'ready', issues: [], warnings, diagnostics, priceMethodComparison, prices: { series, annualChanges, standards: SP_PRICE_STANDARDS.map(group => ({ group, ...this.price(closing, row => row.standard === group,[group]) })), overall: this.price(closing) }, area: this.area(), market };
+    return { status: 'ready', issues: [], warnings, diagnostics, priceSourceAudit, priceMethodComparison, prices: { series, annualChanges, standards: SP_PRICE_STANDARDS.map(group => ({ group, ...this.price(closing, row => row.standard === group,[group]) })), overall: this.price(closing) }, area: this.area(), market };
   }
   area(): SpGranularDetails['area'] {
     const blocked = (message: string): SpGranularDetails['area'] => ({ status: 'blocked', issues: [message], rows: [], total: null });

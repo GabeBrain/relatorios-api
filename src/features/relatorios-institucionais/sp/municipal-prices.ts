@@ -96,14 +96,13 @@ export function spDisplayPrices(report: SpPreview) {
   const series = { ...granular?.series, ...municipal.series };
   const annualChanges = { ...granular?.annualChanges, ...municipal.annualChanges };
   for (const slide of [53,54,56,58,59]) seriesMethods[slide] = 'municipal-reported';
-  // The live ungrouped endpoint returned seven anonymous rows per month. It
-  // does not establish a city mean. Keep the existing checked calculation,
-  // identify its method everywhere, and retain all of its historical gaps.
-  if (!municipal.series[53]?.some(point => point.value !== null) && granular?.series[53]?.some(point => point.value !== null)) {
+  // Lucas prioritizes the detailed source for the complete general-price
+  // series. Keep a single method across periods and retain real source gaps.
+  if (granular?.series[53]) {
     series[53] = granular.series[53];
     annualChanges[53] = granular.annualChanges[53];
     seriesMethods[53] = 'granular-stock-weighted';
-    notices.push({ slides:[53], reason:'Sem média geral municipal única. Série calculada pelas unidades em oferta, com as lacunas da conferência granular preservadas.' });
+    notices.push({ slides:[53,55,57], reason:'Série calculada pelas unidades em oferta da fonte detalhada, prioritária nestes gráficos. Divergências com o municipal ficam na auditoria; lacunas reais do detalhado permanecem identificadas.' });
   }
   const municipalOverall = municipal.closing.find(row => row.grouping === 'overall');
   const overall = { units:report.metrics.stock ?? 0, ticket:municipalOverall?.ticket ?? null, meter:municipalOverall?.meter ?? null, issues:municipalOverall?.issues ?? [] };
@@ -113,7 +112,7 @@ export function spDisplayPrices(report: SpPreview) {
     if (overall[field] === null && checked && !checked.partial && checked[field] !== null) {
       overall[field] = checked[field];
       overallMethods[field] = 'granular-stock-weighted';
-      notices.push({ slides:[field === 'ticket' ? 61 : 62], reason:'A linha geral é calculada pelas unidades em oferta; as barras por padrão são informadas pela Geobrain. Métodos distintos para conferência, sem média das médias dos padrões.' });
+      notices.push({ slides:[field === 'ticket' ? 61 : 62], reason:'A linha geral é calculada pelas unidades em oferta; as barras por padrão são informadas pelo Geobrain. Métodos distintos para conferência, sem média das médias dos padrões.' });
     }
   }
   return { series, annualChanges, seriesMethods, overallMethods, notices, overall,

@@ -1,5 +1,17 @@
 # Decisões e pontos abertos — SP
 
+## 03/12/2026 — detalhado prioritário nos preços 53/55/57 e meses crescentes — Codex/Lucas
+
+Lucas determinou priorizar o detalhado após analisar o diagnóstico trimestral `sp-3T2026-2026-09-diagnostico.json`, gerado em 03/12 às 19:32:40Z: slides 53 (média geral), 55 (1 dormitório sem MCMV) e 57 (2 dormitórios sem MCMV), com 13 preços calculados e sete períodos de 3T2023 a 1T2025 marcados parciais por diferença de estoque municipal × detalhado. Exemplo: setembro/2023, 84.625 × 84.601, delta 24. Arquivo do usuário somente lido; SHA256 `d259748358d6851a2021ae3dba6295387eef64b08d2dfa849a389f5be60dfbc2`.
+
+**Contrato vigente:** para esses três gráficos, preço ponderado pelo estoque positivo do detalhado; média geral usa a série detalhada inteira mesmo se houver média municipal, sem misturar métodos por ponto. Divergência de totais ou distribuição municipal, por si só, não torna preço parcial nem suprime variações. Comparações, totais brutos/positivos, deltas e cobertura por mês/padrão ficam em `numericAudit.details.priceSourceAudit`; a diferença continua nas ressalvas. Esta decisão substitui a exigência de conciliação municipal para essas três séries, inclusive a política histórica de parcial por sobrecontagem de 12/11. Aplica-se à edição mensal e trimestral; não muda preços municipais por dormitório/padrão nem guardas de áreas, mapas e composição do estoque.
+
+Fotografias realmente ausentes, conflitos, escopo/padrão desconhecido, estoque ausente e preço/área inválidos continuam impeditivos ou parciais conforme a cobertura. Negativos históricos preservados na auditoria não recebem peso na média da oferta positiva; estoque negativo no fechamento continua bloqueando o preço dessa fotografia. O JSON antigo não é reclassificado automaticamente: validar nova geração após publicação.
+
+Lucas também confirmou a ordem visual do seletor mensal: janeiro no topo, dezembro no fim quando disponível; hoje termina em novembro. A seleção inicial continua sendo o último mês disponível. Apenas a ordem dos itens dentro do ano mudou.
+
+**Terminologia:** Geobrain é masculino, confirmado por Lucas: textos de preços e Insights passam a “pelo Geobrain”. Convenção registrada no Design System.
+
 ## 03/12/2026 — edição mensal preservando a trimestral — Codex/Lucas
 
 Lucas confirmou processamento mensal e trimestral, solicitando adicionar a mensal. Referência de maio/2026 encontrada e baixada do Drive, com séries mensais de 25 pontos, acumulados móveis de 37 e preços com 13 meses. [Contrato, evidências e limites](MENSAL_2026-12-03.md). Seleção mensal é um mês exato, não parcial do trimestre: vendas/lançamentos/rankings do mês, oferta/preços no fechamento e comparação anual do mesmo mês. Escoamento mantém 12 meses nas duas edições. Trimestral permanece padrão, com janelas e estrutura atuais. Estrutura institucional atual de 85 posições preservada; o arquivo mensal de 80 posições fundamenta os gráficos sem substituir a apresentação institucional atual.
