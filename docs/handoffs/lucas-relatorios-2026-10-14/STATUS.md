@@ -1,3 +1,11 @@
+## 03/12/2026 — SP mensal adicionado à trimestral — Codex/Lucas
+
+- Lucas solicitou adaptação mensal e confirmou manter a trimestral. [Referência do Drive, implementação e evidências](../../features/relatorios-institucionais/sp/MENSAL_2026-12-03.md). Maio/2026 existe; original baixado e caches conferidos, sem alteração remota.
+- Ambiente desta máquina: Windows/PowerShell, `main`, origin único, base `628d1a33`, fetch0/0/árvore limpa na abertura, autoria `Codex/Lucas`. Mesma toolchain da sessão anterior; nenhum novo token/API de mercado usado.
+- 370 testes SP e build aprovados; ensaios Edge desktop claro/mobile escuro com rede de negócio interceptada, loading Brain lento, gráficos/diagnóstico/PPTX reais do app e retorno ao trimestral. Mensal usa um mês exato, 25 pontos históricos, 37 móveis e 13 preços; escoamento permanece 12 meses. Não confundir fixture com homologação de dados.
+- Publicação com autorização e nova geração autenticada continuam pendentes. Sem escrita Monday.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
 ## 03/12/2026 — SP slide 46: contrato confirmado de escoamento — Codex/Lucas
 
 - Lucas transmitiu confirmação do responsável: estoque do mês ÷ média mensal de vendas dos últimos 12 meses, inclusive edição mensal. Inteiro mais próximo conforme original, confirmado por Lucas.

@@ -34,9 +34,9 @@ function ComparisonChart({ result, report }: { result: SpGroupComparison; report
         return <g key={row.group}><title>{row.group}: {years[year]}, {count(year === 0 ? row.previous : row.current)} unidades</title><rect x={x - width / 2} y={Math.min(y(0), y(value))} width={width} height={Math.abs(y(value) - y(0))} fill={colors[i % colors.length]} /><text x={x} y={value < 0 ? y(value) + 18 : y(value) - 12} textAnchor="middle" fontSize={result.rows.length > 5 ? 16 : 22} fontWeight="bold">{shares ? percent(value) : count(value)}</text></g>;
       })}
       <line x1={90 + year * 600} x2={590 + year * 600} y1={y(0)} y2={y(0)} stroke="#d9d9d9" />
-      <text x={340 + year * 600} y="542" textAnchor="middle" fontSize="23" fontWeight="bold">{report.quarter.slice(0, 2)} {years[year]}{report.monthly!.length < 3 ? '*' : ''}</text>
+      <text x={340 + year * 600} y="542" textAnchor="middle" fontSize="23" fontWeight="bold">{report.edition==='monthly'?new Date(`${report.throughMonth}-01T12:00:00Z`).toLocaleDateString('pt-BR',{month:'short',timeZone:'UTC'}):report.quarter.slice(0,2)} {years[year]}{report.edition!=='monthly'&&report.monthly!.length < 3 ? '*' : ''}</text>
     </g>)}
     {result.rows.map((row, i) => <g key={row.group}><rect x={90 + i % 4 * 275} y={560 + Math.floor(i / 4) * 22} width="14" height="14" fill={colors[i % colors.length]} /><text x={112 + i % 4 * 275} y={573 + Math.floor(i / 4) * 22} fontSize="16">{/^[1-4]$/.test(row.group)?`${row.group}${row.group==='4'?'+':''} dorm.`:row.group}</text></g>)}
-    <text x="62" y="607" fontSize="13">{shares ? 'Participação sobre o total municipal de cada ano.' : 'Quantidades líquidas; percentuais indisponíveis com base não positiva ou grupo negativo.'}{report.monthly!.length < 3 ? ' * Janela parcial equivalente.' : ''}</text>
+    <text x="62" y="607" fontSize="13">{shares ? 'Participação sobre o total municipal de cada ano.' : 'Quantidades líquidas; percentuais indisponíveis com base não positiva ou grupo negativo.'}{report.edition!=='monthly'&&report.monthly!.length < 3 ? ' * Janela parcial equivalente.' : ''}</text>
   </g>;
 }

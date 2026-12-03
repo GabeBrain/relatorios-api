@@ -1,5 +1,9 @@
 # Decisões e pontos abertos — SP
 
+## 03/12/2026 — edição mensal preservando a trimestral — Codex/Lucas
+
+Lucas confirmou processamento mensal e trimestral, solicitando adicionar a mensal. Referência de maio/2026 encontrada e baixada do Drive, com séries mensais de 25 pontos, acumulados móveis de 37 e preços com 13 meses. [Contrato, evidências e limites](MENSAL_2026-12-03.md). Seleção mensal é um mês exato, não parcial do trimestre: vendas/lançamentos/rankings do mês, oferta/preços no fechamento e comparação anual do mesmo mês. Escoamento mantém 12 meses nas duas edições. Trimestral permanece padrão, com janelas e estrutura atuais. Estrutura institucional atual de 85 posições preservada; o arquivo mensal de 80 posições fundamenta os gráficos sem substituir a apresentação institucional atual.
+
 ## 03/12/2026 — escoamento do slide 46 confirmado — Codex/Lucas
 
 Lucas transmitiu a confirmação do responsável pela análise: “pegamos o estoque do mês em análise e dividimos pela média de vendas dos últimos 12 meses”. Contrato: estoque do fechamento ÷ (soma das vendas líquidas dos 12 meses encerrados nesse mês ÷ 12), por padrão e para o mercado. A janela é a mesma para edição mensal e trimestral; não se usa a média apenas do trimestre. Lucas também confirmou a leitura do original de arredondar ao inteiro mais próximo. Valor sem arredondamento, janela e denominador ficam na auditoria.

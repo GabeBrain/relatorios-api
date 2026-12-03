@@ -1,6 +1,6 @@
 import { spDisplayPrices, spDisplayMarket } from './municipal-prices';
 import type { SpPreview } from './model';
-import { SP_ORIGINAL_SLIDES } from './original-slides';
+import { spSlideDefinitions } from './original-slides';
 import { SP_INSTITUTIONAL_ASSETS } from './institutional-assets';
 import { resolveSpTypologyComparison } from './typology-history';
 import { spQuarterlyIvv, spSellout } from './stock-series';
@@ -8,7 +8,7 @@ import { spMarketSlideIssue } from './market-details';
 import { SP_DETAIL_SLIDES } from './granular-details';
 import { spFlowWindow, type SpLaunchSeries } from './launch-series';
 import { shiftSpMonth } from './project-trends';
-import { quarterMonths } from './temporal';
+import { spStudyMonths } from './temporal';
 import { SP_SEGMENT_RULE } from './segments';
 import { spNumericAudit } from './numeric-audit';
 
@@ -103,7 +103,7 @@ export function reviewSpSlides(report:SpPreview, mapToken=import.meta.env.VITE_M
     if(number===69&&market!.priceBandShare===null)return partial('Estoque por padrão disponível; cenário de ticket sem preço completo.');
     return available;
   }
-  return SP_ORIGINAL_SLIDES.map(slide=>{
+  return spSlideDefinitions(report.edition).map(slide=>{
     const finding={...check(slide.number)};
     const notices=prices?.notices.filter(notice=>notice.slides.includes(slide.number))??[];
     for(const notice of notices)finding.reason+=' '+notice.reason;
@@ -115,8 +115,8 @@ export function reviewSpSlides(report:SpPreview, mapToken=import.meta.env.VITE_M
 
 export function spReviewSnapshot(report:SpPreview, slides:SpSlideReview[]) {
   const warnings=report.granularDetails?.warnings??[],vgv=report.granularDetails?.market?.vgv;
-  const end=report.throughMonth,start=quarterMonths(report.quarter)[0];
+  const end=report.throughMonth,start=spStudyMonths(report)[0];
   const windows=(series:SpLaunchSeries|undefined)=>!end?null:({yearToDate:spFlowWindow(series,`${end.slice(0,4)}-01`,end),quarter:spFlowWindow(series,start,end),previousYearQuarter:spFlowWindow(series,shiftSpMonth(start,-12),shiftSpMonth(end,-12)),last12Months:spFlowWindow(series,shiftSpMonth(end,-11),end)});
   const highlightAudit={classification:SP_SEGMENT_RULE.id,launches:{metric:'releases_in_period',...windows(report.launchSeries)},sales:{metric:'liquid_sales',...windows(report.salesSeries)},projectsLast12Months:report.projects?.status==='ready'?report.projects.trends?.rolling.at(-1)??null:null};
-  return {schema:'sp-practical-review-v1',generatedAt:new Date().toISOString(),quarter:report.quarter,throughMonth:report.throughMonth??null,source:report.source??'fixture',municipalStatus:report.status,exportAvailable:true,exportFormat:'pptx-review-editable-text',analystApproval:false,highlightAudit,numericAudit:spNumericAudit(report),slides,sourceDiagnostics:report.granularDetails?.diagnostics??[],sourceWarnings:{count:warnings.length,examples:warnings.slice(0,50)},calculatedSalesAudit:vgv?.ready?{method:'capacity-minus-offer-v1',differenceCount:vgv.calculatedDifferenceCount??vgv.warnings?.length??0,priceMissingCount:vgv.priceMissingCount??0,examples:vgv.warnings?.slice(0,20)??[]}:null};
+  return {schema:'sp-practical-review-v1',edition:report.edition??'quarterly',selectedMonth:report.selectedMonth??null,generatedAt:new Date().toISOString(),quarter:report.quarter,throughMonth:report.throughMonth??null,source:report.source??'fixture',municipalStatus:report.status,exportAvailable:true,exportFormat:'pptx-review-editable-text',analystApproval:false,highlightAudit,numericAudit:spNumericAudit(report),slides,sourceDiagnostics:report.granularDetails?.diagnostics??[],sourceWarnings:{count:warnings.length,examples:warnings.slice(0,50)},calculatedSalesAudit:vgv?.ready?{method:'capacity-minus-offer-v1',differenceCount:vgv.calculatedDifferenceCount??vgv.warnings?.length??0,priceMissingCount:vgv.priceMissingCount??0,examples:vgv.warnings?.slice(0,20)??[]}:null};
 }

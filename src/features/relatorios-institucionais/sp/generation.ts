@@ -29,13 +29,14 @@ export type SpGenerationStepId=typeof SP_GENERATION_STEPS[number]['id'];
 export type SpStepStatus='waiting'|'running'|'succeeded'|'warning'|'failed'|'cancelled';
 export interface SpGenerationStep {id:SpGenerationStepId;status:SpStepStatus;message?:string;work?:SpWorkProgress;startedAt?:number;finishedAt?:number}
 export interface SpGenerationState {
+  selectedMonth?: string;
   quarter:Quarter;phase:'running'|'completed'|'observations'|'failed'|'cancelled';
   startedAt:number;finishedAt?:number;steps:SpGenerationStep[];report:SpPreview|null;
 }
 /** Raw details exist only in this private, in-memory generation session, never in UI/JSON. */
 export interface SpGenerationSession {state:SpGenerationState;buildings?:Record<string,unknown>[]}
-export function createSpGeneration(quarter:Quarter):SpGenerationSession {
-  return {state:{quarter,phase:'running',startedAt:Date.now(),steps:SP_GENERATION_STEPS.map(step=>({id:step.id,status:'waiting'})),report:null}};
+export function createSpGeneration(quarter:Quarter,selectedMonth?:string):SpGenerationSession {
+  return {state:{quarter,...(selectedMonth?{selectedMonth}:{}),phase:'running',startedAt:Date.now(),steps:SP_GENERATION_STEPS.map(step=>({id:step.id,status:'waiting'})),report:null}};
 }
 const defaults={fetchSpTemporalInput,fetchSpProjects,fetchSpLaunchSeriesRows,fetchSpSalesSeriesRows,fetchSpStockSeriesRows,fetchSpMunicipalPrices,fetchSpBuildingRecords,buildSpGranularDetailsAsync};
 export type SpGenerationServices=typeof defaults;
@@ -47,7 +48,7 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
   // A resumed run owns a new session object: late settlements from a cancelled run
   // cannot mutate it, even if a provider ignores its AbortSignal.
   let session:SpGenerationSession={...seed,state:{...seed.state,phase:'running',finishedAt:undefined,steps:seed.state.steps.map(step=>({...step}))}};
-  if(options.retry&&!isSpMunicipalPreview(session.state.report))session=createSpGeneration(seed.state.quarter);
+  if(options.retry&&!isSpMunicipalPreview(session.state.report))session=createSpGeneration(seed.state.quarter,seed.state.selectedMonth);
   const retryStock=options.retry&&session.state.steps.find(step=>step.id==='stock')?.status==='failed';
   const check=()=>{if(signal.aborted)throw new DOMException('Geração cancelada.','AbortError');};
   const emit=()=>{check();options.onUpdate({...session,state:{...session.state,steps:session.state.steps.map(step=>({...step}))}});};
@@ -65,14 +66,14 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
       const progress={signal,onProgress:(message:string)=>{if(!signal.aborted)update(id,{message});},onWorkProgress:(work:SpWorkProgress)=>{if(!signal.aborted)update(id,{work});}};
       let status:SpStepStatus='succeeded',message='Etapa concluída.';
       if(id==='municipal'){
-        const input=await api.fetchSpTemporalInput(session.state.quarter,progress);check();
+        const input=await api.fetchSpTemporalInput(session.state.quarter,{...progress,...(session.state.selectedMonth?{edition:'monthly' as const,selectedMonth:session.state.selectedMonth}:{})});check();
         const report=buildSpTemporalPreview(input,session.state.quarter);setReport(report);
         if(!isSpMunicipalPreview(report)){
           update(id,{status:'failed',message:report.issues[0]??'Não há meses suficientes para gerar o relatório.',finishedAt:Date.now()});
           session.state={...session.state,phase:'failed',finishedAt:Date.now()};emit();return session;
         }
         status=report.status==='partial'?'warning':'succeeded';
-        message=report.status==='partial'?`${report.monthly!.length} de 3 meses disponíveis. O relatório será parcial.`:'Os três meses do trimestre estão disponíveis.';
+        message=report.edition==='monthly'?'O mês selecionado está disponível nas três séries municipais.':report.status==='partial'?`${report.monthly!.length} de 3 meses disponíveis. O relatório será parcial.`:'Os três meses do trimestre estão disponíveis.';
       }else{
         const report=session.state.report!;check();
         if(id==='projects'){
@@ -91,11 +92,11 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
           const stockSeries=buildSpStockSeries(rows,report);patchReport({stockSeries});
           status=stockSeries.status==='ready'?'succeeded':'failed';message=stockSeries.status==='ready'?'Oferta histórica e bases do IVV conferidas.':stockSeries.issues[0];
         }else if(id==='typologies'){
-          const current=await api.fetchSpTemporalInput(report.quarter,{...progress,groupBy:'Tipologia',windowEnd:report.throughMonth,onWorkProgress:work=>progress.onWorkProgress({...work,total:8})});check();
+          const current=await api.fetchSpTemporalInput(report.quarter,{...progress,edition:report.edition,selectedMonth:report.edition==='monthly'?report.throughMonth:undefined,groupBy:'Tipologia',windowEnd:report.throughMonth,onWorkProgress:work=>progress.onWorkProgress({...work,total:8})});check();
           const typologies=buildSpTypologies(current,report);patchReport({typologies});
           if(typologies.status==='ready'){
             const end=`${Number(report.throughMonth!.slice(0,4))-1}${report.throughMonth!.slice(4)}`;
-            const previous=await api.fetchSpTemporalInput(priorYearQuarter(report.quarter),{...progress,groupBy:'Tipologia',windowEnd:end,onWorkProgress:work=>progress.onWorkProgress({...work,completed:work.completed+4,total:8})});check();
+            const previous=await api.fetchSpTemporalInput(priorYearQuarter(report.quarter),{...progress,edition:report.edition,selectedMonth:report.edition==='monthly'?end:undefined,groupBy:'Tipologia',windowEnd:end,onWorkProgress:work=>progress.onWorkProgress({...work,completed:work.completed+4,total:8})});check();
             const typologyHistory=buildSpTypologyHistory(current,previous,report);patchReport({typologyHistory});
             const blocked=Object.values(typologyHistory).find(comparison=>comparison.status!=='ready');
             status=blocked?'failed':'succeeded';message=blocked?blocked.issues[0]:'Tipologias dos dois anos conferidas.';

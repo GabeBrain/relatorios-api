@@ -17,7 +17,7 @@ export function spTrendSegment(value: unknown): string | undefined {
   return Object.entries(SP_SEGMENT_RULE.groups).find(([, patterns]) => patterns.some(pattern => normalize(pattern) === normalize(value)))?.[0];
 }
 
-export function buildSpTrendBreakdown(rows: { month: string; group: unknown; value: number }[], quarter: Quarter, throughMonth: string): SpTrendBreakdown {
+export function buildSpTrendBreakdown(rows: { month: string; group: unknown; value: number }[], quarter: Quarter, throughMonth: string, edition?: 'monthly' | 'quarterly'): SpTrendBreakdown {
   const relevant = rows.filter(row => row.month >= '2021-01' && row.month <= throughMonth);
   if (relevant.some(row => !spTrendSegment(row.group))) return { status: 'blocked', issues: ['Há lançamentos sem padrão reconhecido. Os recortes por segmento permanecem indisponíveis.'] };
   const mcmv = new Map<string, number>();
@@ -29,7 +29,7 @@ export function buildSpTrendBreakdown(rows: { month: string; group: unknown; val
     for (const segment of segments) segment.share = total > 0 && segments.every(row => row.value >= 0) ? segment.value / total * 100 : null;
     return { year, partial: year === Number(throughMonth.slice(0, 4)) && !throughMonth.endsWith('-12'), total, segments };
   });
-  return { status: 'ready', issues: [], mcmv: buildSpProjectTrends(mcmv, quarter, throughMonth), annual };
+  return { status: 'ready', issues: [], mcmv: buildSpProjectTrends(mcmv, quarter, throughMonth, edition), annual };
 }
 export function shiftSpMonth(month: string, offset: number): string {
   const date = new Date(`${month}-01T12:00:00Z`);
@@ -38,10 +38,10 @@ export function shiftSpMonth(month: string, offset: number): string {
 }
 
 /** Reconstructs launch cohorts from the complete current register, not historical snapshots. */
-export function buildSpProjectTrends(monthly: ReadonlyMap<string, number>, quarter: Quarter, throughMonth: string): SpProjectTrends {
+export function buildSpProjectTrends(monthly: ReadonlyMap<string, number>, quarter: Quarter, throughMonth: string, edition?: 'monthly' | 'quarterly'): SpProjectTrends {
   const sum = (start: string, end: string) => [...monthly].reduce((total, [month, value]) => total + (month >= start && month <= end ? value : 0), 0);
   const currentMonths = quarterMonths(quarter).filter(month => month <= throughMonth);
-  const quarterly = editorialWindow(quarter).map(label => {
+  const quarterly = edition === 'monthly' ? Array.from({length:25},(_,i)=>{const month=shiftSpMonth(throughMonth,i-24);return {label:month,value:sum(month,month),partial:false};}) : editorialWindow(quarter).map(label => {
     const months = quarterMonths(label).filter(month => month <= throughMonth);
     return { label, value: sum(months[0], months.at(-1)!), partial: months.length < 3 };
   });
@@ -51,6 +51,10 @@ export function buildSpProjectTrends(monthly: ReadonlyMap<string, number>, quart
   });
   const comparison = (label: string, previous: number, current: number): SpProjectComparison => ({ label, previous, current, variation: previous > 0 ? (current - previous) / previous * 100 : null });
   const quarterlyComparisons = [2, 1, 0].map(years => {
+    if(edition==='monthly'){
+      const now=shiftSpMonth(throughMonth,-years*12),before=shiftSpMonth(now,-12);
+      return comparison(`${before} × ${now}`,sum(before,before),sum(now,now));
+    }
     const currentQuarter = shiftQuarter(quarter, -years * 4);
     const previousQuarter = shiftQuarter(currentQuarter, -4);
     const previousMonths = quarterMonths(previousQuarter).slice(0, currentMonths.length);

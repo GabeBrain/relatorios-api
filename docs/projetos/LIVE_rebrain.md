@@ -853,6 +853,17 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 03/12/2026 — SP Institucional mensal e trimestral — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / SP Institucional — edição mensal adicionada à trimestral existente.
+- **Pedido/referência:** Lucas confirmou as duas periodicidades. PPTX mensal maio/2026 localizado e lido no Drive, com download/inspeção de caches OOXML. [Fonte, janelas e evidências](../features/relatorios-institucionais/sp/MENSAL_2026-12-03.md).
+- **Entrega:** seletor Mensal/Trimestral; competência mensal exata na API, sem substituir por trimestre ou mês anterior. Séries de 25 meses, 37 acumulados móveis, 13 fechamentos de preço, comparativos anuais pelo mesmo mês, IVV mensal e escoamento pela média de 12 meses. Tipologias/empreendimentos/rankings/detalhes, título/capa/Insights, sessão de cancelamento/retomada e JSON/PPTX adaptados. Trimestral padrão e estrutura institucional atual de 85 posições preservados.
+- **Validação:** 370 testes SP; tipos/lint/build aprovados. Ensaio Edge 1440 claro/390 escuro com consultas de negócio interceptadas, loading lento Brain, seleção e seis slides, JSON/PPTX reais dos componentes e retorno à trimestral. Valores sintéticos; nenhuma nova coleta de mercado/deploy observado. Componentes e controles compartilhados existentes reutilizados.
+- **PowerPoint/regressões:** PPTX sintético de 85 páginas e referência mensal de 80 abertos no PowerPoint instalado, com seis/quatro páginas renderizadas e gráficos inspecionados. Texto nativo XML confirma período mensal. Mais 40 testes de mensal/prévia/revisão/guardas aprovados, incluindo 22 FIERGS e regressões 2T2026/4T2025; sem alteração nesses motores.
+- **Base:** `628d1a33`, main/origin 0/0 após fetch na abertura.
+- **Impacto em Etapas/Pendências:** mensal implementado localmente; publicar com autorização e homologar nova geração mensal real. Não atribuir homologação numérica pela reprodução de fixtures.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
 ### 03/12/2026 — SP slide 46: escoamento pela média móvel de 12 meses — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / SP Institucional — Oferta final histórica e escoamento por padrão, slide original 46.
@@ -2663,6 +2674,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **03/12 — SP mensal:** periodicidade adicionada e validada localmente; trimestral preservada. Referência mensal encontrada no Drive. Homologação real separada.
+
 - ✅ **03/12 — SP slide 46:** regra de escoamento confirmada pelo analista via Lucas e implementada com janela móvel de 12 meses e inteiro mais próximo. Publicação/conferência real pendentes.
 
 - ✅ **03/12 — Modelo 03:** revisão de cálculos/apresentação implementada e validada localmente; locação opcional e ensaio autenticado do endpoint registrados. Publicação/geração completa real aguardam autorização/conferência.
@@ -2917,6 +2930,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **03/12 — SP mensal:** autorizar publicação, gerar um mês com login e conferir gráficos/JSON/PPTX com o analista; manter validação trimestral como edição independente. Referência maio/2026 disponível, sem necessidade de solicitar novo modelo.
 
 - [ ] **03/12 — SP slide 46:** publicar com autorização e gerar novamente com login; conferir estoque do fechamento, 12 meses de vendas por padrão e escoamento no JSON/PPTX. Contrato metodológico resolvido; divergências nominais entre fontes/versões do original permanecem separadas.
 

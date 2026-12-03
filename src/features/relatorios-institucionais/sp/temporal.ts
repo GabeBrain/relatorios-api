@@ -7,6 +7,8 @@ import { readSpMoney } from './currency';
 
 export type SpTemporalRow = Record<string, unknown>;
 export interface SpTemporalInput {
+  edition?: 'monthly' | 'quarterly';
+  selectedMonth?: string;
   /** Requested window limit; availability is discovered independently in all three municipal sources. */
   windowEnd?: string;
   groupBy?: 'Padrão' | 'Tipologia';
@@ -27,6 +29,9 @@ export function quarterMonths(quarter: Quarter): string[] {
   if (!isQuarter(quarter)) return [];
   return [0, 1, 2].map(offset => `${quarter.slice(2)}-${String(Number(quarter[0]) * 3 - 2 + offset).padStart(2, '0')}`);
 }
+export function spStudyMonths(report: Pick<SpPreview, 'edition' | 'throughMonth' | 'quarter'>): string[] {
+  return report.edition === 'monthly' ? report.throughMonth ? [report.throughMonth] : [] : quarterMonths(report.quarter).filter(month => month <= report.throughMonth!);
+}
 export function priorMonth(month: string): string {
   const [year, value] = month.split('-').map(Number);
   return value === 1 ? `${year - 1}-12` : `${year}-${String(value - 1).padStart(2, '0')}`;
@@ -39,12 +44,14 @@ export function monthEnd(month: string): string {
 /** Municipal comparison only. It never claims a complete city-wide granular report. */
 export function buildSpTemporalPreview(input: SpTemporalInput, quarter: Quarter): SpPreview {
   const result: SpPreview = { entity: SP_INSTITUTIONAL.id, source: input.origin, quarter, status: 'incomplete', closingMonth: null, metrics: { projects: null, launches: null, sales: null, stock: null }, issues: [], checks: [], ignoredHistoryRows: 0, monthly: [], balanceByGroup: [] };
+  if (input.edition === 'monthly') { result.edition = 'monthly'; result.selectedMonth = input.selectedMonth; }
   const fail = (status: SpPreview['status'], message: string) => ({ ...result, status, issues: [message] });
   if (!isQuarter(quarter) || input.uf !== 'SP' || normalize(input.city) !== 'sao paulo') return fail('invalid', 'Selecione São Paulo capital e um trimestre válido.');
   const quarterPeriods = quarterMonths(quarter);
   if (input.windowEnd !== undefined && !quarterPeriods.includes(input.windowEnd)) return fail('invalid', 'O limite da janela não pertence ao trimestre selecionado.');
   if (!input.complete.sales || !input.complete.releases || !input.complete.stock) return fail('incomplete', 'A paginação das fontes municipais não foi concluída.');
-  const requested = quarterPeriods.filter(month => !input.windowEnd || month <= input.windowEnd);
+  if (input.edition === 'monthly' && (!input.selectedMonth || !quarterPeriods.includes(input.selectedMonth) || input.windowEnd && input.windowEnd !== input.selectedMonth)) return fail('invalid', 'Selecione um mês válido da edição mensal.');
+  const requested = input.edition === 'monthly' ? [input.selectedMonth!] : quarterPeriods.filter(month => !input.windowEnd || month <= input.windowEnd);
   const available = (['sales', 'releases', 'stock'] as const).map(source => new Set(input[source].map(row => monthOf(row.period)).filter((month): month is string => Boolean(month && requested.includes(month)))));
   // Each source must cover a consecutive prefix. Never hide a hole by returning an earlier partial.
   for (const periods of available) {
@@ -52,7 +59,7 @@ export function buildSpTemporalPreview(input: SpTemporalInput, quarter: Quarter)
     if (present.join('|') !== requested.slice(0, present.length).join('|')) return fail('incomplete', 'Há mês ausente entre observações da série municipal. Ausência não representa zero.');
   }
   const months = requested.filter(month => available.every(periods => periods.has(month)));
-  if (!months.length) return fail('awaiting-closure', 'Nenhum mês do trimestre está disponível nas três séries municipais.');
+  if (!months.length) return fail('awaiting-closure', input.edition==='monthly'?'O mês selecionado não está disponível nas três séries municipais.':'Nenhum mês do trimestre está disponível nas três séries municipais.');
   result.closingMonth = result.throughMonth = months.at(-1)!;
   const previous = priorMonth(months[0]);
 
@@ -93,7 +100,7 @@ export function buildSpTemporalPreview(input: SpTemporalInput, quarter: Quarter)
     }
   }
   return {
-    ...result, status: months.length === 3 ? 'quarter-closed' : 'partial',
+    ...result, status: input.edition==='monthly'?'month-closed':months.length === 3 ? 'quarter-closed' : 'partial',
     nominalLaunchVgv: input.groupBy === 'Tipologia' ? undefined : (() => {
       const rows = input.releases.filter(row => months.includes(monthOf(row.period) ?? ''));
       return rows.every(row => readSpMoney(row.vgv_release) !== null) ? rows.map(row => ({ month: monthOf(row.period)!, group: String(row.group), value: readSpMoney(row.vgv_release)! })) : undefined;
@@ -109,7 +116,7 @@ export function buildSpTemporalPreview(input: SpTemporalInput, quarter: Quarter)
       ...result.monthly!.filter(row => row.delta !== 0).map(row => `Balanço ${row.month}: diferença de ${row.delta.toLocaleString('pt-BR')} unidades entre estoque informado e esperado. Valores da API preservados; causa não confirmada.`),
       ...(result.balanceByGroup!.some(row => row.delta !== 0) ? ['Há diferenças no balanço por grupo. Elas não são atribuídas automaticamente a distratos ou reclassificações; confira os detalhes.'] : []),
       ...(available.some(periods => periods.size !== months.length) ? ['As séries ainda não cobrem os mesmos meses; a parcial usa apenas os meses disponíveis nas três fontes.'] : []),
-      ...(result.throughMonth < quarterEndMonth(quarter) ? ['O trimestre não está completo; somente os meses disponíveis nas três séries foram incluídos.'] : []),
+      ...(input.edition !== 'monthly' && result.throughMonth < quarterEndMonth(quarter) ? ['O trimestre não está completo; somente os meses disponíveis nas três séries foram incluídos.'] : []),
       'A disponibilidade dos demais slides acompanha a conferência de suas fontes. Esta conferência municipal não substitui a revisão dos demais slides ou a homologação.',
     ],
   };

@@ -6,13 +6,14 @@ import assert from 'node:assert/strict';
 import { spGranularFixture } from './sp-granular-fixture.mjs';
 
 // Own local app, synthetic authentication and mixed-date replays, Geobrain calls intercepted; only Mapbox basemap requests allowed.
-const output = resolve('.local-inputs/relatorios-lucas/sp/auto-generation');
+const output = resolve(process.env.SP_MONTHLY_VISUAL==='1'?'.local-inputs/relatorios-lucas/sp/monthly-2026-12-03/visual':'.local-inputs/relatorios-lucas/sp/auto-generation');
 await mkdir(output, { recursive: true });
 const recorded = JSON.parse(await readFile('src/features/relatorios-institucionais/sp/__tests__/fixtures/sp-municipal-2026.json', 'utf8'));
 const observed = JSON.parse(await readFile('src/features/relatorios-institucionais/sp/__tests__/fixtures/sp-september-user-2026-10-29.json', 'utf8'));
 const original = JSON.parse((await readFile('src/features/relatorios-institucionais/sp/original-slides.ts', 'utf8')).split(' = ')[1].split(' as const;')[0]);
-const base = 'http://127.0.0.1:4176';
-const server = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', '4176', '--strictPort'], { windowsHide: true, stdio: 'ignore' });
+const port=process.env.SP_MONTHLY_VISUAL==='1'?'4187':'4176';
+const base = `http://127.0.0.1:${port}`;
+const server = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', port, '--strictPort'], { windowsHide: true, stdio: 'ignore' });
 let browser;
 const results = [];
 const quick=process.env.SP_DIAGNOSTIC_QUICK==='1';
@@ -136,6 +137,7 @@ try {
       }
       return reply(Object.entries(months).flatMap(([month, values]) => values.map((value, index) => ({ period: `${month}-01`, group: recorded.groups[index], building_type: 'Vertical', [field]: value, ...(metric === 'releases' ? { vgv_release: value * 100000.25 } : metric === 'sales' ? { vgv_liquid_sales: value * 100000.25 } : {}) }))).filter(row => row.period >= url.searchParams.get('start_period') && row.period <= url.searchParams.get('end_period') && row.period <= `2026-${closing}-31`));
     }
+    if(process.env.SP_MONTHLY_VISUAL==='1'&&url.origin!==base&&!url.pathname.includes('/public-api/'))return route.abort();
     if (url.hostname === 'api.mapbox.com') {if(slowMapbox)await new Promise(done=>setTimeout(done,1400));return mapboxFailure?route.abort():route.continue();}
     if (url.origin === base) return route.continue();
     return route.abort();
@@ -156,6 +158,36 @@ try {
     await page.getByRole('combobox').first().click();await page.getByRole('option',{name:'SP',exact:true}).click();
     await page.getByText('Selecione o município',{exact:true}).click();await page.getByRole('option',{name:'São Paulo',exact:true}).click();
   };
+  if(process.env.SP_MONTHLY_VISUAL==='1'){
+    closing='08';
+    for(const [width,dark] of [[1440,false],[390,true]]){
+      slow=true;await setup(width,dark);
+      await page.locator('#sp-edition').click();await page.getByRole('option',{name:'Mensal',exact:true}).click();
+      await page.locator('#sp-year').click();await page.getByRole('option',{name:'2026',exact:true}).click();
+      await page.locator('#sp-month').click();await page.getByRole('option',{name:'agosto',exact:true}).click();
+      await page.screenshot({path:resolve(output,`monthly-${width}-form.png`)});
+      await generate();
+      const loading=page.getByRole('region',{name:'Etapas de geração',exact:true});await loading.waitFor();
+      assert.ok(await loading.locator('img').count());
+      await page.screenshot({path:resolve(output,`monthly-${width}-loading.png`)});
+      await finish();slow=false;
+      await page.getByRole('heading',{name:'Slides do relatório · Mensal',exact:true}).waitFor();
+      for(const number of [18,19,32,46,50,53]){
+        await page.getByTitle(`Slide ${number} · ${original[number-1].title.replace(/trimestral/g,'mensal')}`,{exact:true}).click();
+        await page.getByRole('article').scrollIntoViewIfNeeded();
+        assert.ok((await page.getByRole('article').innerText()).includes('2026'));
+        await page.screenshot({path:resolve(output,`monthly-${width}-slide-${number}.png`)});
+      }
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+      const jsonDownload=page.waitForEvent('download');await page.getByRole('button',{name:/Baixar diagnóstico/}).click();
+      const download=await jsonDownload;const jsonPath=resolve(output,`monthly-${width}-diagnostic.json`);await download.saveAs(jsonPath);
+      const audit=JSON.parse(await readFile(jsonPath,'utf8'));assert.equal(audit.edition,'monthly');assert.equal(audit.throughMonth,'2026-08');assert.equal(audit.numericAudit.municipal.monthly.length,1);
+      if(width===1440){const pending=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Baixar PPTX editável',exact:true}).click();const file=await pending;await file.saveAs(resolve(output,'monthly-2026-08.pptx'));}
+      results.push({monthly:true,width,dark,throughMonth:audit.throughMonth,slides:audit.slides.length});
+      await page.locator('#sp-edition').click();await page.getByRole('option',{name:'Trimestral',exact:true}).click();
+      assert.equal(await page.locator('#sp-quarter').count(),1);assert.equal(await page.locator('#sp-month').count(),0);
+    }
+  }else{
   for(const width of [1440,390])for(const dark of [false,true]){
     closing='09';slow=true;slowNeighborhood=true;
     await setup(width,dark);await generate();
@@ -202,6 +234,7 @@ try {
   empty=true;await generate();await page.getByRole('heading',{name:'Não foi possível iniciar o relatório'}).waitFor();
   assert.equal(await page.locator('[data-step="details"]').getAttribute('data-status'),'waiting');
   results.push({emptyStopsHeavyCalls:true});
+  }
   assert.deepEqual(errors,[]);
   await writeFile(resolve(output,'results.json'),JSON.stringify({results,errors,source:'synthetic intercepted business API; no real authentication'},null,2));
   console.log(JSON.stringify({results,errors,nativePriceCalls}));

@@ -31,14 +31,14 @@ export function buildSpStockSeries(rows: SpTemporalRow[], report: SpPreview): Sp
   if (months.some(month => !Number.isSafeInteger(total(month)))) return block('A soma de estoque excede a precisão segura.');
   if (report.monthly!.some(row => total(row.month) !== row.closingStock || total(priorMonth(row.month)) !== row.openingStock) || report.patterns.rows.some(row => observations.find(value => value.month === report.throughMonth && value.group === row.group)?.value !== row.stock)) return block('A releitura da oferta diverge dos estoques municipais atuais.');
   const currentMonths = report.monthly!.length;
-  const end = (quarter: SpPreview['quarter']) => quarterMonths(quarter)[currentMonths - 1];
+  const end = (quarter: SpPreview['quarter']) => report.edition === 'monthly' ? `${quarter.slice(2)}${report.throughMonth!.slice(4)}` : quarterMonths(quarter)[currentMonths - 1];
   const comparisons = [2, 1, 0].map(years => {
     const now = shiftQuarter(report.quarter, -years * 4), before = shiftQuarter(now, -4), current = total(end(now)), previous = total(end(before));
-    return { label: `${before} × ${now}`, current, previous, variation: previous > 0 ? (current - previous) / previous * 100 : null };
+    return { label: report.edition==='monthly'?`${end(before)} × ${end(now)}`:`${before} × ${now}`, current, previous, variation: previous > 0 ? (current - previous) / previous * 100 : null };
   });
   const segment = (month: string) => ['Compactos', 'MCMV', 'Médio Padrão', 'Luxo'].map(group => ({ group, value: observations.filter(row => row.month === month && spTrendSegment(row.group) === group).reduce((sum, row) => sum + row.value, 0) }));
   return { status: 'ready', issues: [], observations, comparisons,
-    quarterly: editorialWindow(report.quarter).map(label => ({ label, value: total(label === report.quarter ? report.throughMonth! : quarterMonths(label)[2]), partial: label === report.quarter && currentMonths < 3 })),
+    quarterly: report.edition === 'monthly' ? Array.from({length:25},(_,i)=>{const month=shiftSpMonth(report.throughMonth!,i-24);return {label:month,value:total(month),partial:false};}) : editorialWindow(report.quarter).map(label => ({ label, value: total(label === report.quarter ? report.throughMonth! : quarterMonths(label)[2]), partial: label === report.quarter && currentMonths < 3 })),
     comparison: compareSpGroups(segment(report.throughMonth), segment(shiftSpMonth(report.throughMonth, -12))),
   };
 }
@@ -65,7 +65,7 @@ export function spQuarterlyIvv(report: SpPreview): { status: 'ready' | 'blocked'
   if (stocks?.status !== 'ready' || releases?.status !== 'ready' || sales?.status !== 'ready') return { status: 'blocked', issues: ['A série de IVV aguarda oferta, lançamentos e vendas históricos conferidos.'], rows: [] };
   const rows = releases.trends!.quarterly.map(launch => {
     const sold = sales.trends!.quarterly.find(row => row.label === launch.label)!;
-    const month = priorMonth(quarterMonths(launch.label as SpPreview['quarter'])[0]);
+    const month = priorMonth(report.edition === 'monthly' ? launch.label : quarterMonths(launch.label as SpPreview['quarter'])[0]);
     const observations = stocks.observations!.filter(row => row.month === month);
     const available = observations.reduce((sum, row) => sum + row.value, 0) + launch.value;
     return { label: launch.label, partial: launch.partial, value: observations.length === SP_API_PATTERNS.length && available > 0 ? sold.value / available * 100 : null };

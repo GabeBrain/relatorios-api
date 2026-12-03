@@ -15,6 +15,8 @@ const BASE = 'https://geobrain.com.br/public-api';
 interface Envelope { data?: SpTemporalRow[]; meta?: { current_page?: number; last_page?: number; total?: number }; links?: { next?: string | null } }
 type Request = (options: RequestOptions) => Promise<HttpResponse<Envelope>>;
 export interface SpReadOptions {
+  edition?: 'monthly' | 'quarterly';
+  selectedMonth?: string;
   windowEnd?: string;
   groupBy?: 'Padrão' | 'Tipologia';
   signal?: AbortSignal;
@@ -151,16 +153,18 @@ async function fetchSpHistoricalSeries(report:SpPreview,metric:'releases'|'sales
 
 /** One contextual building sample + up to two pages per municipal source through the requested window. The sample period never limits municipal availability. */
 export async function fetchSpTemporalInput(quarter: Quarter, options: SpReadOptions = {}): Promise<SpTemporalInput> {
-  const months = quarterMonths(quarter);
+  const quarterPeriods = quarterMonths(quarter);
+  if (options.edition === 'monthly' && (!options.selectedMonth || !quarterPeriods.includes(options.selectedMonth))) throw new SpReadError('Mês inválido.');
+  const months = options.edition === 'monthly' ? [options.selectedMonth!] : quarterPeriods;
   if (!months.length) throw new SpReadError('Trimestre inválido.');
   if (options.windowEnd !== undefined && !months.includes(options.windowEnd)) throw new SpReadError('Limite da janela inválido.');
   const read = createSpRead(options);
   let completed=0;options.onWorkProgress?.({completed,total:4,unit:'fontes'});
   const { rootPeriod, total } = await readSpSample(read, options);
   options.onWorkProgress?.({completed:++completed,total:4,unit:'fontes'});
-  const requestedEnd = options.windowEnd ?? months[2];
+  const requestedEnd = options.windowEnd ?? months.at(-1)!;
   const end = requestedEnd;
-  const result: SpTemporalInput = { origin: 'api', windowEnd: options.windowEnd, groupBy: options.groupBy ?? 'Padrão', uf: 'SP', city: 'São Paulo', rootPeriod, sampledBuildings: 1, totalBuildings: total, sales: [], releases: [], stock: [], complete: { sales: true, releases: true, stock: true } };
+  const result: SpTemporalInput = { origin: 'api', ...(options.edition === 'monthly' ? {edition:'monthly', selectedMonth:options.selectedMonth} : {}), windowEnd: options.windowEnd, groupBy: options.groupBy ?? 'Padrão', uf: 'SP', city: 'São Paulo', rootPeriod, sampledBuildings: 1, totalBuildings: total, sales: [], releases: [], stock: [], complete: { sales: true, releases: true, stock: true } };
 
   for (const metric of ['sales', 'releases', 'stock'] as const) {
     options.onProgress?.({ sales: 'Consultando vendas dos meses disponíveis…', releases: 'Consultando lançamentos dos meses disponíveis…', stock: 'Consultando estoque e conferindo a paginação…' }[metric]);
@@ -190,8 +194,8 @@ export async function fetchSpHistoryBatch(report: SpPreview, options: SpReadOpti
   const months = matchedLaunchMonths(report);
   if (!months || report.patterns?.status !== 'ready') throw new SpReadError('Confira os totais municipais antes dos históricos.');
   const readOptions = { ...options, groupBy: 'Padrão' as const };
-  const current = await fetchSpTemporalInput(report.quarter, { ...readOptions, windowEnd: months.current.at(-1)! });
+  const current = await fetchSpTemporalInput(report.quarter, { ...readOptions, edition:report.edition,selectedMonth:report.edition==='monthly'?report.throughMonth:undefined,windowEnd: months.current.at(-1)! });
   if (buildSpTemporalPreview(current, report.quarter).throughMonth !== report.throughMonth) return { current };
-  const previous = await fetchSpTemporalInput(priorYearQuarter(report.quarter), { ...readOptions, windowEnd: months.previous.at(-1)! });
+  const previous = await fetchSpTemporalInput(priorYearQuarter(report.quarter), { ...readOptions, edition:report.edition,selectedMonth:report.edition==='monthly'?months.previous.at(-1):undefined,windowEnd: months.previous.at(-1)! });
   return { current, previous };
 }

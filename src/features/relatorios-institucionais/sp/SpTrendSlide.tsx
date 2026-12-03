@@ -8,6 +8,7 @@ const month = (value: string) => `${new Intl.DateTimeFormat('pt-BR', { month: 's
 const percentage = (value: number | null) => value === null ? '—' : `${value > 0 ? '+' : ''}${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 
 export function SpTrendSlide({ report, number }: { report: SpPreview; number: number }) {
+  const monthly=report.edition==='monthly';
   const sales = number >= 32 && number <= 36;
   const vgv = number >= 40 && number <= 44;
   const monetary = number >= 26 && number <= 30 || vgv;
@@ -18,30 +19,30 @@ export function SpTrendSlide({ report, number }: { report: SpPreview; number: nu
   const trends = mcmv ? source?.breakdown?.mcmv : source?.trends;
   const ready = source?.status === 'ready' && (annual ? source.breakdown?.status === 'ready' && !!source.breakdown.annual : !!trends);
   const metric = projects ? 'EMPREENDIMENTOS VERTICAIS LANÇADOS' : sales ? 'UNIDADES VERTICAIS VENDIDAS' : monetary ? `${vgv ? 'VGV VENDIDO' : 'VGL VERTICAL'} · R$ MILHÕES · INCC-DI` : 'UNIDADES VERTICAIS LANÇADAS';
-  const subtitle = annual ? 'PARTICIPAÇÃO ANUAL POR SEGMENTO' : `${mcmv ? 'MCMV · ' : ''}${rolling ? 'ACUMULADO 12 MESES' : 'SÉRIE TRIMESTRAL'}`;
+  const subtitle = annual ? 'PARTICIPAÇÃO ANUAL POR SEGMENTO' : `${mcmv ? 'MCMV · ' : ''}${rolling ? 'ACUMULADO 12 MESES' : monthly?'SÉRIE MENSAL':'SÉRIE TRIMESTRAL'}`;
   const comparisons = trends ? rolling ? trends.rollingComparisons : trends.quarterlyComparisons : [];
-  const points = trends ? rolling ? trends.rolling.map(row => ({ label: month(row.month), value: row.value, partial: false })) : trends.quarterly.map(row => ({ label: `${row.label.slice(0, 2)} ${row.label.slice(2)}${row.partial ? '*' : ''}`, value: row.value, partial: row.partial })) : [];
+  const points = trends ? rolling ? trends.rolling.map(row => ({ label: month(row.month), value: row.value, partial: false })) : trends.quarterly.map(row => ({ label: `${monthly?month(row.label):`${row.label.slice(0, 2)} ${row.label.slice(2)}`}${row.partial ? '*' : ''}`, value: row.value, partial: row.partial })) : [];
   const minimum = Math.min(0, ...points.map(row => row.value)), maximum = Math.max(1, ...points.map(row => row.value));
   const y = (value: number) => 505 - (value - minimum) / (maximum - minimum) * 195;
   const plotted = points.map((row, i) => ({ ...row, x: 90 + i * 1100 / Math.max(1, points.length - 1), y: y(row.value) }));
-  const highlighted=(i:number)=>rolling?i%12===0||i===points.length-1:trends?.quarterly[i]?.label.slice(0,2)===report.quarter.slice(0,2);
+  const highlighted=(i:number)=>rolling?i%12===0||i===points.length-1:monthly?i%12===0:trends?.quarterly[i]?.label.slice(0,2)===report.quarter.slice(0,2);
   const message = source?.status === 'blocked' ? source.issues[0] : (annual || mcmv) && source?.breakdown?.status === 'blocked' ? source.breakdown.issues[0] : projects ? 'A contagem de empreendimentos preencherá este slide ao terminar.' : `A conferência das séries de ${sales ? 'vendas' : monetary ? 'VGL e INCC-DI' : 'lançamentos'} preencherá este slide ao terminar.`;
   return <svg role="img" aria-label={`${metric} · ${subtitle}`} viewBox="0 0 1280 720" className="absolute inset-0 h-full w-full">
     <rect x="40" y="10" width="1000" height="140" fill="#f8f8f8" />
     <text x="62" y="62" fontSize="32" fontWeight="bold">{metric}</text>
-    <text x="62" y="100" fontSize="27" fontWeight="bold" fill={rolling ? '#c79f00' : '#5b7638'}>{subtitle} · {report.quarter.slice(0,2)} {report.quarter.slice(2)}</text>
+    <text x="62" y="100" fontSize="27" fontWeight="bold" fill={rolling ? '#c79f00' : '#5b7638'}>{subtitle} · {monthly?spSlidePeriod(report):`${report.quarter.slice(0,2)} ${report.quarter.slice(2)}`}</text>
     <rect x="62" y="116" width="85" height="9" rx="4" fill="#ffcf00" />
     {report.status !== 'quarter-closed' && <text x="62" y="157" fontSize="17">{spSlidePeriod(report)}</text>}
     {!ready ? <><text x="640" y="335" textAnchor="middle" fontSize="28" fontWeight="bold">Dados em conferência</text>{wrap(message, 88).map((line, i) => <text key={i} x="640" y={380 + i * 28} textAnchor="middle" fontSize="19">{line}</text>)}</> : annual ? <AnnualChart rows={source!.breakdown!.annual!} throughMonth={report.throughMonth!} format={format} /> : <>
-      <text x="90" y="202" fontSize="16">{rolling ? 'Acumulado nos últimos 12 meses' : `${sales ? 'Vendas líquidas' : vgv ? 'VGV vendido corrigido' : monetary ? 'VGL corrigido' : 'Lançamentos'} no trimestre selecionado`}</text>
+      <text x="90" y="202" fontSize="16">{rolling ? 'Acumulado nos últimos 12 meses' : `${sales ? 'Vendas líquidas' : vgv ? 'VGV vendido corrigido' : monetary ? 'VGL corrigido' : 'Lançamentos'} no ${monthly?'mês':'trimestre'} selecionado`}</text>
       <text x="90" y="240" fontSize="32" fontWeight="bold" fill="#5b7638">{format(points.at(-1)!.value)}{!rolling && points.at(-1)!.partial ? '*' : ''}</text>
       <ComparisonTable rows={rolling?comparisons:comparisons.slice(-2)} />
       <line x1="75" x2="1205" y1="530" y2="530" stroke="#d9d9d9" />
       {minimum < 0 && <line x1="75" x2="1205" y1={y(0)} y2={y(0)} stroke="#aaa" strokeDasharray="5 4" />}
       <path d={spSmoothPath(plotted)} fill="none" stroke="#5b7638" strokeWidth="3" />
       {plotted.map((row, i) => <g key={i}>
-                {(!rolling || highlighted(i)) && <><circle cx={row.x} cy={row.y} r="4" fill="#5b7638" /><text x={row.x} y={highlighted(i)?row.y-16:row.value < 0 ? row.y + 18 : row.y - 16} textAnchor="middle" fontSize={highlighted(i)?23:16} fontWeight={highlighted(i)?'bold':'normal'} fill={highlighted(i)?'#5b7638':'#aaa'}>{format(row.value)}</text></>}
-        {(!rolling || i % 4 === 0 || i === points.length - 1) && <text x={row.x} y="552" textAnchor="middle" fontSize={rolling ? 16 : 14}>{row.label.split(' ').map((part, j) => <tspan key={j} x={row.x} dy={j ? 18 : 0}>{part}</tspan>)}</text>}
+                {(!rolling && !monthly || highlighted(i)) && <><circle cx={row.x} cy={row.y} r="4" fill="#5b7638" /><text x={row.x} y={highlighted(i)?row.y-16:row.value < 0 ? row.y + 18 : row.y - 16} textAnchor="middle" fontSize={highlighted(i)?23:16} fontWeight={highlighted(i)?'bold':'normal'} fill={highlighted(i)?'#5b7638':'#aaa'}>{format(row.value)}</text></>}
+        {(!rolling && !monthly || i % (monthly&&!rolling?3:4) === 0 || i === points.length - 1) && <text x={row.x} y="552" textAnchor="middle" fontSize={rolling ? 16 : 14}>{row.label.split(' ').map((part, j) => <tspan key={j} x={row.x} dy={j ? 18 : 0}>{part}</tspan>)}</text>}
       </g>)}
       <text x="62" y="588" fontSize="14">{rolling ? 'Cada ponto reúne 12 meses completos, incluindo o mês indicado.' : points.some(row => row.partial) ? '* Trimestre atual parcial; comparações anuais usam os mesmos meses.' : 'Comparações anuais usam os mesmos meses.'} Base anterior zero: variação —.</text>
     </>}

@@ -3,7 +3,7 @@ import {useSlidePreviewEditing} from '../shared/useSlidePreviewEditing';
 import { EditableSlideSurface, SlidePreviewEditor } from '../shared/SlidePreviewEditor';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { spPeriodLabel, spSlidePeriod, type SpPreview } from './model';
-import { SP_ORIGINAL_SLIDES } from './original-slides';
+import { SP_ORIGINAL_SLIDES, spSlideDefinitions } from './original-slides';
 import { SpTrendSlide } from './SpTrendSlide';
 import { SpComparisonSlide } from './SpComparisonSlide';
 import { SpNeighborhoodSlide } from './SpNeighborhoodSlide';
@@ -40,7 +40,7 @@ const templates: Record<number, string> = { 1: cover, 2: aboutTemplate, 13: proj
 const dividerTitles:Record<number,string[]>={8:['DESTAQUES DO','ESTUDO'],12:['LANÇAMENTOS','VERTICAIS'],31:['VENDAS','VERTICAIS'],45:['OFERTA'],49:['VSO / IVV'],52:['EVOLUÇÃO DOS','PREÇOS'],60:['PREÇOS POR TIPOLOGIA','E PADRÃO'],65:['ESTADO ATUAL','DO MERCADO'],81:['CONSULTORES']};
 
 export function SpSlideContent({report,page,onNavigate,people}:{report:SpPreview;page:number;onNavigate?:(page:number)=>void;people?:SpPeople}) {
-  const definition=SP_ORIGINAL_SLIDES[page-1];
+  const definition=spSlideDefinitions(report.edition)[page-1];
   if(page===82||page===83)return <article aria-label={`Slide ${page}: ${definition.title}`} className="relative h-full w-full" style={{fontFamily:'Tahoma, sans-serif',background:'#f8f8f8'}}><SpPeopleSlide page={page} people={people}/></article>;
   return <article aria-label={`Slide ${page}: ${definition.title}`} className="relative h-full w-full text-[#262626]" style={{ fontFamily: 'Tahoma, sans-serif', background: '#f8f8f8' }}>
     <img key={`template-${page}`} src={SP_DIVIDER_ASSETS[page] ?? SP_INSTITUTIONAL_ASSETS[page] ?? templates[page] ?? (page >= 32 && page <= 44 ? salesTemplate : projectsTemplate)} alt={page === 1 ? 'Capa original Brain Inteligência Estratégica' : SP_DIVIDER_ASSETS[page] ? definition.title : SP_INSTITUTIONAL_ASSETS[page] ? `Referência institucional: ${definition.title}` : `Layout: ${definition.title}`} className="absolute inset-0 h-full w-full" />
@@ -71,7 +71,7 @@ export function SpReportPages({ report, onSelectSlide }: { report: SpPreview; on
   const [expanded, setExpanded] = useState(false);
   const [people,setPeople]=useState(createSpPeople);
   useEffect(() => { if (page === 39 || (SP_DETAIL_SLIDES as readonly number[]).includes(page)) onSelectSlide?.(page); }, [page, report, onSelectSlide]);
-  if (!['partial', 'quarter-closed', 'ready'].includes(report.status)) return null;
+  if (!['partial', 'month-closed', 'quarter-closed', 'ready'].includes(report.status)) return null;
   const real = report.source === 'api' || report.source === 'recorded-api';
   const period = spPeriodLabel(report);
   const reviews=reviewSpSlides(report);
@@ -79,15 +79,15 @@ export function SpReportPages({ report, onSelectSlide }: { report: SpPreview; on
   const referenceNote=SP_INSTITUTIONAL_ASSETS[page] ? (page===82||page===83?'Equipe inicial da edição de referência 2T2026. Nomes, cargos e fotos podem ser personalizados nesta prévia; confira os responsáveis antes de exportar.':page===7?'O mês e o ano acompanham o período conferido. Percentuais preservados da referência de junho/2026, editáveis no PowerPoint; não foram recalculados pela API.':page===5?'Indicadores institucionais da edição de referência 2T2026. Números e legendas dos seis cartões são editáveis no PowerPoint; não são atualizados pela API municipal.':'Conteúdo institucional reproduzido da edição de referência 2T2026; nomes, contatos e números conservam essa edição.') : null;
   const renderSlide=(number:number,interactive=false)=><EditableSlideSurface page={number} edits={editing.edits[number]} enabled={interactive&&editing.enabled} onElements={interactive?editing.setElements:undefined} onSelect={interactive?editing.setSelected:undefined}><SpSlideContent report={report} page={number} onNavigate={interactive?setPage:undefined} people={people}/></EditableSlideSurface>;
   const slide = renderSlide(page,true);
-  const navigation=<ReportSlideNavigation label="Navegação dos slides originais" slides={SP_ORIGINAL_SLIDES} value={page} onChange={setPage}/>;
+  const navigation=<ReportSlideNavigation label="Navegação dos slides originais" slides={spSlideDefinitions(report.edition)} value={page} onChange={setPage}/>;
   return <section aria-label="Páginas do relatório" className="space-y-4 min-w-0">
-    <div><h2 className="text-lg font-semibold">Slides do relatório · Trimestral</h2><p className="text-sm text-muted-foreground">Ordem e numeração dos 85 slides do modelo original · {report.quarter} · {real ? period : 'Dados fictícios'}. Os indicadores dependem da conferência de cada fonte. PowerPoint disponível para conferência; homologação pendente.</p><p className="text-sm text-muted-foreground">Séries e comparativos são preenchidos após a conferência das fontes. As etapas automáticas compartilham os históricos de bairros, áreas, preços e mapas. Abrir um slide não inicia uma nova coleta. VGL lançado e VGV vendido por período usam INCC-DI e base única no último mês disponível. Preços e VGV da fotografia atual são nominais.</p></div>
+    <div><h2 className="text-lg font-semibold">Slides do relatório · {report.edition==='monthly'?'Mensal':'Trimestral'}</h2><p className="text-sm text-muted-foreground">Ordem e numeração dos 85 slides do modelo institucional · {spSlidePeriod(report)} · {real ? period : 'Dados fictícios'}. Os indicadores dependem da conferência de cada fonte. PowerPoint disponível para conferência; homologação pendente.</p><p className="text-sm text-muted-foreground">Séries e comparativos são preenchidos após a conferência das fontes. As etapas automáticas compartilham os históricos de bairros, áreas, preços e mapas. Abrir um slide não inicia uma nova coleta. VGL lançado e VGV vendido por período usam INCC-DI e base única no último mês disponível. Preços e VGV da fotografia atual são nominais.</p></div>
     {!expanded&&navigation}
     <SpPeopleEditor people={people} onChange={setPeople} onPreview={setPage}/>
     <SlidePreviewEditor page={page} state={editing}/>
     <SpPptxExport report={report} renderSlide={renderSlide} manualEdits={editing.edits}/>
     <SpReviewPanel report={report} slides={reviews} onOpen={setPage}/>
-    <ReportSlideHeading page={page} title={SP_ORIGINAL_SLIDES[page-1].title} onExpand={()=>setExpanded(true)}/>
+    <ReportSlideHeading page={page} title={spSlideDefinitions(report.edition)[page-1].title} onExpand={()=>setExpanded(true)}/>
     <p role="status" className="text-sm"><strong>{SP_SLIDE_STATE_LABELS[currentReview.state]}</strong> · {currentReview.reason}</p>
     {!expanded && <SlideFrame>{slide}</SlideFrame>}
     {referenceNote && <p role="note" className="text-sm text-muted-foreground">{referenceNote}</p>}
@@ -100,7 +100,7 @@ function OriginalTextSlide({ number, title, report, onNavigate }: { number: numb
     <rect x={85} y={72} width={550} height={52} rx={26} fill="#ffcf00"/><text x={110} y={110} fontSize={40} fontWeight="bold" fill="#5b7537">SOBRE ESTE RELATÓRIO</text>
     <rect x={85} y={150} width={520} height={164} rx={33} fill="white"/><text x={132} y={195} fontSize={24} fontWeight="bold" fill="#5b7537">Tipo de estudo:</text><text x={132} y={238} fontSize={22} fontWeight="bold" fill="#3d582e">MERCADO IMOBILIÁRIO</text>
     <rect x={85} y={344} width={520} height={102} rx={33} fill="white"/><text x={132} y={382} fontSize={24} fontWeight="bold" fill="#5b7537">Local do estudo:</text><text x={132} y={414} fontSize={22} fontWeight="bold" fill="#3d582e">SÃO PAULO/SP</text>
-    <rect x={85} y={477} width={520} height={103} rx={33} fill="white"/><text x={132} y={516} fontSize={24} fontWeight="bold" fill="#5b7537">Período de realização:</text><text x={132} y={549} fontSize={22} fontWeight="bold" fill="#3d582e">{report.quarter[0]}º TRIMESTRE {report.quarter.slice(2)}</text>
+    <rect x={85} y={477} width={520} height={103} rx={33} fill="white"/><text x={132} y={516} fontSize={24} fontWeight="bold" fill="#5b7537">Período de realização:</text><text x={132} y={549} fontSize={22} fontWeight="bold" fill="#3d582e">{report.edition==='monthly'?spSlidePeriod(report).toLocaleUpperCase('pt-BR'):`${report.quarter[0]}º TRIMESTRE ${report.quarter.slice(2)}`}</text>
   </svg>;
 
   const divider = title.startsWith('Divisória:');

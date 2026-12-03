@@ -2,7 +2,7 @@ import { useEffect,useMemo,useRef,useState,type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { BrainLoadingState } from '@/components/feedback/BrainLoadingState';
-import type { SpPreview } from './model';
+import { spSlidePeriod, type SpPreview } from './model';
 import { reviewSpSlides,spReviewSnapshot } from './review';
 
 interface Job {manualEdits?:unknown;report:SpPreview;render:(page:number)=>ReactNode;controller:AbortController;startedAt:number}
@@ -27,9 +27,9 @@ export function SpPptxExport({report,renderSlide,manualEdits}:{manualEdits?:unkn
           await new Promise(done=>setTimeout(done,100));
         }
         const audit={...spReviewSnapshot(job.report,reviewSpSlides(job.report)),manualEdits:job.manualEdits};
-        const blob=await buildSpEditablePptx(slides,job.report.quarter,signal,value=>setProgress(value),audit);
+        const blob=await buildSpEditablePptx(slides,spSlidePeriod(job.report),signal,value=>setProgress(value),audit);
         if(signal.aborted)return;
-        const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`sp-institucional-${job.report.quarter}-conferencia-editavel.pptx`;link.click();
+        const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`sp-institucional-${job.report.edition==='monthly'?job.report.throughMonth:job.report.quarter}-conferencia-editavel.pptx`;link.click();
         window.setTimeout(()=>URL.revokeObjectURL(url),60_000);setMessage('PPTX gerado com 85 slides. Download iniciado.');
       } catch(cause) {
         if(current.current!==job)return;

@@ -2,6 +2,7 @@ import { shiftQuarter } from '@/features/panorama-secovi-fiergs/domain/quarters'
 import type { SpPreview } from './model';
 import { monthOf } from './model';
 import { quarterMonths } from './temporal';
+import { shiftSpMonth } from './project-trends';
 import { SP_PRICE_STANDARDS, type SpPricePoint } from './granular-details';
 
 export type SpPriceGrouping = 'overall' | 'Padrão' | 'Tipologia';
@@ -19,6 +20,7 @@ export interface SpMunicipalPrices {
   closing: { grouping: SpPriceGrouping; group: string; ticket: number | null; meter: number | null; issues: string[] }[];
 }
 export function spPricePeriods(report: SpPreview) {
+  if(report.edition==='monthly')return Array.from({length:14},(_,i)=>{const month=shiftSpMonth(report.throughMonth!,i-13);return {label:month,month};});
   return Array.from({ length: 14 }, (_, i) => {
     const label = shiftQuarter(report.quarter, i - 13);
     return { label, month: i === 13 ? report.throughMonth! : quarterMonths(label)[2] };

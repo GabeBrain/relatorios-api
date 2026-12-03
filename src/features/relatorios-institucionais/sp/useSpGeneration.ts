@@ -3,7 +3,7 @@ import type { Quarter } from '@/features/panorama-secovi-fiergs/types';
 import { cancelSpGeneration,createSpGeneration,runSpGeneration,type SpGenerationSession,type SpGenerationState } from './generation';
 import { spReadFailure } from './read-errors';
 
-export function useSpGeneration(quarter:Quarter,scopeKey:string,token:string|null) {
+export function useSpGeneration(quarter:Quarter,scopeKey:string,token:string|null,selectedMonth?:string) {
   const [snapshot,setSnapshot]=useState<{key:string;token:string|null;state:SpGenerationState}|null>(null);
   const session=useRef<SpGenerationSession|null>(null),controller=useRef<AbortController|null>(null),version=useRef(0);
   const activeKey=useRef(scopeKey);activeKey.current=scopeKey;
@@ -13,7 +13,7 @@ export function useSpGeneration(quarter:Quarter,scopeKey:string,token:string|nul
   const start=useCallback(async(retry=false)=>{
     if(controller.current)return;
     const run=++version.current,signalController=new AbortController(),key=scopeKey;controller.current=signalController;
-    const seed=retry&&session.current?session.current:createSpGeneration(quarter);
+    const seed=retry&&session.current?session.current:createSpGeneration(quarter,selectedMonth);
     try{
       await runSpGeneration(seed,{signal:signalController.signal,retry,onUpdate:next=>{if(run===version.current&&activeKey.current===key&&activeToken.current===token){session.current=next;setSnapshot({key,token,state:next.state});}}});
     }catch(error){
@@ -23,7 +23,7 @@ export function useSpGeneration(quarter:Quarter,scopeKey:string,token:string|nul
         setSnapshot({key,token,state:session.current.state});
       }
     }finally{if(run===version.current)controller.current=null;}
-  },[quarter,scopeKey,token]);
+  },[quarter,scopeKey,token,selectedMonth]);
   const cancel=useCallback(()=>{
     version.current++;controller.current?.abort();controller.current=null;
     if(session.current){session.current=cancelSpGeneration(session.current);setSnapshot({key:activeKey.current,token:activeToken.current,state:session.current.state});}

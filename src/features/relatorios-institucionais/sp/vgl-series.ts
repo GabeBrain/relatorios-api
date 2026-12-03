@@ -32,5 +32,5 @@ function buildSpMonetarySeries(rows: SpTemporalRow[], report: SpPreview, metric:
   const monthly = new Map<string, number>();
   for (const row of corrected) monthly.set(row.month, (monthly.get(row.month) ?? 0) + row.value);
   if ([...monthly.values()].some(value => !Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER / 100)) return blocked('Os valores corrigidos excedem a precisão monetária segura.');
-  return { status: 'ready', issues: [], baseMonth: report.throughMonth, indexSource: incc.source, trends: buildSpProjectTrends(monthly, report.quarter, report.throughMonth), breakdown: buildSpTrendBreakdown(corrected, report.quarter, report.throughMonth) };
+  return { status: 'ready', issues: [], baseMonth: report.throughMonth, indexSource: incc.source, trends: buildSpProjectTrends(monthly, report.quarter, report.throughMonth, report.edition), breakdown: buildSpTrendBreakdown(corrected, report.quarter, report.throughMonth, report.edition) };
 }

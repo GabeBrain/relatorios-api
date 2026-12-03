@@ -341,3 +341,8 @@ export const SP_ORIGINAL_SLIDES = [
     "title": "Encerramento e contato Brain"
   }
 ] as const;
+
+/** Keep the shared institutional order; only period-dependent titles change. */
+export function spSlideDefinitions(edition?: 'monthly' | 'quarterly') {
+  return edition==='monthly'?SP_ORIGINAL_SLIDES.map(slide=>({...slide,title:slide.title.replace(/mesmo trimestre anterior/g,'mesmo mês do ano anterior').replace(/trimestral/g,'mensal')})):SP_ORIGINAL_SLIDES;
+}

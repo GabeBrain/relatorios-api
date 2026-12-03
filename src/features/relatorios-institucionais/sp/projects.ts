@@ -2,7 +2,7 @@ import { httpRequest, type HttpResponse, type RequestOptions } from '@/lib/http-
 import { insertBuilding, readBuildingPage } from '@/features/panorama-secovi-fiergs/domain/building-source';
 import { requestWithRetry } from '@/features/panorama-secovi-fiergs/lib/request-with-retry';
 import { isSpMunicipalPreview, type SpPreview } from './model';
-import { quarterMonths } from './temporal';
+import { spStudyMonths } from './temporal';
 import { buildSpProjectTrends, buildSpTrendBreakdown, type SpProjectTrends, type SpTrendBreakdown } from './project-trends';
 import { buildSpLaunchNeighborhoods, type SpLaunchNeighborhoods } from './neighborhoods';
 import { SpReadError } from './read-errors';
@@ -29,7 +29,7 @@ const normalized = (value: unknown) => String(value ?? '').normalize('NFD').repl
 /** Counts original launch dates, independently of typology rows, units and building root period. */
 export function buildSpProjects(buildings: Building[], report: SpPreview, received = buildings.length): SpProjects {
   if (!isSpMunicipalPreview(report) || !report.throughMonth) return blockedSpProjects('Confira os meses municipais antes da contagem de empreendimentos.');
-  const months = quarterMonths(report.quarter).filter(month => month <= report.throughMonth!);
+  const months = spStudyMonths(report);
   const monthly = months.map(month => ({ month, value: 0 }));
   const byId = new Map<string, Building>();
   const launchesByMonth = new Map<string, number>();
@@ -48,7 +48,7 @@ export function buildSpProjects(buildings: Building[], report: SpPreview, receiv
     const row = monthly.find(row => row.month === day.slice(0, 7));
     if (row) row.value++;
   }
-  return { status: 'ready', issues: [], source: 'building', received, distinct: byId.size, monthly, total: monthly.reduce((sum, row) => sum + row.value, 0), trends: buildSpProjectTrends(launchesByMonth, report.quarter, report.throughMonth), breakdown: buildSpTrendBreakdown(launchesByPattern, report.quarter, report.throughMonth), neighborhoods: buildSpLaunchNeighborhoods([...byId.values()], report) };
+  return { status: 'ready', issues: [], source: 'building', received, distinct: byId.size, monthly, total: monthly.reduce((sum, row) => sum + row.value, 0), trends: buildSpProjectTrends(launchesByMonth, report.quarter, report.throughMonth, report.edition), breakdown: buildSpTrendBreakdown(launchesByPattern, report.quarter, report.throughMonth, report.edition), neighborhoods: buildSpLaunchNeighborhoods([...byId.values()], report) };
 }
 
 interface Options {

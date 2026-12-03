@@ -12,7 +12,7 @@ export function blockedSpTypologyHistory(message: string): SpTypologyHistory {
 export function buildSpTypologyHistory(current: SpTemporalInput, previous: SpTemporalInput, municipal: SpPreview): SpTypologyHistory {
   const now = buildSpTypologies(current, municipal);
   const quarter = priorYearQuarter(municipal.quarter);
-  const months = quarterMonths(quarter).slice(0, municipal.monthly?.length ?? 0);
+  const months = municipal.edition === 'monthly' ? [`${Number(municipal.throughMonth!.slice(0,4))-1}${municipal.throughMonth!.slice(4)}`] : quarterMonths(quarter).slice(0, municipal.monthly?.length ?? 0);
   const before = buildSpTemporalPreview(previous, quarter);
   if (now.status !== 'ready' || previous.groupBy !== 'Tipologia' || previous.city !== 'São Paulo' || previous.uf !== 'SP' || !isSpMunicipalPreview(before) || before.monthly?.map(row => row.month).join('|') !== months.join('|')) return blockedSpTypologyHistory('As tipologias não comprovaram cobertura equivalente e os totais atuais.');
   const groups = summarizeSpGroups(previous, months, before.throughMonth!);

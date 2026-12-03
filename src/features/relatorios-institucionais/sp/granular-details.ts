@@ -48,9 +48,9 @@ class DetailBuilder {
   issues = new Set<string>();
   validations = new Map<string,string|null>();
   stockProjection = new Set<string>();
-  quarters: { label: SpPreview['quarter']; month: string }[];
+  quarters: { label: string; month: string }[];
   constructor(readonly report: SpPreview) {
-    this.quarters = Array.from({ length: 14 }, (_, i) => {
+    this.quarters = report.edition === 'monthly' ? Array.from({length:14},(_,i)=>{const month=shiftSpMonth(report.throughMonth!,i-13);return {label:month,month};}) : Array.from({ length: 14 }, (_, i) => {
       const label = shiftQuarter(report.quarter, i - 13);
       return { label, month: i === 13 ? report.throughMonth! : quarterMonths(label)[2] };
     });

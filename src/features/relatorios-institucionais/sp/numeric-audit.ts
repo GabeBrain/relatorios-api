@@ -13,7 +13,7 @@ export function spNumericAudit(report:SpPreview) {
     return [0,1,2,3,4].map(index=>({slide:base+index,unit:index===4?'percentage':unit,series:index===4?names.map(name=>({name,points:annual.map(row=>({period:String(row.year),value:row.segments.find(segment=>segment.name===name)!.share}))})):[{name:index>=2?'MCMV':'Total',points:values(index>=2?data.breakdown?.mcmv:data.trends,index===1||index===3)}]}));
   });
   const market=spDisplayMarket(report);
-  return {schema:'sp-numeric-audit-v1',quarter:report.quarter,throughMonth:report.throughMonth,trendSlides,
+  return {schema:'sp-numeric-audit-v1',edition:report.edition??'quarterly',quarter:report.quarter,selectedMonth:report.selectedMonth??null,throughMonth:report.throughMonth,trendSlides,
     municipal:{metrics:report.metrics,monthly:report.monthly,patterns:report.patterns,typologies:report.typologies},
     sellout:{slide:46,method:'closing-stock / (net-sales-last-12-months / 12)',rounding:'nearest-integer',rows:spSellout(report)},
     comparisons:{launches:report.launchSeries?.comparison,sales:report.salesSeries?.comparison,stock:report.stockSeries?.comparison},

@@ -17,6 +17,14 @@ export function spDefaultQuarter(reference=new Date()):Quarter {
   const previous=shiftQuarter(quarterOfDate(calendarDate(reference)),-1),options=spPeriodOptions(reference).quarters;
   return options.includes(previous)?previous:options[options.length-1];
 }
+export function spMonthOptions(reference=new Date()) {
+  const end=priorMonth(calendarDate(reference).toISOString().slice(0,7)),months:string[]=[];
+  for(let month='2021-01';month<=end;month=shiftSpMonth(month,1))months.push(month);
+  return months.reverse();
+}
+export function spQuarterForMonth(month:string):Quarter {
+  return `${Math.ceil(Number(month.slice(5))/3)}T${month.slice(0,4)}` as Quarter;
+}
 export function spQuarterInYear(quarter:Quarter,year:string,reference=new Date()):Quarter {
   const options=spPeriodOptions(reference).quarters.filter(q=>q.slice(2)===year);
   const candidate=`${quarter[0]}T${year}` as Quarter;

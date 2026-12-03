@@ -47,9 +47,11 @@ export interface SpHistoryBatch {
   checks: SpCheck[];
 }
 export interface SpPreview {
+  edition?: 'monthly' | 'quarterly';
+  selectedMonth?: string;
   entity: typeof SP_INSTITUTIONAL.id;
   quarter: Quarter;
-  status: 'ready' | 'partial' | 'quarter-closed' | 'awaiting-closure' | 'incomplete' | 'empty' | 'invalid';
+  status: 'ready' | 'partial' | 'month-closed' | 'quarter-closed' | 'awaiting-closure' | 'incomplete' | 'empty' | 'invalid';
   closingMonth: string | null;
   metrics: SpMetrics;
   issues: string[];
@@ -77,18 +79,19 @@ export interface SpPreview {
   historyBatch?: SpHistoryBatch;
 }
 /** Municipal coverage is independent of granular coverage and final report approval. */
-export function isSpMunicipalPreview(report: SpPreview | null | undefined): report is SpPreview & { status: 'partial' | 'quarter-closed' } {
-  return Boolean(report && ['api', 'recorded-api'].includes(report.source ?? '') && ['partial', 'quarter-closed'].includes(report.status));
+export function isSpMunicipalPreview(report: SpPreview | null | undefined): report is SpPreview & { status: 'partial' | 'month-closed' | 'quarter-closed' } {
+  return Boolean(report && ['api', 'recorded-api'].includes(report.source ?? '') && ['partial', 'month-closed', 'quarter-closed'].includes(report.status));
 }
 
 export function spPeriodLabel(report: SpPreview): string {
   if (!report.throughMonth) return 'Exemplo com dados fictícios';
   const month = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${report.throughMonth}-01T12:00:00Z`));
-  return report.status === 'quarter-closed' ? `Trimestre completo até ${month}` : `Parcial até ${month}`;
+  return report.edition === 'monthly' ? `Mensal · ${month}` : report.status === 'quarter-closed' ? `Trimestre completo até ${month}` : `Parcial até ${month}`;
 }
 
 /** Slide subtitle: consolidated quarters show only the quarter (e.g. 2T 2026). */
 export function spSlidePeriod(report: SpPreview): string {
+  if (report.edition === 'monthly' && report.throughMonth) return new Date(`${report.throughMonth}-01T12:00:00Z`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const quarter = `${report.quarter.slice(0, 2)} ${report.quarter.slice(2)}`;
   return report.throughMonth && report.status !== 'quarter-closed' ? `${quarter} · ${spPeriodLabel(report)}` : quarter;
 }
