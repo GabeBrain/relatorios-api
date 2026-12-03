@@ -1,6 +1,6 @@
 import {shift,selectedCities,location,type Selection} from '../model';
 import type {Row,Source} from '../types';
-export const selection:Selection={uf:'PR',city:'Curitiba',entity:'ADEMI-PR',periodicity:'quarterly',year:2026,position:2,includeRm:true,rmCities:['PR|Araucária']};
+export const selection:Selection={uf:'PR',city:'Curitiba',entity:'ADEMI-PR',periodicity:'quarterly',year:2026,position:2,includeRentals:true,includeRm:true,rmCities:['PR|Araucária']};
 export function fixture(s:Selection=selection):Source[]{
  const end=`${s.year}-${String(s.position*(s.periodicity==='monthly'?1:s.periodicity==='quarterly'?3:6)).padStart(2,'0')}`,months:string[]=[];for(let m='2021-01';m<=end;m=shift(m,1))months.push(m);
  const sources:Source[]=[];

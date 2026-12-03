@@ -1,4 +1,5 @@
 import {describe,it,expect,vi} from 'vitest';
+import {rentalSample,rentalSlide} from '../rentals';
 import {collect,sleep,type Envelope,type Request} from '../api';
 import type {HttpResponse} from '@/lib/http-client';
 import {fixture,selection} from './fixture';
@@ -63,4 +64,18 @@ describe('Modelo 03 · coleta paginada e autorização',()=>{
   const result=await collect({...selection,includeRm:false},catalog,{token:'synthetic',signal:new AbortController().signal,onProgress:()=>{},wait:async()=>{},request:async options=>{requests++;return response({data:[{period:'2026-06-01'}],meta:{current_page:1,last_page:1,total:1},links:{next:`${options.url}?page=2`}});}});
   expect(requests).toBe(10);expect(result.every(source=>!source.complete)).toBe(true);expect(result[0].failure).toContain('contraditória');
  });
+ it.each([false,true])('locação paginada: só libera base completa, preserva duplicatas para auditoria (falha=%s)',async fail=>{
+  const s={...selection,position:3,includeRm:false,rmCities:[]},sample=fixture(s).find(x=>x.metric==='rentals')!.rows;
+  const sources=await collect(s,catalog,{token:'synthetic',signal:new AbortController().signal,onProgress:()=>{},wait:async()=>{},request:async o=>{
+   if(!o.url.endsWith('rent-resale-property'))return response({data:[],meta:{current_page:1,last_page:1,total:0}});
+   const page=Number(o.query!.page);if(page===2&&fail)return response(null,503);
+   return response({data:page===1?[sample[0],sample[0]]:[sample[1]],meta:{current_page:page,last_page:2,total:3}});
+  }});
+  const source=sources.find(x=>x.metric==='rentals')!;
+  expect(source.complete).toBe(!fail);expect(source.pagination).toMatchObject({expectedPages:2,obtainedPages:fail?1:2,expectedTotal:3});
+  const slide=rentalSlide(DATA_DEFINITIONS.find(d=>d.sourcePage===125)!,s,sources);
+  if(fail){expect(slide.status).toBe('waiting-source');expect(source.requests).toBe(4);}
+  else{expect(slide.status).toBe('available');const sample=rentalSample(source,'2026-07','2026-09');expect(sample.offers).toHaveLength(2);expect(sample.duplicates).toBe(1);expect(slide.tables[0].rows.at(-1)?.values[0]).toBe(2);}
+ });
+
 });

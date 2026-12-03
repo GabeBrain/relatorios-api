@@ -73,7 +73,7 @@ describe('Modelo 03 · regressões do diagnóstico Curitiba 3T2026 e recortes do
   else if(preset.regional==='pair'){expect(slide.tables[0].columns).toEqual([preset.city,...s.rmCities.map(v=>location(v,s.uf).city)]);const markup=renderToStaticMarkup(<ReportSlide page={presentationPages([slide])[0]} selection={s}/>);expect(markup).not.toContain('+ RM');expect(markup).toContain(preset.suggestions[0]);}
   else if(preset.id==='joinville'){expect(geographyMode(s)).toBe('combined-cities');expect(slide.tables[0].columns).toEqual(['Joinville e Araquari']);}
   else if(preset.id==='belem'){expect(geographyMode(s)).toBe('named-cities');expect(c.evaluate(definition(49)).tables[0].columns).toEqual(['Belém','Ananindeua','Marituba']);}
-  else {expect(geographyMode(s)).toBe('city-and-rm');expect(c.evaluate(definition(49)).tables[0].columns).toEqual([s.city,'RM']);}
+  else {expect(geographyMode(s)).toBe('city-and-rm');expect(c.evaluate(definition(49)).tables[0].columns).toEqual([s.city,`RM de ${s.city} (sem a capital)`]);}
  });
  it('não aponta campos de outras métricas como falhas de fonte',()=>{const source=fixture().find(s=>s.metric==='releases')!;source.rows=source.rows.map(r=>({period:r.period,group:r.group,releases_in_period:r.releases_in_period,vgv_release:r.vgv_release}));expect(auditSource(source).missingFields).toEqual({});});
 });

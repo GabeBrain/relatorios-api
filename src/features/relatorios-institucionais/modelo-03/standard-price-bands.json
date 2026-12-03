@@ -1,0 +1,46 @@
+{
+  "preset": "curitiba",
+  "uf": "PR",
+  "city": "Curitiba",
+  "sourceId": "1cLd59MFqyICd7A7j9B-ZcUhot0W3O-xl",
+  "sourcePage": 92,
+  "referencePeriod": "2T 2026",
+  "effectiveFrom": null,
+  "effectiveTo": null,
+  "sourceSha256": "4b3cbd9ab4e949a2753e233c462e4d74f17d68cfa6ce16f1dcdc1e182b769e32",
+  "bands": [
+    {
+      "standard": "Compacto",
+      "range": "Studio - Loft - 1 quarto"
+    },
+    {
+      "standard": "Econômico",
+      "range": "Até 400.000"
+    },
+    {
+      "standard": "Standard",
+      "range": "de 400.001 até 1.000.000"
+    },
+    {
+      "standard": "Médio",
+      "range": "de 1.000.001 até 2.000.000"
+    },
+    {
+      "standard": "Médio-Alto",
+      "range": "de 2.000.001 até 3.000.000"
+    },
+    {
+      "standard": "Alto",
+      "range": "de 3.000.001 até 5.000.000"
+    },
+    {
+      "standard": "Luxo",
+      "range": "Acima de 5.000.000"
+    }
+  ],
+  "status": "confirmed-editorial-convention",
+  "caveat": "Faixas da referência Curitiba 2T2026 confirmadas por Lucas para qualquer cidade do Modelo 03. Legenda editorial; não reclassifica o padrão da API nem estabelece elegibilidade MCMV.",
+  "scope": "all-modelo-03-cities",
+  "confirmedBy": "Lucas, nesta sessão",
+  "confirmedAt": "2026-12-03"
+}

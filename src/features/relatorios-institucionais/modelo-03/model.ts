@@ -1,5 +1,5 @@
 export type Periodicity = 'monthly' | 'quarterly' | 'semiannual';
-export interface Selection { uf: string; city: string; entity: string; periodicity: Periodicity; year: number; position: number; includeRm: boolean; rmCities: string[] }
+export interface Selection { uf: string; city: string; entity: string; periodicity: Periodicity; year: number; position: number; includeRm: boolean; rmCities: string[]; includeRentals?: boolean }
 export const norm = (v: unknown) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 export const periodSize = (p: Periodicity) => p === 'monthly' ? 1 : p === 'quarterly' ? 3 : 6;
 export const shift = (month: string, n: number) => { const [y,m]=month.split('-').map(Number); return new Date(Date.UTC(y,m-1+n,1)).toISOString().slice(0,7); };
@@ -69,3 +69,6 @@ export function regionalMissing(uf:string,city:string,catalog:Record<string,stri
 export const isPairStudy=(s:Selection)=>s.includeRm&&regionalPreset(s.uf,s.city)?.regional==='pair';
 export function geographyMode(s:Selection){if(!s.includeRm)return 'city';const preset=regionalPreset(s.uf,s.city);return preset?.regional==='pair'?'paired-cities':preset?.id==='joinville'?'combined-cities':preset?.id==='belem'?'named-cities':'city-and-rm';}
 export const studyLabel=(s:Selection)=>['paired-cities','combined-cities','named-cities'].includes(geographyMode(s))?[s.city,...s.rmCities.map(v=>location(v,s.uf).city)].join(' e '):s.includeRm?`${s.city} + RM`:s.city;
+export const regionalLabel=(s:Selection)=>geographyMode(s)==='city-and-rm'?`RM de ${s.city} (sem a capital)` : s.rmCities.map(v=>location(v,s.uf).city).join(' e ');
+export const closingLabel=(month:string)=>{const label=new Intl.DateTimeFormat('pt-BR',{month:'short',timeZone:'UTC'}).format(new Date(`${month}-01T12:00:00Z`)).replace('.','');return `${label[0].toUpperCase()}${label.slice(1)}/${month.slice(2,4)}`;};
+export const competence=(s:Selection)=>s.periodicity==='monthly'?closingLabel(period(s).end):`${s.position}${s.periodicity==='quarterly'?'T':'S'} ${s.year}`;

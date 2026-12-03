@@ -32,7 +32,7 @@ export default function Exports({report}:{report:Report}){
     if(nodes.length!==pages.length)throw new Error('A prévia do PowerPoint ainda não está disponível. Tente novamente.');
     for(let i=0;i<nodes.length;i++){
      if(signal.aborted)throw new DOMException('Cancelado.','AbortError');const slide=await addNativePptxSlide(pptx,nodes[i],signal,patches),p=pages[i];
-     slide.addNotes([`${job.report.selection.entity} · ${period(job.report.selection).label}`,`Referência ADEMI-PR: posição ${p.slide.definition.sourcePage} · parte ${p.part}/${p.parts}`,`Situação: ${p.slide.status}`,p.slide.issue??'',...p.slide.warnings,p.slide.note,'Textos/células/gráficos vetoriais editáveis; artes institucionais são imagens substituíveis. Gráficos sem planilha vinculada. Não homologado.'].filter(Boolean).join('\n'));
+     slide.addNotes([`${job.report.selection.entity} · ${period(job.report.selection).label}`,`Referência ADEMI-PR: posição ${p.slide.definition.derivedFrom??p.slide.definition.sourcePage}${p.slide.definition.derivedFrom?' · ranking adicional':''}${p.parts>1?` · parte ${p.part}/${p.parts}`:''}`,`Situação: ${p.slide.status}`,p.slide.issue??'',...p.slide.warnings,p.slide.note,'Textos/células/gráficos vetoriais editáveis; artes institucionais são imagens substituíveis. Gráficos sem planilha vinculada. Não homologado.'].filter(Boolean).join('\n'));
      if(active.current!==job||signal.aborted)return;setValue(Math.round((i+1)/nodes.length*95));await new Promise(r=>setTimeout(r,0));
     }
     const blob=await pptx.write({outputType:'blob',compression:true}) as Blob;if(signal.aborted||active.current!==job)return;

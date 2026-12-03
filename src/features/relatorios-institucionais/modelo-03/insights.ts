@@ -1,3 +1,4 @@
+import {standardPriceBands} from './standard-price-bands';
 import {norm,period,geographyMode,studyLabel} from './model';
 import {presentationPages} from './presentation';
 import type {Report} from './types';
@@ -28,7 +29,7 @@ export function buildModelo03Insights(report:Report){
  }
  const deferredSources=deferredSourceInventory();
  const all=[...issues.values()].map(i=>({...i,slides:i.slides.sort((a,b)=>a-b)}));
- return {period:period(report.selection),geography:{mode:geographyMode(report.selection),label:studyLabel(report.selection)},generatedAt:report.finishedAt,
+ return {criteria:{standardPriceBands:standardPriceBands(report.selection),rentalsEnabled:report.selection.includeRentals===true,rentalSupplierCoverage:'Indeterminada fora dos filtros da consulta',rankings:'Top 10 por volume; participação sobre todos os bairros antes do corte; empates por nome.',stockTime:'Idade desde o lançamento ponderada pelo estoque final, sem prazo de escoamento.'},period:period(report.selection),geography:{mode:geographyMode(report.selection),label:studyLabel(report.selection)},generatedAt:report.finishedAt,
   summary:{available:report.slides.filter(s=>s.status==='available').length,pending:report.slides.filter(s=>s.status==='waiting-source').length,editorial:report.slides.filter(s=>s.status==='editorial').length,withWarnings,withMissingValues,divergences:all.filter(i=>i.kind==='divergence').length,ambiguities:all.filter(i=>i.kind==='ambiguity').length,sourceFailures:report.sources.filter(s=>!s.complete).length},issues:all,
   deferredSources,
   sources:report.sources.map(s=>({city:s.city,uf:s.uf,segment:s.segment,metric:s.metric,group:s.group,complete:s.complete,records:s.rows.length,requests:s.requests,failure:s.failure})),

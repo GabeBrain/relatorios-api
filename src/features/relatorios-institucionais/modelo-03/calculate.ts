@@ -1,10 +1,11 @@
+import {standardPriceBands,priceBandLegend} from './standard-price-bands';
 import {CoverageError,expectedObservations,surveyCadence} from './coverage';
 import {rentalSlide} from './rentals';
 import {standardFamily,STANDARD_GROUPS} from './classification';
 import indicesFile from '../fortaleza/incc-di.json';
 import {historyFingerprint} from '@/features/panorama-secovi-fiergs/domain/building-history';
 import {DEFINITIONS_FOR,type Definition} from './blueprint';
-import {norm,period,shift,location,isPairStudy,studyLabel,geographyMode,regionalPreset,type Selection} from './model';
+import {norm,period,shift,location,isPairStudy,studyLabel,geographyMode,regionalPreset,regionalLabel,closingLabel,competence,type Selection} from './model';
 import {sourceKey,type Cell,type Row,type Slide,type Source,type Table} from './types';
 
 export const num=(v:unknown,signed=false):number|null=>{if(typeof v!=='number'&&(typeof v!=='string'||!v.trim()))return null;const n=Number(v);return Number.isFinite(n)&&Math.abs(n)<Number.MAX_SAFE_INTEGER/100&&(signed||n>=0)?n:null;};
@@ -103,12 +104,12 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
   }
   return rows;
  }
- const groupKey=(d:Detail,group:Definition['group'])=>group==='standard'?d.standard:group==='beds'?d.beds:group==='year'?Number(d.release.slice(0,4))<=s.year-5?`Até ${s.year-5}`:d.release.slice(0,4):group==='product'?d.product:group==='neighborhood'?String(d.raw.neighborhood??'Bairro não informado'):areaBand(d.area);
+ const groupKey=(d:Detail,group:Definition['group'])=>group==='standard'?d.standard:group==='beds'?d.beds:group==='year'?Number(d.release.slice(0,4))<=s.year-5?`Até ${s.year-5}`:d.release.slice(0,4):group==='product'?d.product:group==='neighborhood'?(String(d.raw.neighborhood??'').trim().replace(/\s+/g,' ')||'Bairro não informado'):areaBand(d.area);
  function weighted(rows:Detail[],field:'price'|'meter'|'area',capacity=false){const included=rows.filter(r=>(capacity?r.qty??0:r.stock)>0),weight=sum(included.map(r=>capacity?required(r.qty):r.stock));if(!weight)return null;if(included.some(r=>r[field]===null||r[field]!<=0)){warnings.add(`Média ${field} indisponível: há unidades contribuintes sem preço/área positivo no histórico. Quantidades preservadas; nenhum preço cadastral utilizado.`);return null;}return sum(included.map(r=>r[field]!*(capacity?required(r.qty):r.stock)))/weight;}
  function capacity(rows:Detail[]){const active=new Set(rows.filter(r=>r.stock>0).map(r=>r.id.split('/').slice(0,-1).join('/')));return rows.filter(r=>active.has(r.id.split('/').slice(0,-1).join('/')));}
  function bucketDefinitions(d:Definition){
   if(d.group||['ticket','meter','distribution','capacity','range','area','age','availability','vgv'].includes(d.role!))return [];
-  if(d.window==='year'||d.window==='rolling')return Array.from({length:5},(_,i)=>{const y=s.year-4+i,end=`${y}${p.end.slice(4)}`,start=d.window==='rolling'?shift(end,-11):`${y}-01`;return {start,end,label:d.window==='rolling'?`${end} · 12m`:`${y} · até ${p.end.slice(5)}`};}).filter(b=>b.start>='2021-01');
+  if(d.window==='year'||d.window==='rolling')return Array.from({length:5},(_,i)=>{const y=s.year-4+i,end=`${y}${p.end.slice(4)}`,start=d.window==='rolling'?shift(end,-11):`${y}-01`;return {start,end,label:d.window==='rolling'?closingLabel(end):`${Number(p.end.slice(5))}M ${y}`};}).filter(b=>b.start>='2021-01');
   const count=Math.min(s.periodicity==='monthly'?13:s.periodicity==='quarterly'?17:11,Math.floor(((s.year-2021)*12+Number(p.end.slice(5)))/p.size));
   return Array.from({length:count},(_,i)=>{const end=shift(p.end,(i-count+1)*p.size);return {start:shift(end,1-p.size),end,label:p.size===1?end:p.size===3?`${Math.ceil(Number(end.slice(5))/3)}T${end.slice(0,4)}`:`${Math.ceil(Number(end.slice(5))/6)}S${end.slice(0,4)}`};});
  }
@@ -126,7 +127,7 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
   }return rows;
  }
  function evaluate(d:Definition):Slide {
-  warnings.clear();used.clear();if(['paired-cities','combined-cities','named-cities'].includes(geographyMode(s)))d={...d,title:d.title.replace(/RM/g,studyLabel(s))};const result:Slide={definition:d,status:d.kind==='editorial'?'editorial':'waiting-source',issue:null,warnings:[],tables:[],sourceKeys:[],note:'Fonte: Geobrain. INCC-DI aplicado aos fluxos de VGV; preços ponderados pelo estoque elegível. Dados não homologados.'};
+  warnings.clear();used.clear();d={...d,title:d.title.replace(/ · 12 meses/g,' · Acumulado 12 meses').replace(/período selecionado/i,competence(s))};if(['paired-cities','combined-cities','named-cities'].includes(geographyMode(s)))d={...d,title:d.title.replace(/RM/g,d.rmOnly||[137,141].includes(d.sourcePage)?regionalLabel(s):studyLabel(s))};const result:Slide={definition:d,status:d.kind==='editorial'?'editorial':'waiting-source',issue:null,warnings:[],tables:[],sourceKeys:[],note:'Fonte: Geobrain. INCC-DI aplicado aos fluxos de VGV; preços ponderados pelo estoque elegível. Dados não homologados.'};
   if(d.kind==='editorial'){
    if(d.sourcePage===7){const locations=[{uf:s.uf,city:s.city},...s.includeRm?s.rmCities.map(c=>location(c,s.uf)):[]];result.tables=[table(['UF','Faixa'],locations.map((l,i)=>({label:l.city,values:[l.uf,i===0?'Cidade principal':geographyMode(s)!=='city-and-rm'?'Município do estudo':'RM']})),['text','text'],'Municípios selecionados')];}
    if(d.sourcePage>=144&&d.sourcePage<=153)result.issue='Texto prospectivo depende da revisão do analista; não reutilizamos previsões de 2025.';
@@ -138,7 +139,7 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
   try{
    const mode=geographyMode(s),allCities=[s.city,...s.includeRm?s.rmCities:[]];
    const referenceId=regionalPreset(s.uf,s.city)?.id,combinedDetail=d.localOnly&&d.segment==='Vertical'&&((referenceId==='teresina'&&!['ivv','meter'].includes(d.role!))||(referenceId==='natal'&&d.group==='neighborhood'));
-   const territories=combinedDetail?[{label:studyLabel(s),cities:allCities}]:mode==='combined-cities'&&!(d.group&&['ticket','meter'].includes(d.role!))?[{label:studyLabel(s),cities:allCities}]:isPairStudy(s)||mode==='named-cities'&&!d.localOnly||mode==='combined-cities'?[s.city,...s.rmCities].map(city=>({label:location(city,s.uf).city,cities:[city]})):d.localOnly?[{label:s.city,cities:[s.city]}]:d.rmOnly?[{label:'RM',cities:s.rmCities}]:[{label:s.city,cities:[s.city]},...s.includeRm?[{label:'RM',cities:s.rmCities}]:[]];
+   const territories=d.rmOnly?[{label:regionalLabel(s),cities:s.rmCities}]:combinedDetail?[{label:studyLabel(s),cities:allCities}]:mode==='combined-cities'&&!(d.group&&['ticket','meter'].includes(d.role!))?[{label:studyLabel(s),cities:allCities}]:isPairStudy(s)||mode==='named-cities'&&!d.localOnly||mode==='combined-cities'?[s.city,...s.rmCities].map(city=>({label:location(city,s.uf).city,cities:[city]})):d.localOnly?[{label:s.city,cities:[s.city]}]:d.rmOnly?[{label:regionalLabel(s),cities:s.rmCities}]:[{label:s.city,cities:[s.city]},...s.includeRm?[{label:regionalLabel(s),cities:s.rmCities}]:[]];
    const monetary=d.role==='vgv-release'||d.role==='vgv-sales',buckets=bucketDefinitions(d).filter(bucket=>d.role!=='ivv'||shift(bucket.start,-1)>='2021-01');
    if(buckets.length){
     const metric=d.role==='stock'?'stock':d.role==='sales'||d.role==='vgv-sales'?'sales':'releases';
@@ -164,26 +165,41 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
      let coveragePartial=false;const covered=(city:string,segment:Source['segment'])=>{try{return d.role==='sales'||d.role==='launches'?flowDetail(city,d,p.start,p.end):checkedSnapshot(city,segment,p.end);}catch(error){if(!(error instanceof CoverageError))throw error;coveragePartial=true;warnings.add(error.message+' Território sem cobertura excluído do quadro parcial.');return [];}};
      let rows=t.cities.flatMap(city=>covered(city,segment));
      if(d.role==='vgv'&&d.rmOnly)rows=t.cities.flatMap(city=>(['Vertical','Horizontal','Comercial'] as const).flatMap(seg=>covered(city,seg)));
+     if(d.group==='neighborhood')rows=rows.filter(r=>groupKey(r,d.group)!=='Bairro não informado'||r.stock!==0);
      if(['capacity','availability','vgv','age'].includes(d.role!))rows=capacity(rows);else if(!['sales','launches'].includes(d.role!))rows=rows.filter(r=>r.stock>0);
      coveragePartial ||= t.cities.some(city=>!!snapshotWarnings.get(`${city}/${segment}/${p.end}`)?.length);
      const keyOf=(r:Detail)=>d.group==='neighborhood'&&t.cities.length>1?`${location(r.city,s.uf).city}: ${groupKey(r,d.group)}`:groupKey(r,d.group);
      const groups=[...new Set(rows.map(keyOf))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+     if(d.group==='area')groups.sort((a,b)=>{const order=(v:string)=>v.startsWith('Até')?0:v.startsWith('Acima')?999:v==='Área não informada'?1000:Number(v.match(/\d+/)?.[0]??1000);return order(a)-order(b);});
      if(d.group==='standard')groups.sort((a,b)=>{const ia=standards.findIndex(x=>norm(x)===norm(a)),ib=standards.findIndex(x=>norm(x)===norm(b));return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'pt-BR');});
      if(rows.some(r=>r.product==='Sem classificação')&&segment==='Horizontal')warnings.add('Produtos horizontais não identificados mantidos em Sem classificação; não convertidos em loteamento.');
      let columns=['Oferta final'],formats:Table['formats']=['count'];let values:(rs:Detail[])=>Cell[]=rs=>[sum(rs.map(r=>r.stock))];
      if(d.role==='ticket'||d.role==='meter'){columns=[d.role==='ticket'?'Ticket médio (R$)':'Preço médio (R$/m²)','Unidades'];formats=['money','count'];values=rs=>[weighted(rs,d.role==='ticket'?'price':'meter'),sum(rs.map(r=>r.stock))];}
-     if(d.role==='distribution'||d.role==='sales'||d.role==='launches'||d.role==='stock'){columns=[d.role==='sales'?'Vendas líquidas':d.role==='launches'?'Lançamentos':'Oferta final','Participação (%)'];formats=['count','percent'];const total=sum(rows.map(r=>r.stock));values=rs=>{const n=sum(rs.map(r=>r.stock));return[n,ratio(n,total)];};}
+     if(d.role==='distribution'||d.role==='sales'||d.role==='launches'||d.role==='stock'){columns=[d.role==='sales'?'Unidades vendidas':d.role==='launches'?'Unidades lançadas':'Oferta final','Participação (%)'];formats=['count','percent'];const total=sum(rows.map(r=>r.stock));values=rs=>{const n=sum(rs.map(r=>r.stock));return[n,ratio(n,total)];};}
      if(d.role==='capacity'||d.role==='availability'){columns=['Empreendimentos','Oferta lançada','Oferta final','Vendas acumuladas','Disponibilidade (%)'];formats=['count','count','count','count','percent'];values=rs=>{const qty=sum(rs.map(r=>integer(r.qty))),stock=sum(rs.map(r=>r.stock));if(stock>qty)throw new Error('Estoque maior que capacidade histórica.');return[new Set(rs.map(r=>r.id.split('/').slice(0,-1).join('/'))).size,qty,stock,qty-stock,ratio(stock,qty)];};}
-     if(d.role==='age'){columns=['Idade média oferta lançada (meses)','Idade média oferta final (meses)'];formats=['decimal','decimal'];values=rs=>{const age=(r:Detail)=>(Number(p.end.slice(0,4))-Number(r.release.slice(0,4)))*12+Number(p.end.slice(5))-Number(r.release.slice(5));const calc=(cap:boolean)=>{const weight=sum(rs.map(r=>cap?integer(r.qty):r.stock));return weight?sum(rs.map(r=>age(r)*(cap?integer(r.qty):r.stock)))/weight:null;};return[calc(true),calc(false)];};warnings.add('Tempo de oferta calculado como idade desde o lançamento, ponderada pela capacidade/estoque; não é prazo de escoamento.');}
+     if(d.role==='age'){columns=['Tempo da oferta final (meses)'];formats=['decimal'];values=rs=>{const age=(r:Detail)=>(Number(p.end.slice(0,4))-Number(r.release.slice(0,4)))*12+Number(p.end.slice(5))-Number(r.release.slice(5));const calc=(cap:boolean)=>{const weight=sum(rs.map(r=>cap?integer(r.qty):r.stock));return weight?sum(rs.map(r=>age(r)*(cap?integer(r.qty):r.stock)))/weight:null;};return[calc(false)];};warnings.add('Tempo de oferta calculado como idade desde o lançamento, ponderada pela capacidade/estoque; não é prazo de escoamento.');}
+     if(d.role==='meter'&&segment!=='Vertical'){columns=['Preço médio (R$/m²)','Ticket médio (R$)'];formats=['money','money'];values=rs=>[weighted(rs,'meter'),weighted(rs,'price')];}
+     if(d.role==='area'){const residual=sum(rows.filter(r=>!['1','2','3','4'].some(b=>r.beds.startsWith(b))).map(r=>r.stock));if(residual)warnings.add(`${t.label}: ${residual} unidades sem tipologia informada, omitidas das colunas visíveis, incluídas no Total.`);}
      if(d.role==='range'){columns=['Área mín.','Área média','Área máx.','R$/m² mín.','R$/m² médio','R$/m² máx.','Oferta'];formats=['decimal','decimal','decimal','money','money','money','count'];values=rs=>{const areas=rs.map(r=>required(r.area)),meters=rs.map(r=>required(r.meter));if(areas.some(x=>x<=0)||meters.some(x=>x<=0))throw new Error('Área/preço sem base positiva.');return[rs.length?Math.min(...areas):null,weighted(rs,'area'),rs.length?Math.max(...areas):null,rs.length?Math.min(...meters):null,weighted(rs,'meter'),rs.length?Math.max(...meters):null,sum(rs.map(r=>r.stock))];};}
-     if(d.role==='area'){columns=['1 dormitório','2 dormitórios','3 dormitórios','4 ou mais','Sem informação','Total'];formats=columns.map(()=>'count');values=rs=>[...['1','2','3','4','Sem'].map(b=>sum(rs.filter(r=>r.beds.startsWith(b)).map(r=>r.stock))),sum(rs.map(r=>r.stock))];}
+     if(d.role==='area'){columns=['1 dormitório','2 dormitórios','3 dormitórios','4 ou mais','Total'];formats=columns.map(()=>'count');values=rs=>[...['1','2','3','4'].map(b=>sum(rs.filter(r=>r.beds.startsWith(b)).map(r=>r.stock))),sum(rs.map(r=>r.stock))];}
      if(d.role==='vgv'){columns=['Ticket médio','Oferta lançada','Oferta final','VGV lançado (R$ mi)','VGV vendido acumulado (R$ mi)','VGV final (R$ mi)'];formats=['money','count','count','decimal','decimal','decimal'];values=rs=>{const q=sum(rs.map(r=>integer(r.qty))),stock=sum(rs.map(r=>r.stock));if(stock>q)throw new Error('Capacidade menor que estoque.');const launched=sum(rs.map(r=>required(r.price)*integer(r.qty)))/1e6,final=sum(rs.map(r=>required(r.price)*r.stock))/1e6;return[weighted(rs,'price'),q,stock,launched,launched-final,final];};warnings.add('VGV do universo ativo valorizado ao preço histórico do fechamento; vendido acumulado = capacidade menos estoque. Não equivale ao fluxo de VGV vendido no período.');}
      const checkedValues=(rs:Detail[])=>{try{return values(rs);}catch(error){warnings.add(`${t.label}: campo indisponível neste grupo: ${error instanceof Error?error.message:'base inválida'}`);return columns.map(()=>null);}};
      const tableRows=groups.map(label=>({label,values:checkedValues(rows.filter(r=>keyOf(r)===label))}));
      if(!groups.length)tableRows.push({label:coveragePartial?'Sem cobertura válida':'Sem oferta no recorte',values:columns.map((_,i)=>!coveragePartial&&formats[i]==='count'?0:null)});
      else tableRows.push({label:'Total',values:checkedValues(rows)});
-     result.tables.push(table(columns,tableRows,formats,coveragePartial?`${t.label} (base parcial)`:t.label));
+     const output=table(columns,tableRows,formats,coveragePartial?`${t.label} (base parcial)`:t.label);
+     if(d.ranking){output.rows=tableRows.filter(r=>r.label!=='Total').sort((a,b)=>Number(b.values[0])-Number(a.values[0])||a.label.localeCompare(b.label,'pt-BR')).slice(0,10);output.chart='ranking';}
+     result.tables.push(output);
     }
+   }
+   const showBands=d.group==='standard'&&d.segment==='Vertical'&&['launches','sales','stock','ivv','distribution','availability'].includes(d.role!);
+   const bands=showBands?standardPriceBands(s):null;
+
+   for(const t of result.tables){
+    if(bands){t.legend=priceBandLegend(s);t.legendSource='Faixas de valor (R$) · convenção Modelo 03';}
+    t.dimension=d.group==='standard'?'Padrão':d.group==='beds'?'Tipologia':d.group==='neighborhood'?'Bairros':d.group==='year'?'Ano de lançamento':d.group==='area'?'Metragem':d.group==='product'?'Tipo':'Período';
+    if(buckets.length){t.territories=territories.map(t=>t.label);if(!t.rows[0]?.label.startsWith('Variação'))t.chart='line';t.unit=d.role==='ivv'?'':monetary?'R$ milhões · INCC-DI':d.sourcePage===72?'Unidades':'';}
+    if(d.role==='meter'&&!d.group){t.chart='bar';t.territories=territories.map(t=>t.label);}
    }
    result.status='available';
    const hasNumbers=result.tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number')));
@@ -194,4 +210,4 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
  }
  return {evaluate,snapshot,temporal,notices:()=>[...warnings],clearNotices:()=>warnings.clear()};
 }
-export function calculateSlides(s:Selection,sources:Source[]){const c=createCalculator(s,sources);return DEFINITIONS_FOR(s.includeRm).map(d=>c.evaluate(d));}
+export function calculateSlides(s:Selection,sources:Source[]){const c=createCalculator(s,sources);return DEFINITIONS_FOR(s.includeRm,s.includeRentals).map(d=>c.evaluate(d));}

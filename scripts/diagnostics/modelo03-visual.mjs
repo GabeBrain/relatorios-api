@@ -5,8 +5,8 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {unzipSync,strFromU8} from 'fflate';
 const paired=process.argv.includes('--paired');
-const base='http://127.0.0.1:4223',folder=resolve('.local-inputs/relatorios-lucas/modelo-03',`visual-2026-11-24${paired?'-paired':''}`);await mkdir(folder,{recursive:true});
-const server=spawn(process.execPath,[resolve('scripts/diagnostics/report-preview-server.mjs'),'4223'],{windowsHide:true,stdio:'ignore'});let browser;const results=[],errors=[];
+const base='http://127.0.0.1:4223',folder=resolve('.local-inputs/relatorios-lucas/modelo-03',`visual-2026-12-03${paired?'-paired':''}`);await mkdir(folder,{recursive:true});
+const server=spawn(process.execPath,[resolve('scripts/diagnostics/modelo03-preview-server.mjs'),'4223'],{windowsHide:true,stdio:'ignore'});let browser;const results=[],errors=[];
 try{
  let ready=false;for(let i=0;i<80&&!ready;i++){try{ready=(await fetch(base)).ok;}catch{}if(!ready)await new Promise(r=>setTimeout(r,250));}assert.ok(ready);browser=await chromium.launch({channel:'msedge',headless:true});
  for(const scenario of [{width:1440,dark:false,periodicity:'quarterly',exports:true},{width:390,dark:true,periodicity:'monthly'},{width:1440,dark:true,periodicity:'semiannual'},{width:390,dark:false,state:'error'},{width:1440,dark:false,state:'empty'},{width:390,dark:true,state:'no-token'},{width:1440,dark:true,state:'429'}].filter(s=>(!process.argv.includes('--export-only')||s.exports)&&(!paired||s.exports||s.periodicity==='monthly'))){
@@ -47,6 +47,7 @@ try{
    await page.locator('#modelo03-position').click();await page.getByRole('option',{name:scenario.periodicity==='monthly'?'junho':scenario.periodicity==='semiannual'?'1º semestre':'2º trimestre',exact:true}).click();
    fixture=await page.evaluate(async ({periodicity,paired})=>{const {fixture,selection}=await import('/src/features/relatorios-institucionais/modelo-03/__tests__/fixture.ts');return fixture({...selection,...paired?{city:'Itajaí',uf:'SC',rmCities:['SC|Navegantes']}: {},periodicity:periodicity??'quarterly',position:periodicity==='monthly'?6:periodicity==='semiannual'?1:2});},{periodicity:scenario.periodicity,paired});
    await page.locator('[data-modelo03-slide="1"]').screenshot({path:resolve(folder,`cover-${scenario.width}-${scenario.dark}.png`)});
+   assert.ok(!await page.locator('#modelo03-rentals').isChecked());await page.locator('#modelo03-rentals').click();
    await page.getByRole('button',{name:'Gerar relatório',exact:true}).click();await page.getByRole('heading',{name:'Gerando seu relatório',exact:true}).waitFor();
    const bounds=await page.getByRole('region',{name:'Carregamento do relatório Modelo 03'}).evaluate(el=>{const r=el.getBoundingClientRect(),main=el.closest('main')?.getBoundingClientRect();return {position:getComputedStyle(el).position,left:r.left,right:r.right,mainLeft:main?.left??0,mainRight:main?.right??innerWidth};});
    assert.ok(bounds.left>=bounds.mainLeft&&bounds.right<=bounds.mainRight+1);
