@@ -3,7 +3,7 @@ import type { SpPreview } from './model';
 import { SP_ORIGINAL_SLIDES } from './original-slides';
 import { SP_INSTITUTIONAL_ASSETS } from './institutional-assets';
 import { resolveSpTypologyComparison } from './typology-history';
-import { spQuarterlyIvv } from './stock-series';
+import { spQuarterlyIvv, spSellout } from './stock-series';
 import { spMarketSlideIssue } from './market-details';
 import { SP_DETAIL_SLIDES } from './granular-details';
 import { spFlowWindow, type SpLaunchSeries } from './launch-series';
@@ -63,7 +63,12 @@ export function reviewSpSlides(report:SpPreview, mapToken=import.meta.env.VITE_M
       const result=source(data,'os bairros e sua reconciliação municipal');
       return number===39&&result.state==='available'&&report.salesNeighborhoods?.warnings?.length ? {...result,reason:report.salesNeighborhoods.warnings.join(' ')} : result;
     }
-    if(number===46)return source(report.stockSeries,'a oferta histórica');
+    if(number===46){
+      const state=source(report.stockSeries,'a oferta histórica');
+      if(state.state!=='available')return state;
+      const missing=spSellout(report).filter(row=>row.issue);
+      return missing.length?partial(`Escoamento sem estimativa em ${missing.length} grupo(s): ${missing[0].group}: ${missing[0].issue} Oferta histórica preservada.`):available;
+    }
     if(number===50){const inputs=[report.stockSeries,report.launchSeries,report.salesSeries],failed=inputs.find(input=>input?.status==='blocked');if(failed)return source(failed,'as séries do IVV');if(inputs.some(input=>!input))return pending('O IVV aguarda as séries de oferta, lançamentos e vendas.');const result=spQuarterlyIvv(report),state=source(result,'as séries de oferta, lançamentos e vendas');return state.state==='available'&&result.rows.some(row=>row.value===null)?partial('Há trimestre sem base disponível para o IVV; não representa índice zero.'):state;}
     if(prices){
       if(number>=53&&number<=59){

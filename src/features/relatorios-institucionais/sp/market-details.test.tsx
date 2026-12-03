@@ -10,7 +10,6 @@ import { buildSpTemporalPreview } from './temporal';
 import { SP_MARKET_SLIDES } from './market-details';
 import { spMapPlan } from './map-model';
 import { SpReportPages } from './SpReportPages';
-import { SP_ORIGINAL_SLIDES } from './original-slides';
 import { SP_INSTITUTIONAL_ASSETS } from './institutional-assets';
 import { SpStockMapSlide } from './SpStockMapSlide';
 
@@ -44,7 +43,7 @@ describe('SP — lote final de 28 posições originais',()=>{
     expect(originals).toHaveLength(28);
     expect(Object.keys(SP_INSTITUTIONAL_ASSETS)).toHaveLength(8);
     for(const number of originals){
-      fireEvent.click(screen.getByRole('button',{name:`${number}. ${SP_ORIGINAL_SLIDES[number-1].title}`}));
+      fireEvent.click(screen.getByRole('button',{name:String(number)}));
       expect(screen.getByRole('article')).not.toHaveTextContent(/Conteúdo pendente|Dados em conferência|Destaque em conferência|Localizações em conferência/);
       expect(screen.getByRole('article').querySelector('svg,img')).not.toBeNull();
     }

@@ -1,3 +1,12 @@
+## 03/12/2026 — SP slide 46: contrato confirmado de escoamento — Codex/Lucas
+
+- Lucas transmitiu confirmação do responsável: estoque do mês ÷ média mensal de vendas dos últimos 12 meses, inclusive edição mensal. Inteiro mais próximo conforme original, confirmado por Lucas.
+- Ambiente: Windows/PowerShell, `main`, único remoto `origin`, base `e7a1d79c`, fetch atualizado 0/0 e árvore limpa na abertura. Autoria Git local alterada de `Codex Test` para `Codex/Lucas`, por pedido de Lucas; e-mail preservado.
+- Implementação e testes locais no SP; série já coletada reutilizada, sem API de mercado nesta sessão. PowerShell bloqueia npm.ps1: usados npm.cmd/npx.cmd; Vitest exigiu execução fora do sandbox devido à leitura de diretórios pelo esbuild. Tipos, lint e 25 testes dirigidos aprovados; regressão completa em conferência no fechamento.
+- Runtime autenticado e PowerPoint real não verificados nesta sessão: não foi realizada nova coleta/login. Equivalente headless cobre fórmula, cobertura, valor nulo, arredondamento, SVG real do componente e dados da auditoria; não comprova números da origem. Sem push/deploy/Monday.
+- Fechamento: 363/363 testes SP (40 arquivos) e 22 de auditoria/guardas FIERGS, incluindo 2T2026/4T2025, aprovados; tipos/lint/build aprovados. Ajuste de teste de navegação ao nome numérico atual; nenhuma mudança nos controles compartilhados. Relatório local ignorado: `.local-inputs/sp-sellout-2026-12-03-tests.json`.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
 ## 03/12/2026 — Modelo 03: revisão de panoramas e locação — Codex
 
 - Implementação `492bc1de`; base `c2c30c64`, `main`, origin único, fetch0/0 e árvore limpa na abertura. Correções solicitadas no MD de03/12 aplicadas a todos os recortes. Faixas e PNG confirmados pelo usuário nesta sessão. [Implementação, matriz e evidências](../../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-03.md).

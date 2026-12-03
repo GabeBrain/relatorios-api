@@ -41,10 +41,15 @@ describe('SP — terceiro lote original39–44/46–48/50', () => {
     expect(buildSpStockSeries([...rows, rows[0]], report).status).toBe('blocked');
     for (const value of [null, '', false, -1, .5]) expect(buildSpStockSeries([{ ...rows[0], stock: value }, ...rows.slice(1)], report).status).toBe('blocked');
   });
-  it('escoamento usa vendas médias da parcial; base não positiva fica indisponível', () => {
-    const report = baseline(); const rows = spSellout(report);
-    expect(rows.at(-1)!.months).toBeCloseTo(report.metrics.stock! / (report.metrics.sales! / 2));
-    report.patterns!.rows[0].sales = -1;
+  it('escoamento usa 12 meses completos, independente das vendas da parcial', () => {
+    const report = baseline();
+    report.salesSeries = buildSpSalesSeries(syntheticSalesSeries(), report);
+    const market = spSellout(report).at(-1)!;
+    expect(market.months).toBeCloseTo(report.metrics.stock! / market.monthlyAverage!);
+    expect(market).toMatchObject({ start: '2025-09', end: '2026-08', issue: null });
+    report.metrics.sales = -1;
+    expect(spSellout(report).at(-1)!.months).toBe(market.months);
+    report.salesSeries.observations!.filter(row => row.group === report.patterns!.rows[0].group).forEach(row => { row.value = -1; });
     expect(spSellout(report).find(row => row.group === report.patterns!.rows[0].group)!.months).toBeNull();
   });
   it('IVV reproduz o exemplo do original e não tira média dos índices mensais', () => {

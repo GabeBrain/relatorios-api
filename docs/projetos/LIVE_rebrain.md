@@ -853,6 +853,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 03/12/2026 — SP slide 46: escoamento pela média móvel de 12 meses — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / SP Institucional — Oferta final histórica e escoamento por padrão, slide original 46.
+- **Decisão:** Lucas transmitiu confirmação do responsável pela análise: estoque do mês em análise ÷ média mensal de vendas dos últimos 12 meses, inclusive mensal; inteiro mais próximo confirmado por Lucas conforme original.
+- **Entrega:** observações municipais mensais por padrão preservadas na série já validada; janela móvel de 12 meses até o fechamento, mercado calculado pelos totais, ausência/duplicata/inválido sem estimativa e negativos observados preservados. Valor integral, estoque, janela, soma e média de vendas disponíveis na auditoria JSON/PPTX; fórmula nos Insights e slide. Sem novas consultas ou alterações em Secovi/FIERGS/outros modelos.
+- **Evidências:** caso Alto 2.201 / (1.863 / 12) = 14,1771336554, exibido 14, sem fixar valores no produto. Testes dirigidos de janela, parcial, lacuna, duplicata, zero/negativo e renderização estática; demais validações no fechamento desta entrega.
+- **Validação final:** 363/363 testes SP em 40 arquivos; 22 testes de auditoria/guardas FIERGS (incluindo 2T2026/4T2025); tipos, eslint e build aprovados. Teste antigo do lote final atualizado para selecionar botões numéricos já existentes, sem alterar navegação de produto. Reutilizados SpMarketSlide/Insights/exportador; sucesso e ausência/erro de histórico cobertos em renderização estática. Carregamento não alterado. Sem conferência visual em navegador ou geração autenticada/PowerPoint nesta sessão; asserções headless cobrem fórmula, arredondamento e auditoria, não os números reais da API. Base `e7a1d79c`.
+- **Impacto em Etapas/Pendências:** contrato de escoamento confirmado e implementado localmente; publicar mediante autorização e conferir slide 46 em nova geração autenticada. Diferenças das bases do original não são homologadas por esta decisão.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`. Apenas referência; sem escrita.
+
 ### 03/12/2026 — Modelo 03: legibilidade dos gráficos e rodapé — Codex
 - **Ambiente/funcionalidade:** Rebrain / Modelo 03, prévia e PowerPoint.
 - **O quê:** logo proporcional ao rodapé; rótulos próximos das séries afastados; variação em destaque; espaço para parêntese de fechamento no ranking; legenda regional simplificada para “RM de Curitiba” e equivalente nas outras sedes. Linha de locação Total / média preservada a pedido de Lucas.
@@ -2653,6 +2663,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **03/12 — SP slide 46:** regra de escoamento confirmada pelo analista via Lucas e implementada com janela móvel de 12 meses e inteiro mais próximo. Publicação/conferência real pendentes.
+
 - ✅ **03/12 — Modelo 03:** revisão de cálculos/apresentação implementada e validada localmente; locação opcional e ensaio autenticado do endpoint registrados. Publicação/geração completa real aguardam autorização/conferência.
 
 - **03/12 — Modelo 01:** Cases de Sucesso omitido e apresentação institucional alinhada às imagens de Lucas; 29 posições Luxo/25 MCMV, antes das continuações.
@@ -2905,6 +2917,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **03/12 — SP slide 46:** publicar com autorização e gerar novamente com login; conferir estoque do fechamento, 12 meses de vendas por padrão e escoamento no JSON/PPTX. Contrato metodológico resolvido; divergências nominais entre fontes/versões do original permanecem separadas.
 
 - [ ] **03/12 — Modelo 03:** publicar revisão mediante autorização, conferir nova geração completa; esclarecer cobertura dos cinco municípios vazios e variação de IDs únicos/paginação da locação com o fornecedor. [Evidências](../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-03.md).
 

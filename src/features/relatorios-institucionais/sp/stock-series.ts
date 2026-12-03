@@ -44,7 +44,20 @@ export function buildSpStockSeries(rows: SpTemporalRow[], report: SpPreview): Sp
 }
 
 export function spSellout(report: SpPreview) {
-  return [...(report.patterns?.status === 'ready' ? [...report.patterns.rows].sort((a,b) => ['Luxo','Alto','Médio-Alto','Médio','Standard','Econômico','Compacto'].indexOf(a.group) - ['Luxo','Alto','Médio-Alto','Médio','Standard','Econômico','Compacto'].indexOf(b.group)) : []), { group: 'Média mercado', stock: report.metrics.stock, sales: report.metrics.sales }].map(row => ({ group: row.group, months: row.stock !== null && row.sales !== null && row.sales > 0 && report.monthly?.length ? row.stock / (row.sales / report.monthly.length) : null }));
+  const end = report.throughMonth ?? null, start = end ? shiftSpMonth(end, -11) : null;
+  const window = end ? Array.from({ length: 12 }, (_, i) => shiftSpMonth(end, i - 11)) : [];
+  const observations = report.salesSeries?.status === 'ready' ? report.salesSeries.observations : undefined;
+  const patterns = report.patterns?.status === 'ready' ? [...report.patterns.rows].sort((a,b) => ['Luxo','Alto','Médio-Alto','Médio','Standard','Econômico','Compacto'].indexOf(a.group) - ['Luxo','Alto','Médio-Alto','Médio','Standard','Econômico','Compacto'].indexOf(b.group)) : [];
+  return [...patterns, { group: 'Média mercado', stock: report.metrics.stock }].map(row => {
+    const groups = row.group === 'Média mercado' ? SP_API_PATTERNS : [row.group];
+    const cells = window.flatMap(month => groups.map(group => observations?.filter(item => item.month === month && item.group === group) ?? []));
+    const complete = window.length === 12 && cells.every(matches => matches.length === 1 && Number.isSafeInteger(matches[0].value));
+    const sum = complete ? cells.reduce((total, matches) => total + matches[0].value, 0) : null;
+    const sales12Months = sum !== null && Number.isSafeInteger(sum) ? sum : null;
+    const monthlyAverage = sales12Months !== null ? sales12Months / 12 : null;
+    const issue = sales12Months === null ? 'Histórico de vendas dos 12 meses incompleto ou inválido.' : monthlyAverage! <= 0 ? 'Média de vendas dos 12 meses não positiva.' : row.stock === null || !Number.isSafeInteger(row.stock) || row.stock < 0 ? 'Estoque do mês em análise indisponível ou inválido.' : null;
+    return { group: row.group, stock: row.stock, start, end, sales12Months, monthlyAverage, months: issue ? null : row.stock! / monthlyAverage!, issue };
+  });
 }
 
 export function spQuarterlyIvv(report: SpPreview): { status: 'ready' | 'blocked'; issues: string[]; rows: { label: string; value: number | null; partial: boolean }[] } {

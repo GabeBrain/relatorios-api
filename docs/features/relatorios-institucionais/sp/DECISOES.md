@@ -1,5 +1,11 @@
 # Decisões e pontos abertos — SP
 
+## 03/12/2026 — escoamento do slide 46 confirmado — Codex/Lucas
+
+Lucas transmitiu a confirmação do responsável pela análise: “pegamos o estoque do mês em análise e dividimos pela média de vendas dos últimos 12 meses”. Contrato: estoque do fechamento ÷ (soma das vendas líquidas dos 12 meses encerrados nesse mês ÷ 12), por padrão e para o mercado. A janela é a mesma para edição mensal e trimestral; não se usa a média apenas do trimestre. Lucas também confirmou a leitura do original de arredondar ao inteiro mais próximo. Valor sem arredondamento, janela e denominador ficam na auditoria.
+
+Implementação reutiliza a série municipal de vendas já coletada e validada, conservando suas observações mensais por padrão. Exige os 12 meses completos e sem duplicatas; ausência não é zero, vendas negativas observadas permanecem na soma e média não positiva não produz estimativa. Histórico incompleto mostra “—” no escoamento, preservando os demais indicadores. Confirmação metodológica não homologa automaticamente as quantidades da API ou as diferenças entre versões do PPTX original identificadas na [investigação](INVESTIGACAO_ESCOAMENTO_2026-11-11.md). Não há nova coleta ou regra nos outros motores.
+
 ## 12/11/2026 — amostra histórica observada e manchetes
 
 Permitir média da amostra histórica com divergência de estoque, inclusive sobrecontagem, desde que os registros usados tenham campos válidos e não haja conflito de identidade. Identificar parcial em amarelo, preservar o motivo e omitir variações envolvendo parcial. Estoques negativos sem projeção comprovada, dados inválidos e fechamento mantêm bloqueios. Nenhum valor antigo vira dado novo. Isso substitui a exigência de soma observada menor ou igual à municipal para apresentar amostra histórica, sem alterar reconciliação de área/IVV/fechamento. Objetivo de reproduzir13períodos completos e método do analista continua aberto; a parcial não significa homologação. Manchetes destacam fatos do recorte, com liderança somente acima de50% e verbos de avanço/recuo conforme sinal observado, sem alegar recordes.

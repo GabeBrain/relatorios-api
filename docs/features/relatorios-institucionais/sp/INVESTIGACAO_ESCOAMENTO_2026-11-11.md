@@ -2,6 +2,8 @@
 
 Investigação solicitada por Lucas em 11/11/2026. Nenhuma fórmula de produção alterada. Os números abaixo pertencem aos dois artefatos fornecidos; não são uma nova extração da API.
 
+**Atualização 03/12/2026 — Codex/Lucas:** Lucas retornou com a confirmação do responsável pela análise: estoque do mês em análise dividido pela média mensal de vendas dos últimos 12 meses. A regra deixa de ser proposta e foi implementada no slide 46, independente de edição mensal/trimestral, com inteiro mais próximo conforme original e confirmação de Lucas. [Decisão atual](DECISOES.md). A investigação abaixo preserva o estado de 11/11; diferenças de quantidades/fontes continuam sujeitas à conferência de geração real.
+
 ## Conclusão e grau de certeza
 
 O sistema calcula meses corretamente para a regra implementada: estoque final dividido pela média mensal de vendas da janela selecionada. Em 2T2026, a janela tem três meses. Essa regra foi implementada como critério candidato em 29/10, com metodologia ainda pendente de homologação — não foi comprovada como reprodução da regra do analista.
