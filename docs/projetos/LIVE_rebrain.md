@@ -837,6 +837,17 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 03/12/2026 — Modelo 03: correções de panoramas e diagnóstico autenticado de locação — Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Relatórios Institucionais / Modelo 03, todos os recortes e periodicidades. [Matriz, decisões e evidências](../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-03.md).
+- **Entrega:** território por indicador, anuais sede/RM, IVV agregado, períodos dinâmicos, rankings de bairros, barras de preços, comparativos com médias ponderadas, paginação por tabela/corpo 14 pt/totais cinza/escala de disponibilidade, horizontal após vertical e ticket nos preços. Capas/rodapés/divisórias 48 pt; faixas confirmadas pelo usuário para todas as cidades e PNG Brain existente. Pesos e ressalvas em Insights/JSON; curvas editáveis no PPTX.
+- **Locação:** extra desligado por padrão sem consultas/páginas; resumo por tipologia/município com total/médias/N, aliases de bairros e vazio conciso. Usuário executou login local temporário: cinco municípios continuaram zero em cinco variações; Campo Largo19 apartamentos como controle, HTTP200/coleta completa. Curitiba2.602 recebidos, IDs únicos variaram1.803(01/12)→1.888/1.843(03/12); cobertura de IDs/paginação e causa dos vazios não presumidas. Detalhe no documento vinculado, sem credenciais.
+- **Validação:**147 testes Modelo03/9arquivos; regressões consumidores01/02 (201testes, expectativa antiga de contagem01 corrigida isoladamente em `1d335569`), tipos/lint/build. Sete cenários Edge e91páginas sintéticas;37capturas e13páginas renderizadas no PowerPoint, duas edições nativas salvas/reabertas em cópia. Autenticação real só para diagnóstico de anúncios; não é nova geração completa/homologação.
+- **Commits:** base `c2c30c64`; ajuste de teste `1d335569`; implementação `492bc1de`; documentação acompanha esta entrada.
+- **Etapas/Pendências:** implementação local concluída; publicar com autorização e conferir nova geração real. Investigar cobertura do fornecedor e variação dos IDs de locação. Maceió do Claude preservado fora desta entrega; sem push/Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+
 ### 03/12/2026 — Modelo 01: apresentação institucional comum e remoção de Cases de Sucesso — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain, nove produtos do Modelo 01.
@@ -2618,6 +2629,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **03/12 — Modelo 03:** revisão de cálculos/apresentação implementada e validada localmente; locação opcional e ensaio autenticado do endpoint registrados. Publicação/geração completa real aguardam autorização/conferência.
+
 - **03/12 — Modelo 01:** Cases de Sucesso omitido e apresentação institucional alinhada às imagens de Lucas; 29 posições Luxo/25 MCMV, antes das continuações.
 
 - ✅ **02/12 — Modelo 01/fontes:** bloqueios indevidos de fluxo e grafia dos padrões corrigidos e validados localmente; homologação autenticada permanece separada.
@@ -2868,6 +2881,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **03/12 — Modelo 03:** publicar revisão mediante autorização, conferir nova geração completa; esclarecer cobertura dos cinco municípios vazios e variação de IDs únicos/paginação da locação com o fornecedor. [Evidências](../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-03.md).
 
 - **03/12 — Modelo 01:** publicar alterações institucionais mediante autorização e conferir a próxima geração real; testes sintéticos não homologam os números de mercado.
 

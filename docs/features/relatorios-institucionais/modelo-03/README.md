@@ -1,5 +1,19 @@
 # Modelo 03 — gerador comum
 
+## Revisão vigente — 03/12/2026
+
+[Correções de panoramas, decisões e validação](REVISAO_2026-12-03.md). Locação é extra desligado por padrão, consolidado em tipologia/bairros; horizontal vem imediatamente após vertical. Anuais e IVV com sede/RM, rankings de bairros, comparativos ponderados, corpo14pt/divisórias48pt e faixas de preço confirmadas para todas as cidades. As contagens e descrições históricas abaixo permanecem como registro das versões anteriores. Diagnóstico atual: `processingVersion:2026-12-03-review-v1`.
+
+Consulta real opcional, com login local oculto e sem token/senha em arquivo:
+
+```powershell
+python .\scripts\diagnostics\modelo03-rental-login.py
+python .\scripts\diagnostics\modelo03-rental-login.py --coverage
+```
+
+O primeiro comando consulta somente Curitiba/3T2026 com filtros originais. O segundo investiga cinco cidades vazias e Campo Largo com variações isoladas. Usa POST e salva apenas diagnóstico agregado em `.local-inputs/`; não executa a limpeza de pastas do Python original. Na aplicação, a coleta usa o token Geobrain do cabeçalho; o comando obtém outro token temporário com o login informado.
+
+
 **Locação26/11:** corrigida a consulta para POST após comprovar405/`Allow: POST` no endpoint real. [Diagnóstico Blumenau e correção comum a todas as cidades](CORRECAO_LOCACAO_405_2026-11-26.md).
 
 ## Estado integrado — 26/11/2026

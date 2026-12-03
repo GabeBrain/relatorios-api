@@ -1,3 +1,11 @@
+## 03/12/2026 — Modelo 03: revisão de panoramas e locação — Codex
+
+- Implementação `492bc1de`; base `c2c30c64`, `main`, origin único, fetch0/0 e árvore limpa na abertura. Correções solicitadas no MD de03/12 aplicadas a todos os recortes. Faixas e PNG confirmados pelo usuário nesta sessão. [Implementação, matriz e evidências](../../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-03.md).
+-147testes Modelo03, regressões01/02 com ajuste de expectativa antiga do worker01 em `1d335569`; tipos/lint/build, sete cenários Edge,91páginas sintéticas,37capturas e13renderizações PowerPoint; duas edições nativas preservadas em cópia.
+- Usuário executou diagnóstico autenticado local de anúncios em03/12: cinco cidades permanecem vazias em todas as variações; controle Campo Largo19apartamentos. Curitiba2.602recebidos com IDs únicos variáveis entre execuções; causa/cobertura do fornecedor indeterminadas. Credenciais não salvas. Nova geração completa no site continua para conferência após publicação.
+- Locação opt-in; mesmos filtros-base e POST na aplicação e comando. Código Maceió em execução paralela pelo Claude fora deste commit. Sem push/Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ## 03/12/2026 — Modelo 01: Cases de Sucesso removido — Codex/Lucas
 
 - Main limpa na abertura, origin único atualizado por fetch, 0/0, base `1ab69f19`. Remoção autorizada da posição 9 nos nove produtos; omissão auditada no JSON e aplicada à lista comum da prévia/exportações. Apresentação Brain adaptada às cinco imagens posteriores de Lucas, reutilizando textos/artes do SP institucional e abertura/tablet do original Luxo Nacional.
