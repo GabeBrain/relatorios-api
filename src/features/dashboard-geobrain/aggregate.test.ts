@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFilters, computeKpis, computeOpportunityMap, computeOfertaPorDormitorio, extractOptions } from './aggregate';
+import { applyFilters, computeKpis, computeOpportunityMap, computeOfertaPorDormitorio, computeSeries, extractOptions } from './aggregate';
 import type { Building, Filters } from './types';
 
 const filters: Filters = {
@@ -19,6 +19,38 @@ function typology(type_of_typology: string, qty: number, price: number, private_
     }],
   };
 }
+
+describe('computeSeries: estoques de fechamento', () => {
+  const buildings = [{ status: 'Ativo', release_date: '2026-01-01', typologies: [
+    { qty: 120, history: [
+      { period: '2026-01-01', typology_stock: 100, sold_in_period: 10, price: 2, vgv_stock: null },
+      { period: '2026-02-01', typology_stock: 90, sold_in_period: 10, price: 2, vgv_stock: null },
+      { period: '2026-03-01', typology_stock: 80, sold_in_period: 10, price: 2, vgv_stock: 170 },
+      { period: '2026-05-01', typology_stock: 60, sold_in_period: 20, price: 2, vgv_stock: null },
+    ] },
+    { qty: 5, history: [{ period: '2026-01-01', typology_stock: 5, sold_in_period: 0, price: 2, vgv_stock: null }] },
+  ] }] as unknown as Building[];
+
+  it('usa o fechamento trimestral e mantém fluxos acumulados, sem carregar estoque antigo', () => {
+    const [q1, q2] = computeSeries(buildings, filters, 'quarter');
+    expect(q1).toMatchObject({ estoqueFinal: 80, vgvEstoque: 170, vendaLiquida: 30, ofertaLancada: 125, vgvLancamento: 250, estoqueInicial: 110 });
+    expect(q1.ivv).toBeCloseTo(30 / 110);
+    expect(q2).toMatchObject({ estoqueFinal: 60, vendaLiquida: 20 });
+  });
+
+  it('usa o último mês disponível no ano e respeita meses selecionados não consecutivos', () => {
+    expect(computeSeries(buildings, filters, 'year')[0]).toMatchObject({ estoqueFinal: 60, vgvEstoque: 120, vendaLiquida: 50 });
+    const selected = { ...filters, periods: ['2026-01', '2026-02'] };
+    expect(computeSeries(buildings, selected, 'quarter')[0]).toMatchObject({ estoqueFinal: 90, vgvEstoque: 180, vendaLiquida: 20 });
+    expect(computeSeries(buildings, { ...filters, periods: ['2026-01', '2026-03'] }, 'year')[0]).toMatchObject({ estoqueFinal: 80, vendaLiquida: 20 });
+  });
+
+  it('preserva a série mensal e não cria meses ou grupos ausentes', () => {
+    const months = computeSeries(buildings, filters, 'month');
+    expect(months.map((p) => p.estoqueFinal)).toEqual([105, 90, 80, 60]);
+    expect(computeSeries(buildings, { ...filters, years: ['2025'] }, 'year')).toEqual([]);
+  });
+});
 
 describe('computeKpis', () => {
   it('calcula preço e preço/m² apenas com tipologias Padrão disponíveis', () => {

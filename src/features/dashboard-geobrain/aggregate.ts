@@ -385,6 +385,19 @@ function emptyPoint(period: string, sort: number): SeriesPoint {
 
 export function computeSeries(buildings: Building[], f: Filters, g: Granularity): SeriesPoint[] {
   const map = new Map<string, SeriesPoint>();
+  const closingMonths = new Map<string, number>();
+  if (g !== 'month') {
+    for (const b of buildings) {
+      for (const t of b.typologies) {
+        for (const h of t.history) {
+          if (!historyMatches(h, f)) continue;
+          const key = periodKey(h.period, g);
+          const month = periodSortNum(h.period);
+          closingMonths.set(key, Math.max(closingMonths.get(key) ?? -Infinity, month));
+        }
+      }
+    }
+  }
   for (const b of buildings) {
     for (const t of b.typologies) {
       if (!t.history.length) continue;
@@ -398,9 +411,10 @@ export function computeSeries(buildings: Building[], f: Filters, g: Granularity)
           p.vgvLancamento += t.qty * price;
         }
         p.vendaLiquida += h.sold_in_period;
-        p.vgvEstoque += h.vgv_stock ?? vgvStock(h, price);
-        p.estoqueFinal += h.typology_stock;
-        p.estoqueInicial += initialStock(h);
+        if (g === 'month' || periodSortNum(h.period) === closingMonths.get(key)) {
+          p.vgvEstoque += h.vgv_stock ?? vgvStock(h, price);
+          p.estoqueFinal += h.typology_stock;
+        }
         map.set(key, p);
       }
     }
@@ -408,6 +422,7 @@ export function computeSeries(buildings: Building[], f: Filters, g: Granularity)
   const arr = Array.from(map.values()).sort((a, b) => a._sort - b._sort);
   for (const p of arr) {
     const denom = p.estoqueFinal + p.vendaLiquida;
+    p.estoqueInicial = denom;
     p.ivv = denom > 0 ? p.vendaLiquida / denom : 0;
   }
   return arr;

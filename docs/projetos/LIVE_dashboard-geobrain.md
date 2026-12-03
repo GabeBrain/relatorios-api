@@ -33,6 +33,13 @@ gráficos e painel de filtros funcionais em runtime.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-03 — Estoque de fechamento nas séries trimestrais e anuais — Codex
+- **Ambiente/funcionalidade:** `/dash-geobrain` — séries temporais de estoque.
+- **O quê:** Estoque e VGV Estoque agora usam somente o último mês disponível de cada trimestre/ano dentro do recorte filtrado, sem transportar estoque de tipologias ausentes nesse mês. Vendas e lançamentos continuam acumulados; IVV da série usa vendas acumuladas / (estoque de fechamento + vendas acumuladas), e estoque inicial calculado acompanha esse denominador. Série mensal preservada; nenhum período artificial é criado.
+- **Arquivos:** `src/features/dashboard-geobrain/aggregate.ts`, `src/features/dashboard-geobrain/aggregate.test.ts`.
+- **Monday:** —
+- **Impacto em Etapas/Pendências:** regra coberta por testes de fechamento, filtros e lacunas. KPIs, rankings, bolhas e cálculo próprio do IPC permanecem com suas regras anteriores; conferência visual autenticada pendente.
+
 ### 2026-12-01 — Deduplicação antes das tipologias e botão de menu — Codex
 - **Ambiente/funcionalidade:** `/dash-geobrain` — coleta e cabeçalho.
 - **O quê:** deduplicação global por `building_id` antes da normalização/expansão das tipologias, preservando integralmente a primeira ocorrência; registros sem ID permanecem individuais. Contagem de progresso reflete os registros únicos. Substitui a regra anterior de preservar IDs repetidos. Controle do menu agora é um ícone à direita de Tema, com o mesmo estilo e descrição acessível.
