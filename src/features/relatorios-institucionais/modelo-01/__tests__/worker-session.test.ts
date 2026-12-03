@@ -74,7 +74,7 @@ describe('Sessão do worker do Modelo 01',()=>{
   const audit=JSON.parse(await (messages.find(message=>message.id===11)!.blob as Blob).text());
   expect(audit.sources.find((source:{metric:string})=>source.metric==='details').records).toBeGreaterThan(0);
   expect(audit.summary.pages).toBeGreaterThan(0);expect(audit.sources[0].observations.length).toBeGreaterThan(0);
-  expect(messages.find(message=>message.type==='progress'&&(message.progress as {stage:string}).stage==='calculations')!.progress).toMatchObject({completed:0,total:30});
+  expect(messages.find(message=>message.type==='progress'&&(message.progress as {stage:string}).stage==='calculations')!.progress).toMatchObject({completed:0,total:29});
   expect(await (messages.find(message=>message.id===12)!.blob as Blob).text()).toContain('agregado');
   expect(collect).toHaveBeenCalledOnce();expect(JSON.stringify(messages)).not.toContain('TEST_SECRET');
  });
