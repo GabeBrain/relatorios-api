@@ -295,7 +295,7 @@ export function buildReport(buildings: RawBuilding[], options: ReportOptions): R
           'Estoque': stock, 'Preço Atual': numeric(last?.price),
           'Preço Médio Empreendimento': last ? averages[index] : null,
           'Preço m²': numeric(last?.price_private_area),
-          'VGL': last ? product(launchQty, vglPrice) : null, 'VGV Vendas Brutas': grossVgv,
+          'VGL': last && period.key === releaseKey ? product(launchQty, vglPrice) : null, 'VGV Vendas Brutas': grossVgv,
           'VGV Distratos': cancellationsVgv,
           'VGV Vendas Líquidas': grossVgv === null || cancellationsVgv === null ? null : rounded(grossVgv - cancellationsVgv),
           'VGV Estoque': product(stock, price),

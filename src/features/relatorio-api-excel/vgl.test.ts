@@ -30,14 +30,38 @@ it.each(['launch', 'current'] as const)('VGL %s é independente de VGV nos dois 
     expect(cell.v).toBe(expected / 1000); expect(cell.t).toBe('n'); expect(cell.z).toBe('0.00');
   }
 });
-it('lançamento exige data exata sem fallback; preço pode estar antes do início do filtro', () => {
+it('lançamento exige data exata sem fallback e não reaparece fora do mês lançado', () => {
   const result = buildReport([building], { ...options, from: '2026-02-01', vglPriceMode: 'launch' });
-  expect(result.rows[0].VGL).toBe(1000);
+  expect(result.rows[0].VGL).toBeNull();
   const absent = { ...building, release_date: '2026-01-16' };
   expect(buildReport([absent], { ...options, vglPriceMode: 'launch' }).rows[0].VGL).toBeNull();
   expect(buildReport([absent], { ...options, vglPriceMode: 'current' }).rows[0].VGL).toBeNull();
   const partial = { ...building, typologies_history: building.typologies_history.filter((r) => !(r.typology_id === 2 && r.period === '2026-01-15')) };
   expect(buildReport([partial], { ...options, level: 'building', vglPriceMode: 'launch' }).rows[0].VGL).toBeNull();
+});
+it.each(['launch', 'current'] as const)('VGL %s aparece somente em fev/2025 ou 1T/2025, inclusive no Excel', async (vglPriceMode) => {
+  const data = { ...building, release_date: '2025-02-15', typologies_history: [
+    { typology_id: 1, period: '2025-01-31', qty: 10, price: 90 },
+    { typology_id: 1, period: '2025-02-15', qty: 10, price: 100 },
+    { typology_id: 1, period: '2025-03-31', qty: 20, price: 150 },
+    { typology_id: 1, period: '2025-04-30', qty: 30, price: 200 },
+  ] };
+  const expected = vglPriceMode === 'launch' ? 1000 : 2000;
+  for (const level of ['building', 'typology'] as const) for (const granularity of ['month', 'quarter'] as const) for (const layout of ['rows', 'columns'] as const) {
+    const report = buildReport([data], { ...options, from: '2025-01-01', to: '2025-04-30', level, granularity, layout, vglPriceMode });
+    const launchLabel = granularity === 'month' ? 'fev/2025' : '1T/2025';
+    for (const period of report.periods) {
+      const value = layout === 'columns' ? report.rows[0][`VGL ${period.label}`] : report.rows.find(row => row['Período'] === period.label)?.VGL;
+      expect(value ?? null).toBe(period.label === launchLabel ? expected : null);
+    }
+    const selected = selectReportFields(report, ['VGL']);
+    const wb = await createWorkbook(selected);
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const cells = Object.entries(sheet).filter(([key]) => !key.startsWith('!') && !key.endsWith('1')).map(([, cell]) => cell).filter(cell => cell.t === 'n');
+    expect(cells.map(cell => cell.v)).toEqual([expected / 1000]);
+    const outside = buildReport([data], { ...options, from: '2025-04-01', to: '2025-04-30', level, granularity, layout, vglPriceMode });
+    expect(outside.rows.every(row => Object.entries(row).filter(([key]) => key === 'VGL' || key.startsWith('VGL ')).every(([, value]) => value === null))).toBe(true);
+  }
 });
 it('trocar cálculo VGL não altera VGV Estoque ou a quantidade lançada; padrão usa preço atual', () => {
   const current = buildReport([building], options);
@@ -50,10 +74,10 @@ it('trocar cálculo VGL não altera VGV Estoque ou a quantidade lançada; padrã
 it('fixa qty do lançamento mesmo quando qty muda depois; não usa total_units para corrigir divergência', () => {
   const data = { ...building, total_units: 999 };
   const rows = buildReport([data], { ...options, level: 'building', vglPriceMode: 'current' }).rows;
-  expect(rows.map((r) => r.VGL)).toEqual([4000, 4000]);
+  expect(rows.map((r) => r.VGL)).toEqual([4000, null]);
   expect(rows[0]['Unidades Totais do Empreendimento']).toBe(999);
   // Quantidades lançadas 10 + 5, diferentes do qty posterior 20 + 5 e do cadastro 999.
-  expect(rows[1].VGL).toBe(10 * 200 + 5 * 400);
+  expect(rows[0].VGL).toBe(10 * 200 + 5 * 400);
 });
 it('quantidade ausente ou tipologia criada depois do lançamento não recebe fallback', () => {
   const missing = { ...building, typologies_history: building.typologies_history.map((r) => r.typology_id === 2 && r.period === '2026-01-15' ? { ...r, qty: null } : r) };

@@ -22,7 +22,7 @@ it.each(['period', 'current'] as const)('soma todas as tipologias por mês, cons
     expect(cell('VGV Estoque')).toBe(priceMode === 'period' ? 23100 : 36800);
     expect(cell('Estoque', 'fev/2026')).toBe(118);
     expect(cell('VGL')).toBe(40000);
-    expect(cell('VGL', 'fev/2026')).toBe(40000);
+    expect(cell('VGL', 'fev/2026')).toBeNull();
     expect(report.rows[0]['Unidades Totais do Empreendimento']).toBe(150);
     const selected = selectReportFields(report, [...BUILDING_TOTALS]);
     const wb = await createWorkbook(selected);

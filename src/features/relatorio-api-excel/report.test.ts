@@ -76,7 +76,7 @@ describe('Relatório API Excel — regras posteriores à coleta', () => {
   it('calcula VGL com quantidade fixa do lançamento e preço atual independente do cálculo monetário', () => {
     const row = report({ priceMode: 'period' }).rows[0];
     expect(row['VGL jan/2026']).toBe(15_000_000);
-    expect(row['VGL fev/2026']).toBe(15_000_000);
+    expect(row['VGL fev/2026']).toBeNull();
     expect(row['VGV Estoque jan/2026']).toBe(10_450_000);
     expect(row['VGV Vendas Brutas jan/2026']).toBe(530_000);
   });

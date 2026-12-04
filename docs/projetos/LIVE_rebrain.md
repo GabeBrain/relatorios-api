@@ -853,6 +853,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 04/12/2026 — Relatório API Excel: VGL somente na competência do lançamento — Codex/Edgar
+
+- **Ambiente/funcionalidade:** Relatório API Excel — distribuição temporal do VGL.
+- **Mudança:** conforme decisão de Edgar, VGL aparece somente no mês de `release_date` ou no trimestre correspondente; demais competências ficam vazias. Lançamento fora do recorte não reaparece. Mantidos quantidade na data exata, escolha independente de preço atual/lançamento, soma por tipologia e coluna Preço Médio para VGL.
+- **Arquivos:** `src/features/relatorio-api-excel/{report.ts,field-help.ts,vgl.test.ts,report.test.ts,building-totals.test.ts}`.
+- **Validação:** 90 testes do módulo aprovados, incluindo lançamento em fevereiro/2025, meses e trimestres posteriores, ambos os preços, níveis e layouts e células numéricas/vazias do objeto Excel. Sem coleta autenticada ou validação em navegador nesta sessão.
+- **Monday:** —
+- **Etapas/Pendências:** regra implementada; publicação depende de autorização e conferência na próxima geração real.
+
+
 ### 03/12/2026 — SP: prioridade do detalhado em preços e ordem dos meses — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / SP Institucional, preços 53/55/57 e seletor mensal.
@@ -2687,6 +2697,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **04/12 — Relatório API Excel/VGL:** valor restrito ao mês ou trimestre do lançamento.
+
 - ✅ **03/12 — SP/preços detalhados:** fonte detalhada priorizada em 53/55/57; diferença municipal preservada na auditoria, sem falsa parcial. Meses em ordem crescente.
 
 - ✅ **03/12 — SP mensal:** periodicidade adicionada e validada localmente; trimestral preservada. Referência mensal encontrada no Drive. Homologação real separada.
@@ -2945,6 +2957,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **04/12 — Relatório API Excel/VGL:** publicar mediante autorização e conferir geração real com lançamento em fevereiro (somente fevereiro ou 1T).
 
 - [ ] **03/12 — SP/preços prioritários:** publicar com autorização e gerar novamente 3T2026; conferir 53/55/57, variações e `priceSourceAudit` no JSON/PPTX. Não presumir que lacunas reais desaparecerão se a fonte mudar.
 
