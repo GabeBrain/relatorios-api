@@ -1,7 +1,7 @@
 import {period,studyLabel,type Selection} from './model';
 import {chartable,fmt,dimension,isTotal,availabilityColor,smoothPaths,type PresentationPage} from './presentation';
 import type {Table} from './types';
-import logo from '../modelo-01/assets/brand-mark.png';
+import {REPORT_LOGO as logo,REPORT_FONT,SECTION_TITLE_SIZE,lineLabelYs} from '../shared/report-visuals';
 import curitibaCover from './assets/cover-curitiba.jpg';
 const GREEN='#5c7736',DARK='#203619',YELLOW='#ffcc00',COLORS=[GREEN,'#92b967','#527c9b','#bc8c49','#816a9b','#367c7b'];
 const artworks=import.meta.glob('./assets/*.png',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
@@ -9,7 +9,7 @@ const color=(i:number)=>COLORS[i%COLORS.length];
 let textContext:CanvasRenderingContext2D|null|undefined;
 function textWidth(text:string,font:number,bold=false){
  if(textContext===undefined){try{textContext=typeof document!=='undefined'&&!/jsdom/i.test(navigator.userAgent)?document.createElement('canvas').getContext('2d'):null;}catch{textContext=null;}}
- if(textContext){textContext.font=`${bold?'700 ':''}${font}px Tahoma, Arial, sans-serif`;return textContext.measureText(text).width;}
+ if(textContext){textContext.font=`${bold?'700 ':''}${font}px Tahoma, sans-serif`;return textContext.measureText(text).width;}
  const uppercase=[...text].filter(c=>c!==c.toLowerCase()).length/Math.max(1,text.length);
  return text.length*font*(.54+(bold?.04:0)+uppercase*.14);
 }
@@ -34,17 +34,12 @@ function Chart({table}:{table:Table}){
    <text x="64" y="244" fontSize="16" fill="#555555">{ranking?'Quantidade e participação no total da cidade no período':table.unit}</text>
   </g>;
  }
- const line=table.chart==='line',left=100,width=1080,top=320,bottom=495,y=(v:number)=>bottom-(v-min)/range*(bottom-top),zero=y(0),n=table.rows.length;
- const labelY=(i:number,j:number)=>{
-  const value=table.rows[i].values[j];if(typeof value!=='number')return bottom-10-j*20;
-  const ordered=table.rows[i].values.map((v,k)=>({v,k})).filter((item):item is {v:number;k:number}=>typeof item.v==='number').sort((a,b)=>y(a.v)-y(b.v)||a.k-b.k);
-  const positions:number[]=[];for(const item of ordered){const ideal=y(item.v)-12;positions.push(Math.max(ideal,(positions.at(-1)??-Infinity)+26));}
-  const excess=Math.max(0,(positions.at(-1)??0)-(bottom-5));return positions[ordered.findIndex(item=>item.k===j)]-excess;
- };
+ const line=table.chart==='line',left=100,width=1080,top=table.chart==='line'?320+table.columns.length*19:320,bottom=495,y=(v:number)=>bottom-(v-min)/range*(bottom-top),zero=y(0),n=table.rows.length;
+ const labelY=(i:number,j:number)=>lineLabelYs(table.rows[i].values,y)[j]??bottom-10-j*20;
  const px=(i:number)=>line?left+i*width/Math.max(1,n-1):left+(i+.5)*width/Math.max(1,n);
  return <g data-modelo03-chart={line?'line':'bar'}><Legend table={table}/><text x="64" y="270" fontSize="17" fill="#555555">{table.unit}</text><line x1={left-10} x2={left+width+10} y1={zero} y2={zero} stroke="#cccccc"/>
   {line&&table.columns.flatMap((_,j)=>smoothPaths(table.rows.map((r,i)=>typeof r.values[j]==='number'?{x:px(i),y:y(Number(r.values[j]))}:null)).map((d,k)=><path key={`${j}-${k}`} d={d} fill="none" stroke={color(j)} strokeWidth="4"/>))}
-  {table.rows.map((r,i)=><g key={i}>{r.values.map((v,j)=>{const w=Math.min(60,width/Math.max(1,n)/(table.columns.length+1)),x=px(i)+(j-(table.columns.length-1)/2)*w;return <g key={j}>{typeof v==='number'&&(line?<circle cx={px(i)} cy={y(v)} r="4" fill={color(j)}/>:<rect x={x-w/2} y={Math.min(y(v),zero)} width={w-4} height={Math.max(.5,Math.abs(y(v)-zero))} fill={color(j)}/>)}<text x={line?px(i):x} y={line?labelY(i,j):typeof v==='number'?y(v)-12:bottom-10-j*20} textAnchor="middle" fontSize={n>9?13:16} fontWeight="600" fill="#333333">{fmt(v,table.formats[j])}</text></g>;})}<TextLines text={r.label} x={px(i)} y={525} width={Math.max(65,width/n-4)} font={n>9?13:16} center/></g>)}
+  {table.rows.map((r,i)=><g key={i}>{r.values.map((v,j)=>{const w=Math.min(60,width/Math.max(1,n)/(table.columns.length+1)),x=px(i)+(j-(table.columns.length-1)/2)*w;return <g key={j}>{typeof v==='number'&&(line?<circle cx={px(i)} cy={y(v)} r="4" fill={color(j)}/>:<rect x={x-w/2} y={Math.min(y(v),zero)} width={w-4} height={Math.max(.5,Math.abs(y(v)-zero))} fill={color(j)}/>)}<text data-line-value={line?j:undefined} x={line?px(i):x} y={line?labelY(i,j):typeof v==='number'?y(v)-12:bottom-10-j*20} textAnchor="middle" fontSize={n>9?13:16} fontWeight="600" fill="#333333" paintOrder="stroke" stroke="#f9f9f9" strokeWidth="4" strokeLinejoin="round">{fmt(v,table.formats[j])}</text></g>;})}<TextLines text={r.label} x={px(i)} y={525} width={Math.max(65,width/n-4)} font={n>9?13:16} center/></g>)}
  </g>;
 }
 function DataTable({table}:{table:Table}){
@@ -59,14 +54,14 @@ function DataTable({table}:{table:Table}){
 export function ReportSlide({page,selection}:{page:PresentationPage;selection:Selection}){
  const {slide,table}=page,p=period(selection),n=slide.definition.sourcePage,cover=n===1,closing=n===158,editorial=slide.definition.kind==='editorial',title=slide.definition.title;
  const dark=cover||closing||editorial&&![7,155].includes(n),foreground=dark?'#ffffff':'#333333',artwork=artworks[`./assets/editorial-${n}.png`];
- if(artwork)return <svg viewBox="0 0 1280 720" role="img" aria-label={`${title} · arte institucional da referência`} className="block h-auto w-full" data-modelo03-slide={n}><image href={artwork} x="0" y="0" width="1280" height="720"/>{closing&&<text x="640" y="552" textAnchor="middle" fontFamily="Tahoma, Arial, sans-serif" fontSize="22" fill="#ffffff">{selection.entity}</text>}</svg>;
+ if(artwork)return <svg style={{fontFamily:REPORT_FONT}} viewBox="0 0 1280 720" role="img" aria-label={`${title} · arte institucional da referência`} className="block h-auto w-full" data-modelo03-slide={n}><image href={artwork} x="0" y="0" width="1280" height="720"/>{closing&&<text x="640" y="552" textAnchor="middle" fontFamily="Tahoma, sans-serif" fontSize="22" fill="#ffffff">{selection.entity}</text>}</svg>;
  const coverLines=['PANORAMA DO MERCADO',`IMOBILIÁRIO DE ${studyLabel(selection).toLocaleUpperCase('pt-BR')}`];
- return <svg viewBox="0 0 1280 720" role="img" aria-label={`${title} · ${p.label}`} className="block h-auto w-full" data-modelo03-slide={n} style={{fontFamily:'Tahoma, Arial, sans-serif'}}>
+ return <svg viewBox="0 0 1280 720" role="img" aria-label={`${title} · ${p.label}`} className="block h-auto w-full" data-modelo03-slide={n} style={{fontFamily:REPORT_FONT}}>
   <rect width="1280" height="720" fill={dark?DARK:'#f9f9f9'}/>
   {cover&&selection.city==='Curitiba'&&selection.entity==='ADEMI-PR'?<image href={curitibaCover} x="0" y="0" width="1280" height="720"/>:dark&&<><path d="M0 640 L1280 80 L1280 720 L0 720Z" fill="#44632c" opacity=".35"/><path d="M800 0 L1280 0 L1280 450Z" fill="#6b873e" opacity=".2"/></>}
   {cover&&selection.city==='Curitiba'&&selection.entity==='ADEMI-PR'&&<rect x="60" y="42" width="80" height="40" fill={DARK}/>}
   {!cover&&<text x="64" y="68" fontSize={Math.min(18,640/(Math.max(1,selection.entity.length)*.6))} fill={dark?'#ffffff':GREEN}>{selection.entity}</text>}
-  {cover?<>{coverLines.map((line,i)=><TextLines key={i} text={line} x={640} y={260+i*64} width={1100} font={Math.min(48,1100/(Math.max(1,line.length)*.55))} fill="#ffffff" center bold/>)}<text x="640" y="434" textAnchor="middle" fontSize="38" fontWeight="700" fill={YELLOW}>{p.label}</text>{selection.city!=='Curitiba'&&<text x="640" y="495" textAnchor="middle" fontSize="22" fill="#ffffff">{selection.entity}</text>}</>:editorial&&dark?<><TextLines text={title.toLocaleUpperCase('pt-BR')} x={64.8} y={400} width={1140} font={64} fill={foreground} bold/><text x="64" y={400+wrap(title.toLocaleUpperCase('pt-BR'),1140,64,true).length*74} fontSize="25" fill={foreground}>{p.label}</text></>:<TextLines text={title} x={64} y={126} width={1152} font={Math.min(34,1152/(Math.max(1,title.length)*.53))} fill={foreground} bold/>}
+  {cover?<>{coverLines.map((line,i)=><TextLines key={i} text={line} x={640} y={260+i*64} width={1100} font={Math.min(48,1100/(Math.max(1,line.length)*.55))} fill="#ffffff" center bold/>)}<text x="640" y="434" textAnchor="middle" fontSize="38" fontWeight="700" fill={YELLOW}>{p.label}</text>{selection.city!=='Curitiba'&&<text x="640" y="495" textAnchor="middle" fontSize="22" fill="#ffffff">{selection.entity}</text>}</>:editorial&&dark?<><TextLines text={title.toLocaleUpperCase('pt-BR')} x={64.8} y={400} width={1140} font={SECTION_TITLE_SIZE} fill={foreground} bold/><text x="64" y={400+wrap(title.toLocaleUpperCase('pt-BR'),1140,64,true).length*74} fontSize="25" fill={foreground}>{p.label}</text></>:<TextLines text={title} x={64} y={126} width={1152} font={Math.min(34,1152/(Math.max(1,title.length)*.53))} fill={foreground} bold/>}
   {!dark&&<rect x="64" y="151" width="84" height="8" rx="4" fill={GREEN}/>}
   {!editorial&&slide.status!=='available'&&<><text x="64" y="320" fontSize="29" fill={GREEN}>Aguardando fonte para este indicador</text><text x="64" y="368" fontSize="18" fill="#555555">Consulte os detalhes e o diagnóstico desta geração.</text></>}
   {table&&(slide.status==='available'||n===7)&&(chartable(table)?<Chart table={table}/>:<DataTable table={table}/>)}

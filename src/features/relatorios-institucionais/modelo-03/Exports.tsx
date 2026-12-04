@@ -26,7 +26,7 @@ export default function Exports({report}:{report:Report}){
     await new Promise(r=>setTimeout(r,0));await waitFonts(signal);
     const {default:Pptx}=await import('pptxgenjs');if(signal.aborted)return;
     const auditText=await runWorker<string>({mode:'json',report:job.report},signal),audit=JSON.parse(auditText) as ReturnType<typeof diagnostic>;
-    const pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.author='Brain Inteligência Estratégica';pptx.title=`${job.report.selection.entity} · ${job.report.selection.city} · ${period(job.report.selection).label}`;
+    const pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.theme={headFontFace:'Tahoma',bodyFontFace:'Tahoma'};pptx.author='Brain Inteligência Estratégica';pptx.title=`${job.report.selection.entity} · ${job.report.selection.city} · ${period(job.report.selection).label}`;
     pptx.subject='Modelo 03: textos, tabelas e gráficos em elementos vetoriais editáveis; diagnóstico nas notas e customXml.';
     const patches:NativePatch[]=[],nodes=[...(deck.current?.querySelectorAll<HTMLElement>('[data-modelo03-export]')??[])],pages=presentationPages(job.report.slides);
     if(nodes.length!==pages.length)throw new Error('A prévia do PowerPoint ainda não está disponível. Tente novamente.');

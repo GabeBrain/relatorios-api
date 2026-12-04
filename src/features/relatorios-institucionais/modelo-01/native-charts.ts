@@ -21,15 +21,14 @@ export function preserveChartBlanks(bytes:Uint8Array){
  }
  return zipSync(files,{level:6});
 }
-/** A pure line family needs point labels; the shared combo family deliberately labels only columns. */
+/** Columns/rankings remain native charts; pure lines are editable SVG paths in ReportSlide. */
 export function addCharts(slide:PptxGenJS.Slide,charts:ChartPanel[]){for(const chart of charts){
  if(chart.kind==='bars'&&chart.table.rows.some(r=>r.values[0]===0)){
   const {table,box}=chart,values=table.rows.map(r=>r.values[0] as number),percent=table.formats[0]==='percent';
-  // A zero has no fill. Outside labels remain readable even when every ranked value is zero.
-  slide.addChart('bar',[{name:table.columns[0],labels:table.rows.map(r=>r.label),values}],{x:box.x/96,y:box.y/96,w:box.w/96,h:(box.h+70)/96,barDir:'bar',barGrouping:'clustered',chartColors:chart.colors.map(c=>c.replace('#','')),showLegend:false,showValue:true,dataLabelColor:'333333',dataLabelFontSize:12,dataLabelFormatCode:percent?'0.0"%"':'#,##0',catAxisOrientation:'maxMin' as unknown as 'minMax',catAxisLabelFontSize:12,valAxisMinVal:Math.min(0,...values),valAxisMaxVal:Math.max(1,...values),valAxisHidden:true,catAxisLineShow:false,valGridLine:{style:'none'},displayBlanksAs:'gap',lang:'pt-BR'});
+  slide.addChart('bar',[{name:table.columns[0],labels:table.rows.map(r=>r.label),values}],{x:box.x/96,y:box.y/96,w:box.w/96,h:(box.h+70)/96,barDir:'bar',barGrouping:'clustered',chartColors:chart.colors.map(c=>c.replace('#','')),showLegend:false,dataLabelFontFace:'Tahoma',catAxisLabelFontFace:'Tahoma',valAxisLabelFontFace:'Tahoma',showValue:true,dataLabelColor:'333333',dataLabelFontSize:12,dataLabelFormatCode:percent?'0.0"%"':'#,##0',catAxisOrientation:'maxMin' as unknown as 'minMax',catAxisLabelFontSize:12,valAxisMinVal:Math.min(0,...values),valAxisMaxVal:Math.max(1,...values),valAxisHidden:true,catAxisLineShow:false,valGridLine:{style:'none'},displayBlanksAs:'gap',lang:'pt-BR'});
   continue;
  }
  if(chart.lineSeries?.length!==chart.table.columns.length){addSharedCharts(slide,[chart]);continue;}
- const {table,box}=chart,values=table.rows.flatMap(r=>r.values.filter((v):v is number=>typeof v==='number'));
- slide.addChart('line',table.columns.map((name,j)=>({name,labels:table.rows.map(r=>r.label),values:table.rows.map(r=>r.values[j] as number)})),{x:box.x/96,y:box.y/96,w:box.w/96,h:(box.h+70)/96,chartColors:chart.colors.map(c=>c.replace('#','')),showLegend:true,legendPos:'b',legendFontSize:9,catAxisLabelFontFace:'Arial',catAxisLabelFontSize:10,showValue:true,dataLabelPosition:'t',dataLabelFontSize:9,dataLabelFormatCode:chart.percent?'0.0"%"':'#,##0',lineSize:2,lineDataSymbol:'circle',lineDataSymbolSize:4,valAxisHidden:true,valGridLine:{style:'none'},catAxisLineShow:false,valAxisMinVal:chart.percent?Math.min(0,...values):undefined,valAxisMaxVal:chart.percent?Math.max(100,...values):undefined,showTitle:false,displayBlanksAs:'gap',lang:'pt-BR'});
+ // Pure line families use the same monotone SVG geometry as Modelo 03. The shared
+ // DrawingML writer preserves editable paths/points/text without Office spline overshoot.
 }}

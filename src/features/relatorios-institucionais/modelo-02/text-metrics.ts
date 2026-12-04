@@ -7,8 +7,8 @@ const canvas=()=>{
 };
 export function textWidth(text:string,size:number,bold=false){
  const ctx=canvas();
- if(ctx){ctx.font=`${bold?'700 ':''}${size}px Arial, sans-serif`;return ctx.measureText(text).width;}
- // Conservative estimate (Arial metrics, uppercase-heavy titles are wider).
+ if(ctx){ctx.font=`${bold?'700 ':''}${size}px Tahoma, sans-serif`;return ctx.measureText(text).width;}
+ // Conservative estimate (Tahoma metrics, uppercase-heavy titles are wider).
  const upper=[...text].filter(c=>c!==c.toLowerCase()).length/Math.max(1,text.length);
  return text.length*size*((bold?.58:.52)+upper*.12);
 }

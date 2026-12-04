@@ -39,7 +39,9 @@ try{
   // Catalogue metadata is ordinary fixture data, evaluated in a lightweight local Vite page.
   function fixtureCatalog(){return {catalog:{AC:['Rio Branco'],AP:['Macapá'],AM:['Manaus'],PA:['Belém'],RO:['Porto Velho'],RR:['Boa Vista'],TO:['Palmas'],AL:['Maceió'],BA:['Salvador'],CE:['Fortaleza'],MA:['São Luís'],PB:['João Pessoa'],PE:['Recife'],PI:['Teresina'],RN:['Natal'],SE:['Aracaju'],ES:['Vitória'],MG:['Belo Horizonte'],RJ:['Rio de Janeiro'],SP:['São Paulo','Campinas'],PR:['Curitiba','Londrina'],SC:['Florianópolis','Joinville'],RS:['Porto Alegre','Canoas'],DF:['Brasília'],GO:['Goiânia'],MT:['Cuiabá'],MS:['Campo Grande']}};}
   const page=await context.newPage();page.on('pageerror',e=>errors.push(`${s.report}/${s.state??'success'}: ${e.message}`));await page.goto(`${base}/rebrain/relatorios-institucionais/modelo-01`);await page.getByRole('heading',{name:'Modelo 01 · Mercados Luxo e MCMV',exact:true}).waitFor();await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),s.dark);
-  assert.equal(await page.getByRole('link',{name:/Modelo 01/}).count(),0);
+  if(s.width<768)await page.getByRole('button',{name:'Expandir menu',exact:true}).click();else if(await page.getByRole('link',{name:/Modelo 01/}).count()===0)await page.getByRole('button',{name:'Relat?rios Automatizados',exact:true}).click();
+  assert.equal(await page.getByRole('link',{name:/Modelo 01/}).getAttribute('href'),'/rebrain/relatorios-institucionais/modelo-01');
+  if(s.width<768)await page.getByRole('button',{name:'Recolher menu',exact:true}).click();
   if(s.state==='no-token'){await page.getByText('Faça login no Geobrain para carregar os relatórios disponíveis.').waitFor();assert.equal(heavy,0);}
   else if(s.state==='scope-error'){await page.getByRole('heading',{name:'Não foi possível carregar os municípios'}).waitFor();assert.equal(heavy,0);}
   else{

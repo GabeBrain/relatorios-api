@@ -1,6 +1,6 @@
 import {SpInstitutionalText} from '../sp/SpInstitutionalText';
 import {SP_INSTITUTIONAL_ASSETS} from '../sp/institutional-assets';
-import logo from './assets/brand-mark.png';
+import {REPORT_LOGO as logo} from '../shared/report-visuals';
 import {type Selection} from './model';
 import {asset} from './assets';
 const GREEN='#5b7536',DARK='#385723',YELLOW='#ffcf00';

@@ -2,7 +2,11 @@
 
 30/11/2026 · Codex/Lucas · base `2ed839ab`, main limpa na abertura, origin único atualizado. Um commit local anterior de investigação do02 foi preservado; ele não faz parte desta entrega.
 
-Rota lazy: **`/rebrain/relatorios-institucionais/modelo-01`**. Sem item no menu, Home ou busca. Lucas autorizou seguir no01 enquanto o02 aguarda respostas da API. Depois autorizou reutilizar os institucionais, **“mas deixar editável”**, para a edição3T2026.
+Rota lazy: **`/rebrain/relatorios-institucionais/modelo-01`**. Desde 04/12, item **Modelo 01 — Luxo e MCMV** em Relatórios Automatizados, por pedido de Lucas. Lucas autorizou seguir no01 enquanto o02 aguarda respostas da API. Depois autorizou reutilizar os institucionais, **“mas deixar editável”**, para a edição3T2026.
+
+## Acabamento comum — 04/12/2026
+
+Tahoma, marca Brain branca/amarela, divisórias de 48 pt e curvas monotônicas compartilhadas com o Modelo 03. Faixas exportadas como caminhos, marcadores e textos editáveis idênticos à prévia; colunas/rankings mantêm gráficos com planilha embutida. [Implementação, evidências e limites](../REVISAO_VISUAL_MODELOS_2026-12-04.md).
 
 ## Apresentação institucional comum — 03/12/2026
 

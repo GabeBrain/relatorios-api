@@ -1,3 +1,12 @@
+## 04/12/2026 — Modelos 01/02/03: acabamento e acesso ao Modelo 01 — Lucas com Codex
+
+- Ambiente: Windows/PowerShell, Node 24.19.0, dependências locais e PowerPoint instalado. `main`, origin único, base `05d806e9`, fetch atualizado e 0/0/árvore limpa na abertura; fetch/testes/browser requereram execução fora do sandbox. Nenhum segredo ou API imobiliária autenticada usado.
+- Pedido: curvas nos três modelos, marca comum do SP, Tahoma em todos os textos, títulos de divisórias em 48 pt, corrigir sobreposições e liberar o Modelo 01 no menu. [Contrato/evidências](../../features/relatorios-institucionais/REVISAO_VISUAL_MODELOS_2026-12-04.md).
+- Implementação reutiliza curva monotônica do 03 e componentes existentes. Faixas do 01 exportadas em vetores editáveis iguais à prévia após PowerPoint revelar extrapolação da spline nativa; demais gráficos nativos mantidos. Menu `Modelo 01 — Luxo e MCMV`, sem alterar acessos do 02/03.
+- Regressão integrada: 359 testes/27 arquivos; reexecuções finais dirigidas. Ensaios Edge de todos os produtos/regiões, cenário de cruzamentos/lacunas e página real 01 em seis estados com downloads e loading Brain. Renderização PowerPoint local; fontes e divisórias verificadas no XML. Sem homologação de dados reais ou observação de deploy.
+- Publicação e conferência autenticada com analistas continuam dependentes de autorização/aceite. Sem push ou escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ## 03/12/2026 — SP: detalhado prioritário em preços — Codex/Lucas
 
 - Lucas recebeu diagnóstico real 3T2026 e determinou priorizar o detalhado nos três gráficos de preço com divergência municipal; também pediu lista mensal janeiro–dezembro, com dezembro por último quando disponível.

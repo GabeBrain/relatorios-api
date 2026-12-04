@@ -12,7 +12,7 @@ import {sectionLines,HIGHLIGHT_COLORS,cityChunkHeight,type CityChunk} from './pr
 import {textWidth,wrapByWidth} from './text-metrics';
 import {POPULATION_LABEL} from './population';
 import type {Slide,Table} from './types';
-import logo from './assets/brain-logo.png';
+import {REPORT_LOGO as logo,REPORT_FONT,SECTION_TITLE_SIZE} from '../shared/report-visuals';
 const covers=import.meta.glob('./assets/cover-*.jpg',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const arts=import.meta.glob('./assets/editorial/*.jpg',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const GREEN='#577832',DARK='#273f1c',INK='#25352e',TABLE_GREEN='#5b7536',BAR='#ffd500';
@@ -21,7 +21,7 @@ const wrap=(text:string,max:number)=>{const lines:string[]=[];for(const word of 
 function DataTable({table,color=GREEN}:{table:Table;color?:string}){
  const widths=[340,...table.columns.map(()=>812/table.columns.length)],height=table.rows.length<5?52:28,headerHeight=table.columns.length>8?56:40,top=table.rows.length<5?295:245;
  const rows=[['Categoria',...table.columns],...table.rows.map(r=>[r.label,...r.values.map((v,j)=>formatValue(v,table.formats[j]))])];
- return <g data-native-table="true">{rows.map((row,i)=>row.map((value,j)=>{const x=64+widths.slice(0,j).reduce((a,b)=>a+b,0),y=top+(i===0?0:headerHeight+(i-1)*height),cellHeight=i===0?headerHeight:height;return <g data-native-cell={`${i}:${j}`} key={`${i}-${j}`}><rect x={x} y={y} width={widths[j]} height={cellHeight} fill={i===0?color:i%2?'#eef0eb':'#dde3d4'}/><foreignObject x={x} y={y} width={widths[j]} height={cellHeight}><div style={{display:'flex',alignItems:'center',justifyContent:j?'center':'flex-start',height:'100%',padding:'0 10px',textAlign:j?'center':'left',fontFamily:'Arial, sans-serif',fontSize:table.columns.length>6?12:16,color:i===0?(color==='#ffcf00'?DARK:'white'):'#292e24',fontWeight:i===0?700:400}}><span title={value}>{i===0&&table.columns.length>8?value.replace('Variação trimestre anterior','Var. trim. ant.').replace('Variação anual do trimestre','Var. anual trim.').replace('Variação acumulado','Var. acum.'):value}</span></div></foreignObject></g>;}))}</g>;
+ return <g data-native-table="true">{rows.map((row,i)=>row.map((value,j)=>{const x=64+widths.slice(0,j).reduce((a,b)=>a+b,0),y=top+(i===0?0:headerHeight+(i-1)*height),cellHeight=i===0?headerHeight:height;return <g data-native-cell={`${i}:${j}`} key={`${i}-${j}`}><rect x={x} y={y} width={widths[j]} height={cellHeight} fill={i===0?color:i%2?'#eef0eb':'#dde3d4'}/><foreignObject x={x} y={y} width={widths[j]} height={cellHeight}><div style={{display:'flex',alignItems:'center',justifyContent:j?'center':'flex-start',height:'100%',padding:'0 10px',textAlign:j?'center':'left',fontFamily:REPORT_FONT,fontSize:table.columns.length>6?12:16,color:i===0?(color==='#ffcf00'?DARK:'white'):'#292e24',fontWeight:i===0?700:400}}><span title={value}>{i===0&&table.columns.length>8?value.replace('Variação trimestre anterior','Var. trim. ant.').replace('Variação anual do trimestre','Var. anual trim.').replace('Variação acumulado','Var. acum.'):value}</span></div></foreignObject></g>;}))}</g>;
 }
 
 /** Title in the originals' hierarchy: 36px bold, wrapped (preferably at " - "), yellow bar below. Returns bottom y. */
@@ -88,7 +88,7 @@ function Highlights({slide,table}:{slide:Slide;table:Table}){
 function Narrative({paragraphs}:{paragraphs:string[]}){
  const size=22,left=106,right=1210,step=44,elements:ReactElement[]=[];let y=200;
  paragraphs.forEach((paragraph,p)=>{
-  const match=paragraph.match(/^([^:]{3,40}):\s(.*)$/),lead=match?`${match[1]}:`:'',rest=match?match[2]:paragraph,leadWidth=lead?textWidth(lead,size,true)*1.12+10:0;// PPTX renders Tahoma bold, wider than the Arial measured here.
+  const match=paragraph.match(/^([^:]{3,40}):\s(.*)$/),lead=match?`${match[1]}:`:'',rest=match?match[2]:paragraph,leadWidth=lead?textWidth(lead,size,true)+10:0;
   const capacity=(line:number)=>right-left-(line===0?leadWidth:0),lines:string[]=[];
   for(const word of rest.split(/\s+/).filter(Boolean)){const candidate=lines.length?`${lines.at(-1)} ${word}`:word;if(lines.length&&textWidth(candidate,size)<=capacity(lines.length-1))lines[lines.length-1]=candidate;else lines.push(word);}
   elements.push(<circle key={`dot${p}`} cx="76" cy={y-7} r="3" fill={GREEN}/>);
@@ -99,26 +99,29 @@ function Narrative({paragraphs}:{paragraphs:string[]}){
  return <g>{elements}</g>;
 }
 
-function Section({slide,selection,art}:{slide:Slide;selection:Selection;art?:string}){
- const region=regionOf(selection),lines=sectionLines(slide.id,region?.label??'');
- if(!art||!lines){const p=period(selection);return <><rect x="820" width="460" height="720" fill={GREEN}/>{wrap(slide.title.toLocaleUpperCase('pt-BR'),27).map((line,i)=><text key={i} x="64" y={305+i*44} fontSize="34" fontWeight="700" fill={DARK}>{line}</text>)}<rect x="64" y="475" width="100" height="9" rx="4" fill="#ffcf00"/><text x="64" y="544" fontSize="24" fill={GREEN}>REGIÃO {region?.label.toLocaleUpperCase('pt-BR')}</text><text x="64" y="584" fontSize="19" fill="#333">{p.label}</text></>;}
- const fit=(size:number,max:number)=>Math.min(size,...lines.map(l=>size*max/Math.max(1,textWidth(l,size,true))));
- if(slide.id==='regional-opening'){const size=fit(42,560);return <g><text x="96" y="233" fontSize="37" fontWeight="700" fill={INK}>{selection.quarter}º TRIMESTRE {selection.year}</text><rect x="88" y="256" width="86" height="15" rx="7.5" fill={BAR}/>{lines.map((line,i)=><text key={i} x="92" y={330+i*45} fontSize={size} fontWeight="700" fill={INK}>{line}</text>)}</g>;}
- const size=fit(46,600),step=Math.round(size*1.28),first=318-lines.length*step/2+size*.95;
- return <g>{lines.map((line,i)=><text key={i} x="66" y={first+i*step} fontSize={size} fontWeight="700" fill={INK}>{line}</text>)}<rect x="60" y={first+(lines.length-1)*step+28} width="120" height="20" rx="10" fill={BAR}/></g>;
+function Section({slide,selection}:{slide:Slide;selection:Selection;art?:string}){
+ const region=regionOf(selection),lines=(sectionLines(slide.id,region?.label??'')??[slide.title.toLocaleUpperCase('pt-BR')]).flatMap(line=>wrapByWidth(line,SECTION_TITLE_SIZE,650,true));
+ // Opaque reference panel covers the original raster text; only native Tahoma remains.
+ const first=Math.max(170,335-(lines.length-1)*38),step=76;
+ return <g data-section-title="true">
+  <rect x="40" y="100" width="700" height="540" rx="24" fill="#f2f2f2"/>
+  {lines.map((line,i)=><text key={i} x="64.8" y={first+i*step} fontSize={SECTION_TITLE_SIZE} fontWeight="700" fill={INK}>{line}</text>)}
+  <rect x="64.8" y={first+(lines.length-1)*step+25} width="120" height="13" rx="6.5" fill={BAR}/>
+  <text x="64.8" y={first+(lines.length-1)*step+67} fontSize="24" fill={GREEN}>{period(selection).label}</text>
+ </g>;
 }
 
 export function ReportSlide({page,selection,exporting=false}:{page:PhysicalPage;selection:Selection;exporting?:boolean}){
  const {slide,table,part,parts,charts}=page,region=regionOf(selection),p=period(selection),cover=slide.kind==='cover',section=slide.kind==='section',closing=slide.kind==='closing',presentation=slide.presentation;
  const art=arts[`./assets/editorial/${presentation?.asset??`${selection.region}-${slide.id}`}.jpg`],institution=presentation?.kind==='institutional';
  const highlights=presentation?.kind==='highlights',cities=presentation?.kind==='cities',narrative=presentation?.kind==='narrative'||(institution&&!art);
- if(page.notesOnly)return <svg viewBox="0 0 1280 720" width="100%" data-modelo02-slide={slide.id} style={{fontFamily:'Arial, sans-serif',background:'white'}}><rect width="1280" height="720" fill="white"/><SlideTitle title={`${slide.title} - notas de exclusão (${part}/${parts})`}/>{page.exclusionNotes?.map((line,i)=><text key={i} x="64" y={190+i*18} fontSize="12" fill="#333">{line}</text>)}</svg>;
+ if(page.notesOnly)return <svg viewBox="0 0 1280 720" width="100%" data-modelo02-slide={slide.id} style={{fontFamily:REPORT_FONT,background:'white'}}><rect width="1280" height="720" fill="white"/><SlideTitle title={`${slide.title} - notas de exclusão (${part}/${parts})`}/>{page.exclusionNotes?.map((line,i)=><text key={i} x="64" y={190+i*18} fontSize="12" fill="#333">{line}</text>)}</svg>;
  const footnote=[presentation?.note,cities?null:(table??charts[0]?.table)?.unit].filter(Boolean).join(' · ');
- return <svg viewBox="0 0 1280 720" className="block h-auto w-full" role="img" aria-label={`${slide.title} · ${p.label}`} data-modelo02-slide={slide.id} style={{fontFamily:'Arial, sans-serif'}}>
+ return <svg viewBox="0 0 1280 720" className="block h-auto w-full" role="img" aria-label={`${slide.title} · ${p.label}`} data-modelo02-slide={slide.id} style={{fontFamily:REPORT_FONT}}>
   <rect width="1280" height="720" fill="white"/>
-  {cover?<><image href={covers[`./assets/cover-${selection.region}.jpg`]} width="1280" height="720"/><image href={logo} x="510" y="472" width="260" height="260"/><text x="632" y="174" textAnchor="middle" fontSize="24" fill="white">{selection.quarter}º TRIMESTRE/{selection.year}</text>{['Mercado','Imobiliário da',`Região ${region?.label??''}`].map((line,i)=><text key={line} x="606" y={290+i*57} fontSize={line.length>17?36:44} fontWeight="700" fill="#476039">{line}</text>)}</>:<>
+  {cover?<><image href={covers[`./assets/cover-${selection.region}.jpg`]} width="1280" height="720"/><rect x="500" y="494" width="280" height="110" rx="12" fill={DARK}/><image href={logo} x="510" y="506" width="260" height="81" aria-label="Brain Inteligência Estratégica"/><text x="632" y="174" textAnchor="middle" fontSize="24" fill="white">{selection.quarter}º TRIMESTRE/{selection.year}</text>{['Mercado','Imobiliário da',`Região ${region?.label??''}`].map((line,i)=><text key={line} x="606" y={290+i*57} fontSize={line.length>17?36:44} fontWeight="700" fill="#476039">{line}</text>)}</>:<>
    {art&&(section||institution)?<image href={art} width="1280" height="720"/>:<><path d="M0 0 H120 V20 Q100 50 70 50 H0Z" fill={GREEN}/><path d="M1280 694 H1180 Q1150 694 1140 720 H1280Z" fill={GREEN}/></>}
-   {section?<Section slide={slide} selection={selection} art={art}/>:slide.kind==='map'&&slide.map&&slide.status==='available'?<MapContent key={slide.id} data={slide.map}/>:closing&&art?<image href={art} width="1280" height="720"/>:closing?<><rect width="1280" height="720" fill={DARK}/><image href={logo} x="400" y="190" width="480" height="380"/></>:institution&&art?null:<>
+   {section?<Section slide={slide} selection={selection} art={art}/>:slide.kind==='map'&&slide.map&&slide.status==='available'?<MapContent key={slide.id} data={slide.map}/>:closing&&art?<image href={art} width="1280" height="720"/>:closing?<><rect width="1280" height="720" fill={DARK}/><image href={logo} x="400" y="270" width="480" height="149.5"/></>:institution&&art?null:<>
     <SlideTitle title={`${slide.title}${parts>1?` (${part}/${parts})`:''}`} maxWidth={highlights||presentation?.badge||presentation?.calloutPlacement==='top'?820:1150}/>
     {cities&&<text x="1216" y="138" textAnchor="end" fontSize="12" fill="#555">População: {POPULATION_LABEL}</text>}
     {slide.status==='waiting-source'&&<><text x="64" y="330" fontSize="26" fill={GREEN}>Aguardando cobertura para este quadro</text><text x="64" y="375" fontSize="18" fill="#555">Consulte os detalhes e o diagnóstico da geração.</text></>}
@@ -135,5 +138,6 @@ export function ReportSlide({page,selection,exporting=false}:{page:PhysicalPage;
    {!!page.exclusionNotes?.length&&<g data-modelo02-overlay="true" data-exclusion-footnotes="true">{page.exclusionNotes.map((line,i)=><text key={i} x="64" y={622+i*16} fontSize="12" fill="#333">{line}</text>)}</g>}
    {!section&&!closing&&!cities&&slide.kind!=='map'&&!(institution&&art)&&<><text x="10" y="707" fontSize="11" fontWeight="700" fill="#333">FONTE: GEOBRAIN | ELABORAÇÃO: BRAIN</text>{footnote&&<text x="262" y="707" fontSize="11" fill="#555">{footnote.length>120?`${footnote.slice(0,117)}…`:footnote}</text>}<text x="1090" y="687" textAnchor="end" fontSize="12" fill={GREEN}>Região {region?.label} · {p.label}</text></>}
   </>}
+  {!cover&&!institution&&!closing&&<g data-modelo02-overlay="true"><rect x="1128" y="658" width="125" height="45" rx="6" fill={GREEN}/><image href={logo} x="1135" y="663" width="111" height="34.6" aria-label="Brain Inteligência Estratégica"/></g>}
  </svg>;
 }

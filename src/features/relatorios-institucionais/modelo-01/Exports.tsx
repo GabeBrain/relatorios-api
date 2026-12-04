@@ -21,7 +21,7 @@ export default function Exports({report}:{report:Report}){
   void(async()=>{try{
    if(job.kind!=='pptx'){const blob=await exportReportBlob(report,job.kind,signal);check();download(blob,`${filename(report.selection)}-${job.kind==='json'?'diagnostico.json':'conferencia.csv'}`);}
    else{
-    const {default:Pptx}=await import('pptxgenjs'),pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.author='Brain Inteligência Estratégica';pptx.title=`${presetOf(report.selection)?.label} · ${period(report.selection).label}`;
+    const {default:Pptx}=await import('pptxgenjs'),pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.theme={headFontFace:'Tahoma',bodyFontFace:'Tahoma'};pptx.author='Brain Inteligência Estratégica';pptx.title=`${presetOf(report.selection)?.label} · ${period(report.selection).label}`;
     const patches:NativePatch[]=[];
     for(let i=0;i<pages.length;i++){
      check();flushSync(()=>setExportPage(i));await new Promise(r=>setTimeout(r,0));await document.fonts.ready;check();

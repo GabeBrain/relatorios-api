@@ -18,17 +18,7 @@ export function chartable(t:Table|null){return !!t?.chart;}
 export function availabilityColor(value:number|null){return value===null?null:value<=15?'#245b32':value<=30?'#b8dba0':value<=50?'#f5c4c1':'#d83432';}
 export const dimension=(t:Table)=>t.dimension??'Município';
 export const isTotal=(label:string)=>/^(total|média)(\b|\s|\/)/i.test(label);
-/** Monotone cubic Hermite: no overshoot at extrema, separate paths around nulls. */
-export function smoothPaths(points:({x:number;y:number}|null)[]):string[]{
- const runs:{x:number;y:number}[][]=[];let run:{x:number;y:number}[]=[];
- for(const p of [...points,null]){if(p)run.push(p);else if(run.length){runs.push(run);run=[];}}
- return runs.filter(r=>r.length>1).map(r=>{
-  const slopes=r.slice(1).map((p,i)=>(p.y-r[i].y)/(p.x-r[i].x));
-  const tangents=r.map((_,i)=>i===0?slopes[0]:i===r.length-1?slopes.at(-1)!:slopes[i-1]*slopes[i]<=0?0:2/(1/slopes[i-1]+1/slopes[i]));
-  slopes.forEach((s,i)=>{if(s===0){tangents[i]=0;tangents[i+1]=0;}else{const a=tangents[i]/s,b=tangents[i+1]/s,h=Math.hypot(a,b);if(h>3){tangents[i]=3*a/h*s;tangents[i+1]=3*b/h*s;}}});
-  return `M ${r[0].x} ${r[0].y}`+r.slice(1).map((p,i)=>{const q=r[i],h=(p.x-q.x)/3;return ` C ${q.x+h} ${q.y+h*tangents[i]} ${p.x-h} ${p.y-h*tangents[i+1]} ${p.x} ${p.y}`;}).join('');
- });
-}
+export {smoothPaths} from '../shared/report-visuals';
 
 /** Display only; source tables keep eligible stock and weighted totals for audit/reconciliation. */
 function comparisonTable(slide:Slide):Table {

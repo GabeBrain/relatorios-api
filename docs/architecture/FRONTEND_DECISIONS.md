@@ -1,3 +1,11 @@
+## 04/12/2026 — Acabamento dos Modelos 01/02/03 e curvas editáveis
+
+Pedido de Lucas: usar SP/Maceió como base, Tahoma em todos os textos dos relatórios, marca branca/amarela comum, divisórias 48 pt e suavização das séries dos três modelos. `shared/report-visuals.ts` centraliza a identidade e a curva monotônica já usada pelo Modelo 03; ausência interrompe cada série, sem extrapolação entre observações. Os renderizadores e o tema PPTX usam Tahoma, incluindo medição e XML de gráficos.
+
+Nas faixas do Modelo 01, o PowerPoint mostrou extrapolação e corte de curvas com a spline nativa. A exportação usa os mesmos caminhos/valores/marcadores SVG da prévia, convertidos em formas/textos DrawingML editáveis, como o Modelo 03. Colunas/rankings permanecem gráficos com planilha embutida. A consequência é explícita: curvas vetoriais são editadas por objetos; não recebem gráfico nativo duplicado. [Evidências e limites](../features/relatorios-institucionais/REVISAO_VISUAL_MODELOS_2026-12-04.md).
+
+Mantidos rota lazy, ReportLoading/ReportGenerationPanel, ReportSlideControls e exportadores existentes. Menu do Modelo 01 autorizado nesta sessão, preservando o recolhimento móvel. Não altera coleta, cálculos, configuração geográfica ou política editorial.
+
 ## 30/11/2026 — Modelo 01: nove relatórios e conteúdo institucional editável
 
 Rota lazy `/rebrain/relatorios-institucionais/modelo-01`, sem entrada no menu, seguindo o pedido de Lucas. Reutilizados `ReportSlideControls`, `ReportLoading`/`ReportGenerationPanel`, `BrainLoadingState`, shell móvel e catálogo autorizado via `useGeoApiScope`. Sucesso, vazio, parcial, erro, sem token e cancelamento exercitados em página real com rede interceptada, desktop/celular e carregamento deliberadamente lento. Nenhum primitive ou token visual global novo.

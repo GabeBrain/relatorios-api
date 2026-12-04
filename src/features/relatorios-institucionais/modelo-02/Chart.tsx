@@ -1,3 +1,4 @@
+import {smoothPaths} from '../shared/report-visuals';
 import {columnGeometry,CATEGORY_SPACE,type ChartPanel} from './presentation';
 import {formatValue,formatDigits} from './format';
 import {contrastText} from './text-metrics';
@@ -41,7 +42,7 @@ export function Chart({chart}:{chart:ChartPanel}){
    const group=w/n,bw=group*.75/Math.max(1,chart.stacked?1:series-(chart.lineSeries?.length??0));
    return <g key={i}>{row.values.map((value,j)=>{if(chart.lineSeries?.includes(j))return null;const cx=x+i*group+group*.12+(chart.stacked?0:j)*bw,base=chart.stacked?row.values.slice(0,j).reduce<number>((a,v)=>a+Number(v),0):0,top=typeof value==='number'?base+value:0;return <g key={j}>{typeof value==='number'&&<rect x={cx} y={Math.min(py(top),py(base))} width={bw*.85} height={Math.max(.5,Math.abs(py(base)-py(top)))} fill={color(series===1?i:j)}/>}<text x={cx+bw*.4} y={typeof value==='number'?chart.stacked?py(base+value/2)+4:chart.labelInside?(py(value)+zero)/2+5:py(value)+(value>=0?-8:20):zero-12} textAnchor="middle" fontSize={chart.labelInside?15:series>1?11:14} fontWeight={chart.labelInside?700:400} fill={chart.labelInside&&typeof value==='number'?contrastText(color(series===1?i:j)):'#333'}>{formatValue(value,table.formats[j])}</text></g>;})}<text x={x+(i+.5)*group} y={y+h+24} textAnchor="middle" fontSize="13" fill="#444">{row.label}</text></g>;
   })}
-  {chart.lineSeries?.map(j=>segments.map((indexes,k)=><polyline key={`${j}-${k}`} points={indexes.map(i=>`${x+(i+.5)*w/n},${py(Number(rows[i].values[j]))}`).join(' ')} fill="none" stroke={color(j)} strokeWidth="4"/>))}
+  {chart.lineSeries?.flatMap(j=>smoothPaths(rows.map((r,i)=>typeof r.values[j]==='number'?{x:x+(i+.5)*w/n,y:py(Number(r.values[j]))}:null)).map((d,k)=><path key={`${j}-${k}`} d={d} fill="none" stroke={color(j)} strokeWidth="4"/>))}
   {kind!=='bars'&&series>1&&table.columns.map((name,j)=><g key={name}><rect x={x+j*w/series} y={y+h+48} width="12" height="12" fill={color(j)}/><text x={x+j*w/series+18} y={y+h+59} fontSize="13" fill="#444">{name}</text></g>)}
  </g>;
 }

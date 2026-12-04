@@ -31,7 +31,7 @@ export default function Exports({report}:{report:Report}){
    if(job.kind!=='pptx'){const blob=await exportReportBlob(report,job.kind,signal);if(current.current!==job||signal.aborted)return;download(blob,`${filename(report.selection)}-${job.kind==='json'?'diagnostico.json':'conferencia.csv'}`);}
    else{
     await new Promise(r=>setTimeout(r,0));await readyImages(deck.current,signal);
-    const {default:Pptx}=await import('pptxgenjs'),pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.author='Brain Inteligência Estratégica';pptx.title=`Região ${regionOf(report.selection)?.label} · ${period(report.selection).label}`;
+    const {default:Pptx}=await import('pptxgenjs'),pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.theme={headFontFace:'Tahoma',bodyFontFace:'Tahoma'};pptx.author='Brain Inteligência Estratégica';pptx.title=`Região ${regionOf(report.selection)?.label} · ${period(report.selection).label}`;
     const patches:NativePatch[]=[],nodes=[...(deck.current?.querySelectorAll<HTMLElement>('[data-modelo02-export]')??[])];if(nodes.length!==pages.length)throw new Error('Prévia indisponível para exportação.');
     for(let i=0;i<nodes.length;i++){
      if(signal.aborted||current.current!==job)throw new DOMException('Cancelado.','AbortError');

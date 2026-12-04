@@ -88,7 +88,8 @@ describe('Modelo 02 · correção visual das cinco regiões',()=>{
   const report=reportFor(region.id);
   for(const id of ['regional-opening','section-highlights','section-releases','section-sales','section-comparison','section-analysis','section-maps']){
    const slide=report.slides.find(s=>s.id===id)!,html=renderToStaticMarkup(<ReportSlide page={physicalPages([slide])[0]} selection={{...selection,region:region.id}}/>);
-   for(const line of sectionLines(id,region.label))expect(html.split(`>${line}</text>`).length-1).toBe(1);
+   const doc=new DOMParser().parseFromString(html,'image/svg+xml'),headings=[...doc.querySelectorAll('[data-section-title] text[font-size="64"]')];
+   expect(headings.map(t=>t.textContent).join(' ')).toBe(sectionLines(id,region.label).join(' '));
    expect(html).not.toContain('width="650" height="325"');
   }
  });

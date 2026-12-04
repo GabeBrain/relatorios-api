@@ -853,6 +853,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 04/12/2026 — Modelos 01/02/03: acabamento visual e Modelo 01 no menu — Lucas com Codex
+
+- **Ambiente/funcionalidade:** Rebrain, relatórios institucionais Modelos 01, 02 e 03. [Implementação, evidências e limites](../features/relatorios-institucionais/REVISAO_VISUAL_MODELOS_2026-12-04.md).
+- **Entrega:** curva monotônica compartilhada a partir do Modelo 03; Tahoma na prévia, tabelas, medição e PPTX; marca branca/amarela Brain; divisórias de 48 pt e rótulos separados acima dos pontos. Modelo 01 disponível em Relatórios Automatizados como `Modelo 01 — Luxo e MCMV`, com menu móvel recolhido preservado.
+- **Exportação:** faixas do 01 usam caminhos/valores vetoriais editáveis iguais à prévia, como o 03. O ensaio PowerPoint mostrou que a spline nativa extrapolava/cortava curvas; colunas/rankings permanecem gráficos com planilha. Não há gráfico duplicado invisível. Cálculos, coleta, fontes e escopos preservados.
+- **Validação:** 359 testes integrados/27 arquivos e reexecuções dirigidas; varredura sintética dos nove produtos/05 regiões/Curitiba, fontes/limites/rótulos/XML, desktop/celular; página real do 01 em seis estados e downloads JSON/CSV/PPTX; renderização PowerPoint local. Evidências em `.local-inputs/relatorios-lucas/models-visual-2026-12-04/` e `modelo-01/polish-2026-12-04/`. Sem nova coleta autenticada ou observação de deploy.
+- **Arquivos/commits:** renderizadores/exportadores 01/02/03, utilitários compartilhados, testes, roteiros e menu; commit isolado desta entrega sobre `05d806e9`, `main`/origin único atualizado, 0/0 e árvore limpa na abertura.
+- **Etapas/Pendências:** acabamento e acesso pelo menu implementados; publicar mediante autorização, gerar caso real e submeter a números/visual dos analistas. Navegação/loading SP/Maceió reutilizados; sem novo fluxo de espera. Sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 04/12/2026 — Relatório API Excel: deduplicação antes das tipologias — Codex/Edgar
 
 - **Ambiente/funcionalidade:** Relatório API Excel — coleta paginada da API.
@@ -2706,6 +2716,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **04/12 — Modelos 01/02/03:** acabamento visual compartilhado implementado; Tahoma, marca Brain, curvas e divisórias 48 pt. Modelo 01 incluído no menu para testes após publicação autorizada. Evidências/limites no registro de 04/12; homologação real permanece pendente.
+
 - ✅ **04/12 — Relatório API Excel/coleta:** deduplicação global antes da expansão de tipologias.
 
 - ✅ **04/12 — Relatório API Excel/VGL:** valor restrito ao mês ou trimestre do lançamento.
@@ -2968,6 +2980,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **04/12 — Modelos 01/02/03:** publicar o acabamento/menu mediante autorização, conferir geração autenticada e obter aceite dos analistas. Testes visuais sintéticos e renderização PowerPoint não homologam os números da API. Faixas do 01 são formas/textos editáveis, conforme renderização vetorial do 03.
 
 - [ ] **04/12 — Relatório API Excel/coleta:** publicar mediante autorização e conferir contagem de empreendimentos únicos e tipologias em coleta real.
 
