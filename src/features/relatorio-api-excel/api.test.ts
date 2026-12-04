@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchBuildings } from './api';
+import { buildReport } from './report';
 
 const response = (data: unknown[], lastPage = 1) => ({
   ok: true,
@@ -9,7 +10,7 @@ const response = (data: unknown[], lastPage = 1) => ({
 describe('Relatorio API Excel - contrato copiado do Dashboard', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('consulta cidades e tipos em sequência, pagina em blocos de cinco e preserva registros repetidos', async () => {
+  it('consulta cidades e tipos em sequência, pagina em blocos de cinco e deduplica registros repetidos', async () => {
     const requests: URL[] = [];
     const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
       const url = new URL(input);
@@ -29,8 +30,8 @@ describe('Relatorio API Excel - contrato copiado do Dashboard', () => {
       uf: 'SP', city: ['Cidade A', 'Cidade B'], token: 'token', signal: new AbortController().signal,
     });
 
-    expect(buildings).toHaveLength(14);
-    expect(buildings.filter((building) => building.building_id === 'repetido')).toHaveLength(2);
+    expect(buildings).toHaveLength(13);
+    expect(buildings.filter((building) => building.building_id === 'repetido')).toHaveLength(1);
     expect(requests.map((url) => url.pathname)).toEqual(
       Array.from({ length: 14 }, () => '/public-api/v2/building-with-history-internal'),
     );
@@ -47,6 +48,31 @@ describe('Relatorio API Excel - contrato copiado do Dashboard', () => {
       method: 'POST',
       headers: { Authorization: 'Bearer token', 'Content-Type': 'application/json' },
     });
+  });
+
+  it('mantém o primeiro empreendimento entre páginas, tipos e cidades antes de expandir todas as suas tipologias', async () => {
+    const first = { building_id: 7, name: 'Primeiro', status: 'Ativo', release_date: '2026-01-31', typologies_history: [
+      { typology_id: 1, period: '2026-01-31', qty: 10, price: 100 },
+      { typology_id: 2, period: '2026-01-31', qty: 5, price: 200 },
+    ] };
+    let calls = 0;
+    const onProgress = vi.fn();
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      calls++;
+      return response(calls === 1 ? [first, { name: 'Sem ID A' }] : [
+        { ...first, building_id: '7', name: 'Duplicado', typologies_history: [{ typology_id: 99, period: '2026-01-31', qty: 999, price: 999 }] },
+        { name: 'Sem ID B' },
+      ], calls === 1 ? 2 : 1);
+    }));
+    const buildings = await fetchBuildings({ city: ['Cidade A', 'Cidade B'], token: 'token', signal: new AbortController().signal, onProgress });
+    expect(calls).toBe(9);
+    expect(buildings.filter(row => row.building_id != null)).toEqual([first]);
+    expect(buildings.filter(row => row.building_id == null)).toHaveLength(9);
+    expect(onProgress.mock.lastCall?.[0]).toMatchObject({ buildingsFound: 10, pagesDone: 9, lanesDone: 8 });
+    const report = buildReport(buildings, { statuses: ['Ativo'], from: '2026-01-01', to: '2026-01-31', layout: 'rows', granularity: 'month', priceMode: 'period', buildingAverageMode: 'simple' });
+    expect(report.rows.map(row => [row['ID Empreendimento'], row['ID Tipologia'], row.VGL])).toEqual([
+      ['7', '1', 1000], ['7', '2', 1000],
+    ]);
   });
 
   it('consulta cada UF sequencialmente sem enviar city quando o escopo é uma região ou UF', async () => {
@@ -91,7 +117,7 @@ describe('Relatorio API Excel - contrato copiado do Dashboard', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(complete).toBe(false);
     finish();
-    expect(await result).toHaveLength(4);
+    expect(await result).toHaveLength(1);
   });
 
   it('não resolve uma coleta cancelada nem aceita lista de dados inválida', async () => {

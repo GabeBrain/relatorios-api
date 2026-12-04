@@ -853,6 +853,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 04/12/2026 — Relatório API Excel: deduplicação antes das tipologias — Codex/Edgar
+
+- **Ambiente/funcionalidade:** Relatório API Excel — coleta paginada da API.
+- **Mudança:** deduplicação global por `building_id` entre páginas, tipos e cidades/UFs, mantendo integralmente a primeira ocorrência. IDs numéricos e textuais equivalentes são tratados como o mesmo ID; registros sem ID são preservados individualmente. A expansão posterior conserva todas as tipologias do primeiro registro, com repetição normal de `building_id` nas linhas. Progresso conta os registros retidos.
+- **Arquivos:** `src/features/relatorio-api-excel/{api.ts,api.test.ts,report.ts}`.
+- **Validação:** teste da coleta até a expansão confere primeiro registro completo, duas tipologias, IDs repetidos entre escopos e páginas, registros sem ID e progresso. Sem consulta autenticada nesta sessão.
+- **Monday:** —
+- **Etapas/Pendências:** implementado; publicação e conferência com dados reais pendentes.
+
 ### 04/12/2026 — Relatório API Excel: VGL somente na competência do lançamento — Codex/Edgar
 
 - **Ambiente/funcionalidade:** Relatório API Excel — distribuição temporal do VGL.
@@ -2697,6 +2706,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- ✅ **04/12 — Relatório API Excel/coleta:** deduplicação global antes da expansão de tipologias.
+
 - ✅ **04/12 — Relatório API Excel/VGL:** valor restrito ao mês ou trimestre do lançamento.
 
 - ✅ **03/12 — SP/preços detalhados:** fonte detalhada priorizada em 53/55/57; diferença municipal preservada na auditoria, sem falsa parcial. Meses em ordem crescente.
@@ -2957,6 +2968,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- [ ] **04/12 — Relatório API Excel/coleta:** publicar mediante autorização e conferir contagem de empreendimentos únicos e tipologias em coleta real.
 
 - [ ] **04/12 — Relatório API Excel/VGL:** publicar mediante autorização e conferir geração real com lançamento em fevereiro (somente fevereiro ou 1T).
 

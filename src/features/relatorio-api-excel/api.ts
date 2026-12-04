@@ -67,11 +67,16 @@ export async function fetchBuildings({ uf, ufs, city, token, signal, onProgress 
 
   const progress: FetchProgress = { lanesTotal: scopes.length * ALL_TYPES.length, lanesDone: 0, pagesDone: 0, buildingsFound: 0 };
   const result: RawBuilding[] = [];
+  const seenIds = new Set<string>();
 
   const consumePage = (payload: { data?: unknown[] }) => {
     if (!Array.isArray(payload.data)) throw new Error('Resposta da API sem lista de empreendimentos.');
     for (const item of payload.data) {
-      result.push(item as RawBuilding);
+      const raw = item as RawBuilding;
+      const id = String(raw.building_id ?? '');
+      if (id && seenIds.has(id)) continue;
+      if (id) seenIds.add(id);
+      result.push(raw);
       progress.buildingsFound++;
     }
     progress.pagesDone++;

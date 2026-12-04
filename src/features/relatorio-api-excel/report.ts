@@ -230,7 +230,7 @@ export function buildReport(buildings: RawBuilding[], options: ReportOptions): R
   const longRows: Row[] = [];
   const series = periods.map((period) => ({ 'Período': period.label } as Row));
   const priceCounts = periods.map(() => new Map<string, number>());
-  // Não deduplicar building_id: o contrato do Dashboard preserva cada registro.
+  // A coleta já deduplica empreendimentos; cada tipologia preserva seu building_id.
   for (const building of buildings) {
     if (!options.statuses.includes(text(building.status))) continue;
     const typologies = new Map<string, DatedEntry[]>();
