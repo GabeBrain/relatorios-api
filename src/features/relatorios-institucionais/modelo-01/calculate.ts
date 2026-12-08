@@ -73,7 +73,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
   const ends=sem?[shift(semester.end,-24),shift(semester.end,-12),semester.end]:quarterEnds;
   return table([group==='total'?'Mercado total':preset.segment],ends.map(end=>({label:sem?`${end.endsWith('06')?'1':'2'}S${end.slice(0,4)}`:quarterLabel(end),values:[aggregate(scope,metric,shift(end,sem?-5:-2),end,money,group)]})),[money?'decimal':'count'],money?'R$ milhões · INCC-DI do fechamento':'Unidades');
  };
- const chart=(t:Table,color:string,box:ChartPanel['box'],title:string,percent=false):ChartPanel=>({...panel('columns',t,[color],box),title,percent,labelInside:true});
+ const chart=(t:Table,color:string,box:ChartPanel['box'],title:string,percent=false):ChartPanel=>({...panel('columns',t,[color],box),title,percent,labelInside:false,labelDigits:percent||t.formats[0]==='decimal'?1:0});
  /** Historical cohort capacity is allowed only when it reconciles with the municipal flow.
   * Observed detailed flows are authoritative; isolated missing flows are excluded with partial coverage. */
  const flowDetail=(scope:City[],metric:'releases'|'sales',a:string,b:string)=>{
@@ -120,15 +120,15 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
     slide.tables=[table(['UF','População'],cities.map(c=>({label:c.city,values:[c.uf,cityPopulation(c.uf,c.city)?.population??null]})),['text','count'],POPULATION_LABEL)];
    }else if(ref.kind==='highlights'){
     slide.title=`Destaques · ${preset.label}`;
-    const index=refs.filter(r=>r.kind==='highlights').findIndex(r=>r.number===ref.number),metrics:('releases'|'sales')[]=[index===0?'releases':'sales'];
+    const metrics:('releases'|'sales')[]=['releases','sales'];
      for(const m of metrics){const now=aggregate(cities,m,p.start,p.end,false,'family'),before=aggregate(cities,m,shift(p.start,-12),shift(p.end,-12),false,'family'),change=variation(now,before),total=aggregate(cities,m,p.start,p.end);slide.paragraphs.push(`${m==='releases'?'Lançamentos':'Vendas líquidas'}: ${now===null?'base indisponível':`${formatValue(now,'count')} unidades`} no ${quarterLabel(p.end)}. Comparação anual: ${change===null?'sem base comparável':formatValue(change,'percent')}. Participação no mercado total: ${formatValue(ratio(now,total),'percent')}.`);}
-     slide.tables=[table(['Atual','Mesmo trimestre do ano anterior','Variação anual (%)'],metrics.map(m=>{const now=aggregate(cities,m,p.start,p.end,false,'family'),before=aggregate(cities,m,shift(p.start,-12),shift(p.end,-12),false,'family');return {label:m==='releases'?'Lançamentos':'Vendas líquidas',values:[now,before,variation(now,before)]};}),['count','count','percent'],'Unidades / %')];
+     slide.tables=[table(['Atual','Mesmo trimestre do ano anterior','Variação anual (%)','Participação no mercado (%)'],metrics.map(m=>{const now=aggregate(cities,m,p.start,p.end,false,'family'),before=aggregate(cities,m,shift(p.start,-12),shift(p.end,-12),false,'family');return {label:m==='releases'?'Lançamentos':'Vendas líquidas',values:[now,before,variation(now,before),ratio(now,aggregate(cities,m,p.start,p.end))]};}),['count','count','percent','percent'],'Unidades / %')];
    }else if(ref.kind==='flow'){
     const total=series(cities,metric,money,'total',sem),segment=series(cities,metric,money,'family',sem);slide.tables=[total,segment];
     if(sem){const share=table(['Participação'],total.rows.map((r,i)=>({label:r.label,values:[ratio(segment.rows[i].values[0] as number|null,r.values[0] as number|null)]})),['percent'],'%');slide.tables.push(share);slide.charts=[chart(total,colors[0],{x:65,y:205,w:330,h:290},'Mercado total'),chart(segment,colors[1],{x:475,y:205,w:330,h:290},preset.segment),chart(share,colors[2],{x:885,y:205,w:300,h:290},'Participação',true)];}
-    else slide.charts=[chart(total,colors[0],{x:70,y:180,w:880,h:155},'Mercado total'),chart(segment,colors[1],{x:70,y:435,w:880,h:155},preset.segment)];
+    else slide.charts=[chart(total,colors[0],{x:70,y:195,w:880,h:135},'Mercado total'),chart(segment,colors[1],{x:70,y:440,w:880,h:135},preset.segment)];
    }else if(ref.kind==='share'){
-    for(const monetary of [false,true]){const total=series(cities,metric,monetary,'total'),segment=series(cities,metric,monetary,'family'),t=table([monetary?'VGV (%)':'Unidades (%)'],total.rows.map((r,i)=>({label:r.label,values:[ratio(segment.rows[i].values[0] as number|null,r.values[0] as number|null)]})),['percent'],'%');slide.tables.push(t);slide.charts.push(chart(t,monetary?'#bdd7ee':'#206082',{x:70,y:monetary?435:180,w:880,h:155},t.columns[0],true));}
+    for(const monetary of [false,true]){const total=series(cities,metric,monetary,'total'),segment=series(cities,metric,monetary,'family'),t=table([monetary?'VGV (%)':'Unidades (%)'],total.rows.map((r,i)=>({label:r.label,values:[ratio(segment.rows[i].values[0] as number|null,r.values[0] as number|null)]})),['percent'],'%');slide.tables.push(t);slide.charts.push(chart(t,monetary?'#bdd7ee':'#206082',{x:70,y:monetary?440:195,w:880,h:135},t.columns[0],true));}
    }else if(ref.kind==='comparison'){
     const groups=preset.territory==='nacional'?REGIONS.map(r=>({label:r.label,cities:cities.filter(c=>r.capitals.some(([uf,city])=>uf===c.uf&&norm(city)===norm(c.city)))})):cities.map(c=>({label:c.city,cities:[c]}));
     const a=sem?semester.start:p.start,b=sem?semester.end:p.end;
@@ -139,11 +139,11 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
     }
    }else if(ref.kind==='price-series'){
     const ends=Array.from({length:quarterCount},(_,i)=>shift(p.end,(i-(quarterCount-1))*3)),groups=preset.segment==='Luxo'?['Alto','Luxo']:['family'];
-    for(const [i,group]of groups.entries()){const t=table([group==='family'?'MCMV':group],ends.map(end=>({label:quarterLabel(end),values:[price(cities,end,money?'price':'meter',group)]})),['money'],money?'R$ por unidade · estoque histórico positivo':'R$/m² · estoque histórico positivo');slide.tables.push(t);const display=money?{...t,rows:t.rows.map(r=>({...r,values:r.values.map(v=>typeof v==='number'?v/1000:v)})),unit:'R$ mil por unidade'}:t;slide.charts.push({...chart(display,i?'#f8cbad':preset.segment==='Luxo'?'#ed7d31':'#577832',groups.length===1?{x:70,y:220,w:1110,h:330}:{x:70,y:180+i*255,w:880,h:155},`${t.columns[0]} · ${money?'ticket em R$ mil':'R$/m²'}`),labelDigits:0});}
+    for(const [i,group]of groups.entries()){const t=table([group==='family'?'MCMV':group],ends.map(end=>({label:quarterLabel(end),values:[price(cities,end,money?'price':'meter',group)]})),['money'],money?'R$ por unidade · estoque histórico positivo':'R$/m² · estoque histórico positivo');slide.tables.push(t);const display=money?{...t,rows:t.rows.map(r=>({...r,values:r.values.map(v=>typeof v==='number'?v/1000:v)})),unit:'R$ mil por unidade'}:t;slide.charts.push({...chart(display,i?'#f8cbad':preset.segment==='Luxo'?'#ed7d31':'#577832',groups.length===1?{x:70,y:220,w:880,h:330}:{x:70,y:195+i*245,w:880,h:135},`${t.columns[0]} · ${money?'ticket em R$ mil':'R$/m²'}`),labelDigits:0});}
    }else if(ref.kind==='price-table'){
     const before=shift(p.end,-12);slide.tables=[table([quarterLabel(before),quarterLabel(p.end),'Variação (%)'],[...cities.map(c=>({label:c.city,values:[price([c],before),price([c],p.end),variation(price([c],p.end),price([c],before))]})),{label:'Média ponderada do recorte',values:[price(cities,before),price(cities,p.end),variation(price(cities,p.end),price(cities,before))]}],['money','money','percent'],'R$/m² · ponderado por estoque positivo')];
    }else if(ref.kind==='band-flow'||ref.kind==='band-share'){
-    const labels=['Abaixo de R$ 2 milhões','R$ 2 a menos de 4 milhões','R$ 4 a menos de 6 milhões','R$ 6 a menos de 8 milhões','R$ 8 milhões ou mais'];
+    const labels=['Abaixo de R$ 2 milhões','De R$ 2 a R$ 4 milhões','De R$ 4 a R$ 6 milhões','De R$ 6 a R$ 8 milhões','R$ 8 milhões ou mais'];
     const rows=quarterEnds.map(end=>{try{const flows=flowDetail(cities,metric,shift(end,-2),end),values=[0,0,0,0,0];for(const f of flows){if(f.value===0)continue;if(f.row.price===null||f.row.price<=0)throw new Error(`Preço histórico ausente para a faixa em ${end}.`);const price=f.row.price/1e6;values[price<2?0:price<4?1:price<6?2:price<8?3:4]+=f.value;}const total=values.reduce((a,b)=>a+b,0);return {label:quarterLabel(end),values:ref.kind==='band-share'?values.map(v=>ratio(v,total,metric==='sales')):values};}catch(error){addWarning(error instanceof Error?error.message:'Fluxo por faixa indisponível.');return {label:quarterLabel(end),values:labels.map(()=>null)};}});
     const t=table(labels,rows,labels.map(()=>ref.kind==='band-share'?'percent':'count'),'Preço nominal da tipologia na competência do fluxo; faixas não definem o padrão Luxo');slide.tables=[t];slide.charts=[{...panel('columns',t,['#8b7464','#4472c4','#ed7d31','#ffc000','#595959'],{x:85,y:215,w:1100,h:320}),lineSeries:[0,1,2,3,4],percent:ref.kind==='band-share'}];
    }else if(ref.kind==='city-price-rank'){
@@ -174,9 +174,10 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
  }
  return {schema:'modelo-01-report-v1',selection,cities,missingCities,startedAt,finishedAt:new Date().toISOString(),sources,slides,homologated:false};
 }
-/** Every source position remains visible; long tables continue without dropping rows. */
+/** Unavailable neighborhood rankings stay in diagnostics, omitted from the client deck. */
 export function physicalPages(slides:Slide[]):Page[]{return slides.flatMap<Page>(slide=>{
+ if(slide.kind.startsWith('neighborhood-')&&slide.status!=='available')return [];
  if(slide.charts.length||!slide.tables.length||slide.kind==='highlights')return [{slide,part:1,parts:1,charts:slide.charts}];
  const tables=slide.tables.flatMap(t=>Array.from({length:Math.max(1,Math.ceil(t.rows.length/12))},(_,i)=>({...t,rows:t.rows.slice(i*12,(i+1)*12)})));
  return tables.map((t,i)=>({slide,part:i+1,parts:tables.length,table:t,charts:[]}));
-});}
+}).map((page,i)=>({...page,number:i+1}));}

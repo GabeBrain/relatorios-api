@@ -36,12 +36,12 @@ describe('Modelo único Luxo São Paulo para os nove produtos',()=>{
  it.each(PRESETS.map(p=>p.id))('%s segue posições aplicáveis, oito trimestres, destaques separados e a mesma arte institucional',id=>{
   const s={...selection,report:id},r=report(s),canonical=referenceSlides(s);
   expect(r.slides.map(s=>[s.id,s.kind,s.referenceNumber])).toEqual(canonical.map(s=>[s.key,s.kind,s.number]));
-  expect(r.slides).toHaveLength(id.startsWith('mcmv')?25:29);
+  expect(r.slides).toHaveLength(id.startsWith('mcmv')?23:27);
   expect(physicalPages(r.slides).some(p=>p.slide.referenceNumber===9)).toBe(false);
   expect(diagnostic(r).reference.omittedPositions).toContain(9);
   expect(r.slides.filter(s=>s.kind==='flow').every(s=>s.tables[0].rows.length===8)).toBe(true);
   expect(r.slides.filter(s=>s.kind==='price-series').every(s=>s.tables.every(t=>t.rows.length===8))).toBe(true);
-  expect(r.slides.filter(s=>s.kind==='highlights').map(s=>s.tables[0].rows[0].label)).toEqual(['Lançamentos','Vendas líquidas']);
+  expect(r.slides.filter(s=>s.kind==='highlights').flatMap(s=>s.tables[0].rows.map(r=>r.label))).toEqual(['Lançamentos','Vendas líquidas']);
   expect(referenceSlides(s).some(s=>s.window==='semester'||s.kind==='comparison')).toBe(false);
   const markup=renderToStaticMarkup(<ReportSlide page={physicalPages(r.slides).find(p=>p.slide.referenceNumber===3)!} selection={s}/>);
   expect(markup).toContain('9.200');expect(markup).toContain('380bi');expect(markup).not.toContain('8.500');
@@ -91,7 +91,7 @@ describe('Modelo 01 · dados e editabilidade',()=>{
  });
  it('recorte Nacional parcial conserva ressalva e não muda o modelo estrutural',()=>{
   const s={...selection,report:'luxo-nacional'},scope={SP:['São Paulo']},r=calculateReport(s,citiesFor(s,scope),missingCities(s,scope),fixture(selection),'2026-11-30');
-  expect(r.slides).toHaveLength(29);expect(r.slides.some(s=>s.kind==='comparison')).toBe(false);
+  expect(r.slides).toHaveLength(27);expect(r.slides.some(s=>s.kind==='comparison')).toBe(false);
   expect(r.slides.find(s=>s.kind==='flow')!.warnings.join(' ')).toContain('Recorte com acesso parcial');
  });
  it('mantém zero observado e deixa período sem cobertura em branco, sem somar recorte incompleto',()=>{
@@ -169,11 +169,15 @@ describe('Modelo 01 · dados e editabilidade',()=>{
  });
  it('páginas institucionais usam textos e números SVG editáveis, sem rasterizar nomes',()=>{
   const r=report(),page=physicalPages(r.slides).find(p=>p.slide.referenceNumber===27)!,markup=renderToStaticMarkup(<ReportSlide page={page} selection={selection} exporting/>);
-  expect(markup).toContain('Marcos Kahtalian');expect(markup).toContain('Lucas Finoti');expect(markup).toContain('<text');expect(markup).toContain('<image');
+  expect(markup).toContain('Marcos Kahtalian');expect(markup).toContain('Lucas Finoti');expect(markup).toContain('<text');expect(markup).toContain('<img');
   const about=renderToStaticMarkup(<ReportSlide page={physicalPages(r.slides).find(p=>p.slide.referenceNumber===3)!} selection={selection} exporting/>);expect(about).toContain('9.200');
  });
- it('destaques separados de São Paulo não repetem o mesmo texto de lançamentos e vendas',()=>{
-  const highlights=report().slides.filter(s=>s.kind==='highlights');expect(highlights[0].paragraphs[0]).toMatch(/^Lançamentos:/);expect(highlights[1].paragraphs[0]).toMatch(/^Vendas líquidas:/);expect(highlights[0].paragraphs).not.toEqual(highlights[1].paragraphs);
+ it('combines launch and sales highlights into one client page',()=>{
+  const r=report(),highlights=r.slides.filter(s=>s.kind==='highlights');
+  expect(highlights).toHaveLength(1);expect(highlights[0].tables[0].rows).toHaveLength(2);
+  expect(highlights[0].tables[0].columns).toHaveLength(4);
+  const markup=renderToStaticMarkup(<ReportSlide page={physicalPages(r.slides).find(p=>p.slide.kind==='highlights')!} selection={selection}/>);
+  expect(markup).toContain('data-modelo01-headlines');expect(markup).not.toContain('Ref.');
  });
  it('ticket mostra R$ mil no gráfico sem mudar reais completos no JSON/CSV',()=>{
   const r=report(),ticket=r.slides.find(s=>s.title==='Variação do ticket médio')!,audit=diagnostic(r);
