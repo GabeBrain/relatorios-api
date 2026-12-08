@@ -29,12 +29,12 @@ describe('SP preços informados pela fonte municipal', () => {
     if(month.endsWith('-08'))expect(value.annualChanges[59]).toBeNull();
     else expect(value.annualChanges[59]).not.toBeNull();
   });
-  it('usa a observação geral, sem média de padrões ou filtro de estoque granular', () => {
+  it('prioriza o contrato atômico detalhado e conserva o municipal para comparação', () => {
     const r = report(); r.granularDetails = buildSpGranularDetails(syntheticGranularBuildings(), r);
     const baseline = JSON.stringify(r.granularDetails.prices);
     r.municipalPrices = buildSpMunicipalPrices(sources(), r);
-    expect(spDisplayPrices(r)!.overall.meter).toBe(19300);
-    expect(spDisplayPrices(r)!.overall.meter).not.toBe(r.granularDetails.prices.overall.meter);
+    expect(spDisplayPrices(r)!.overall.meter).toBe(r.granularDetails.prices.overall.meter);
+    expect(spDisplayPrices(r)!.overall.meter).not.toBe(19300);
     expect(JSON.stringify(r.granularDetails.prices)).toBe(baseline);
   });
   it('restaura uma observação nativa apesar de falta de fotografia granular', () => {
@@ -80,7 +80,7 @@ describe('SP preços informados pela fonte municipal', () => {
     const r = report(); r.municipalPrices = buildSpMunicipalPrices(sources(), r); r.granularDetails = buildSpGranularDetails(syntheticGranularBuildings(), r);
     const audit = spReviewSnapshot(r, reviewSpSlides(r)).numericAudit;
     expect(audit.details.priceSource!.method).toBe('geobrain-reported-prices-v1');
-    expect(audit.details.prices!.overall.meter).toBe(19300);
+    expect(audit.details.prices!.overall.meter).toBe(r.granularDetails.prices.overall.meter);
     expect(audit.details.granularPriceBaseline).toEqual(r.granularDetails.prices);
     expect(JSON.stringify(audit)).not.toContain('typologies_history');
   });
@@ -114,7 +114,7 @@ describe('SP preços informados pela fonte municipal', () => {
     data.find(source=>source.grouping==='overall'&&source.metric==='medium-prices-meter')!.rows.splice(3,1);
     r.municipalPrices=buildSpMunicipalPrices(data,r);
     const displayed=spDisplayPrices(r)!;
-    expect(displayed.seriesMethods[53]).toBe('granular-stock-weighted');
+    expect(displayed.seriesMethods[53]).toBe('geobrain-market-v1');
     expect(displayed.series[53]).toEqual(r.granularDetails.prices.series[53]);
     expect(r.municipalPrices.series[53][2].value).toBeNull();
     expect(r.municipalPrices.series[53][3].variation).toBeNull();

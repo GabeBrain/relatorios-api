@@ -82,11 +82,16 @@ export function buildSpMunicipalPrices(sources: SpPriceSource[], report: SpPrevi
   }), series, annualChanges, closing };
 }
 
-export type SpPriceMethod = 'municipal-reported' | 'granular-stock-weighted';
+export type SpPriceMethod = 'municipal-reported' | 'granular-stock-weighted' | 'geobrain-market-v1';
 
 /** Select whole series, not individual points: gaps never bridge two methods. */
 export function spDisplayPrices(report: SpPreview) {
   const granular = report.granularDetails?.status === 'ready' ? report.granularDetails.prices : undefined;
+  if(granular?.method==='geobrain-market-v1'){
+    const seriesMethods:Record<number,SpPriceMethod>={};
+    for(const slide of [53,54,55,56,57,58,59])seriesMethods[slide]='geobrain-market-v1';
+    return {...granular,seriesMethods,overallMethods:{ticket:'geobrain-market-v1' as const,meter:'geobrain-market-v1' as const},notices:[] as {slides:number[];reason:string}[]};
+  }
   const municipal = report.municipalPrices;
   const seriesMethods: Record<number, SpPriceMethod> = {};
   for (const slide of [53,54,55,56,57,58,59]) seriesMethods[slide] = 'granular-stock-weighted';

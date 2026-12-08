@@ -10,7 +10,7 @@ import { spSvgTexts } from './pptx-export';
 import { SpReportPages } from './SpReportPages';
 
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
-const observation=(overrides:Partial<SpObservation>={}):SpObservation=>({project:'a',typology:'1',month:'2026-08',standard:'Standard',bedrooms:1,area:45,stock:10,sales:1,qty:20,price:450000,meter:10000,release:'2025-01',sold:10,stage:'Planta',...overrides});
+const observation=(overrides:Partial<SpObservation>={}):SpObservation=>({project:'a',typology:'1',typologyKind:'Padrão',month:'2026-08',standard:'Standard',bedrooms:1,area:45,stock:10,sales:1,qty:20,price:450000,meter:10000,release:'2025-01',sold:10,stage:'Planta',...overrides});
 function market(rows:SpObservation[]){
   const report=buildSpTemporalPreview(recordedInput(),'3T2026');report.metrics.stock=rows.reduce((sum,row)=>sum+(row.stock??0),0);
   const buildings=[...new Set(rows.map(row=>row.project))].map(building_id=>({building_id,name:building_id,latitude:-23.5,longitude:-46.6}));

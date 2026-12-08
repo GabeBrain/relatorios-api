@@ -1,9 +1,14 @@
 {
   "series": "INCC-DI",
   "source": "https://sindusconpr.com.br/economia/indices-economicos/incc-di-fgv/",
-  "download": "https://sindusconpr.com.br/economia/indices-economicos/incc-di-fgv/incc-di-3/",
-  "retrievedAt": "2026-10-29",
-  "sha256": "45ed645cb08f2ed341dea646b7849d32cde930e5a9bcce680727cadb878fada2",
+  "download": "https://sindusconpr.com.br/wp-content/uploads/2026/12/INCC-DI.xlsx",
+  "retrievedAt": "2026-12-08",
+  "sha256": "d3b3bbd5d5db6a03db374eca9886e9930acd3c78f12f0039ef873565e40d1124",
+  "previousSnapshot": {
+    "download": "https://sindusconpr.com.br/economia/indices-economicos/incc-di-fgv/incc-di-3/",
+    "retrievedAt": "2026-10-29",
+    "sha256": "45ed645cb08f2ed341dea646b7849d32cde930e5a9bcce680727cadb878fada2"
+  },
   "indices": {
     "2021-01": 852.809,
     "2021-02": 868.929,
@@ -73,6 +78,8 @@
     "2026-06": 1280.641,
     "2026-07": 1288.431,
     "2026-08": 1296.889,
-    "2026-09": 1299.713
+    "2026-09": 1299.713,
+    "2026-10": 1304.539,
+    "2026-11": 1307.004
   }
 }

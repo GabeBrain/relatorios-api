@@ -65,8 +65,8 @@ describe('SP — lote final de 28 posições originais',()=>{
     const buildings=syntheticGranularBuildings(),market=baseline(buildings).granularDetails!.market!;
     const rows=buildings.flatMap(building=>current(building).map(row=>({...row,standard:building.standard} as Record<string,unknown>))).filter(row=>Number(row.typology_stock)>0&&Number(row.number_bedroom)===1&&row.standard!=='Econômico');
     expect(rows.length).toBeGreaterThan(0);
-    const units=rows.reduce((sum,row)=>sum+Number(row.typology_stock),0);
-    expect(market.prices[0].map.ticket).toBeCloseTo(rows.reduce((sum,row)=>sum+Number(row.price)*Number(row.typology_stock),0)/units);
+    const units=rows.reduce((sum,row)=>sum+Number(row.qty),0);
+    expect(market.prices[0].map.ticket).toBeCloseTo(rows.reduce((sum,row)=>sum+Number(row.price)*Number(row.qty),0)/units);
   });
   it('falta de estágio bloqueia somente estágio; capacidade incompatível bloqueia somente VGV',()=>{
     const buildings=syntheticGranularBuildings();

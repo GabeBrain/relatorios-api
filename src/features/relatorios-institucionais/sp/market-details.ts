@@ -1,6 +1,7 @@
 import type { SpObservation, SpPriceValue } from './granular-details';
 import type { SpPreview } from './model';
 import { SP_SEGMENT_RULE } from './segments';
+import { geobrainPriceContributions } from '../shared/geobrain-price-contributions';
 
 export const SP_MARKET_SLIDES = [63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80] as const;
 export const SP_MARKET_STANDARDS = ['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo'] as const;
@@ -11,6 +12,7 @@ export interface SpMapProject { id:string; name:string; standard:string; latitud
 export interface SpStageGroup { label:string; values:Record<typeof SP_STAGES[number],number>; total:number }
 export interface SpVgvRow { label:string; qty:number; sold:number; stock:number; ticket:number|null; offeredVgv:number|null; soldVgv:number|null; stockVgv:number|null }
 export interface SpMarketDetails {
+  priceMethod?:'geobrain-market-v1';
   classificationIssues?: { patterns?: string; mcmv?: string; segments?: string; mapPatterns?:string };
   status:'ready'|'blocked'; issues:string[]; total:number;
   prices:(SpPriceValue&{bedroom:number; mcmv:SpPriceValue; map:SpPriceValue})[];
@@ -31,8 +33,8 @@ const stage=(value:unknown):typeof SP_STAGES[number]|null=>{
 const bedroom=(value:number|null)=>value===1?'1 dormitório':value===2?'2 dormitórios':value===3?'3 dormitórios':value!==null&&value>=4?'4 ou mais dormitórios':value===0?'Studio / 0 dormitórios':'Não informado';
 function price(rows:SpObservation[]):SpPriceValue {
   const selected=rows.filter(row=>row.stock!>0),units=selected.reduce((s,r)=>s+r.stock!,0);
-  const average=(field:'price'|'meter')=>{if(!Number.isSafeInteger(units)||units<=0||!selected.every(row=>row[field]!==null&&row[field]!>0))return null;const weighted=selected.reduce((s,r)=>s+r.stock!*r[field]!,0);return Number.isFinite(weighted)&&weighted<=Number.MAX_SAFE_INTEGER/100?weighted/units:null;};
-  const ticket=average('price'),meter=average('meter'); return {units,ticket,meter,issues:ticket===null||meter===null?['Sem oferta ou medição completa para esta média.']:[]};
+  const {ticket,meter}=geobrainPriceContributions(selected.map(row=>({kind:row.typologyKind,status:row.marketStatus,stock:row.stock,quantity:row.qty,price:row.price,area:row.area})));
+  return {units,ticket,meter,issues:ticket===null||meter===null?['Sem plantas Padrão elegíveis ou com tipo, quantidade, preço ou área privativa incompletos para esta média.']:[]};
 }
 export function spMarketSlideIssue(market:SpMarketDetails|undefined,slide:number):string|undefined {
   if(market?.status!=='ready')return undefined;
@@ -43,6 +45,7 @@ export function buildSpMarketDetails(rows:SpObservation[], buildings:Record<stri
   const emptyStage={ready:false,issues:['Falta estágio ou quantidade na fotografia.'],typologies:[],segments:[]};
   const result:SpMarketDetails={status:problem?'blocked':'ready',issues:problem?[problem]:[],total,prices:[],cohorts:[],recentShare:null,standards:[],bedrooms:[],matrix:{status:'blocked',issues:['Há oferta sem área privativa válida.'],columns:[],rows:[],totals:[]},smallAreaShare:null,stages:{launched:{...emptyStage},final:{...emptyStage}},vgv:{ready:false,issues:['Falta capacidade, venda acumulada ou preço compatível na fotografia.'],rows:[],total:null},projects:[],priceBandShare:null};
   result.classificationIssues=classificationIssues;
+  result.priceMethod='geobrain-market-v1';
   if(problem)return result;
   const available=rows.filter(row=>row.stock!>0), year=Number(report.throughMonth!.slice(0,4));
   // Capacity belongs to the enterprises represented in the current offer, including

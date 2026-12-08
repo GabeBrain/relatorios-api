@@ -19,6 +19,9 @@ function replay() {
   report.metrics=diagnostic.metrics;
   report.municipalPrices=structuredClone(diagnostic.municipalPrices) as SpMunicipalPrices;
   report.granularDetails={...granular,prices:structuredClone(diagnostic.granularPrices) as SpGranularDetails['prices'],market:{...granular.market!,prices:structuredClone(diagnostic.bedroomPrices)}};
+  // Historical exported aggregates retain their original method; no raw plants
+  // exist in this fixture to recalculate them under the new contract.
+  delete report.granularDetails.market!.priceMethod;
   return report;
 }
 describe('SP diagnóstico real de preços 2T2026, 12/11',()=>{

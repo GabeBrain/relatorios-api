@@ -47,6 +47,7 @@ export interface SpHistoryBatch {
   checks: SpCheck[];
 }
 export interface SpPreview {
+  incc?: import('./incc-loader').SpInccSource;
   edition?: 'monthly' | 'quarterly';
   selectedMonth?: string;
   entity: typeof SP_INSTITUTIONAL.id;

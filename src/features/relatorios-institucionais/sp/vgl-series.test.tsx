@@ -46,6 +46,7 @@ describe('SP — VGL corrigido pelo INCC-DI', () => {
   });
   it('preserva a série DI publicada, distinta dos índices divergentes da planilha recebida', () => {
     expect(incc.indices['2025-10']).toBe(1222.356); expect(incc.indices['2026-04']).toBe(1259.652); expect(incc.indices['2026-09']).toBe(1299.713);
-    expect(Object.keys(incc.indices)).toHaveLength(69);
+    expect(incc.indices['2026-10']).toBe(1304.539); expect(incc.indices['2026-11']).toBe(1307.004);
+    expect(Object.keys(incc.indices)).toHaveLength(71);
   });
 });

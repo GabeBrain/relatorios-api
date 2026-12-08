@@ -17,12 +17,17 @@ describe('SP — áreas e preços nos dez originais51/53–59/61/62',()=>{
     expect(details.area.rows).toHaveLength(14); expect(details.prices.series[53]).toHaveLength(13);
     for(const slide of SP_PRICE_DETAIL_SLIDES) { const html=renderToStaticMarkup(<SpDetailSlide report={{...report,granularDetails:details}} slide={slide}/>); expect(html).not.toContain('em conferência'); expect(html).not.toContain('Conteúdo pendente'); }
   });
-  it('pondera por unidades em oferta e calcula geral direto das unidades, sem média de médias',()=>{
-    const report=baseline(), buildings=syntheticGranularBuildings(), details=buildSpGranularDetails(buildings,report);
+  it('calcula valor/área total por quantidade das plantas com oferta, sem média de médias',()=>{
+    const report=baseline(), buildings=syntheticGranularBuildings();
+    // Unequal capacities prevent the fixture from accidentally making an
+    // unweighted mean of pattern means equal to the correct aggregate.
+    for(const row of histories(buildings[0]))row.qty=Number(row.qty)*2;
+    const details=buildSpGranularDetails(buildings,report);
     const rows=buildings.flatMap(histories).filter(row=>row.period==='2026-08-01'&&Number(row.typology_stock)>0);
-    const units=rows.reduce((sum,row)=>sum+Number(row.typology_stock),0);
-    const ticket=rows.reduce((sum,row)=>sum+Number(row.price)*Number(row.typology_stock),0)/units;
-    const meter=rows.reduce((sum,row)=>sum+Number(row.price_private_area)*Number(row.typology_stock),0)/units;
+    const units=rows.reduce((sum,row)=>sum+Number(row.qty),0);
+    const value=rows.reduce((sum,row)=>sum+Number(row.price)*Number(row.qty),0);
+    const ticket=value/units;
+    const meter=value/rows.reduce((sum,row)=>sum+Number(row.private_area)*Number(row.qty),0);
     expect(details.prices.overall.units).toBe(report.metrics.stock); expect(details.prices.overall.ticket).toBeCloseTo(ticket); expect(details.prices.overall.meter).toBeCloseTo(meter);
     expect(details.prices.overall.meter).not.toBeCloseTo(details.prices.standards.reduce((sum,row)=>sum+row.meter!,0)/7);
   });
@@ -30,7 +35,7 @@ describe('SP — áreas e preços nos dez originais51/53–59/61/62',()=>{
     const details=buildSpGranularDetails(syntheticGranularBuildings(),baseline());
     expect(details.prices.series[55].at(-1)!.value).not.toBe(details.prices.series[54].at(-1)!.value);
     expect(details.prices.series[57].at(-1)!.value).not.toBe(details.prices.series[56].at(-1)!.value);
-    const buildings=syntheticGranularBuildings(); for(const building of buildings) for(const row of histories(building)) if(row.period==='2025-08-01') row.price_private_area=1;
+    const buildings=syntheticGranularBuildings(); for(const building of buildings) for(const row of histories(building)) if(row.period==='2025-08-01') row.price=Number(row.price)/2;
     const changed=buildSpGranularDetails(buildings,baseline());
     expect(changed.prices.annualChanges[53]).not.toBe(details.prices.annualChanges[53]);
     expect(changed.prices.series[53].find(row=>row.label==='3T2025')!.value).toBe(details.prices.series[53].find(row=>row.label==='3T2025')!.value);
@@ -49,7 +54,7 @@ describe('SP — áreas e preços nos dez originais51/53–59/61/62',()=>{
     const buildings=syntheticGranularBuildings(); histories(buildings[0]).find(row=>row.period==='2026-07-01')!.sold_in_period=null;
     const result=buildSpGranularDetails(buildings,baseline()); expect(result.area.status).toBe('blocked'); expect(result.prices.overall.meter).not.toBeNull();
     const priced=syntheticGranularBuildings(); histories(priced[0]).find(row=>row.period==='2026-08-01')!.price=null;
-    const changed=buildSpGranularDetails(priced,baseline()); expect(changed.area.status).toBe('ready'); expect(changed.prices.overall.ticket).toBeNull(); expect(changed.prices.overall.meter).not.toBeNull();
+    const changed=buildSpGranularDetails(priced,baseline()); expect(changed.area.status).toBe('ready'); expect(changed.prices.overall.ticket).toBeNull(); expect(changed.prices.overall.meter).toBeNull();
   });
   it('ausência de estoque/fotografia não vira zero nem inclui amostra parcial na média',()=>{
     const buildings=syntheticGranularBuildings(); histories(buildings[0]).find(row=>row.period==='2026-08-01')!.typology_stock=null;

@@ -7,6 +7,7 @@ import { SP_API_PATTERNS, SP_SEGMENT_RULE } from './segments';
 import { buildSpMarketDetails, type SpMarketDetails } from './market-details';
 import { spHistoricalPattern, spHistoricalStage } from './history-fields';
 import { compareSpPriceMethods, type SpPriceMethodComparison } from './price-method-comparison';
+import { geobrainPriceContributions } from '../shared/geobrain-price-contributions';
 
 export const SP_PRICE_STANDARDS = ['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo'] as const;
 export const SP_PRICE_DETAIL_SLIDES = [51,53,54,55,56,57,58,59,61,62] as const;
@@ -27,12 +28,12 @@ export interface SpGranularDetails {
   diagnostics?: { month:string; issueCount:number; samples:string[] }[];
   warnings?: string[];
   status: 'ready' | 'blocked'; issues: string[];
-  prices: { series: Record<number, SpPricePoint[]>; annualChanges: Record<number, number | null>; standards: (SpPriceValue & { group: string })[]; overall: SpPriceValue };
+  prices: { method?:'geobrain-market-v1'; series: Record<number, SpPricePoint[]>; annualChanges: Record<number, number | null>; standards: (SpPriceValue & { group: string })[]; overall: SpPriceValue };
   area: { status: 'ready' | 'blocked'; issues: string[]; rows: SpAreaRow[]; total: SpAreaRow | null };
   market?: SpMarketDetails;
 }
 export const blockedSpGranularDetails = (message: string): SpGranularDetails => ({ status: 'blocked', issues: [message], prices: { series: {}, annualChanges: {}, standards: [], overall: { units: 0, ticket: null, meter: null, issues: [message] } }, area: { status: 'blocked', issues: [message], rows: [], total: null } });
-export interface SpObservation { project: string; typology?:string; month: string; standard: string; bedrooms: number | null; area: number | null; stock: number | null; sales: number | null; qty: number | null; price: number | null; meter: number | null; release: string; sold: number | null; stage: unknown }
+export interface SpObservation { project: string; typology?:string; typologyKind?:string|null; marketStatus?:string|null; month: string; standard: string; bedrooms: number | null; area: number | null; stock: number | null; sales: number | null; qty: number | null; price: number | null; meter: number | null; release: string; sold: number | null; stage: unknown }
 type Observation = SpObservation;
 interface Frame { rows: Observation[]; issues: Set<string>; missing:Set<string> }
 const numeric = (raw: unknown, signed = false, integer = false): number | null => {
@@ -87,7 +88,7 @@ class DetailBuilder {
       seen.set(identity, fingerprint);
       const price = numeric(row.price), area = numeric(row.private_area), explicitMeter = row.price_private_area;
       const meter = area === null || area <= 0 ? null : explicitMeter === null || explicitMeter === undefined || explicitMeter === '' ? price !== null ? price / area : null : numeric(explicitMeter);
-      frame.rows.push({ project: id, typology, month, standard, bedrooms: numeric(row.number_bedroom, false, true), area, stock: numeric(row.typology_stock, true, true), sales: numeric(row.sold_in_period, true, true), qty: numeric(row.qty, false, true), price, meter, release, sold: numeric(row.sold,true,true), stage: spHistoricalStage(row) });
+      frame.rows.push({ project: id, typology, typologyKind:typeof row.type_of_typology==='string'?row.type_of_typology:null, marketStatus:typeof row.building_status==='string'?row.building_status:null, month, standard, bedrooms: numeric(row.number_bedroom, false, true), area, stock: numeric(row.typology_stock, true, true), sales: numeric(row.sold_in_period, true, true), qty: numeric(row.qty, false, true), price, meter, release, sold: numeric(row.sold,true,true), stage: spHistoricalStage(row) });
     }
     for (const [month, frame] of this.frames) if (month >= release && !observed.has(month)) frame.missing.add(`Empreendimento ${id}: sem fotografia na competência necessária ${month}. Ausência não representa estoque zero.`);
   }
@@ -141,15 +142,11 @@ class DetailBuilder {
     const partial=!!problem&&!!this.validate(month)&&month!==this.report.throughMonth&&!frame.issues.size&&!this.issues.size&&frame.rows.length>0&&frame.rows.every(row=>row.stock!==null)&&expected.length===SP_API_PATTERNS.length&&Number.isSafeInteger(observedStock)&&observedStock>=0;
     if (problem&&!partial) return { units: 0, ticket: null, meter: null, issues: [problem] };
     const rows = this.frames.get(month)!.rows.filter(row => row.stock! > 0 && filter(row)), units = rows.reduce((sum,row) => sum + row.stock!,0);
-    const weighted = (field: 'price' | 'meter') => {
-      if (!units || rows.some(row => row[field] === null || row[field]! <= 0)) return null;
-      const total = rows.reduce((sum,row) => sum + row.stock! * row[field]!,0);
-      return Number.isFinite(total) && total <= Number.MAX_SAFE_INTEGER / 100 ? total / units : null;
-    };
-    const ticket = weighted('price'), meter = weighted('meter');
+    const calculation=geobrainPriceContributions(rows.map(row=>({kind:row.typologyKind,status:row.marketStatus,stock:row.stock,quantity:row.qty,price:row.price,area:row.area})));
+    const {ticket,meter}=calculation;
     const missing=rows.find(row=>ticket===null&&(row.price===null||row.price<=0)||meter===null&&(row.meter===null||row.meter<=0));
     const detail=missing?`Empreendimento ${missing.project}, tipologia ${missing.typology}, competência ${month}: ${ticket===null&&(missing.price===null||missing.price<=0)?'preço ausente ou inválido em price':'preço por m² ou área privativa ausentes ou inválidos'}.`:null;
-    const issues=!units ? ['Sem unidades em oferta para calcular o preço.'] : ticket === null || meter === null ? [detail??'Há oferta sem preço ou área privativa válidos para esta média.'] : [];
+    const issues=!units ? ['Sem unidades em oferta para calcular o preço.'] : ticket === null || meter === null ? [detail??'Sem plantas Padrão elegíveis ou com tipo, quantidade, preço ou área privativa incompletos para esta média.'] : [];
     if(partial)issues.push(`Amostra observada em ${month}; cobertura parcial. ${problem}${frame.rows.some(row=>row.stock!<0)?' Estoques negativos não ponderam o preço da amostra em oferta.':''} Variações não calculadas sobre cobertura parcial.`);
     return { units, ticket, meter, issues,...(partial?{partial:true}:{}) };
   }
@@ -226,7 +223,7 @@ class DetailBuilder {
       const rows=this.frames.get(month)!.rows.map(row=>({...row,stock:row.stock===null?null:this.stock(month,row)}));
       return [53,55,57].map(slide=>compareSpPriceMethods(rows,month,slide,this.validate(month)));
     });
-    return { status: 'ready', issues: [], warnings, diagnostics, priceSourceAudit, priceMethodComparison, prices: { series, annualChanges, standards: SP_PRICE_STANDARDS.map(group => ({ group, ...this.price(closing, row => row.standard === group,[group]) })), overall: this.price(closing) }, area: this.area(), market };
+    return { status: 'ready', issues: [], warnings, diagnostics, priceSourceAudit, priceMethodComparison, prices: { method:'geobrain-market-v1',series, annualChanges, standards: SP_PRICE_STANDARDS.map(group => ({ group, ...this.price(closing, row => row.standard === group,[group]) })), overall: this.price(closing) }, area: this.area(), market };
   }
   area(): SpGranularDetails['area'] {
     const blocked = (message: string): SpGranularDetails['area'] => ({ status: 'blocked', issues: [message], rows: [], total: null });

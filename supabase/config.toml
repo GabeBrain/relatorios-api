@@ -46,3 +46,7 @@ verify_jwt = false
 [functions.corretor-execution]
 # Entrada pública com orçamento confirmado e lotes registrados no servidor.
 verify_jwt = false
+
+[functions.incc-di]
+# Série econômica pública, fonte fixa SindusconPR/FGV. Sem credenciais Geobrain.
+verify_jwt = false

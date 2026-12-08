@@ -13,7 +13,7 @@ import type {SpPreview} from './model';
 describe('SP — diagnostico do VGV sem reconstruir a capacidade informada',()=>{
   it('reproduz tres inconsistencias reais da v2 com IDs, valores e diferencas, preservando os demais dados',()=>{
     // Only capacity fields are real. Other measures and isolated subset denominator are synthetic.
-    const rows:SpObservation[]=proof.rows.map(row=>({project:String(proof.building_id),typology:String(row.typology_id),month:'2026-06',standard:'Econômico',bedrooms:2,area:40,stock:row.typology_stock,sales:0,qty:row.qty,sold:row.sold,price:200000,meter:5000,release:'2026-05',stage:'Planta'}));
+    const rows:SpObservation[]=proof.rows.map(row=>({project:String(proof.building_id),typology:String(row.typology_id),typologyKind:'Padrão',month:'2026-06',standard:'Econômico',bedrooms:2,area:40,stock:row.typology_stock,sales:0,qty:row.qty,sold:row.sold,price:200000,meter:5000,release:'2026-05',stage:'Planta'}));
     const report:SpPreview={entity:'sp-institucional',quarter:'2T2026',status:'quarter-closed',source:'api',throughMonth:'2026-06',closingMonth:'2026-06',metrics:{projects:null,launches:0,sales:0,stock:335},issues:[],checks:[],ignoredHistoryRows:0};
     const before=structuredClone(rows),market=buildSpMarketDetails(rows,[{building_id:87999}],report,null);
     expect(market.vgv.ready).toBe(true);expect(market.vgv.total).toMatchObject({qty:336,stock:335,sold:1});expect(market.vgv.warnings).toHaveLength(3);

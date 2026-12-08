@@ -59,11 +59,11 @@ describe('SP — campos da mesma fotografia, sem sobrescrever com cadastro atual
     expect(slide.state).toBe('partial');expect(slide.reason).toContain('Empreendimento 1');expect(slide.reason).toContain('2023-09');
     expect(changed.prices.overall.meter).not.toBeNull();
   });
-  it('localiza a tipologia sem preço usado na média, preservando medição independente válida',()=>{
+  it('localiza a tipologia sem preço e não substitui a razão valor/área por outra medição',()=>{
     const {report,buildings}=fixture(),row=histories(buildings[0]).find(row=>row.period==='2026-08-01')!;
     row.price=null;
     const changed=buildSpGranularDetails(buildings,report);
-    expect(changed.prices.overall.ticket).toBeNull();expect(changed.prices.overall.meter).not.toBeNull();
+    expect(changed.prices.overall.ticket).toBeNull();expect(changed.prices.overall.meter).toBeNull();
     expect(changed.prices.overall.issues[0]).toContain('Empreendimento 1, tipologia 101, competência 2026-08');
   });
   it('limita exemplos por competência sem esconder a quantidade de falhas nem copiar históricos brutos',()=>{

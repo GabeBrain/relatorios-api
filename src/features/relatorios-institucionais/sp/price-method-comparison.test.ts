@@ -4,6 +4,16 @@ import type { SpObservation } from './granular-details';
 
 const row=(meter:number,stock:number,qty:number):SpObservation=>({project:'synthetic',month:'2026-06',standard:'Standard',bedrooms:1,area:50,stock,qty,meter,price:meter*50,sales:0,release:'2020-01',sold:0,stage:'Pronto'});
 describe('SP comparação exploratória dos pesos de preços',()=>{
+  it('audita o contrato por dormitório, padrão e segmento sem substituir os preços exibidos',()=>{
+    const standard={...row(5000,15,100),typologyKind:'Padrão',area:40,price:200000};
+    const economic={...row(10000,16,20),typologyKind:'Padrão',standard:'Econômico',area:70,price:700000};
+    const result=compareSpPriceMethods([standard,economic],'2026-06',53,null);
+    expect(result.dashboardContract?.meter).toBe(34000000/5400);
+    expect(result.methods[0].value).toBe((5000*15+10000*16)/31);
+    expect(result.dashboardBreakdowns?.find(item=>item.dimension==='segment'&&item.group==='MCMV')?.calculation.meter).toBe(10000);
+    expect(result.dashboardBreakdowns?.find(item=>item.dimension==='bedrooms'&&item.group==='1')?.calculation.meter).toBe(34000000/5400);
+    expect(compareSpPriceMethods([standard,economic],'2026-06',55,null).dashboardContract?.meter).toBe(5000);
+  });
   it('distingue estoque, quantidade e média simples ao incluir esgotadas',()=>{
     const rows=[row(10000,10,10),row(30000,0,30)],before=JSON.stringify(rows);
     const result=compareSpPriceMethods(rows,'2026-06',53,null);

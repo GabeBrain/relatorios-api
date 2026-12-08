@@ -1,5 +1,40 @@
 # Decisões e pontos abertos — SP
 
+## 08/12/2026 — INCC automático e preços pelo contrato Dashboard/FIERGS — Codex/Lucas
+
+Lucas autorizou aplicar, commitar e publicar estas correções para conferir a média
+apontada pela **gestora**, que também reproduziu no dashboard: R$ 15.959/m² em
+outubro/2026. Esse valor é referência de conferência, nunca constante de cálculo.
+
+Novas gerações usam `geobrain-market-v1` nos preços detalhados dos slides 53–59,
+61–64 e nos preços dos empreendimentos/quadros derivados: plantas Padrão com
+estoque positivo, excluindo Futuro. Ticket = `Σ(qty × price) / Σqty`;
+m² = `Σ(qty × price) / Σ(qty × private_area)`. O peso é a capacidade histórica
+`qty` das plantas elegíveis, não o estoque restante. Área e valor vêm da mesma
+planta. Não se usa `price_private_area` para substituir essa razão. Tipo,
+quantidade, preço ou área ausentes impedem apresentar o cálculo como completo.
+Mantidos escopo, identidades, filtros históricos, recortes MCMV/MAP, conciliação
+e políticas de cobertura; a consulta municipal permanece na auditoria. Não há
+nova coleta de empreendimentos. Agregados antigos sem marcador de método mantêm
+o tratamento legado e não são reclassificados como se tivessem sido recalculados.
+Esta decisão substitui a ponderação de preços de 03/12 nas novas gerações.
+Fortaleza, Secovi e FIERGS mantêm seus motores e políticas existentes.
+
+INCC: snapshot SP reconferido contra o XLSX oficial, 71 meses de jan/2021 a
+nov/2026, com download/data/hash atuais e proveniência anterior preservada.
+Quando falta a base selecionada, a geração consulta a função pública `incc-di`,
+que descobre o download atual na página fixa SindusconPR/FGV e valida o histórico
+completo. Cache de uma hora. Registra índices e proveniência na auditoria;
+retificações oficiais são aceitas com a nova origem. Não extrapola mês ainda não
+publicado nem usa silenciosamente outra base. Erro preserva unidades e bloqueia
+somente os quadros dependentes; repetir recupera índice e dinheiro, preservando
+os demais resultados e a coleta compartilhada. Loading existente reutilizado.
+
+**Implantação:** a função está preparada no repositório; publicação no Lovable
+Cloud e resposta do endpoint implantado não foram observadas. [Texto e conferência
+de publicação](PUBLICACAO_INCC_DI_2026-12-08.md). Nova geração real out/2026 ainda
+necessária para confirmar R$ 15.959 e os demais apontamentos da gestora.
+
 ## 03/12/2026 — detalhado prioritário nos preços 53/55/57 e meses crescentes — Codex/Lucas
 
 Lucas determinou priorizar o detalhado após analisar o diagnóstico trimestral `sp-3T2026-2026-09-diagnostico.json`, gerado em 03/12 às 19:32:40Z: slides 53 (média geral), 55 (1 dormitório sem MCMV) e 57 (2 dormitórios sem MCMV), com 13 preços calculados e sete períodos de 3T2023 a 1T2025 marcados parciais por diferença de estoque municipal × detalhado. Exemplo: setembro/2023, 84.625 × 84.601, delta 24. Arquivo do usuário somente lido; SHA256 `d259748358d6851a2021ae3dba6295387eef64b08d2dfa849a389f5be60dfbc2`.

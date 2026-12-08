@@ -853,6 +853,34 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 08/12/2026 — SP: INCC automático e fórmula de preços Dashboard/FIERGS — Codex/Lucas
+
+- **Origem/ambiente:** pedido de Lucas para aplicar, commitar e dar push; feedback SP da gestora. Base `5d6cd205`, main/origin 0/0 após fetch; sem upstream. Documentos e implementação desta sessão eram locais.
+- **Entrega:** snapshot INCC-DI atualizado e reconferido (71 meses, jan/2021–nov/2026), com novo hash/data. Geração busca base ausente pela função pública `incc-di`, fonte fixa SindusconPR/FGV, download histórico descoberto dinamicamente, cache 1h. Erro/mês não publicado bloqueia apenas dinheiro e oferece repetição; preserva detalhes coletados. Índices e proveniência na auditoria.
+- **Preços:** novas gerações usam plantas Padrão com oferta, quantidade histórica como peso; ticket = valor/quantidade e m² = valor/área total. Aplicado a séries, padrões, geral, dormitórios/segmentos e preços derivados; não mistura médias municipais para completar lacunas. Diagnóstico registra contribuições, filtros, exclusões e faltas. Agregados antigos preservam método legado; motores Fortaleza/Secovi/FIERGS intactos.
+- **Validação:** tipos, lint e build aprovados; handler real consultou XLSX público e os 71 índices coincidiram. Edge local com componentes reais e dados sintéticos: média independente, loading Brain lento, sucesso, falha/repetição e cancelamento. Suítes SP e regressões FIERGS executadas; contagem final e evidência no handoff da entrega.
+- **Etapas/Pendências:** implementação pronta para geração de conferência; publicar `incc-di` no Lovable Cloud, confirmar endpoint e regerar outubro/2026 para comparar R$ 15.959 e demais valores da gestora. Não houve geração imobiliária real, implantação backend observada ou escrita Monday. [Decisão](../features/relatorios-institucionais/sp/DECISOES.md) · [Texto para publicar a função](../features/relatorios-institucionais/sp/PUBLICACAO_INCC_DI_2026-12-08.md).
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
+### 08/12/2026 — SP outubro: INCC desatualizado e divergências identificadas — Lucas com Codex
+
+- **Ambiente/funcionalidade:** SP institucional mensal outubro/2026.
+- **Achado:** dez quadros monetários bloqueados porque o snapshot SP terminava em setembro, embora Fortaleza já tivesse outubro e a fonte oficial estivesse disponível. Adicionados localmente outubro 1.304,539 e novembro 1.307,004, preservando fórmula/índices históricos. [Diagnóstico do arquivo enviado e pendências](../features/relatorios-institucionais/sp/FEEDBACK_OUTUBRO_2026-12-08.md).
+- **Outros números:** preço geral retornou sete registros sem grupo; fallback ponderado do detalhado difere da tela anotada pela gestora. Ranking de lançamentos diverge 60 unidades; vendas/quantidades faltantes bloqueiam outros quadros. Não são causas equivalentes ao INCC.
+- **Referências/conferência:** Dashboard e FIERGS usam razão das contribuições por quantidade/área de plantas Padrão com oferta; Fortaleza usa média dos preços por estoque. Adicionada comparação agregada no diagnóstico da próxima coleta SP, incluindo dormitórios/padrões/segmentos, sem consulta extra ou substituir preços exibidos. Lucas não tem JSON detalhado; R$ 15.959 ainda requer geração real. Tipos/lint e oito verificações diretas Node aprovados; suíte completa pendente. Automação INCC ainda pendente.
+- **Commits/validação:** alteração local sobre `5d6cd205`, ainda sem commit/push; tabela oficial conferida na web. Nova execução de testes/build bloqueada por falta de créditos da revisão automática. Não houve API imobiliária, runtime, deploy ou homologação novos.
+- **Impacto em Etapas/Pendências:** corrigir manutenção duplicada do índice e completar revisão visual/numérica. Não declarar todos os apontamentos resolvidos; critérios de preços anteriores preservados até reconciliação da fonte da tela.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
+### 08/12/2026 — Modelo 01: revisão Luxo SP/MCMV Sul — Lucas com Codex
+
+- **Ambiente/funcionalidade:** relatórios institucionais Modelo 01, nove produtos.
+- **Entrega:** equipe/consultoria do SP atualizado com Luiza preservada e retrato original 432×432; manchetes reunidas; capa genérica; correções de rótulos, escalas, unidades, comparativos de preços, notas e numeração. Aplicativo repetido e ranking sem base elegível omitidos do material do cliente, mantendo diagnóstico. [Matriz, números e evidências](../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-08.md).
+- **Commits/origem:** `5d6cd205`, commit e push feitos por Lucas durante a sessão. Este registro documental é posterior ao push.
+- **Validação:** tipos/lint/build e seis cenários de tela passaram; replay de 49 páginas e renderização PowerPoint com gráficos editáveis. 87 asserções passaram, mas suíte integrada terminou com timeout RPC; não considerada aprovada. Nova execução bloqueada por falta de créditos na revisão automática. Foto final de Luiza/posição final dos selos ainda sem novo ensaio completo.
+- **Impacto em Etapas/Pendências:** implementação publicada no Git por Lucas; deploy/geração autenticada/aceite não observados. Retomar grupos de testes e conferir saída real. Divergências municipal/detalhado preservadas, sem números forçados; investigação recorrente registrada no documento.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 04/12/2026 — Modelos 01/02/03: acabamento visual e Modelo 01 no menu — Lucas com Codex
 
 - **Ambiente/funcionalidade:** Rebrain, relatórios institucionais Modelos 01, 02 e 03. [Implementação, evidências e limites](../features/relatorios-institucionais/REVISAO_VISUAL_MODELOS_2026-12-04.md).
@@ -2716,6 +2744,10 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **08/12 — SP / INCC e preços:** implementação validada: 434 testes em 49 arquivos, tipos/lint/build e QA local dos componentes. Snapshot oficial até nov/2026; função de atualização preparada. Publicação da `incc-di` no Lovable Cloud e geração real out/2026 para conferência da média ainda pendentes.
+
+- **08/12 — Modelo 01:** revisão da analista implementada em `5d6cd205` e enviada por Lucas. Ver limites e validação pendente no registro de 08/12; envio Git não comprova deploy ou homologação.
+
 - **04/12 — Modelos 01/02/03:** acabamento visual compartilhado implementado; Tahoma, marca Brain, curvas e divisórias 48 pt. Modelo 01 incluído no menu para testes após publicação autorizada. Evidências/limites no registro de 04/12; homologação real permanece pendente.
 
 - ✅ **04/12 — Relatório API Excel/coleta:** deduplicação global antes da expansão de tipologias.
@@ -2980,6 +3012,10 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **08/12 — SP outubro:** publicar a função `incc-di` no Lovable Cloud e confirmar a resposta remota; regerar outubro para conferir R$ 15.959 com o novo contrato. Concluir demais apontamentos visuais, contagem, cartões MCMV/MAP, ranking/IVV e VGV. [Matriz de causas](../features/relatorios-institucionais/sp/FEEDBACK_OUTUBRO_2026-12-08.md). Atualização automática preparada para SP; demais snapshots ainda têm manutenção própria.
+
+- **08/12 — Modelo 01:** concluir testes por grupos; repetir conferência final de foto/selos e geração real após deploy. Acesso à execução foi restabelecido na rodada SP, sem novos testes Modelo 01: suíte integrada anterior teve 87 asserções aprovadas e erro RPC, sem aprovação global. Investigar reclamações de divergência com comparações de mesmo universo/fonte; não ajustar números para coincidirem.
 
 - **04/12 — Modelos 01/02/03:** publicar o acabamento/menu mediante autorização, conferir geração autenticada e obter aceite dos analistas. Testes visuais sintéticos e renderização PowerPoint não homologam os números da API. Faixas do 01 são formas/textos editáveis, conforme renderização vetorial do 03.
 

@@ -1,3 +1,29 @@
+## 08/12/2026 — SP: entrega INCC/preços autorizada para commit e push — Lucas com Codex
+
+- Main/origin em dia após fetch efetivo; único remoto origin. Revisão de permissões voltou a permitir os comandos nesta rodada; os bloqueios registrados no diagnóstico anterior não impediram esta implementação.
+- [Contrato vigente](../../features/relatorios-institucionais/sp/DECISOES.md): INCC público automático quando faltar a base e razão valor/área por quantidade para novas gerações SP. Não muda motores de outros relatórios nem transforma agregados históricos em dados recalculados.
+- [Texto solicitado para publicar `incc-di` no Lovable Cloud](../../features/relatorios-institucionais/sp/PUBLICACAO_INCC_DI_2026-12-08.md). Backend preparado; implantação e endpoint remoto não observados. Snapshot oficial atualizado, handler testado com XLSX público: 71 meses sem divergência.
+- Tipos/lint/build aprovados; QA no Edge local com componentes reais, fonte sintética, carregamento lento/sucesso/erro recuperável/cancelamento e média independente. Nova geração imobiliária out/2026 necessária para confirmar R$ 15.959. Sem escrita Monday.
+- **Validação final:** 434/434 testes em 49 arquivos, incluindo toda a suíte SP, contrato de mercado e regressões FIERGS 2T2026/4T2025. Novo teste de recuperação INCC preserva os detalhes e evita repetir a coleta. Evidências em `.local-inputs/sp-audit-2026-12-08/`; brutos não versionados.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
+## 08/12/2026 — SP outubro: causa do bloqueio INCC identificada — Lucas com Codex
+
+- PPTX de conferência enviado por Lucas, com diagnóstico agregado embutido, lido localmente. Base `5d6cd205`; documentos posteriores ao push do Modelo 01 ainda locais.
+- SP tinha INCC até setembro; Fortaleza já tinha outubro. Fonte oficial consultada em 08/12 publica outubro 1.304,539 e novembro 1.307,004; acrescentados ao snapshot SP, sem alterar fórmula ou históricos. [Diagnóstico e revisão pendente](../../features/relatorios-institucionais/sp/FEEDBACK_OUTUBRO_2026-12-08.md).
+- Preços gerais: consulta retorna sete registros sem grupo, fallback detalhado ponderado não coincide com a tela anotada. Ranking de lançamentos difere 60 unidades; vendas/quantidades ausentes explicam bloqueios independentes. Nenhuma dessas diferenças foi corrigida com constante.
+- Feedback SP é da **gestora**. Dashboard/FIERGS usam razão das somas por quantidade/área; Fortaleza pondera m² por estoque. Comparação agregada preparada para a próxima coleta SP, sem consulta extra; registra contribuições e filtros por dormitórios/padrões/segmentos. Lucas não tem JSON detalhado: R$ 15.959 ainda não reproduzido com dados reais. Tipos/lint e oito verificações Node aprovados; suíte completa e automação INCC pendentes.
+- Nova validação/commit bloqueados pela revisão automática sem créditos. Sem nova API imobiliária, deploy, homologação ou escrita Monday. Demais apontamentos visuais/numéricos continuam abertos; não declarar correção completa.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
+## 08/12/2026 — Modelo 01: revisão dos testes da analista — Lucas com Codex
+
+- Windows/PowerShell; main/origin único, base `655fb5aa`, fetch atualizado e árvore limpa na abertura. Lucas fez commit/push `5d6cd205` durante a sessão. Sem nova API imobiliária, deploy observado ou escrita Monday.
+- [Implementação, conferência numérica e limites](../../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-08.md). Equipe SP com Luiza preservada; PNG original 432×432 recuperado do Drive. Manchetes, gráficos, notas e omissões conforme revisão.
+- Tipos/lint/build e seis cenários de tela passaram. Replay de 49 páginas com agregados dos arquivos enviados e PowerPoint com 17/14 gráficos editáveis. Foto final e posição final dos selos ainda precisam de novo ensaio completo.
+- 61 testes existentes e quatro novos isolados passaram. Duas execuções finais tiveram 87 asserções aprovadas, porém erro RPC `onTaskUpdate`; não declarar suíte integrada aprovada. Nova execução por grupos bloqueada: revisão automática sem créditos no workspace. Documentação adicionada depois do push, ainda local.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ## 04/12/2026 — Modelos 01/02/03: acabamento e acesso ao Modelo 01 — Lucas com Codex
 
 - Ambiente: Windows/PowerShell, Node 24.19.0, dependências locais e PowerPoint instalado. `main`, origin único, base `05d806e9`, fetch atualizado e 0/0/árvore limpa na abertura; fetch/testes/browser requereram execução fora do sandbox. Nenhum segredo ou API imobiliária autenticada usado.

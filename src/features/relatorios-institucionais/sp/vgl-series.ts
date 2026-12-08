@@ -7,10 +7,10 @@ import { readSpMoney } from './currency';
 
 export interface SpVglSeries extends SpLaunchSeries { baseMonth?: string; indexSource?: string }
 /** One common price base; correct each monthly flow before quarter/rolling/year aggregation. */
-export function buildSpVglSeries(rows: SpTemporalRow[], report: SpPreview, indices: Readonly<Record<string, number>> = incc.indices): SpVglSeries {
+export function buildSpVglSeries(rows: SpTemporalRow[], report: SpPreview, indices: Readonly<Record<string, number>> = report.incc?.indices ?? incc.indices): SpVglSeries {
   return buildSpMonetarySeries(rows, report, 'launches', indices);
 }
-export function buildSpVgvSeries(rows: SpTemporalRow[], report: SpPreview, indices: Readonly<Record<string, number>> = incc.indices): SpVglSeries {
+export function buildSpVgvSeries(rows: SpTemporalRow[], report: SpPreview, indices: Readonly<Record<string, number>> = report.incc?.indices ?? incc.indices): SpVglSeries {
   return buildSpMonetarySeries(rows, report, 'sales', indices);
 }
 function buildSpMonetarySeries(rows: SpTemporalRow[], report: SpPreview, metric: 'launches' | 'sales', indices: Readonly<Record<string, number>>): SpVglSeries {

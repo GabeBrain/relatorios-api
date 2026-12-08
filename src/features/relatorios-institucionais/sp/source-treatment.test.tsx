@@ -27,7 +27,7 @@ describe('SP — tratamento explícito dos dados fornecidos, sem alterar a fonte
     const {report,buildings}=setup();buildings[0].typologies_history=histories(buildings[0]).filter(row=>row.period!=='2023-09-01');
     const data=buildSpGranularDetails(buildings,report),points=data.prices.series[53],index=points.findIndex(row=>row.month==='2023-09');
     const observed=buildings.flatMap(histories).filter(row=>row.period==='2023-09-01'&&Number(row.typology_stock)>0);
-    const expected=observed.reduce((sum,row)=>sum+Number(row.typology_stock)*Number(row.price_private_area),0)/observed.reduce((sum,row)=>sum+Number(row.typology_stock),0);
+    const expected=observed.reduce((sum,row)=>sum+Number(row.qty)*Number(row.price),0)/observed.reduce((sum,row)=>sum+Number(row.qty)*Number(row.private_area),0);
     expect(points[index].value).toBeCloseTo(expected);expect(points[index].partial).toBe(true);
     expect(points[index].variation).toBeNull();expect(points[index+1].variation).toBeNull();
     const preview={...report,granularDetails:data},review=reviewSpSlides(preview).find(row=>row.number===53)!;

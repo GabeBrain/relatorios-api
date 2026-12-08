@@ -7,6 +7,7 @@ import { syntheticGranularBuildings } from './__tests__/granular-buildings';
 import { syntheticTypologyInput,syntheticPreviousTypology } from './__tests__/typology';
 import { buildSpProjects } from './projects';
 import { buildSpGranularDetailsAsync } from './granular-details';
+import inccSnapshot from './incc-di.json';
 
 function services() {
   const input=syntheticVglInput(recordedInput());
@@ -22,6 +23,21 @@ function services() {
   };
 }
 describe('Orquestração automática SP',()=>{
+  it('recupera o índice e recalcula dinheiro sem descartar nem repetir detalhes independentes',async()=>{
+    const api=services();const indices:Record<string,number>={...inccSnapshot.indices};delete indices['2026-08'];
+    const loadSpIncc=vi.fn<SpGenerationServices['loadSpIncc']>()
+      .mockResolvedValueOnce({indices,source:inccSnapshot.source,origin:'bundled',retrievedAt:inccSnapshot.retrievedAt,sha256:inccSnapshot.sha256,issue:'INCC temporariamente indisponível.'})
+      .mockResolvedValueOnce({indices:{...inccSnapshot.indices},source:inccSnapshot.source,origin:'official-live',retrievedAt:'2026-12-08T12:00:00Z',sha256:'a'.repeat(64)});
+    const options={signal:new AbortController().signal,services:{...api,loadSpIncc},onUpdate:()=>{}};
+    const first=await runSpGeneration(createSpGeneration('3T2026'),options);
+    expect(first.state.report!.vglSeries!.status).toBe('blocked');expect(first.state.report!.launchSeries!.status).toBe('ready');
+    const details=first.state.report!.granularDetails,projects=first.state.report!.projects;
+    const recovered=await runSpGeneration(first,{...options,retry:true});
+    expect(recovered.state.report!.vglSeries!.status).toBe('ready');expect(recovered.state.report!.vgvSeries!.status).toBe('ready');
+    expect(recovered.state.report!.granularDetails).toBe(details);expect(recovered.state.report!.projects).toBe(projects);
+    expect(api.fetchSpBuildingRecords).toHaveBeenCalledOnce();expect(api.fetchSpTemporalInput).toHaveBeenCalledTimes(3);
+    expect(loadSpIncc).toHaveBeenCalledTimes(2);
+  });
   it('preserva preços nativos quando a coleta detalhada falha',async()=>{
     const api=services();api.fetchSpBuildingRecords.mockRejectedValueOnce(new Error('offline'));
     const result=await runSpGeneration(createSpGeneration('3T2026'),{signal:new AbortController().signal,services:api,onUpdate:()=>{}});

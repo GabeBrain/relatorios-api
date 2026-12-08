@@ -14,6 +14,7 @@ import { isSpMunicipalPreview,type SpPreview } from './model';
 import { reviewSpSlides } from './review';
 import { spReadFailure } from './read-errors';
 import type { SpWorkProgress } from './work-progress';
+import { loadSpIncc } from './incc-loader';
 
 export const SP_GENERATION_STEPS=[
   {id:'municipal',title:'Identificar o período disponível',description:'Verificar os meses de lançamentos, vendas e estoque.'},
@@ -38,7 +39,7 @@ export interface SpGenerationSession {state:SpGenerationState;buildings?:Record<
 export function createSpGeneration(quarter:Quarter,selectedMonth?:string):SpGenerationSession {
   return {state:{quarter,...(selectedMonth?{selectedMonth}:{}),phase:'running',startedAt:Date.now(),steps:SP_GENERATION_STEPS.map(step=>({id:step.id,status:'waiting'})),report:null}};
 }
-const defaults={fetchSpTemporalInput,fetchSpProjects,fetchSpLaunchSeriesRows,fetchSpSalesSeriesRows,fetchSpStockSeriesRows,fetchSpMunicipalPrices,fetchSpBuildingRecords,buildSpGranularDetailsAsync};
+const defaults={fetchSpTemporalInput,fetchSpProjects,fetchSpLaunchSeriesRows,fetchSpSalesSeriesRows,fetchSpStockSeriesRows,fetchSpMunicipalPrices,fetchSpBuildingRecords,buildSpGranularDetailsAsync,loadSpIncc};
 export type SpGenerationServices=typeof defaults;
 export function cancelSpGeneration(session:SpGenerationSession):SpGenerationSession {
   return {...session,state:{...session.state,phase:'cancelled',finishedAt:Date.now(),steps:session.state.steps.map(step=>step.status==='running'?{...step,status:'cancelled',message:'Etapa interrompida. Os resultados anteriores foram preservados.',finishedAt:Date.now()}:step)}};
@@ -50,6 +51,7 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
   let session:SpGenerationSession={...seed,state:{...seed.state,phase:'running',finishedAt:undefined,steps:seed.state.steps.map(step=>({...step}))}};
   if(options.retry&&!isSpMunicipalPreview(session.state.report))session=createSpGeneration(seed.state.quarter,seed.state.selectedMonth);
   const retryStock=options.retry&&session.state.steps.find(step=>step.id==='stock')?.status==='failed';
+  const retryIncc=options.retry&&!!session.state.report?.incc?.issue;
   const check=()=>{if(signal.aborted)throw new DOMException('Geração cancelada.','AbortError');};
   const emit=()=>{check();options.onUpdate({...session,state:{...session.state,steps:session.state.steps.map(step=>({...step}))}});};
   const update=(id:SpGenerationStepId,patch:Partial<SpGenerationStep>)=>{
@@ -60,20 +62,22 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
   emit();
   for(const definition of SP_GENERATION_STEPS){
     const id=definition.id,previous=session.state.steps.find(step=>step.id===id)!;
-    if(options.retry&&['succeeded','warning'].includes(previous.status)&&id!=='slides'&&!(id==='details'&&retryStock))continue;
+    if(options.retry&&['succeeded','warning'].includes(previous.status)&&id!=='slides'&&!(id==='details'&&retryStock)&&!(retryIncc&&['municipal','launches','sales'].includes(id)))continue;
     try{
       check();update(id,{status:'running',message:definition.description,work:undefined,startedAt:Date.now(),finishedAt:undefined});
       const progress={signal,onProgress:(message:string)=>{if(!signal.aborted)update(id,{message});},onWorkProgress:(work:SpWorkProgress)=>{if(!signal.aborted)update(id,{work});}};
       let status:SpStepStatus='succeeded',message='Etapa concluída.';
       if(id==='municipal'){
-        const input=await api.fetchSpTemporalInput(session.state.quarter,{...progress,...(session.state.selectedMonth?{edition:'monthly' as const,selectedMonth:session.state.selectedMonth}:{})});check();
-        const report=buildSpTemporalPreview(input,session.state.quarter);setReport(report);
+        const report=retryIncc&&isSpMunicipalPreview(session.state.report)?session.state.report:buildSpTemporalPreview(await api.fetchSpTemporalInput(session.state.quarter,{...progress,...(session.state.selectedMonth?{edition:'monthly' as const,selectedMonth:session.state.selectedMonth}:{})}),session.state.quarter);check();setReport(report);
         if(!isSpMunicipalPreview(report)){
           update(id,{status:'failed',message:report.issues[0]??'Não há meses suficientes para gerar o relatório.',finishedAt:Date.now()});
           session.state={...session.state,phase:'failed',finishedAt:Date.now()};emit();return session;
         }
-        status=report.status==='partial'?'warning':'succeeded';
+        progress.onProgress('Conferindo o INCC-DI da base selecionada…');
+        const incc=await api.loadSpIncc(report.throughMonth!,{signal});check();patchReport({incc});
+        status=report.status==='partial'||incc.issue?'warning':'succeeded';
         message=report.edition==='monthly'?'O mês selecionado está disponível nas três séries municipais.':report.status==='partial'?`${report.monthly!.length} de 3 meses disponíveis. O relatório será parcial.`:'Os três meses do trimestre estão disponíveis.';
+        if(incc.issue)message=incc.issue;
       }else{
         const report=session.state.report!;check();
         if(id==='projects'){
@@ -84,6 +88,7 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
           const rows=await (id==='launches'?api.fetchSpLaunchSeriesRows:api.fetchSpSalesSeriesRows)(report,progress);check();
           const series=id==='launches'?buildSpLaunchSeries(rows,report):buildSpSalesSeries(rows,report);
           const money=id==='launches'?buildSpVglSeries(rows,report):buildSpVgvSeries(rows,report);
+          if(money.status!=='ready'&&report.incc?.issue)money.issues.unshift(report.incc.issue);
           patchReport(id==='launches'?{launchSeries:series,vglSeries:money}:{salesSeries:series,vgvSeries:money});
           status=series.status!=='ready'?'failed':money.status!=='ready'?'warning':'succeeded';
           message=series.status!=='ready'?series.issues[0]:money.status!=='ready'?money.issues[0]:'Séries e comparativos preparados.';

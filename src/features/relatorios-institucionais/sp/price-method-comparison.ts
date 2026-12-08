@@ -1,6 +1,9 @@
 import type { SpObservation } from './granular-details';
+import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
 
 export interface SpPriceMethodComparison {
+  dashboardContract?:ReturnType<typeof geobrainPriceContributions>;
+  dashboardBreakdowns?:{dimension:'bedrooms'|'standard'|'segment';group:string;calculation:ReturnType<typeof geobrainPriceContributions>}[];
   slide:number; month:string; coverageIssue:string|null;
   population:{typologies:number;positiveStock:number;zeroStock:number;negativeStock:number;unknownStock:number};
   methods:{method:'stock-positive'|'quantity-all'|'simple-all';value:number|null;included:number;missing:number;weight:number|null}[];
@@ -24,5 +27,13 @@ export function compareSpPriceMethods(rows:SpObservation[],month:string,slide:nu
     const safe=Number.isSafeInteger(weight)&&weight>0&&Number.isFinite(numerator)&&numerator<=Number.MAX_SAFE_INTEGER/100;
     return {method,value:!missing&&safe?numerator/weight:null,included:input.length,missing,weight:safe?weight:null};
   });
-  return {slide,month,coverageIssue,population,methods};
+  const calculate=(input:SpObservation[])=>geobrainPriceContributions(input.map(row=>({kind:row.typologyKind,status:row.marketStatus,stock:row.stock,quantity:row.qty,price:row.price,area:row.area})));
+  const dashboardContract=calculate(selected);
+  // Overall includes MCMV. Slides 55/57 retain their existing MAP-only recut.
+  const dashboardBreakdowns:SpPriceMethodComparison['dashboardBreakdowns']=slide===53?[
+    ...[1,2,3,4].map(bedrooms=>({dimension:'bedrooms' as const,group:String(bedrooms),calculation:calculate(selected.filter(row=>row.bedrooms===bedrooms))})),
+    ...[...new Set(selected.map(row=>row.standard))].sort().map(standard=>({dimension:'standard' as const,group:standard,calculation:calculate(selected.filter(row=>row.standard===standard))})),
+    ...['MCMV','MAP'].map(segment=>({dimension:'segment' as const,group:segment,calculation:calculate(selected.filter(row=>(row.standard==='Econômico')===(segment==='MCMV')))})),
+  ]:undefined;
+  return {slide,month,coverageIssue,population,methods,dashboardContract,...(dashboardBreakdowns?{dashboardBreakdowns}:{})};
 }
