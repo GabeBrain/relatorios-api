@@ -2,6 +2,8 @@ import type { SpObservation, SpPriceValue } from './granular-details';
 import type { SpPreview } from './model';
 import { SP_SEGMENT_RULE } from './segments';
 import { geobrainPriceContributions } from '../shared/geobrain-price-contributions';
+import {spVgvFromTicket} from './vgv-ticket';
+import {spCapacitySourceAudit} from './capacity-source-audit';
 
 export const SP_MARKET_SLIDES = [63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80] as const;
 export const SP_MARKET_STANDARDS = ['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo'] as const;
@@ -12,6 +14,7 @@ export interface SpMapProject { id:string; name:string; standard:string; latitud
 export interface SpStageGroup { label:string; values:Record<typeof SP_STAGES[number],number>; total:number }
 export interface SpVgvRow { label:string; qty:number; sold:number; stock:number; ticket:number|null; offeredVgv:number|null; soldVgv:number|null; stockVgv:number|null }
 export interface SpMarketDetails {
+  capacitySourceAudit?:ReturnType<typeof spCapacitySourceAudit>;
   priceMethod?:'geobrain-market-v1';
   classificationIssues?: { patterns?: string; mcmv?: string; segments?: string; mapPatterns?:string };
   status:'ready'|'blocked'; issues:string[]; total:number;
@@ -19,7 +22,7 @@ export interface SpMarketDetails {
   cohorts:SpStockRow[]; recentShare:number|null; standards:SpStockRow[]; bedrooms:SpStockRow[];
   matrix:{status:'ready'|'blocked';issues:string[];columns:string[];rows:{label:string;values:number[];total:number}[];totals:number[]}; smallAreaShare:number|null;
   stages:{launched:{ready:boolean;issues:string[];typologies:SpStageGroup[];segments:SpStageGroup[]}; final:{ready:boolean;issues:string[];typologies:SpStageGroup[];segments:SpStageGroup[]}};
-  vgv:{ready:boolean;issues:string[];warnings?:string[];partial?:boolean;priceMissingCount?:number;calculatedDifferenceCount?:number;rows:SpVgvRow[];total:SpVgvRow|null}; projects:SpMapProject[]; priceBandShare:number|null;
+  vgv:{method?:'rounded-ticket-times-units-v1';plantValuation?:{rows:SpVgvRow[];total:SpVgvRow};ready:boolean;issues:string[];warnings?:string[];partial?:boolean;priceMissingCount?:number;calculatedDifferenceCount?:number;rows:SpVgvRow[];total:SpVgvRow|null}; projects:SpMapProject[]; priceBandShare:number|null;
   priceBand?:{numerator:number|null;denominator:number;minimum:number;maximum:number;selection:'standard-project-ticket-v1'};
   capacityUniverse?:{selection:'projects-with-positive-stock';includedProjects:number;excludedProjects:number};
 }
@@ -52,6 +55,7 @@ export function buildSpMarketDetails(rows:SpObservation[], buildings:Record<stri
   // their sold-out typologies. Fully sold-out enterprises are outside this universe.
   const activeProjects=new Set(available.map(row=>row.project));
   const capacityRows=rows.filter(row=>activeProjects.has(row.project));
+  result.capacitySourceAudit=spCapacitySourceAudit(capacityRows,buildings,report.throughMonth!);
   result.capacityUniverse={selection:'projects-with-positive-stock',includedProjects:activeProjects.size,excludedProjects:new Set(rows.filter(row=>!activeProjects.has(row.project)).map(row=>row.project)).size};
   result.prices=[1,2,3,4].map(value=>({bedroom:value,...price(rows.filter(row=>row.bedrooms===value)),mcmv:price(rows.filter(row=>row.bedrooms===value&&row.standard==='Econômico')),map:price(rows.filter(row=>row.bedrooms===value&&row.standard!=='Econômico'))}));
   if(classificationIssues.mcmv)for(const item of result.prices)for(const key of ['mcmv','map'] as const){item[key].ticket=null;item[key].meter=null;item[key].issues=[classificationIssues.mcmv];}
@@ -107,7 +111,7 @@ export function buildSpMarketDetails(rows:SpObservation[], buildings:Record<stri
   if(safeCapacity){
     const calculated=capacityRows.map(row=>({...row,sold:row.qty!-row.stock!}));
     const unpriced=calculated.filter(row=>row.qty!>0&&(row.price===null||row.price<=0));
-    const priceWarnings=unpriced.map(row=>`Empreendimento ${row.project}, tipologia ${row.typology??'não informada'}, competência ${row.month}: preço price ausente ou inválido; contagens preservadas e valores monetários dependentes indisponíveis (—), inclusive nos totais. Nenhum preço zero foi presumido.`);
+    const priceWarnings=unpriced.map(row=>`Empreendimento ${row.project}, tipologia ${row.typology??'não informada'}, competência ${row.month}: preço price ausente ou inválido; comparação por preços individuais incompleta na auditoria. O VGV exibido depende do ticket das plantas elegíveis com oferta, não do preço de tipologias esgotadas. Nenhum preço zero foi presumido.`);
     const aggregate=(label:string,list:SpObservation[]):SpVgvRow=>{
       const money=(field:'qty'|'sold'|'stock')=>{
         const contributing=list.filter(row=>row[field]!>0);
@@ -115,8 +119,10 @@ export function buildSpMarketDetails(rows:SpObservation[], buildings:Record<stri
       };
       return {label,qty:list.reduce((s,r)=>s+r.qty!,0),sold:list.reduce((s,r)=>s+r.sold!,0),stock:list.reduce((s,r)=>s+r.stock!,0),ticket:price(list).ticket,offeredVgv:money('qty'),soldVgv:money('sold'),stockVgv:money('stock')};
     };
-    const entries=SP_MARKET_STANDARDS.map(label=>aggregate(label,calculated.filter(row=>row.standard===label))), sum=aggregate('Total residenciais',calculated);
-    if([sum,...entries].every(row=>[row.qty,row.sold,row.stock].every(Number.isSafeInteger)&&[row.offeredVgv,row.soldVgv,row.stockVgv].every(value=>value===null||Number.isFinite(value)&&value<=Number.MAX_SAFE_INTEGER/100)))result.vgv={ready:true,issues:[],warnings:[...capacityWarnings,...priceWarnings],partial:unpriced.length>0,priceMissingCount:unpriced.length,calculatedDifferenceCount:capacityWarnings.length,rows:entries,total:sum};
+    const atomicEntries=SP_MARKET_STANDARDS.map(label=>aggregate(label,calculated.filter(row=>row.standard===label))), atomicTotal=aggregate('Total residenciais',calculated);
+    const valueByTicket=(row:SpVgvRow):SpVgvRow=>({...row,ticket:row.ticket===null?null:Math.round(row.ticket),offeredVgv:spVgvFromTicket(row.ticket,row.qty),soldVgv:spVgvFromTicket(row.ticket,row.sold),stockVgv:spVgvFromTicket(row.ticket,row.stock)});
+    const entries=atomicEntries.map(valueByTicket),sum=valueByTicket(atomicTotal);
+    if([sum,...entries].every(row=>[row.qty,row.sold,row.stock].every(Number.isSafeInteger)&&[row.offeredVgv,row.soldVgv,row.stockVgv].every(value=>value===null||Number.isFinite(value)&&value<=Number.MAX_SAFE_INTEGER/100)))result.vgv={method:'rounded-ticket-times-units-v1',plantValuation:{rows:atomicEntries,total:atomicTotal},ready:true,issues:[],warnings:[...capacityWarnings,...priceWarnings],partial:[sum,...entries].some(row=>row.qty>0&&row.ticket===null),priceMissingCount:unpriced.length,calculatedDifferenceCount:capacityWarnings.length,rows:entries,total:sum};
     else result.vgv.issues=['As somas de capacidade ou VGV excedem a precisão numérica segura.'];
   }
   return result;

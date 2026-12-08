@@ -853,6 +853,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 08/12/2026 — SP 78: fórmula VGV conciliada e capacidades em investigação — Codex/Lucas
+
+- **Base/origem:** `34c8d7e2`, main/origin em dia após fetch/pull ff-only; prints de outubro enviados por Lucas, feedback da gestora. INCC implantado confirmado pelo retorno do Lovable (GET 200 19:40:52Z); média de R$ 15.959 confirmada no print do relatório regenerado.
+- **Causa monetária:** todas as 24 células da referência usam ticket exibido em reais inteiros × unidades / 1.000. O gerador somava unidades × preço da tipologia. Aplicada a fórmula do quadro; total usa ticket geral, sem somar padrões. Valores por tipologia preservados na auditoria e faltas não viram preço zero. [Prova e limites](../features/relatorios-institucionais/sp/SLIDE_78_2026-12-08.md).
+- **Unidades:** 495.274 × 491.455 lançadas, delta 3.819; oferta final 130.896 coincidente. Vendidas têm o mesmo delta. Comparação agregada de capacidade cadastral, fotografia e tipologias históricas ausentes no fechamento adicionada à coleta existente; nenhuma quantidade alterada para coincidir com o print.
+- **Retorno da API:** VGV de estoque municipal recebido passa a constar no diagnóstico, sem recomposição. Contrato disponível não documenta o quadro inteiro; documentação online retornou 403. Não confundir venda líquida mensal com acumulada. Outros relatórios preservados; sem novas consultas imobiliárias ou escrita Monday.
+- **Validação/etapa:** 423 testes SP/contratos aprovados, testes adicionais para o VGV recebido; tipos/lint/build aprovados. Próxima geração precisa conferir VGV final e a origem das 3.819 unidades no `capacitySourceAudit`.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
 ### 08/12/2026 — SP: INCC automático e fórmula de preços Dashboard/FIERGS — Codex/Lucas
 
 - **Origem/ambiente:** pedido de Lucas para aplicar, commitar e dar push; feedback SP da gestora. Base `5d6cd205`, main/origin 0/0 após fetch; sem upstream. Documentos e implementação desta sessão eram locais.
@@ -2744,6 +2753,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **08/12 — SP 78:** fórmula monetária reproduzida nas 24 células da referência e aplicada. Capacidade lançada/vendida ainda difere 3.819; diagnóstico agregado preparado para a próxima geração. INCC implantado confirmado pelo Lovable e média de R$ 15.959 confirmada pelo print de Lucas.
+
 - **08/12 — SP / INCC e preços:** implementação validada: 434 testes em 49 arquivos, tipos/lint/build e QA local dos componentes. Snapshot oficial até nov/2026; função de atualização preparada. Publicação da `incc-di` no Lovable Cloud e geração real out/2026 para conferência da média ainda pendentes.
 
 - **08/12 — Modelo 01:** revisão da analista implementada em `5d6cd205` e enviada por Lucas. Ver limites e validação pendente no registro de 08/12; envio Git não comprova deploy ou homologação.
@@ -3013,7 +3024,7 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 3. Pendências
 
-- **08/12 — SP outubro:** publicar a função `incc-di` no Lovable Cloud e confirmar a resposta remota; regerar outubro para conferir R$ 15.959 com o novo contrato. Concluir demais apontamentos visuais, contagem, cartões MCMV/MAP, ranking/IVV e VGV. [Matriz de causas](../features/relatorios-institucionais/sp/FEEDBACK_OUTUBRO_2026-12-08.md). Atualização automática preparada para SP; demais snapshots ainda têm manutenção própria.
+- **08/12 — SP outubro:** INCC implantado e R$ 15.959 confirmados pelo retorno/print encaminhados por Lucas. Regerar 78 e conferir o VGV final; comparar capacidade cadastral e histórica para localizar delta de 3.819 unidades. Demais apontamentos visuais, contagem/ranking/IVV seguem sujeitos à conferência. [Matriz](../features/relatorios-institucionais/sp/FEEDBACK_OUTUBRO_2026-12-08.md). Demais snapshots INCC têm manutenção própria.
 
 - **08/12 — Modelo 01:** concluir testes por grupos; repetir conferência final de foto/selos e geração real após deploy. Acesso à execução foi restabelecido na rodada SP, sem novos testes Modelo 01: suíte integrada anterior teve 87 asserções aprovadas e erro RPC, sem aprovação global. Investigar reclamações de divergência com comparações de mesmo universo/fonte; não ajustar números para coincidirem.
 

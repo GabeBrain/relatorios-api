@@ -1,3 +1,12 @@
+## 08/12/2026 — SP 78: VGV pelo ticket e investigação de capacidade — Lucas com Codex
+
+- Base `34c8d7e2`, main/origin em dia após fetch e pull ff-only dos dois commits automáticos da plataforma. Nenhum conteúdo de `.env` exibido.
+- INCC implantado: retorno do Lovable encaminhado por Lucas informa GET 200 às 19:40:52 UTC, índices e hash conferidos. Média R$ 15.959 observada no novo print do relatório. Sem consulta independente do agente ao endpoint implantado.
+- [Slide 78](../../features/relatorios-institucionais/sp/SLIDE_78_2026-12-08.md): 24 células de VGV reproduzidas por ticket inteiro da linha × unidades / 1.000; total usa média geral. Aplicada correção, soma de produtos por tipologia preservada na auditoria. Quantidades continuam 3.819 abaixo da referência; causa por registro ainda não comprovada.
+- Próxima coleta registra comparação agregada de capacidades e preserva `vgv_stock` municipal bruto, sem consulta extra. Contrato disponível não documenta o quadro completo e a documentação online retornou 403; não inventar equivalência entre venda mensal e acumulada.
+- Validação: 423 testes SP/contratos aprovados, tipos/lint/build; testes adicionais para retorno municipal e QA visual local. Nenhuma coleta imobiliária autenticada ou escrita Monday.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
 ## 08/12/2026 — SP: entrega INCC/preços autorizada para commit e push — Lucas com Codex
 
 - Main/origin em dia após fetch efetivo; único remoto origin. Revisão de permissões voltou a permitir os comandos nesta rodada; os bloqueios registrados no diagnóstico anterior não impediram esta implementação.

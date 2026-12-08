@@ -1,5 +1,28 @@
 # Decisões e pontos abertos — SP
 
+## 08/12/2026 — VGV do slide 78 pelo ticket da linha — Codex/Lucas
+
+Os dois prints enviados por Lucas comprovam outra fórmula no quadro de
+referência: VGV = ticket da linha arredondado a reais inteiros × unidades;
+apresentação em R$ mil. Os 24 valores monetários são reproduzidos exatamente.
+Total recalculado com ticket geral, não soma dos VGVs dos padrões. Aplicado
+`rounded-ticket-times-units-v1`, mantendo a valoração anterior por tipologia na
+auditoria. Substitui exclusivamente a valoração de 78; capacidades históricas,
+vendido = capacidade − oferta, fluxos e demais slides permanecem preservados.
+[Prova numérica, diferença de 3.819 unidades e fontes](SLIDE_78_2026-12-08.md).
+
+Lucas pediu priorizar retornos prontos do Geobrain. Preservado o VGV do estoque
+municipal recebido, sem recompor pela média. O contrato consultado não documenta
+o quadro completo de capacidades/vendas acumuladas; API online retornou 403.
+Não declarar inexistência de outro endpoint nem substituir acumuladas por vendas
+mensais. Capacidade cadastral e fotografias/tipologias históricas são comparadas
+no novo diagnóstico, sem escolher um candidato só porque coincide com o print.
+
+**INCC:** Lucas encaminhou confirmação do Lovable: GET implantado HTTP 200 em
+08/12/2026 19:40:52 UTC, índices outubro/novembro e hash do XLSX conferidos.
+Implantação comprovada pelo retorno encaminhado; não foi consulta independente
+do agente. A nova média de outubro foi observada no print de Lucas: R$ 15.959/m².
+
 ## 08/12/2026 — INCC automático e preços pelo contrato Dashboard/FIERGS — Codex/Lucas
 
 Lucas autorizou aplicar, commitar e publicar estas correções para conferir a média

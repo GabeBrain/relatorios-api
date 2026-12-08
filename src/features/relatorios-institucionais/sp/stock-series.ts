@@ -5,8 +5,10 @@ import { quarterMonths, priorMonth, type SpTemporalRow } from './temporal';
 import { shiftSpMonth, spTrendSegment, type SpProjectComparison } from './project-trends';
 import { SP_API_PATTERNS } from './segments';
 import { compareSpGroups, type SpGroupComparison } from './comparisons';
+import {readSpMoney} from './currency';
 
 export interface SpStockSeries {
+  reportedClosingVgv?:{source:'temporal-analysis-city/stock';month:string;rows:{group:string;stock:number;vgvStock:number|null}[]};
   status: 'ready' | 'blocked'; issues: string[];
   observations?: { month: string; group: string; value: number }[];
   quarterly?: { label: string; value: number; partial: boolean }[];
@@ -37,7 +39,8 @@ export function buildSpStockSeries(rows: SpTemporalRow[], report: SpPreview): Sp
     return { label: report.edition==='monthly'?`${end(before)} × ${end(now)}`:`${before} × ${now}`, current, previous, variation: previous > 0 ? (current - previous) / previous * 100 : null };
   });
   const segment = (month: string) => ['Compactos', 'MCMV', 'Médio Padrão', 'Luxo'].map(group => ({ group, value: observations.filter(row => row.month === month && spTrendSegment(row.group) === group).reduce((sum, row) => sum + row.value, 0) }));
-  return { status: 'ready', issues: [], observations, comparisons,
+  const reportedClosingVgv={source:'temporal-analysis-city/stock' as const,month:report.throughMonth,rows:rows.filter(row=>monthOf(row.period)===report.throughMonth).map(row=>({group:String(row.group),stock:Number(row.stock),vgvStock:readSpMoney(row.vgv_stock)}))};
+  return { status: 'ready', issues: [], observations, comparisons,reportedClosingVgv,
     quarterly: report.edition === 'monthly' ? Array.from({length:25},(_,i)=>{const month=shiftSpMonth(report.throughMonth!,i-24);return {label:month,value:total(month),partial:false};}) : editorialWindow(report.quarter).map(label => ({ label, value: total(label === report.quarter ? report.throughMonth! : quarterMonths(label)[2]), partial: label === report.quarter && currentMonths < 3 })),
     comparison: compareSpGroups(segment(report.throughMonth), segment(shiftSpMonth(report.throughMonth, -12))),
   };

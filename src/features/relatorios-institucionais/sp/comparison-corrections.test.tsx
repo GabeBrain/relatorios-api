@@ -29,13 +29,15 @@ describe('SP — correções da comparação dos85slides',()=>{
     const rows=[observation(),observation({typology:'2',qty:30,stock:0,price:300000,sold:30}),observation({project:'esgotado',qty:1000,stock:0,price:null,stage:null})];
     const source=structuredClone(rows),data=market(rows);
     expect(data.capacityUniverse).toEqual({selection:'projects-with-positive-stock',includedProjects:1,excludedProjects:1});
-    expect(data.vgv.total).toMatchObject({qty:50,sold:40,stock:10,offeredVgv:18000000,soldVgv:13500000,stockVgv:4500000});
+    expect(data.vgv.total).toMatchObject({qty:50,sold:40,stock:10,offeredVgv:22500000,soldVgv:18000000,stockVgv:4500000});
+    expect(data.vgv.plantValuation!.total).toMatchObject({offeredVgv:18000000,soldVgv:13500000,stockVgv:4500000});
     expect(data.vgv.partial).toBe(false);
     expect(data.stages.launched.ready).toBe(true);
     expect(data.stages.launched.typologies.reduce((sum,row)=>sum+row.total,0)).toBe(50);
     expect(data.stages.final.typologies.reduce((sum,row)=>sum+row.total,0)).toBe(10);
     expect(rows).toEqual(source);
-    rows[1].price=null;expect(market(rows).vgv.total!.offeredVgv).toBeNull();
+    rows[1].price=null;expect(market(rows).vgv.total!.offeredVgv).toBe(22500000);
+    expect(market(rows).vgv.plantValuation!.total.offeredVgv).toBeNull();
   });
   it('mapa aplica exatamente os quatro segmentos confirmados',()=>{
     const points=['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo'].map((standard,i):SpMapProject=>({id:String(i),name:String(i),standard,stock:10,meter:10000,ticket:450000,vgv:4500000,latitude:-23.5+i*.001,longitude:-46.6}));

@@ -51,15 +51,16 @@ describe('SP — projeção de oferta comprovada e VGV monetário parcial',()=>{
     const before=buildSpGranularDetails(buildings,report),candidate={row:row as Record<string,unknown>,group:active.standard};
     candidate.row.price=null;
     const data=buildSpGranularDetails(buildings,report),vgv=data.market!.vgv,original=before.market!.vgv;
-    expect(vgv.ready).toBe(true);expect(vgv.partial).toBe(true);expect(vgv.priceMissingCount).toBe(1);
+    expect(vgv.ready).toBe(true);expect(vgv.partial).toBe(false);expect(vgv.priceMissingCount).toBe(1);
     expect(vgv.total!.qty).toBe(original.total!.qty);expect(vgv.total!.sold).toBe(original.total!.sold);expect(vgv.total!.stock).toBe(original.total!.stock);
-    expect(vgv.total!.offeredVgv).toBeNull();expect(vgv.total!.soldVgv).toBeNull();expect(vgv.total!.stockVgv).toBe(original.total!.stockVgv);
+    expect(vgv.total!.offeredVgv).toBe(original.total!.offeredVgv);expect(vgv.total!.soldVgv).toBe(original.total!.soldVgv);expect(vgv.total!.stockVgv).toBe(original.total!.stockVgv);
+    expect(vgv.plantValuation!.total.offeredVgv).toBeNull();
     expect(vgv.rows.filter(row=>row.label!==candidate.group).every(row=>row.offeredVgv!==null)).toBe(true);
     const preview={...report,granularDetails:data},slides=reviewSpSlides(preview);
-    expect(slides.find(row=>row.number===78)!.state).toBe('partial');
+    expect(slides.find(row=>row.number===78)!.state).toBe('available');
     expect(spReviewSnapshot(preview,slides).calculatedSalesAudit!.priceMissingCount).toBe(1);
     const svg=renderToStaticMarkup(<SpMarketStateSlide report={preview} slide={78}/>);
-    expect(svg).not.toContain('Dados em conferência');expect(svg).toContain('preço incompleto');expect(candidate.row.price).toBeNull();
+    expect(svg).not.toContain('Dados em conferência');expect(svg).toContain('ticket da linha');expect(candidate.row.price).toBeNull();
   });
   it('não soma apenas a parcela precificada como se fosse um VGV municipal completo',()=>{
     const {report,buildings}=setup();histories(buildings[0]).find(row=>row.period==='2026-08-01')!.price=null;
