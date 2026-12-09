@@ -8,6 +8,7 @@ import { buildSpMarketDetails, type SpMarketDetails } from './market-details';
 import { spHistoricalPattern, spHistoricalStage } from './history-fields';
 import { compareSpPriceMethods, type SpPriceMethodComparison } from './price-method-comparison';
 import { geobrainPriceContributions } from '../shared/geobrain-price-contributions';
+import {spKnownSum,type SpFlowCoverage} from './flow-exclusions';
 
 export const SP_PRICE_STANDARDS = ['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo'] as const;
 export const SP_PRICE_DETAIL_SLIDES = [51,53,54,55,56,57,58,59,61,62] as const;
@@ -29,7 +30,7 @@ export interface SpGranularDetails {
   warnings?: string[];
   status: 'ready' | 'blocked'; issues: string[];
   prices: { method?:'geobrain-market-v1'; series: Record<number, SpPricePoint[]>; annualChanges: Record<number, number | null>; standards: (SpPriceValue & { group: string })[]; overall: SpPriceValue };
-  area: { status: 'ready' | 'blocked'; issues: string[]; rows: SpAreaRow[]; total: SpAreaRow | null };
+  area: { status: 'ready' | 'blocked'; issues: string[]; rows: SpAreaRow[]; total: SpAreaRow | null; coverage?:SpFlowCoverage };
   market?: SpMarketDetails;
 }
 export const blockedSpGranularDetails = (message: string): SpGranularDetails => ({ status: 'blocked', issues: [message], prices: { series: {}, annualChanges: {}, standards: [], overall: { units: 0, ticket: null, meter: null, issues: [message] } }, area: { status: 'blocked', issues: [message], rows: [], total: null } });
@@ -228,12 +229,16 @@ class DetailBuilder {
   area(): SpGranularDetails['area'] {
     const blocked = (message: string): SpGranularDetails['area'] => ({ status: 'blocked', issues: [message], rows: [], total: null });
     const opening = priorMonth(this.report.monthly![0].month), closing = this.report.throughMonth!;
+    const excluded=new Set(this.report.flowExclusions?.projects??[]),excludedProjects=[...excluded];
+    const excludedAt=(month:string)=>this.frames.get(month)!.rows.filter(row=>excluded.has(row.project));
+    const coverageMonths:SpFlowCoverage['monthly']=[];
     for (const month of [opening, ...this.report.monthly!.map(row => row.month)]) { const issue = this.validate(month) ?? (month===opening||month===closing ? this.classification(month,['Econômico']) : null); if (issue) return blocked(issue); }
     const rows: SpAreaRow[] = SP_AREA_LABELS.map(label => ({ label, openingStock:0, stock:0, launches:0, sales:0, stockShare:null, launchShare:null, salesShare:null, ivv:null }));
     const byPattern = new Map<string,{ sales:number; launches:number }>();
     for (const month of [opening, ...this.report.monthly!.map(row => row.month)]) {
       let monthlySales = 0, monthlyLaunches = 0;
       for (const item of this.frames.get(month)!.rows) {
+        if(excluded.has(item.project))continue;
         const launch = month !== opening && item.release === month;
         if (month !== opening && (item.sales === null || launch && item.qty === null)) return blocked(`Empreendimento ${item.project}, tipologia ${item.typology}, competência ${month}: ${item.sales === null ? 'sold_in_period' : 'qty no lançamento'} ausente ou inválido. IVV por área aguarda a fonte completa; ausência não representa zero.`);
         const needsArea = (month === opening || month === closing) && this.stock(month,item) !== 0 || month !== opening && item.sales !== 0 || launch && item.qty !== 0;
@@ -249,20 +254,30 @@ class DetailBuilder {
           byPattern.set(item.standard, pattern);
         }
       }
-      if (month !== opening) { const expected = this.report.monthly!.find(row => row.month === month)!; if (monthlySales !== expected.sales || monthlyLaunches !== expected.launches) return blocked('As vendas ou os lançamentos por área não somam os totais municipais de cada mês.'); }
+      if (month !== opening) {
+        const expected = this.report.monthly!.find(row => row.month === month)!,removed=excludedAt(month);
+        const excludedSales=spKnownSum(removed.map(row=>row.sales)),excludedLaunches=spKnownSum(removed.filter(row=>row.release===month).map(row=>row.qty));
+        if(excludedSales!==null&&monthlySales!==expected.sales-excludedSales||excludedLaunches!==null&&monthlyLaunches!==expected.launches-excludedLaunches)return blocked('As vendas ou os lançamentos por área não somam a base municipal após as exclusões conhecidas.');
+        coverageMonths.push({month,sales:monthlySales,municipalSales:expected.sales,excludedKnownSales:excludedSales,launches:monthlyLaunches,municipalLaunches:expected.launches,excludedKnownLaunches:excludedLaunches});
+      }
     }
     const economic=this.report.patterns!.rows.find(row=>row.group==='Econômico')!;
-    if ((byPattern.get(economic.group)?.sales??0)!==economic.sales || (byPattern.get(economic.group)?.launches??0)!==economic.launches) return blocked('Os fluxos MCMV por área divergem do recorte Econômico municipal.');
-    const total = { ...rows[0], label:'Total', openingStock:0, stock:0, launches:0, sales:0 };
+    const excludedEconomic=this.report.monthly!.flatMap(r=>excludedAt(r.month).filter(row=>row.standard===economic.group));
+    const economicSales=spKnownSum(excludedEconomic.map(row=>row.sales)),economicLaunches=spKnownSum(excludedEconomic.filter(row=>row.release===row.month).map(row=>row.qty));
+    if(economicSales!==null&&(byPattern.get(economic.group)?.sales??0)!==economic.sales-economicSales||economicLaunches!==null&&(byPattern.get(economic.group)?.launches??0)!==economic.launches-economicLaunches)return blocked('Os fluxos MCMV por área divergem do recorte municipal após as exclusões conhecidas.');
+    const total = { ...rows[0], label:excludedProjects.length?'Total da base coberta':'Total', openingStock:0, stock:0, launches:0, sales:0 };
     for (const row of rows) for (const field of ['openingStock','stock','launches','sales'] as const) total[field] += row[field];
-    if (total.openingStock !== this.report.monthly![0].openingStock || total.stock !== this.report.metrics.stock || total.launches !== this.report.metrics.launches || total.sales !== this.report.metrics.sales || [total,...rows].some(row => ['openingStock','stock','launches','sales'].some(field => !Number.isSafeInteger(row[field as keyof SpAreaRow])))) return blocked('Os totais por área não reconciliaram com o município.');
+    const removedOpening=excludedAt(opening).reduce((sum,row)=>sum+this.stock(opening,row),0),removedClosing=excludedAt(closing).reduce((sum,row)=>sum+this.stock(closing,row),0);
+    const removedSales=spKnownSum(coverageMonths.map(r=>r.excludedKnownSales)),removedLaunches=spKnownSum(coverageMonths.map(r=>r.excludedKnownLaunches??null));
+    if (total.openingStock !== this.report.monthly![0].openingStock-removedOpening || total.stock !== this.report.metrics.stock!-removedClosing || removedLaunches!==null&&total.launches!==this.report.metrics.launches!-removedLaunches || removedSales!==null&&total.sales!==this.report.metrics.sales!-removedSales || [total,...rows].some(row => ['openingStock','stock','launches','sales'].some(field => !Number.isSafeInteger(row[field as keyof SpAreaRow])))) return blocked('Os totais por área não reconciliaram com a base municipal após as exclusões conhecidas.');
     for (const row of [...rows,total]) {
       row.stockShare = total.stock > 0&&rows.every(item=>item.stock>=0) ? row.stock / total.stock * 100 : null;
       row.launchShare = total.launches > 0 ? row.launches / total.launches * 100 : null;
       row.salesShare = total.sales > 0 && rows.every(value => value.sales >= 0) ? row.sales / total.sales * 100 : null;
       row.ivv = row.openingStock + row.launches > 0 ? row.sales / (row.openingStock + row.launches) * 100 : null;
     }
-    return { status:'ready', issues:[], rows, total };
+    return { status:'ready', issues:[], rows, total,
+      ...(excludedProjects.length?{coverage:{excludedProjects,covered:{sales:total.sales,launches:total.launches,openingStock:total.openingStock,stock:total.stock},municipal:{sales:this.report.metrics.sales!,launches:this.report.metrics.launches!,openingStock:this.report.monthly![0].openingStock,stock:this.report.metrics.stock!},monthly:coverageMonths}}:{}) };
   }
 }
 function create(report: SpPreview) {

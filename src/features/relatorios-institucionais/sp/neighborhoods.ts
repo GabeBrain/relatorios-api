@@ -2,6 +2,7 @@ import type { SpPreview } from './model';
 import { spLaunchHistory } from './launch-history';
 
 export interface SpLaunchNeighborhoods {
+  coverage?:import('./flow-exclusions').SpFlowCoverage;
   warnings?: string[];
   verifiedZeroWithoutNeighborhood?:number;
   status: 'ready' | 'blocked'; issues: string[];

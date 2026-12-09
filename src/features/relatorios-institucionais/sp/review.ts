@@ -8,6 +8,7 @@ import { spMarketSlideIssue } from './market-details';
 import { SP_DETAIL_SLIDES } from './granular-details';
 import { spFlowWindow, type SpLaunchSeries } from './launch-series';
 import { shiftSpMonth } from './project-trends';
+import {spFlowExclusionNotice} from './flow-exclusions';
 import { spStudyMonths } from './temporal';
 import { SP_SEGMENT_RULE } from './segments';
 import { spNumericAudit } from './numeric-audit';
@@ -61,6 +62,8 @@ export function reviewSpSlides(report:SpPreview, mapToken=import.meta.env.VITE_M
     if(number===25||number===39){
       const data=number===25?(report.projects?.status==='blocked'?report.projects:report.projects?.neighborhoods):report.salesNeighborhoods;
       const result=source(data,'os bairros e sua reconciliação municipal');
+      const coverage=report.salesNeighborhoods?.coverage;
+      if(number===39&&result.state==='available'&&coverage)return partial(spFlowExclusionNotice(coverage.excludedProjects)+' Vendas observadas: '+coverage.covered.sales.toLocaleString('pt-BR')+'; total municipal: '+coverage.municipal.sales.toLocaleString('pt-BR')+'.');
       return number===39&&result.state==='available'&&report.salesNeighborhoods?.warnings?.length ? {...result,reason:report.salesNeighborhoods.warnings.join(' ')} : result;
     }
     if(number===46){
@@ -81,7 +84,7 @@ export function reviewSpSlides(report:SpPreview, mapToken=import.meta.env.VITE_M
     const details=report.granularDetails;
     const detailState=source(details,'os históricos detalhados');
     if(detailState.state!=='available')return detailState;
-    if(number===51)return source(details!.area,'os fluxos e estoques por área');
+    if(number===51)return details!.area.status==='ready'&&details!.area.coverage?partial(spFlowExclusionNotice(details!.area.coverage.excludedProjects)+' IVV e participações sobre a base coberta; totais municipais preservados.'):source(details!.area,'os fluxos e estoques por área');
     const market=spDisplayMarket(report);
     const state=source(market,'a fotografia atual dos históricos');
     if(state.state!=='available')return state;

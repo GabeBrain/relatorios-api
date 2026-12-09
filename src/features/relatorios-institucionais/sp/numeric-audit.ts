@@ -17,6 +17,8 @@ export function spNumericAudit(report:SpPreview) {
     monetaryIndex:report.incc,
     projectLaunches:report.projects?.launchSourceAudit,
     monthlySalesRecovery:report.monthlySalesRecovery,
+    flowExclusions:report.flowExclusions,
+    neighborhoodSalesCoverage:report.salesNeighborhoods?.coverage,
     municipal:{stockVgv:report.stockSeries?.reportedClosingVgv,metrics:report.metrics,monthly:report.monthly,patterns:report.patterns,typologies:report.typologies},
     sellout:{slide:46,method:'closing-stock / (net-sales-last-12-months / 12)',rounding:'nearest-integer',rows:spSellout(report)},
     comparisons:{launches:report.launchSeries?.comparison,sales:report.salesSeries?.comparison,stock:report.stockSeries?.comparison},

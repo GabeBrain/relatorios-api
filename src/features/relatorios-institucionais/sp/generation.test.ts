@@ -25,6 +25,20 @@ function services() {
   };
 }
 describe('Orquestração automática SP',()=>{
+  it('aplica a exclusão autorizada depois da recuperação frustrada, sem alterar o municipal',async()=>{
+    const api=services(),buildings=syntheticGranularBuildings();
+    buildings[0].building_id='89463';
+    (buildings[0].typologies_history as Record<string,unknown>[]).find(r=>r.period==='2026-08-01')!.sold_in_period=null;
+    api.fetchSpBuildingRecords.mockResolvedValue(buildings);
+    const request=vi.fn(async()=>({ok:true,status:200,data:{data:structuredClone(buildings[0])}} as unknown as HttpResponse<Record<string,unknown>>));
+    const result=await runSpGeneration(createSpGeneration('3T2026'),{signal:new AbortController().signal,onUpdate:()=>{},services:{...api,recoverSpMonthlySales:(b,r,o)=>recoverSpMonthlySales(b,r,{...o,request})}});
+    const report=result.state.report!;
+    expect(request).toHaveBeenCalledOnce();expect(report.monthlySalesRecovery!.recoveredFields).toBe(0);
+    expect(report.flowExclusions!.projects).toEqual(['89463']);
+    expect(report.salesNeighborhoods!.status).toBe('ready');expect(report.granularDetails!.area.status).toBe('ready');
+    expect(report.salesNeighborhoods!.coverage!.municipal.sales).toBe(report.metrics.sales);
+    expect(report.granularDetails!.area.coverage!.municipal.stock).toBe(report.metrics.stock);
+  });
   it('integra recuperação pontual antes dos cálculos e preserva proveniência ao retomar',async()=>{
     const api=services(),buildings=syntheticGranularBuildings(),secondary=structuredClone(buildings[0]);
     const row=(buildings[0].typologies_history as Record<string,unknown>[]).find(r=>r.period==='2026-08-01')!;

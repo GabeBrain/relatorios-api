@@ -16,6 +16,7 @@ import { spReadFailure } from './read-errors';
 import type { SpWorkProgress } from './work-progress';
 import { loadSpIncc } from './incc-loader';
 import {recoverSpMonthlySales} from './monthly-sales-recovery';
+import {spAuthorizedFlowExclusions} from './flow-exclusions';
 
 export const SP_GENERATION_STEPS=[
   {id:'municipal',title:'Identificar o período disponível',description:'Verificar os meses de lançamentos, vendas e estoque.'},
@@ -117,14 +118,16 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
           const buildings=recovered.buildings;session.buildings=buildings;
           const previousRecovery=collectedFromCache?report.monthlySalesRecovery:undefined;
           patchReport({monthlySalesRecovery:{...recovered.audit,recoveredFields:(previousRecovery?.recoveredFields??0)+recovered.audit.recoveredFields,examples:[...(previousRecovery?.examples.filter(e=>e.outcome==='recovered')??[]),...recovered.audit.examples].slice(0,20)}});
+          const flowExclusions=spAuthorizedFlowExclusions(buildings,report),detailReport={...report,flowExclusions};
+          patchReport({flowExclusions});
           // Refine the register with the same complete history collection already needed
           // by this step. Original launch patterns/capacities replace current metadata.
           if (buildings.length) {
             const projects=buildSpProjects(buildings,report);
             patchReport({projects,metrics:{...session.state.report!.metrics,projects:projects.total}});
           }
-          const granularDetails=await api.buildSpGranularDetailsAsync(buildings,report,progress);check();
-          const salesNeighborhoods=buildSpSalesNeighborhoods(buildings,report);patchReport({granularDetails,salesNeighborhoods});
+          const granularDetails=await api.buildSpGranularDetailsAsync(buildings,detailReport,progress);check();
+          const salesNeighborhoods=buildSpSalesNeighborhoods(buildings,detailReport);patchReport({granularDetails,salesNeighborhoods});
           const reviews=reviewSpSlides(session.state.report!).filter(slide=>[39,51,...Array.from({length:28},(_,i)=>i+53)].includes(slide.number));
           const priceFailure=municipalPrices.sources.find(source=>source.issue);
           status=granularDetails.status!=='ready'||salesNeighborhoods.status!=='ready'||priceFailure?'failed':reviews.some(slide=>['partial','blocked','pending'].includes(slide.state))?'warning':'succeeded';
