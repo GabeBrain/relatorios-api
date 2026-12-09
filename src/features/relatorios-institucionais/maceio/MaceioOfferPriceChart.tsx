@@ -1,8 +1,8 @@
 import type { OfferPriceSlide } from './offer-price-data';
-import {monotonePath} from './line-geometry';
+import {monotonePath,labelsAboveCurve} from './line-geometry';
 
 const palette = ['#5B7537', '#FFC000'];
-const format = (value: number | null, unit: OfferPriceSlide['unit']) => value === null ? '—' : value.toLocaleString('pt-BR', {maximumFractionDigits:unit==='count'||unit==='money'?0:1}) + (unit==='percent'?'%':'');
+const format = (value: number | null, unit: OfferPriceSlide['unit']) => value === null ? '—' : (unit==='percent'&&Math.abs(value)<.05?0:value).toLocaleString('pt-BR', {maximumFractionDigits:unit==='count'||unit==='money'?0:1}) + (unit==='percent'?'%':'');
 function segments(values:(number|null)[],point:(value:number,index:number)=>string){
   const result:string[][]=[];let current:string[]=[];
   values.forEach((value,index)=>{if(value===null){if(current.length)result.push(current);current=[];}else current.push(point(value,index));});
@@ -48,11 +48,13 @@ export default function MaceioOfferPriceChart({model}:{model:OfferPriceSlide}) {
   const y=(value:number)=>bottom-(value-min)/(max-min)*(bottom-top),step=(right-left)/model.groups.length;
   const seriesCount=model.series.length,bar=Math.min(72,step*.7/seriesCount),line=model.kind==='series';
   const variation=line&&model.price?model.series[0].values.map((v,i,all)=>i&&v!==null&&all[i-1]!==null&&all[i-1]!==0?(v/all[i-1]!-1)*100:null):[];
-  const variationMax=Math.max(1,...variation.filter((v):v is number=>v!==null).map(Math.abs));
   // One size for every value label of the chart (audit ago/2026, slide 58): sized by the longest
   // label, instead of each label shrinking by its own character count.
   const longest=Math.max(1,...model.series.flatMap(series=>series.values.map(v=>format(v,model.unit).length)));
   const valueSize=line?14:Math.min(17,bar*.85/longest*1.6);
+  const referenceMonth=model.groups.at(-1)?.split('/')[0];
+  const highlighted=model.groups.map(group=>line&&!model.price&&group.split('/')[0]===referenceMonth);
+  const linePositions=model.series.map(series=>labelsAboveCurve(series.values.map((value,i)=>value===null?null:{x:left+step*(i+.5),y:y(value)}),series.values.map((value,i)=>({width:Math.max(highlighted[i]?60:0,format(value,model.unit).length*valueSize*.8+8),height:highlighted[i]?27:valueSize+4,descent:highlighted[i]?8:3}))));
   const averageLines=(model.averages??[]).flatMap(average=>average.value===null?[]:[y(average.value)]);
   // Labels are drawn after the average lines; one that would sit on a line is lifted just above it.
   const valueY=(v:number|null)=>{
@@ -70,12 +72,10 @@ export default function MaceioOfferPriceChart({model}:{model:OfferPriceSlide}) {
     </g>)}
     {model.averages?.map((average,i)=>average.value!==null&&<g key={average.label}><line x1={left} x2={right} y1={y(average.value)} y2={y(average.value)} stroke={i?'#856700':'#425428'} strokeWidth={3}/><rect x={right-90} y={y(average.value)-23-i*25} width={90} height={23} fill={i?'#856700':'#425428'}/><text x={right-45} y={y(average.value)-6-i*25} textAnchor="middle" fill="white" fontSize={17}>{format(average.value,model.unit)}</text></g>)}
     {model.series.map((series,s)=><g key={series.label} data-maceio-value-labels>
-      {series.values.map((v,i)=>{const x=left+step*(i+.5)+(s-(seriesCount-1)/2)*bar,highlight=line&&!model.price&&i%12===0;return <g key={i} data-maceio-period-highlight={highlight||undefined}>{highlight&&<rect x={x-30} y={valueY(v)-18} width={60} height={25} fill={palette[s%2]}/>}<text x={x} y={valueY(v)} textAnchor="middle" fontSize={valueSize} fill={highlight?'white':'#425428'} fontWeight={700}>{format(v,model.unit)}</text></g>;})}
+      {series.values.map((v,i)=>{const x=left+step*(i+.5)+(s-(seriesCount-1)/2)*bar,highlight=highlighted[i]&&v!==null,baseline=line&&!model.price?(linePositions[s][i]??bottom-8):valueY(v),labelWidth=Math.max(60,format(v,model.unit).length*valueSize*.8+8);return <g key={i} data-maceio-period-highlight={highlight?model.groups[i]:undefined} data-maceio-ivv-label={line&&!model.price?model.groups[i]:undefined}>{line&&!model.price&&v!==null&&<line x1={x} x2={x} y1={y(v)} y2={baseline+(highlight?8:3)} stroke={palette[s%2]} strokeWidth={1}/>} {highlight&&<rect x={x-labelWidth/2} y={baseline-19} width={labelWidth} height={27} fill={palette[s%2]}/>}<text x={x} y={baseline} textAnchor="middle" fontSize={valueSize} fill={highlight?'white':'#425428'} fontWeight={700}>{format(v,model.unit)}</text></g>;})}
     </g>)}
     {variation.length>0&&<g data-maceio-price-variation>
-      {segments(variation,(v,i)=>`${left+step*(i+.5)},${365-v/variationMax*80}`).map((points,i)=><polyline key={i} fill="none" stroke="#FFC000" strokeWidth={3} points={points}/>)}
-      {/* White over the bars for contrast (audit ago/2026, slide 50); dark green only where a short bar leaves the label on the white background. */}
-      {variation.map((v,i)=>{if(v===null)return null;const labelY=355-v/variationMax*80,bar=model.series[0].values[i],overBar=bar!==null&&labelY-11>=y(bar)+2;return <text key={i} data-maceio-variation-label x={left+step*(i+.5)} y={labelY} textAnchor="middle" fontSize={13} fontWeight={700} fill={overBar?'#FFFFFF':'#425428'}>{format(v,'percent')}</text>;})}
+      {variation.map((v,i)=>v===null?null:<text key={i} data-maceio-variation-label x={left+step*i} y={top-50} textAnchor="middle" fontSize={14} fontWeight={700} fill="#262626">{format(v,'percent')}</text>)}
     </g>}
     {model.groups.map((group,i)=><text key={group} x={left+step*(i+.5)} y={555} textAnchor={line?'end':'middle'} transform={line?`rotate(-45 ${left+step*(i+.5)} 555)`:undefined} fontSize={line?15:17}>{group}</text>)}
     <g transform="translate(210 610)" fontSize={18}>{model.series.map((series,s)=><g key={series.label} transform={`translate(${s*380} 0)`}><rect y={-15} width={20} height={18} fill={palette[s%2]}/><text x={30}>{series.label}</text></g>)}{variation.length>0&&<text x={430}>Variação (%)</text>}</g>

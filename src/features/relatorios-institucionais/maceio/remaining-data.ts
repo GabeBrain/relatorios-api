@@ -75,7 +75,7 @@ function details(data:MaceioMarketSlidesData,selection:MaceioSelection,cities:re
   }
   // Reconcile the full source above before applying the analyst's report universe.
   const eligible=result.filter(row=>segment!=='Horizontal'||row.type!=='Condomínio de Chácaras');
-  const active=new Set(eligible.filter(row=>row.stock>0).map(row=>row.id));
+  const active=new Set(eligible.filter(row=>row.stock>0||norm(row.status)==='ativo').map(row=>row.id));
   const selected=eligible.filter(row=>active.has(row.id));
   if(segment==='Horizontal'&&selected.some(row=>!row.type))throw new Error('Categoria sem correspondência explícita: produto horizontal não informado.');
   return selected;
@@ -96,7 +96,7 @@ function capacityTable(groups:string[],rows:Detail[],group:(row:Detail)=>number,
   return {columns,formats:projects?['count','percent','count','percent','count','percent','percent','percent']:['count','percent','count','percent','percent'],rows:[...groups.map((label,i)=>({label,values:values(rows.filter(row=>group(row)===i))})),{label:'Total',values:values(rows)}]};
 }
 export function buildRemainingSlide(page:number,selection:MaceioSelection,data:MaceioMarketSlidesData|null,policy:PricePolicy='unconfirmed'):RemainingSlide{
-  const role=remainingRole(page,selection),result:RemainingSlide={kind:'tables',tables:[],groups:[],stages:[],issue:null,note:'Fotografia no fechamento. Universo candidato: empreendimentos com estoque positivo, incluindo as capacidades históricas de suas tipologias. Oferta lançada é capacidade do universo ativo, não lançamentos do mês/trimestre. Critérios em conferência com o analista.',price:/range|prices|vgv/.test(role),warnings:[]};
+  const role=remainingRole(page,selection),result:RemainingSlide={kind:'tables',tables:[],groups:[],stages:[],issue:null,note:'Fotografia no fechamento. Universo: empreendimentos com estoque positivo ou explicitamente Ativo no histórico do fechamento, incluindo as capacidades históricas de suas tipologias. Empreendimento Ativo sem estoque contribui para capacidade/contagem, sem criar oferta final. Cadastro atual não define status histórico. Oferta lançada é capacidade do universo ativo, não lançamentos do mês/trimestre.',price:/range|prices|vgv/.test(role),warnings:[]};
   if(role==='editorial')return {...result,kind:'editorial',note:'Arte e equipe do modelo de referência, preservadas para revisão editorial da nova edição.'};
   try{
     if(!data)throw new Error('Gere o relatório para consultar as fontes deste bloco.');
@@ -135,7 +135,7 @@ export function buildRemainingSlide(page:number,selection:MaceioSelection,data:M
       }
     },result.warnings,`slide ${page}`);
     if(horizontal)result.warnings.push('Tipos explícitos da API e dez IDs confirmados são preservados. Horizontal sem tipo definido com padrão de preço reconhecido do empreendimento ou quartos positivos na fotografia do fechamento é classificado como Condomínio de Casas/Sobrados, por regra autorizada. Zero ou ausência de quartos não define loteamento aberto/fechado. Consulte os detalhes da geração.');
-    if(!rows.length)throw new Error('Nenhum empreendimento com estoque positivo no fechamento deste recorte.');
+    if(!rows.length)throw new Error('Nenhum empreendimento ativo ou com estoque positivo no fechamento deste recorte.');
     const yearLimit=selection.year-(selection.periodicity==='monthly'?5:4),years=[`Até ${yearLimit}`,...Array.from({length:selection.year-yearLimit},(_,i)=>String(yearLimit+1+i))];
     const yearGroup=(row:Detail)=>row.year<=yearLimit?0:row.year-yearLimit;
     if(role==='years'||role.includes('-years')){

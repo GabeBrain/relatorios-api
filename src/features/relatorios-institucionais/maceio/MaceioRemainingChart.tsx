@@ -1,5 +1,11 @@
 import type {RemainingSlide} from './remaining-data';
 function wrap(text:string,max:number){const words=text.split(/\s+/),lines:string[]=[];for(const word of words){if(!lines.length||lines.at(-1)!.length+word.length+1>max)lines.push(word);else lines[lines.length-1]+=' '+word;}return lines;}
+function callouts(values:(number|null)[]){
+ const small=values.flatMap((value,i)=>value!==null&&value>0&&value*8<=40?[{i,x:245+values.slice(0,i).reduce<number>((a,b)=>a+(b??0),0)*8+value*4}]:[]);
+ for(let i=0;i<small.length;i++)small[i].x=Math.max(267,small[i].x,i?small[i-1].x+52:0);
+ for(let i=small.length-1;i>=0;i--)small[i].x=Math.min(1023,small[i].x,i<small.length-1?small[i+1].x-52:Infinity);
+ return new Map(small.map(row=>[row.i,row.x]));
+}
 export default function MaceioRemainingChart({model}:{model:RemainingSlide}){
   if(model.kind==='editorial')return null;
   if(model.kind==='stages'){
@@ -8,7 +14,7 @@ export default function MaceioRemainingChart({model}:{model:RemainingSlide}){
       <rect x={15} y={56} width={100} height={48} rx={6} fill="#777"/>{panel.label.split(' ').map((word,i)=><text key={i} x={65} y={75+i*18} textAnchor="middle" fontSize={13} fontWeight={700} fill="white">{word}</text>)}
       {[...panel.values.keys()].reverse().map((i,r)=><g key={i}>
         <text x={225} y={r*44+22} textAnchor="end" fontSize={16} fill="#777">{model.groups[i].replace('Dormitórios','dorms').replace('Dormitório','dorm')}</text>
-        {panel.values[i].map((value,s)=>{const before=panel.values[i].slice(0,s).reduce<number>((a,b)=>a+(b??0),0),width=(value??0)*8;return <g key={s}><rect x={245+before*8} y={r*44} width={width} height={27} fill={colors[s]}/>{(value??0)>0&&<text data-maceio-stage-label x={width>40?245+before*8+width/2:1060} y={r*44+(width>40?21:13+panel.values[i].slice(0,s).filter(v=>(v??0)>0&&(v??0)*8<=40).length*17)} textAnchor={width>40?'middle':'start'} fontSize={width>40?18:14} fontWeight={700} fill={width>40?'white':colors[s]}>{(value??0)>0&&(value??0)<.1?'<0,1':value?.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</text>}</g>})}
+        {panel.values[i].map((value,s)=>{const before=panel.values[i].slice(0,s).reduce<number>((a,b)=>a+(b??0),0),width=(value??0)*8,center=245+before*8+width/2,labelX=width>40?center:callouts(panel.values[i]).get(s)??center,baseline=r*44+(width>40?21:-2);return <g key={s}><rect x={245+before*8} y={r*44} width={width} height={27} fill={colors[s]}/>{(value??0)>0&&<g>{width<=40&&<g data-maceio-stage-callout data-stage={s}><line x1={center} x2={labelX} y1={r*44+13.5} y2={baseline+3} stroke={colors[s]}/><rect x={labelX-24} y={baseline-15} width={48} height={19} fill="#F9F9F9"/></g>}<text data-maceio-stage-label x={labelX} y={baseline} textAnchor="middle" fontSize={width>40?18:14} fontWeight={700} fill={width>40?'white':colors[s]}>{(value??0)>0&&(value??0)<.1?'<0,1':value?.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</text></g>}</g>})}
         {panel.values[i].every(value=>value===null)&&<text x={260} y={r*44+22} fontSize={18}>—</text>}
       </g>)}
       {['Planta','Construção','Pronto'].map((name,s)=><g key={name} transform={`translate(${350+s*220} 207)`}><rect y={-14} width={12} height={12} fill={colors[s]}/><text x={19} fontSize={16} fill="#777">{name}</text></g>)}

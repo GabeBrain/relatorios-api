@@ -1,4 +1,4 @@
-import { maceioCurrentStandard, maceioPatternFamily, maceioRetiredStandardNotice } from './classification';
+import { maceioRetiredStandardNotice } from './classification';
 import { checkMaceioNext, scopeMaceioRow, MaceioSourceError, sourceFailure } from './source-contract';
 import { requestWithRetry } from '@/features/panorama-secovi-fiergs/lib/request-with-retry';
 import { httpRequest } from '@/lib/http-client';
@@ -7,6 +7,7 @@ import { maceioPeriod, maceioScope, type MaceioSelection } from './model';
 import type { MaceioEnvelope, MaceioRequest } from './api';
 import type { MaceioChartData, MaceioMarketSlidesData } from './market-slides-data';
 import {cagedIssue,type CagedSource} from './caged';
+import {maceioLaunchPattern,maceioLaunchUnitsByFamily} from './launch-pattern';
 
 export interface LaunchCitySource { city:string; units:MarketRow[]; buildings:MarketRow[]; unitsComplete:boolean; buildingsComplete:boolean; issues:string[]; failures?:{source:string;code:string;httpStatus:number|null}[] }
 export interface MaceioIntroData { cities:LaunchCitySource[]; collectedAt:string; slides?:MaceioMarketSlidesData; caged?:CagedSource }
@@ -105,25 +106,46 @@ export function buildMaceioLaunchSeries(page:number,selection:MaceioSelection,da
 export function buildMaceioPattern(selection:MaceioSelection,data:MaceioIntroData|null){
   const years=Array.from({length:6},(_,i)=>selection.year-5+i),names=['Luxo','Médio Padrão','MCMV','Compactos'];
   const values=years.map(()=>names.map(()=>0));
-  if(!data||!maceioScope(selection,data.cities.map(item=>item.city)).valid||data.cities.length!==maceioScope(selection,data.cities.map(item=>item.city)).cities.length||new Set(data.cities.map(item=>normalizeMarketText(item.city))).size!==data.cities.length||data.cities.some(item=>!item.buildingsComplete))return {years,names,values,issue:'Cadastro completo e único por município ainda não disponível.'};
+  const warnings:string[]=[],audit={method:'project-launch-history-v1',historicalProjects:0,registryFallbackProjects:0,reclassifiedProjects:0,missingDetailedProjects:0,dateDifferences:0,comparison:[] as {city:string;year:number;family:string;projects:number;units:number|null}[]};
+  const note='Empreendimentos distintos por ID e mês de lançamento. Padrão da fotografia do mês de lançamento prevalece sobre o cadastro atual; uma família por empreendimento, sem contar plantas como projetos. Cadastro legado só é usado quando não há padrão nessa fotografia, com cobertura auditada. Unidades positivas sem empreendimento na família impedem exibir zero silenciosamente.';
+  const finish=(issue:string|null)=>({years,names,values,issue,warnings,audit,note});
+  if(!data||!maceioScope(selection,data.cities.map(item=>item.city)).valid||data.cities.length!==maceioScope(selection,data.cities.map(item=>item.city)).cities.length||new Set(data.cities.map(item=>normalizeMarketText(item.city))).size!==data.cities.length||data.cities.some(item=>!item.buildingsComplete))return finish('Cadastro completo e único por município ainda não disponível.');
   const end=maceioPeriod(selection).end.slice(0,7);
   let retired=0;
   for(const source of data.cities){
     const seen=new Set<string>();
+    const detailedSources=data.slides?.sources.filter(item=>normalizeMarketText(item.city)===normalizeMarketText(source.city)&&item.metric==='details');
+    const detailed=detailedSources?.length===1&&detailedSources[0].complete?detailedSources[0].rows:[];
+    const currentCounts=names.map(()=>0);
     for(const row of source.buildings){
       const month=marketMonth(row.release_date),id=String(row.building_id??row.id??'');
-      if(!month||!id||seen.has(id))return {years,names,values,issue:'Cadastro sem identificação ou data de lançamento confiável.'};
+      if(!month||!id||seen.has(id))return finish('Cadastro sem identificação ou data de lançamento confiável.');
       seen.add(id);const year=years.indexOf(Number(month.slice(0,4)));if(year<0||month>end)continue;
-      if(maceioCurrentStandard(row.standard).retired)retired++;
-      const pattern=names.findIndex(name=>normalizeMarketText(name)===normalizeMarketText(maceioPatternFamily(row.standard)));
-      if(pattern<0)return {years,names,values,issue:'A correspondência entre os padrões da API e Luxo, Médio Padrão, MCMV e Compactos precisa de confirmação.'};
+      const matches=detailed.filter(building=>String(building.building_id??building.id??'')===id);
+      if(matches.length>1)return finish(`${source.city}: empreendimento duplicado no histórico de classificação.`);
+      if(!matches.length)audit.missingDetailedProjects++;
+      if(matches[0]&&marketMonth(matches[0].release_date)!==month)audit.dateDifferences++;
+      let classification:ReturnType<typeof maceioLaunchPattern>;
+      try{classification=maceioLaunchPattern(row,matches[0],month);}catch(error){return finish(error instanceof Error?error.message:'Classificação de lançamento indisponível.');}
+      if(classification.retired)retired++;
+      if(classification.origin==='launch-history')audit.historicalProjects++;else audit.registryFallbackProjects++;
+      if(classification.reclassified)audit.reclassifiedProjects++;
+      const pattern=names.findIndex(name=>normalizeMarketText(name)===normalizeMarketText(classification.family));
       values[year][pattern]++;
+      if(Number(month.slice(0,4))===selection.year)currentCounts[pattern]++;
     }
+    const units=source.unitsComplete?maceioLaunchUnitsByFamily(source.units,selection.year,end):null;
+    for(const [i,family] of names.entries())audit.comparison.push({city:source.city,year:selection.year,family,projects:currentCounts[i],units:units?.get(normalizeMarketText(family))??(units?0:null)});
   }
-  const warnings:string[]=[];maceioRetiredStandardNotice(warnings,'empreendimentos lançados',retired,retired);
-  return {years,names,values,issue:null,warnings};
+  maceioRetiredStandardNotice(warnings,'empreendimentos lançados',retired,retired);
+  if(audit.reclassifiedProjects)warnings.push(`${audit.reclassifiedProjects} empreendimento(s) agrupado(s) pelo padrão histórico do lançamento, diferente do cadastro atual.`);
+  if(data.slides&&audit.registryFallbackProjects)warnings.push(`${audit.registryFallbackProjects} empreendimento(s) sem padrão histórico no lançamento; usado cadastro legado. Cobertura e comparação com unidades registradas no diagnóstico.`);
+  if(audit.dateDifferences)warnings.push(`${audit.dateDifferences} data(s) de lançamento diferentes entre cadastro e histórico; mantida a data do cadastro usada na série de empreendimentos.`);
+  const absent=audit.comparison.filter(row=>row.units!==null&&row.units>0&&row.projects===0);
+  if(absent.length)return finish(`Lançamentos sem conciliação de classificação: ${absent.map(row=>`${row.city}/${row.family}/${row.year}: ${row.units} unidades, nenhum empreendimento na mesma família`).join('; ')}. Confira cadastro e histórico; não é ausência de lançamentos.`);
+  return finish(null);
 }
 /** Slide 17 renders through the same area chart as slide 21 (palette, labels, legend), per the ago/2026 audit. */
 export function maceioPatternChart(pattern:ReturnType<typeof buildMaceioPattern>):MaceioChartData{
-  return {kind:'area',series:{labels:[],capital:[],rm:[],issue:null,note:''},groups:pattern.names,values:pattern.values,years:pattern.years.map(String),ranking:[],cities:[],issue:pattern.issue,note:'',money:false};
+  return {kind:'area',series:{labels:[],capital:[],rm:[],issue:null,note:''},groups:pattern.names,values:pattern.values,years:pattern.years.map(String),ranking:[],cities:[],issue:pattern.issue,note:pattern.note,money:false};
 }

@@ -209,6 +209,6 @@ function buildRanking(result:MaceioChartData,selection:MaceioSelection,data:Mace
  result.ranking=[...map].map(([label,value])=>({label,value})).filter(row=>row.value!==0).sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR'));
  result.rankingVisibleBase=includeCities;
  result.cities=includeCities?cityValues.sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR')):[];
- if(result.ranking.some(row=>row.value<0)||result.cities.some(row=>row.value<0)){(result.warnings??=[]).push('Vendas líquidas negativas preservadas no ranking em unidades com sinal; sem converter distratos em participações positivas.');result.note+=' Ranking em unidades com sinal, sem percentuais quando houver vendas negativas.';}
+ if(result.ranking.slice(0,9).some(row=>row.value<0)||result.cities.slice(0,7).some(row=>row.value<0)){(result.warnings??=[]).push('Painel com vendas negativas visíveis usa unidades com sinal; os painéis positivos preservam seus percentuais. Distratos fora do top 9 não alteram a unidade dos bairros exibidos.');result.note+=' Unidade de cada painel definida pelos valores visíveis; negativos preservados na fonte e em unidades com sinal quando exibidos.';}
  return result;
 }

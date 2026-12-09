@@ -24,6 +24,23 @@ export function monotonePath(points:{x:number;y:number}[]):string{
 }
 
 export interface StackedLabel {point:number;height:number;descent:number}
+/** Keep each label above the curve segments under its full width and above neighboring labels. */
+export function labelsAboveCurve(points:({x:number;y:number}|null)[],sizes:{width:number;height:number;descent:number}[]){
+ const placed:{left:number;right:number;top:number;bottom:number}[]=[];
+ return points.map((point,i)=>{
+  if(!point)return null;
+  const size=sizes[i],left=point.x-size.width/2,right=point.x+size.width/2;
+  let curveTop=point.y;
+  for(let j=1;j<points.length;j++){
+   const a=points[j-1],b=points[j];
+   if(a&&b&&a.x<=right&&b.x>=left)curveTop=Math.min(curveTop,a.y,b.y);
+  }
+  let bottom=curveTop-8;
+  for(const box of [...placed].sort((a,b)=>b.bottom-a.bottom))if(left<box.right+6&&right>box.left-6&&bottom>box.top-6&&bottom-size.height<box.bottom+6)bottom=box.top-6;
+  placed.push({left,right,top:bottom-size.height,bottom});
+  return bottom-size.descent;
+ });
+}
 /**
  * Baselines for value labels that always sit above their own point (audit ago/2026, slide 18).
  * A label that would reach another series' line or label at the same x is lifted just above

@@ -119,11 +119,11 @@ describe('C5 · IVV líquido (slide 46) a partir de 2014 com a referência do an
 });
 
 describe('C6 e C7 · contraste da variação e fonte uniforme',()=>{
- it('C6: variação % em branco sobre as barras (slides 50–54)',()=>{
+ it('C6: variação % em preto sobre as barras (slides 50–54)',()=>{
   for(const page of [50,51]){
    const model=buildOfferPriceSlide(page,august,offerPriceFixture(august),'stock-weighted');expect(model.issue).toBeNull();
    const labels=[...svg(renderToStaticMarkup(<MaceioOfferPriceChart model={model}/>)).querySelectorAll('[data-maceio-variation-label]')];
-   expect(labels.length).toBeGreaterThan(0);for(const label of labels)expect(label.getAttribute('fill')).toBe('#FFFFFF');
+   expect(labels.length).toBeGreaterThan(0);for(const label of labels)expect(label.getAttribute('fill')).toBe('#262626');
   }
  });
  it('C7: rótulos de valor do slide 58 com um só tamanho e acima das linhas de média',()=>{
@@ -151,12 +151,12 @@ describe('C6/C7 no XML do PPTX exportado',()=>{
  // attributes as the browser's computed style would expose them to the exporter.
  const exportable=(markup:string)=>{
   const doc=svg(markup),texts=[...doc.querySelectorAll('text')].map(node=>{
-   const style=['font-family:Montserrat',`fill:${node.getAttribute('fill')??'#000'}`,`font-size:${node.getAttribute('font-size')}px`,`font-weight:${node.getAttribute('font-weight')??400}`].join(';');
+   const style=['font-family:Montserrat',`fill:${node.getAttribute('fill')??'#000000'}`,`font-size:${node.getAttribute('font-size')}px`,`font-weight:${node.getAttribute('font-weight')??400}`].join(';');
    return `<text style="${style}">${node.textContent}</text>`;
   });
   return `<svg>${texts.join('')}</svg>`;
  };
- it('variação em FFFFFF (50) e rótulos de valor com mesmo sz e Montserrat (58)',async()=>{
+ it('variação em 262626 (50) e rótulos de valor com mesmo sz e Montserrat (58)',async()=>{
   const data=offerPriceFixture(august),count=maceioReference('monthly').slideCount;
   const charts:Record<number,string>={50:exportable(renderToStaticMarkup(<MaceioOfferPriceChart model={buildOfferPriceSlide(50,august,data,'stock-weighted')}/>)),58:exportable(renderToStaticMarkup(<MaceioOfferPriceChart model={buildOfferPriceSlide(58,august,data,'stock-weighted')}/>))};
   const slides=Array.from({length:count},(_,i)=>{const root=document.createElement('div');root.dataset.maceioExportSlide=String(i+1);root.innerHTML=charts[i+1]??`<svg><text style="fill:#262626;font-size:20px">Página ${i+1}</text></svg>`;document.body.append(root);return root;});
@@ -169,7 +169,7 @@ describe('C6/C7 no XML do PPTX exportado',()=>{
    font:shape.getElementsByTagName('a:latin')[0]?.getAttribute('typeface'),
   }));
   const variation=shapes(50).filter(shape=>/^-?[\d,]+%$/.test(shape.text));
-  expect(variation.length).toBeGreaterThan(0);for(const shape of variation)expect(shape.color).toBe('FFFFFF');
+  expect(variation.length).toBeGreaterThan(0);for(const shape of variation)expect(shape.color).toBe('262626');
   const values=shapes(58).filter(shape=>/^[\d.]+$/.test(shape.text)&&shape.color==='425428');
   expect(values.length).toBeGreaterThanOrEqual(4);
   expect(new Set(values.map(shape=>shape.size)).size).toBe(1);expect(new Set(values.map(shape=>shape.font))).toEqual(new Set(['Montserrat']));

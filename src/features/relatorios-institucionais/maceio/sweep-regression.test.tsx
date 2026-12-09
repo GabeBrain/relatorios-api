@@ -98,7 +98,7 @@ describe('varredura mensal e trimestral: semântica e preservação dos dados',(
   let chart=xml(renderToStaticMarkup(<MaceioOfferPriceChart model={model}/>));
   expect([...chart.querySelectorAll('[data-maceio-ivv-curve]')].map(line=>(line.getAttribute('d')!.match(/ [LC]/g)??[]).length+1)).toEqual([1,2,1]);
   chart=xml(renderToStaticMarkup(<MaceioOfferPriceChart model={{...model,price:true,series:[{label:'Preço',values:[1,2,null,8,16]}],groups:['a','b','c','d','e']}}/>));
-  expect(chart.querySelectorAll('[data-maceio-price-variation] polyline')).toHaveLength(2);
+  expect(chart.querySelectorAll('[data-maceio-price-variation] [data-maceio-variation-label]')).toHaveLength(2);
  });
  it('cadastro municipal duplicado não duplica empreendimentos no gráfico de padrões',()=>{
   const data=introFixture(selection);data.cities.push(structuredClone(data.cities[0]));expect(buildMaceioPattern(selection,data).issue).toBeTruthy();

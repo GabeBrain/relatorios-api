@@ -38,7 +38,7 @@ it('negativos são unidades assinadas com retângulos SVG de dimensões não neg
   for(const page of [34,36]){
     const model=buildMaceioMarketSlide(page,selection,data);expect(model.issue).toBeNull();
     const svg=renderToStaticMarkup(<MaceioGroupedChart model={model}/>);
-    expect(svg).toContain('data-maceio-signed');expect(svg).not.toContain('%');expect(svg).not.toMatch(/(?:height|width)="-/);expect(svg).not.toContain('NaN');
+    expect(svg).toContain('data-maceio-signed');expect(svg).not.toMatch(/(?:height|width)="-/);expect(svg).not.toContain('NaN');
   }
 });
 it('IVV mensal mantém meses válidos e deixa só a taxa sem balanço ausente',()=>{
