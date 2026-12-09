@@ -1,3 +1,11 @@
+## 09/12/2026 — Maceió outubro: revisão do analista e atualização CAGED — Lucas com Codex
+
+- Ambiente: `main`, base `d4c830b4`, árvore inicialmente limpa, origin 0/0 após `git fetch --all`. Identidade local Lucas; Node/npm/testes locais disponíveis. Arquivo do analista lido localmente, sem alteração no original.
+- Reutilizado contrato de preços do SP/Dashboard/FIERGS; auditoria de capacidade, Montserrat e ajustes de séries/rótulos/histórico no gerador de Maceió. [Matriz e limites](../../features/relatorios-institucionais/maceio/REVISAO_OUTUBRO_2026-12-09.md).
+- BigQuery somente leitura disponível; sem CLI gcloud ou acesso de navegador conectado nesta máquina. Consulta comprovou CAGED até set/2026, última carga em 17/11. Prints do Cloud Shell do usuário comprovaram ausência de Scheduler em us-central1, criação de `caged-mte-diario` diário às 08h Brasília e estado ENABLED. Disparo automático ainda não observado; usuário iniciou `caged-mte-loader-tlnr4` diretamente, com Started=True e runningCount=1 na última evidência.
+- Sem coleta imobiliária autenticada, publicação Lovable ou escrita Monday. Preços/capacidade dependem da nova geração pareada; CAGED depende de conclusão/publicação da carga e confirmação da cadeia online. Snapshot local não foi rotulado como outubro.
+- **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+
 ## 08/12/2026 — SP 78: VGV pelo ticket e investigação de capacidade — Lucas com Codex
 
 - Base `34c8d7e2`, main/origin em dia após fetch e pull ff-only dos dois commits automáticos da plataforma. Nenhum conteúdo de `.env` exibido.

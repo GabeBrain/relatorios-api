@@ -853,6 +853,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — Maceió outubro: preços Geobrain, revisão dos slides e CAGED — Lucas com Codex
+- **Ambiente/funcionalidade:** `/rebrain/relatorios-institucionais/maceio` — Sinduscon Maceió mensal/trimestral.
+- **Entrega:** contrato de preços compartilhado do SP/Dashboard/FIERGS (`geobrain-market-v1`): plantas Padrão ofertadas, pesos por qty histórico, m² pela razão das somas; preços/áreas/VGV e auditorias agregadas. Séries acumuladas com 37 fechamentos e quatro aniversários; datas abreviadas, notas de ano parcial, participação dos nove bairros, rótulos pequenos/IVV suave, histórico desde 2014, retirada da média horizontal da capital e Montserrat na prévia/PPTX. Comparação de capacidades preparada, sem inventar as unidades ausentes dos prints.
+- **Commits:** `7a5bc3a2`. [Matriz completa, fonte e limites](../features/relatorios-institucionais/maceio/REVISAO_OUTUBRO_2026-12-09.md).
+- **Validação:** 356/356 testes em 38 arquivos (Maceió e exportadores compartilhados), lint e build de produção aprovados; 24 capturas headless inspecionadas, desktop claro/celular escuro, fonte carregada. Montserrat também verificada no XML do PPTX. Renderizadores locais, curva monotônica e exportador existentes reutilizados; carregamento/configuração geográfica sem alteração. Não houve geração imobiliária autenticada, publicação Lovable ou escrita Monday.
+- **CAGED:** consulta BigQuery confirmou set/2026 e carga de 17/11. Usuário comprovou zero agendamentos em us-central1 e criou `caged-mte-diario`, diário às 08h Brasília, ENABLED, OAuth/Invoker restrito ao job existente. Disparo automático ainda sem tentativa registrada; execução direta `caged-mte-loader-tlnr4` iniciada pelo usuário, com `Started=True` e `runningCount=1` na última evidência. Dados novos ainda não publicados/verificados; contingência local permanece setembro.
+- **Impacto em Etapas/Pendências:** implementação local pronta para publicação mediante autorização; conciliar classificação do slide 17, capacidades (69/75/76), preços e IVV recente com nova geração/JSON. Confirmar conclusão CAGED, versão no BigQuery, acionamento Scheduler e cadeia online antes de declarar atualização automática operacional.
+- **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+
 ### 08/12/2026 — SP 78: fórmula VGV conciliada e capacidades em investigação — Codex/Lucas
 
 - **Base/origem:** `34c8d7e2`, main/origin em dia após fetch/pull ff-only; prints de outubro enviados por Lucas, feedback da gestora. INCC implantado confirmado pelo retorno do Lovable (GET 200 19:40:52Z); média de R$ 15.959 confirmada no print do relatório regenerado.
@@ -2753,6 +2762,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — Maceió outubro:** correções de método/preços e apresentação implementadas e validadas localmente (`7a5bc3a2`, 356 testes). Scheduler CAGED criado pelo usuário; execução direta em andamento. Homologação numérica e publicação do frontend pendentes.
+
 - **08/12 — SP 78:** fórmula monetária reproduzida nas 24 células da referência e aplicada. Capacidade lançada/vendida ainda difere 3.819; diagnóstico agregado preparado para a próxima geração. INCC implantado confirmado pelo Lovable e média de R$ 15.959 confirmada pelo print de Lucas.
 
 - **08/12 — SP / INCC e preços:** implementação validada: 434 testes em 49 arquivos, tipos/lint/build e QA local dos componentes. Snapshot oficial até nov/2026; função de atualização preparada. Publicação da `incc-di` no Lovable Cloud e geração real out/2026 para conferência da média ainda pendentes.
@@ -3023,6 +3034,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **09/12 — Maceió outubro:** publicar mediante autorização e conferir nova geração/JSON com os prints do analista, em especial classificação do 17, capacidade/VGV do 69 e contagens/lançadas do 75/76. Concluir/verificar `caged-mte-loader-tlnr4`, competência nova no BigQuery, primeiro acionamento Scheduler e fonte online; atualizar contingência local somente com dados agregados verificados. [Matriz por slide](../features/relatorios-institucionais/maceio/REVISAO_OUTUBRO_2026-12-09.md).
 
 - **08/12 — SP outubro:** INCC implantado e R$ 15.959 confirmados pelo retorno/print encaminhados por Lucas. Regerar 78 e conferir o VGV final; comparar capacidade cadastral e histórica para localizar delta de 3.819 unidades. Demais apontamentos visuais, contagem/ranking/IVV seguem sujeitos à conferência. [Matriz](../features/relatorios-institucionais/sp/FEEDBACK_OUTUBRO_2026-12-08.md). Demais snapshots INCC têm manutenção própria.
 
