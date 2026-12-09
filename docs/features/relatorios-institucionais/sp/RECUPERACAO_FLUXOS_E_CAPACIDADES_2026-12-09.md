@@ -2,6 +2,8 @@
 
 Lucas com Codex, 09/12/2026. Base `bea7a92f`, main limpa/em dia após fetch de todos os remotes (origin único). Pedido: comprovar que 24/36 no slide 15 são calculados e tratar 39/51/78. Regras comuns do motor mensal/trimestral, sem valores fixos por competência ou empreendimento.
 
+**Implementação:** `775e2402`. Publicação Git segue a autorização de push da revisão; implantação e recuperação do dado real precisam ser observadas separadamente.
+
 ## Slide 15: origem dos valores
 
 `projects.ts` percorre IDs distintos e soma uma unidade por empreendimento no mês original de lançamento. `spLaunchHistory` consulta `pattern` das tipologias **no mês do lançamento**, antes do padrão cadastral atual. Várias plantas da mesma família contam um projeto; famílias conflitantes bloqueiam o recorte. Ausência de padrão histórico declarado mantém o fallback legado auditado. Não existe ramo para outubro nem constantes 24/36 no cálculo.

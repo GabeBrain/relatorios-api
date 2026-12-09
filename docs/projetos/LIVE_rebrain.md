@@ -854,6 +854,7 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 ## 1. Desenvolvimentos
 
 ### 09/12/2026 — SP: recuperação pontual para 39/51 e classificação da divergência do 78 — Lucas com Codex
+- **Commit:** `775e2402`. Implementação publicada sob autorização da revisão; o resultado real da rota individual permanece sujeito à próxima geração.
 - **Ambiente/funcionalidade:** Rebrain / SP institucional, motor mensal/trimestral; base `bea7a92f`, main limpa/em dia após fetch de origin (único remoto).
 - **Pedido/evidência:** Lucas perguntou se 24/36 foram fixados e pediu tratar 39/51/78. Não há valores fixos: diagnóstico registra 464 reclassificações pelo padrão histórico de lançamento. 39/51 compartilham `sold_in_period` ausente/inválido no mesmo registro. 78 já recuperou 22 ativos sem estoque/3.819 unidades e fecha histórico; cadastro diverge +429/−60, saldo +369. [Contrato e provas](../features/relatorios-institucionais/sp/RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).
 - **Correção:** recuperação opcional do campo mensal canônico pela rota individual documentada, até 20 projetos sequenciais, identidade/fotografia compatíveis, sem contornar 401/403/429, progresso real e cancelamento. Não infere fluxo, não muda preços/capacidades e mantém conciliação municipal de 39/51. 78 distingue divergência cadastral de lacuna histórica, com comparações limitadas por ID de projeto na auditoria; quantidades históricas preservadas.
