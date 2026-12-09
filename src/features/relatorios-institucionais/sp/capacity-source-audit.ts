@@ -15,7 +15,8 @@ export function spCapacitySourceAudit(rows:SpObservation[],buildings:Raw[],month
   const ids=new Set(rows.map(row=>row.project)),byProject=new Map(buildings.map(building=>[String(building.building_id??building.id),building]));
   const present=new Set(rows.map(row=>`${row.project}/${row.typology??''}`));
   const patterns=new Map<string,Set<string>>();
-  for(const row of rows){const set=patterns.get(row.project)??new Set<string>();set.add(row.standard);patterns.set(row.project,set);}
+  const projectRows=new Map<string,SpObservation[]>();
+  for(const row of rows){const set=patterns.get(row.project)??new Set<string>();set.add(row.standard);patterns.set(row.project,set);const list=projectRows.get(row.project)??[];list.push(row);projectRows.set(row.project,list);}
   const historical:{project:string;typology:string;month:string;standard:string|null;qty:number|null}[]=[];
   let invalidHistoricalIdentities=0,conflictingHistoricalSnapshots=0,missingProjectHistories=0;
   for(const id of ids){
@@ -49,7 +50,13 @@ export function spCapacitySourceAudit(rows:SpObservation[],buildings:Raw[],month
       missingOriginalSold:current.filter(row=>row.sold===null).length,
       originalSold:current.some(row=>row.sold===null)?null:current.reduce((total,row)=>total+row.sold!,0)};
   };
+  const projectComparisons=[...ids].flatMap(project=>{
+    const current=projectRows.get(project)!,closingQty=sum(current.map(row=>row.qty)),registryQty=count(byProject.get(project)?.total_units);
+    if(closingQty===registryQty)return [];
+    return [{project,patterns:[...(patterns.get(project)??[])].sort(),month,registryMonth:monthOf(byProject.get(project)?.period),closingQty,registryQty,registryMinusClosing:closingQty!==null&&registryQty!==null?registryQty-closingQty:null}];
+  });
   return {role:'comparison-only' as const,month,selection,
+    registryMismatchProjects:projectComparisons.length,projectComparisons:projectComparisons.slice(0,25),
     missingProjectHistories,invalidHistoricalIdentities,conflictingHistoricalSnapshots,unclassifiedHistoricalTypologies:historical.filter(row=>row.standard===null).length,
     groups:[...new Set(rows.map(row=>row.standard))].sort().map(compare),total:compare(null)};
 }

@@ -47,6 +47,7 @@ export interface SpHistoryBatch {
   checks: SpCheck[];
 }
 export interface SpPreview {
+  monthlySalesRecovery?:import('./monthly-sales-recovery').SpMonthlySalesRecoveryAudit;
   incc?: import('./incc-loader').SpInccSource;
   edition?: 'monthly' | 'quarterly';
   selectedMonth?: string;

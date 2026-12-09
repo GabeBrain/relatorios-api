@@ -853,6 +853,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — SP: recuperação pontual para 39/51 e classificação da divergência do 78 — Lucas com Codex
+- **Ambiente/funcionalidade:** Rebrain / SP institucional, motor mensal/trimestral; base `bea7a92f`, main limpa/em dia após fetch de origin (único remoto).
+- **Pedido/evidência:** Lucas perguntou se 24/36 foram fixados e pediu tratar 39/51/78. Não há valores fixos: diagnóstico registra 464 reclassificações pelo padrão histórico de lançamento. 39/51 compartilham `sold_in_period` ausente/inválido no mesmo registro. 78 já recuperou 22 ativos sem estoque/3.819 unidades e fecha histórico; cadastro diverge +429/−60, saldo +369. [Contrato e provas](../features/relatorios-institucionais/sp/RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).
+- **Correção:** recuperação opcional do campo mensal canônico pela rota individual documentada, até 20 projetos sequenciais, identidade/fotografia compatíveis, sem contornar 401/403/429, progresso real e cancelamento. Não infere fluxo, não muda preços/capacidades e mantém conciliação municipal de 39/51. 78 distingue divergência cadastral de lacuna histórica, com comparações limitadas por ID de projeto na auditoria; quantidades históricas preservadas.
+- **Validação:** 422 testes SP / 49 arquivos; 28 testes dirigidos finais; tipos/lint/build. Edge headless com sucesso recuperado, fonte ainda ausente e cancelamento lento, desktop/celular, autenticados apenas com dados sintéticos. Reutilizados painel Brain e componentes existentes. Tentativa de ler a sessão Opera pelo controle Windows falhou na captura duas vezes; não houve coleta imobiliária real nem extração de credenciais.
+- **Impacto em Etapas/Pendências:** confirmar na próxima geração se a rota individual preenche o registro real; se não preencher, origem permanece pendente e bloqueada. Nenhuma declaração de 39/51 reais liberados por testes sintéticos. Divergência cadastral do 78 continua visível e passa a identificar projetos; não houve correção na API de origem.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Nenhuma escrita no Monday.
+
 ### 09/12/2026 — Modelo 01: folga dos rótulos sobre toda a curva — Lucas com Codex
 - **Ambiente/funcionalidade:** Rebrain / Modelo 01, regra comum aos nove presets e períodos; base `f14b9599`, main limpa/em dia após fetch de origin (único remoto).
 - **Pedido/achado:** Lucas pediu confirmar suavização, números acima das linhas e ausência de cortes. Medição dos dois arquivos: 20 curvas suavizadas e 160 rótulos acima dos pontos, porém uma borda (50,3%) ainda alcançava sua curva ascendente. Fundo branco assegurava legibilidade, não distância geométrica.
@@ -2810,6 +2818,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — SP recuperação:** regra genérica de recuperação mensal implementada e validada; novo diagnóstico expõe origem/falhas e projetos com capacidade divergente. Homologação dos registros reais depende de nova geração autenticada.
+
 - **09/12 — Modelo 01/rótulos:** regra geométrica ampliada da posição do ponto para toda a largura do número; zero interseções medidas em 160 rótulos e 20 curvas dos materiais de referência, 68 testes aprovados.
 
 - **09/12 — Modelo 01/Office:** reconferência final encontrou e corrigiu três problemas de apresentação nativa; 67 testes e reexportação/renderização no PowerPoint aprovados. Valores de fontes distintas não foram igualados artificialmente.
@@ -3094,6 +3104,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **09/12 — SP 39/51/78:** regerar após publicação, conferir `monthlySalesRecovery` (recuperados, inválidos, falhas HTTP e incompatibilidades) e `capacitySourceAudit.projectComparisons`. Se `sold_in_period` continuar ausente nas duas rotas, precisa ser completado na fonte; não liberar por zero presumido. Divergência cadastral de 78 permanece explícita, sem alterar histórico.
 
 - **09/12 — Modelo 01/rótulos:** conferir geração implantada com a folga geométrica publicada. Ausência de cortes foi medida nos 49 slides fornecidos; não generalizar como homologação de toda combinação futura nem como conciliação das fontes.
 

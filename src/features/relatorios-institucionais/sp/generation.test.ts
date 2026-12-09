@@ -8,6 +8,8 @@ import { syntheticTypologyInput,syntheticPreviousTypology } from './__tests__/ty
 import { buildSpProjects } from './projects';
 import { buildSpGranularDetailsAsync } from './granular-details';
 import inccSnapshot from './incc-di.json';
+import {recoverSpMonthlySales} from './monthly-sales-recovery';
+import type {HttpResponse} from '@/lib/http-client';
 
 function services() {
   const input=syntheticVglInput(recordedInput());
@@ -23,6 +25,23 @@ function services() {
   };
 }
 describe('Orquestração automática SP',()=>{
+  it('integra recuperação pontual antes dos cálculos e preserva proveniência ao retomar',async()=>{
+    const api=services(),buildings=syntheticGranularBuildings(),secondary=structuredClone(buildings[0]);
+    const row=(buildings[0].typologies_history as Record<string,unknown>[]).find(r=>r.period==='2026-08-01')!;
+    row.sold_in_period=null;api.fetchSpBuildingRecords.mockResolvedValue(buildings);
+    const request=vi.fn(async()=>({ok:true,status:200,data:{data:secondary}} as unknown as HttpResponse<Record<string,unknown>>));
+    const repair=vi.fn<SpGenerationServices['recoverSpMonthlySales']>((b,r,o)=>recoverSpMonthlySales(b,r,{...o,request}));
+    const options={signal:new AbortController().signal,onUpdate:()=>{},services:{...api,recoverSpMonthlySales:repair}};
+    const first=await runSpGeneration(createSpGeneration('3T2026'),options);
+    expect(first.state.report!.monthlySalesRecovery!.recoveredFields).toBe(1);
+    expect(first.state.report!.salesNeighborhoods!.status).toBe('ready');
+    expect(first.state.report!.granularDetails!.area.status).toBe('ready');
+    const retry={...first,state:{...first.state,steps:first.state.steps.map(step=>step.id==='details'?{...step,status:'failed' as const}:step)}};
+    const second=await runSpGeneration(retry,{...options,retry:true});
+    expect(request).toHaveBeenCalledTimes(1);expect(second.state.report!.monthlySalesRecovery!.recoveredFields).toBe(1);
+    const recollected=await runSpGeneration({...retry,buildings:undefined},{...options,retry:true});
+    expect(request).toHaveBeenCalledTimes(2);expect(recollected.state.report!.monthlySalesRecovery!.recoveredFields).toBe(1);
+  });
   it('recupera o índice e recalcula dinheiro sem descartar nem repetir detalhes independentes',async()=>{
     const api=services();const indices:Record<string,number>={...inccSnapshot.indices};delete indices['2026-08'];
     const loadSpIncc=vi.fn<SpGenerationServices['loadSpIncc']>()

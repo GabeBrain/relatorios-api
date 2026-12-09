@@ -3,7 +3,7 @@ import type { SpProjectTrends } from './project-trends';
 import { spDisplayPrices, spDisplayMarket } from './municipal-prices';
 import { spSellout } from './stock-series';
 
-/** Aggregated values only: no raw histories, tokens, individual coordinates or map names. */
+/** Numeric summaries and bounded project-ID comparisons; no raw histories, tokens, coordinates or names. */
 export function spNumericAudit(report:SpPreview) {
   const sources=[{base:13,data:report.projects,unit:'projects'},{base:18,data:report.launchSeries,unit:'units'},{base:26,data:report.vglSeries,unit:'BRL'},{base:32,data:report.salesSeries,unit:'units'},{base:40,data:report.vgvSeries,unit:'BRL'}];
   const trendSlides=sources.flatMap(({base,data,unit})=>{
@@ -16,6 +16,7 @@ export function spNumericAudit(report:SpPreview) {
   return {schema:'sp-numeric-audit-v1',edition:report.edition??'quarterly',quarter:report.quarter,selectedMonth:report.selectedMonth??null,throughMonth:report.throughMonth,trendSlides,
     monetaryIndex:report.incc,
     projectLaunches:report.projects?.launchSourceAudit,
+    monthlySalesRecovery:report.monthlySalesRecovery,
     municipal:{stockVgv:report.stockSeries?.reportedClosingVgv,metrics:report.metrics,monthly:report.monthly,patterns:report.patterns,typologies:report.typologies},
     sellout:{slide:46,method:'closing-stock / (net-sales-last-12-months / 12)',rounding:'nearest-integer',rows:spSellout(report)},
     comparisons:{launches:report.launchSeries?.comparison,sales:report.salesSeries?.comparison,stock:report.stockSeries?.comparison},

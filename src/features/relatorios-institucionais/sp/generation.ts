@@ -15,6 +15,7 @@ import { reviewSpSlides } from './review';
 import { spReadFailure } from './read-errors';
 import type { SpWorkProgress } from './work-progress';
 import { loadSpIncc } from './incc-loader';
+import {recoverSpMonthlySales} from './monthly-sales-recovery';
 
 export const SP_GENERATION_STEPS=[
   {id:'municipal',title:'Identificar o período disponível',description:'Verificar os meses de lançamentos, vendas e estoque.'},
@@ -39,7 +40,7 @@ export interface SpGenerationSession {state:SpGenerationState;buildings?:Record<
 export function createSpGeneration(quarter:Quarter,selectedMonth?:string):SpGenerationSession {
   return {state:{quarter,...(selectedMonth?{selectedMonth}:{}),phase:'running',startedAt:Date.now(),steps:SP_GENERATION_STEPS.map(step=>({id:step.id,status:'waiting'})),report:null}};
 }
-const defaults={fetchSpTemporalInput,fetchSpProjects,fetchSpLaunchSeriesRows,fetchSpSalesSeriesRows,fetchSpStockSeriesRows,fetchSpMunicipalPrices,fetchSpBuildingRecords,buildSpGranularDetailsAsync,loadSpIncc};
+const defaults={fetchSpTemporalInput,fetchSpProjects,fetchSpLaunchSeriesRows,fetchSpSalesSeriesRows,fetchSpStockSeriesRows,fetchSpMunicipalPrices,fetchSpBuildingRecords,buildSpGranularDetailsAsync,loadSpIncc,recoverSpMonthlySales};
 export type SpGenerationServices=typeof defaults;
 export function cancelSpGeneration(session:SpGenerationSession):SpGenerationSession {
   return {...session,state:{...session.state,phase:'cancelled',finishedAt:Date.now(),steps:session.state.steps.map(step=>step.status==='running'?{...step,status:'cancelled',message:'Etapa interrompida. Os resultados anteriores foram preservados.',finishedAt:Date.now()}:step)}};
@@ -110,7 +111,12 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
           // Prices settle before the shared heavy collection, and survive its failure.
           const municipalPrices=await api.fetchSpMunicipalPrices(report,progress);check();patchReport({municipalPrices});
           progress.onProgress(session.buildings?'Reaproveitando os históricos desta geração…':'Consultando os históricos detalhados…');
-          const buildings=session.buildings??await api.fetchSpBuildingRecords(report,progress);check();session.buildings=buildings;
+          const collectedFromCache=Boolean(session.buildings);
+          const collected=session.buildings??await api.fetchSpBuildingRecords(report,progress);check();
+          const recovered=await api.recoverSpMonthlySales(collected,report,progress);check();
+          const buildings=recovered.buildings;session.buildings=buildings;
+          const previousRecovery=collectedFromCache?report.monthlySalesRecovery:undefined;
+          patchReport({monthlySalesRecovery:{...recovered.audit,recoveredFields:(previousRecovery?.recoveredFields??0)+recovered.audit.recoveredFields,examples:[...(previousRecovery?.examples.filter(e=>e.outcome==='recovered')??[]),...recovered.audit.examples].slice(0,20)}});
           // Refine the register with the same complete history collection already needed
           // by this step. Original launch patterns/capacities replace current metadata.
           if (buildings.length) {

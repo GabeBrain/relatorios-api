@@ -1,3 +1,8 @@
+## 09/12/2026 — SP: recuperação dos fluxos e divergências de capacidade — Lucas com Codex
+
+- Base `bea7a92f`, main limpa/em dia após fetch. Confirmado por código/diagnóstico que 24/36 do 15 são calculados. Recuperação pontual de `sold_in_period` pela rota individual documentada, com identidade/fotografia/conciliação, sem fluxo inferido. 78 mantém histórico e distingue diferença cadastral de lacuna, identificando projetos na auditoria. [Contrato](../../features/relatorios-institucionais/sp/RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).
+- 422 testes, tipos/lint/build e três cenários headless sintéticos; controle Windows falhou ao capturar a sessão real do Opera, sem dados/credenciais extraídos. Nova geração deve comprovar se a origem individual recupera o registro real de 39/51; não declarados homologados. Sem escrita Monday.
+
 ## 09/12/2026 — Modelo 01, correções comuns aos nove presets — Lucas com Codex
 
 - Complemento de rótulos: ensaio específico confirmou suavização, mas encontrou uma borda de número sobre curva ascendente. Corrigida folga analítica ao longo da largura inteira da caixa, no motor comum. Nova medição: 20 curvas, 160 rótulos, zero interseções/cortes nos materiais fornecidos; 68 testes aprovados. Reexportação Office e sem mudança de dados/consultas.

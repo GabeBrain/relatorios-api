@@ -1,5 +1,9 @@
 # Decisões e pontos abertos — SP
 
+## 09/12/2026 — Recuperação mensal pontual e divergência cadastral do 78 — Lucas com Codex
+
+Campo mensal ausente pode ser recuperado na rota individual documentada, somente com identidade e fotografia compatíveis e conciliação municipal preservada. Nunca inferir vendas por estoque, `sold` acumulado ou campos de bruto/distratos. Falta também na rota individual, recusa de acesso ou conflito mantêm o bloqueio. Comparação cadastral de capacidade passa a divergência explícita quando o histórico está completo e coerente; divergência histórica ou falta de tipologia continua lacuna. Isso refina o estado parcial adicionado na reabertura anterior, sem alterar a capacidade histórica. [Contrato, evidências e limites](RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).
+
 ## 09/12/2026 — Reabertura após nova geração — Lucas com Codex
 
 Histórico no lançamento precede classificação/capacidade cadastral; capacidades incluem status Ativo explícito no fechamento mesmo sem estoque. Não altera preços nem oferta final. Exclusão de plantas pelo contrato de preços não é falta de fonte; cenário Standard declara denominador elegível e unidades excluídas. Divergência entre capacidades fica parcial no 78. Fluxos ausentes no 39/51 seguem bloqueados com identidade do registro. [Escopo, regras e limites](REABERTURA_OUTUBRO_2026-12-09.md).
