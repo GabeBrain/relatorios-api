@@ -1,3 +1,8 @@
+## 09/12/2026 — SP: exclusão parcial autorizada em 39/51 — Lucas com Codex
+
+- Base `1ec1365b` limpa/em dia após fetch, implementação `06f6005b`. Diagnóstico (2): 23 campos pendentes em 89463/88795/66516, três consultas individuais compatíveis e nenhuma recuperação. Lucas autorizou exclusão dos três apenas no ranking por bairro e IVV por área, com aviso. Demais fontes/slides e totais municipais preservados; projetos retornam quando completos. [Contrato](../../features/relatorios-institucionais/sp/RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).
+- 429 testes SP, mais novo teste integrado aprovado no arquivo de dez casos; tipos/build/lint dos alterados aprovados. Lint global falha em outros módulos (132 erros/40 avisos). Edge headless e PowerPoint 16.0: dois slides com aviso editável, IDs e rodapés sem cortes/sobreposição no ensaio. Nova geração real precisa confirmar cobertura; lacuna da origem permanece, sem zero presumido. Push já autorizado, implantação não observada. Sem escrita Monday.
+
 ## 09/12/2026 — SP: recuperação dos fluxos e divergências de capacidade — Lucas com Codex
 
 - Base `bea7a92f`, main limpa/em dia após fetch. Confirmado por código/diagnóstico que 24/36 do 15 são calculados. Recuperação pontual de `sold_in_period` pela rota individual documentada, com identidade/fotografia/conciliação, sem fluxo inferido. 78 mantém histórico e distingue diferença cadastral de lacuna, identificando projetos na auditoria. [Contrato](../../features/relatorios-institucionais/sp/RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).

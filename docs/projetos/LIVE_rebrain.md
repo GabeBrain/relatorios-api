@@ -853,6 +853,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — SP: base parcial autorizada para os slides 39 e 51 — Lucas com Codex
+- **Ambiente/funcionalidade:** Rebrain / motor SP institucional mensal e trimestral. Base `1ec1365b`, main limpa/em dia após fetch de origin, único remoto. **Implementação:** `06f6005b`.
+- **Evidência/autorização:** diagnóstico (2) confirma três consultas compatíveis sem recuperação: 23 campos mensais ausentes nos projetos 89463, 88795 e 66516. Lucas autorizou excluir os três apenas de 39/51 e avisar; não é falha HTTP nem zero comprovado.
+- **Entrega:** exclusão condicionada à ausência na janela e posterior à recuperação; reinclusão automática quando completos. Ranking mantém denominador municipal. IVV retira os mesmos projetos de vendas, lançamentos e estoques inicial/final. Base parcial e IDs visíveis no slide, PPTX, checklist/insights e JSON; demais slides e totais municipais preservados. [Contrato, provas e limites](../features/relatorios-institucionais/sp/RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).
+- **Verificação:** 429 testes da suíte e dez de geração após adicionar um caso integrado (430 distintos), tipos/build/lint dos alterados aprovados. Lint geral tem 132 erros/40 avisos fora dos alterados. Dois slides em Edge headless e PowerPoint 16.0, avisos editáveis e sem truncamento/sobreposição de rodapés no ensaio sintético. Nenhuma nova coleta imobiliária autenticada pelo agente; próxima geração real deve conferir a cobertura.
+- **Impacto em Etapas/Pendências:** 39/51 podem apresentar a base coberta com ressalva em vez de bloquear por esses IDs; completar a origem permanece pendente. A regra do 78 não mudou. Push já autorizado por Lucas ao finalizar a revisão; deploy não presumido.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Nenhuma escrita no Monday.
+
 ### 09/12/2026 — SP: recuperação pontual para 39/51 e classificação da divergência do 78 — Lucas com Codex
 - **Commit:** `775e2402`. Implementação publicada sob autorização da revisão; o resultado real da rota individual permanece sujeito à próxima geração.
 - **Ambiente/funcionalidade:** Rebrain / SP institucional, motor mensal/trimestral; base `bea7a92f`, main limpa/em dia após fetch de origin (único remoto).
@@ -2819,6 +2827,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — SP/base parcial:** exclusão dos três IDs autorizados implementada apenas em 39/51, com numeradores/denominadores coerentes, avisos e auditoria de cobertura; testes e exportação sintéticos aprovados. Próxima geração real pendente de conferência.
+
 - **09/12 — SP recuperação:** regra genérica de recuperação mensal implementada e validada; novo diagnóstico expõe origem/falhas e projetos com capacidade divergente. Homologação dos registros reais depende de nova geração autenticada.
 
 - **09/12 — Modelo 01/rótulos:** regra geométrica ampliada da posição do ponto para toda a largura do número; zero interseções medidas em 160 rótulos e 20 curvas dos materiais de referência, 68 testes aprovados.
@@ -3106,7 +3116,7 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 3. Pendências
 
-- **09/12 — SP 39/51/78:** regerar após publicação, conferir `monthlySalesRecovery` (recuperados, inválidos, falhas HTTP e incompatibilidades) e `capacitySourceAudit.projectComparisons`. Se `sold_in_period` continuar ausente nas duas rotas, precisa ser completado na fonte; não liberar por zero presumido. Divergência cadastral de 78 permanece explícita, sem alterar histórico.
+- **09/12 — SP 39/51/78:** regerar após publicação e conferir `monthlySalesRecovery`, `flowExclusions`, `neighborhoodSalesCoverage`, `details.area.coverage` e `capacitySourceAudit.projectComparisons`. Diagnóstico (2) confirmou 23 campos ausentes em 89463/88795/66516; Lucas autorizou exclusão parcial apenas de 39/51. Conferir avisos e base coberta reais; completar a origem para reinclusão automática. Não liberar outras ausências nem presumir zero. Divergência cadastral de 78 permanece explícita, sem alterar histórico.
 
 - **09/12 — Modelo 01/rótulos:** conferir geração implantada com a folga geométrica publicada. Ausência de cortes foi medida nos 49 slides fornecidos; não generalizar como homologação de toda combinação futura nem como conciliação das fontes.
 

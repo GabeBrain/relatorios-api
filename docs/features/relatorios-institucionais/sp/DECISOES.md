@@ -342,6 +342,10 @@ Implementada em `segments.ts`, sobre a distribuição por Padrão já validada, 
 - Operação informada por Lucas: dia 20 do mês seguinte, mais 2–3 dias para analista; setembro esperado em 22–25/10. Previsão não observada na API e não usada para liberar trimestre por calendário. Férias desde 19/10 sem trabalho ou retorno presumidos.
 - Destaques do estudo são uma etapa editorial futura, sujeita a edição/aprovação humana; “recorde” exige série histórica comprovada. Não implementada geração narrativa nesta fatia.
 
+## Exclusões parciais autorizadas — 09/12/2026
+
+Lucas autorizou excluir 89463, 88795 e 66516 dos cálculos de 39/51 enquanto `sold_in_period` faltar, após diagnóstico confirmar 23 campos pendentes nas duas rotas. Política independente do período, reinclusão automática quando completos e sem exclusão de outras fontes/slides. Ranking mantém denominador municipal; IVV usa numerador e denominador da base coberta. Avisos no slide/exportação/checklist e comparação de coberturas no JSON. Sem vendas estimadas ou alteração municipal. Implementação `06f6005b`; [evidência e limites](./RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).
+
 ## Histórico do mapeamento G1
 
 - **Decisão de Lucas, 15/10:** destino é SP capital/3T2026; 2T2026 serve como referência. Aprovado mapear quatro indicadores antes de implementar. G2, coleta longa, geração real e push não autorizados.
