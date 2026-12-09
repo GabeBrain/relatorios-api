@@ -853,6 +853,13 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — Modelo 01: folga dos rótulos sobre toda a curva — Lucas com Codex
+- **Ambiente/funcionalidade:** Rebrain / Modelo 01, regra comum aos nove presets e períodos; base `f14b9599`, main limpa/em dia após fetch de origin (único remoto).
+- **Pedido/achado:** Lucas pediu confirmar suavização, números acima das linhas e ausência de cortes. Medição dos dois arquivos: 20 curvas suavizadas e 160 rótulos acima dos pontos, porém uma borda (50,3%) ainda alcançava sua curva ascendente. Fundo branco assegurava legibilidade, não distância geométrica.
+- **Correção:** mínimo cúbico analítico na largura inteira de cada caixa, oito pixels de folga e empilhamento para cima. Mesmos dados/escalas/suavização/lacunas, sem consultas adicionais ou alteração de controles/carregamento.
+- **Validação:** 68 testes; repetição geométrica sem cortes ou rótulos sobre as respectivas curvas nos 49 slides de referência; reexportação e renderização Office. [Evidências e limites](../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-09.md). Novos dados futuros permanecem sujeitos à conferência; pendência numérica de fontes não foi alterada.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Nenhuma escrita no Monday.
+
 ### 09/12/2026 — Modelo 01: fechamento com renderização nativa no PowerPoint — Lucas com Codex
 - **Ambiente/funcionalidade:** Rebrain / Modelo 01, todos os nove presets; base `4dc863b9`, main limpa/em dia após fetch (origin único). Lucas autorizou push e pediu nova conferência para evitar entrega incompleta.
 - **Achado/correção:** PowerPoint 16.0 abriu/renderizou 27/22 páginas com 17/14 gráficos editáveis. Encontrados preenchimentos pretos/diagonais em traços da arte, curvas atravessando rótulos e último bairro do ranking sobre o rodapé. Corrigidos no componente/renderizador comum do Modelo 01: traços independentes sem preenchimento, fundo branco dos rótulos e altura total de ranking nativo limitada antes das notas. Não alterou dados nem modelos vizinhos.
@@ -2803,6 +2810,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — Modelo 01/rótulos:** regra geométrica ampliada da posição do ponto para toda a largura do número; zero interseções medidas em 160 rótulos e 20 curvas dos materiais de referência, 68 testes aprovados.
+
 - **09/12 — Modelo 01/Office:** reconferência final encontrou e corrigiu três problemas de apresentação nativa; 67 testes e reexportação/renderização no PowerPoint aprovados. Valores de fontes distintas não foram igualados artificialmente.
 
 - **09/12 — Modelo 01 global:** nove presets revalidados, 65 testes integrados aprovados, imagem comum refinada. Apontamentos anteriores atendidos no motor; conciliação de fontes e aceite numérico permanecem separados da validação de layout.
@@ -3085,6 +3094,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **09/12 — Modelo 01/rótulos:** conferir geração implantada com a folga geométrica publicada. Ausência de cortes foi medida nos 49 slides fornecidos; não generalizar como homologação de toda combinação futura nem como conciliação das fontes.
 
 - **09/12 — Modelo 01/Office:** conferir nova geração implantada após o push autorizado. Permanece a conciliação municipal/detalhado registrada (1.196 × 1.197), sem alegação de nova homologação numérica.
 

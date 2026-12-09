@@ -45,3 +45,11 @@ Lucas pediu reconferência antes de encerrar. A validação anterior examinava n
 - A altura de ranking nativo do Office incluía 70 px além da área de plotagem, levando a última linha ao rodapé. A moldura inteira passa a terminar até y=590, antes das notas em y=612; prévia não perde linhas.
 
 67 testes integrados aprovados, com regressões para traços sem preenchimento/subcaminhos e limite inferior do gráfico nativo. Lint, tipos e build aprovados. PPTX completos reexportados e renderizados novamente no PowerPoint; figuras, faixas, VGL, rankings e consultoria inspecionados. Não substituir essa evidência por afirmação de nova coleta ou de igualdade municipal/detalhado: a pendência numérica descrita acima permanece.
+
+## Medição da suavização e dos rótulos — complemento
+
+Lucas pediu verificar especificamente suavização, números acima das curvas e cortes. O ensaio geométrico dos dois materiais contou 20 curvas e 160 rótulos (MCMV usa colunas nos quadros aplicáveis), sem curva não suavizada e sem texto fora dos slides. Todos os números estavam acima do respectivo ponto, mas a curva ascendente passava sob a borda do rótulo 50,3%.
+
+Corrigido `lineLabelLayout` no motor comum: calcula o mínimo da curva cúbica sob toda a largura da caixa do número (incluindo extremos da derivada), preserva empilhamento para cima e reserva oito pixels de folga entre fundo do rótulo e curva. Não muda valores, escalas, períodos nem contornos das curvas. Lacunas continuam interrompendo a série.
+
+Repetição do ensaio: zero rótulos sob o ponto ou sob qualquer trecho da respectiva curva na largura da caixa; zero cortes nos 49 slides dos dois arquivos. 68 testes integrados aprovados, incluindo ascensão sob a borda, empilhamento e série com lacuna. Exportações completas repetidas e renderizadas no PowerPoint 16.0. Evidência privada `line-clearance.json`; esta comprovação é dos materiais fornecidos, não de toda combinação futura de dados.

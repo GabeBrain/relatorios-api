@@ -10,6 +10,7 @@ import {columnLayout,percentText} from '../chart-layout';
 import {addCharts,preserveChartBlanks} from '../native-charts';
 import {diagnostic} from '../diagnostic';
 import {MarketIllustration} from '../MarketIllustration';
+import {lineLabelLayout,lineLayout} from '../line-layout';
 
 it('participação pequena ocupa a área útil; colunas começam em zero na prévia e no PPTX',async()=>{
  const chart={kind:'columns' as const,table:{columns:['Participação'],rows:[{label:'2T2026',values:[1.2]},{label:'3T2026',values:[1.8]}],formats:['percent' as const],unit:'%'},colors:['#206082'],box:{x:70,y:195,w:880,h:135},percent:true,labelDigits:1};
@@ -57,4 +58,13 @@ it('a moldura nativa do ranking inteiro termina antes das notas de rodapé',asyn
  const frame=xml.match(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/)![0];
  const y=Number(frame.match(/<a:off[^>]*y="(\d+)"/)![1]),height=Number(frame.match(/<a:ext[^>]*cy="(\d+)"/)![1]);
  expect((y+height)/9525).toBeLessThanOrEqual(590.01);
+});
+
+it('o retângulo inteiro do número fica acima da curva ascendente, inclusive na borda',()=>{
+ const chart={kind:'columns' as const,table:{columns:['A','B'],rows:[{label:'1T',values:[10,10]},{label:'2T',values:[90,null]}],formats:['percent' as const,'percent' as const],unit:'%'},lineSeries:[0,1],colors:['#123456','#654321'],box:{x:70,y:215,w:400,h:320},percent:true};
+ const labels=lineLabelLayout(chart,v=>`${v.toFixed(1)}%`),g=lineLayout(chart),label=labels[0][0]!;
+ const curveAtRight=g.py(10)+(g.py(90)-g.py(10))*(label.width/2)/(g.px(1)-g.px(0));
+ expect(label.y+4).toBeLessThanOrEqual(curveAtRight-7.9);
+ expect(Math.abs(labels[0][0]!.y-labels[0][1]!.y)).toBeGreaterThanOrEqual(19);
+ expect(labels[1][1]).toBeNull();expect(Number.isFinite(labels[0][1]!.y)).toBe(true);
 });
