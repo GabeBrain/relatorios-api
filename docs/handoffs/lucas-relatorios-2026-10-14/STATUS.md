@@ -1,3 +1,7 @@
+## 09/12/2026 — CAGED outubro confirmado — Lucas com Codex
+
+- Atualização da evidência abaixo: o Scheduler acionou `xdp87` enquanto `tlnr4` manual rodava; 412 de concorrência, nenhum lock removido. BigQuery publicou outubro às 10h44 Brasília, versão `ece889a81b6835a4ebde569b878e97cf46aa6b099990ad26848f106103e6b7a5`. Contingência local regenerada dos agregados verificados, 118 meses; 27 testes aprovados. Maio/junho revisados conferidos por SELECT independente. Publicação frontend/geração autenticada ainda pendentes; não foi feito push.
+
 ## 09/12/2026 — Maceió outubro: revisão do analista e atualização CAGED — Lucas com Codex
 
 - Ambiente: `main`, base `d4c830b4`, árvore inicialmente limpa, origin 0/0 após `git fetch --all`. Identidade local Lucas; Node/npm/testes locais disponíveis. Arquivo do analista lido localmente, sem alteração no original.

@@ -88,3 +88,31 @@ ou escrita Monday. Nova geração/JSON de outubro é necessária para reconcilia
 classificação do 17 e preços. Execução CAGED e acionamento pelo Scheduler permanecem em conferência.
 
 **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+
+## Atualização da evidência CAGED — 09/12, após a carga
+
+Os estados anteriores de carga/agendamento pendente acima são o histórico da investigação.
+Novos prints identificaram `tlnr4` manual ativa e `xdp87` disparada pelo Scheduler, que falhou
+com 412 ao tentar criar o lock já existente; nenhum bloqueio foi removido.
+O acionamento automático, portanto, foi confirmado.
+
+Consulta independente comprovou publicação no BigQuery em `2026-12-09T13:44:10.006815Z`,
+competência **outubro/2026**, versão
+`ece889a81b6835a4ebde569b878e97cf46aa6b099990ad26848f106103e6b7a5`.
+Contingência local regenerada dos agregados desta versão, 118 meses e 23.954 células,
+sem microdados. Todas as grades reconciliam setores/total e UFs/Brasil.
+
+SELECT independente por mês, UF e setor conferiu os saldos abaixo:
+
+| Mês | Brasil total | Brasil construção | AL total | AL construção |
+|---|---:|---:|---:|---:|
+| mai/26 | 82.477 | 12.717 | 79 | −74 |
+| jun/26 | 138.102 | 13.228 | 2.804 | 353 |
+| out/26 | 3.271 | −15.486 | 650 | −377 |
+
+Maio e junho receberam ajustes retroativos na nova publicação; os testes foram atualizados
+com valores da consulta independente, sem fixar os resultados da versão anterior.
+27 testes de CAGED/regressão de outubro aprovados. Novembro continua sem cobertura;
+fallback em novembro identifica outubro como mês efetivo. Fonte online autenticada e
+encerramento final da execução não foram observados; publicação do snapshot foi comprovada.
+Asset e correções do relatório permanecem locais, aguardando autorização de push.

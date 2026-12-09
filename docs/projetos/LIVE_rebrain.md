@@ -853,6 +853,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — CAGED outubro publicado e contingência Maceió atualizada — Lucas com Codex
+- **Ambiente/funcionalidade:** Sinduscon Maceió — emprego/CAGED, slides 9–14.
+- **Evidência remota:** BigQuery publicou outubro às 13:44:10 UTC (10h44 Brasília), versão `ece889a81b6835a4ebde569b878e97cf46aa6b099990ad26848f106103e6b7a5`. 118 meses/2017-01–2026-10, 29 UFs (BR/NI incluídos), sete setores; 23.954 agregados. Scheduler efetivamente acionou `xdp87` pela conta do carregador; essa execução encontrou lock da carga manual `tlnr4` ainda ativa. O 412 é compatível com a proteção de concorrência; nenhum lock foi removido. Publicação de dados comprovada por consulta independente, sem depender do estado de conclusão da UI.
+- **Entrega local:** asset `caged-verified-snapshot.json` atualizado com a mesma versão do BigQuery e verificação em 09/12. Outubro passa a estar disponível também na contingência, preservando mês efetivo, proveniência, ausência e aviso de serviço indisponível. Dados revisados de maio/junho conferidos por SELECT independente, sem conservar gabaritos antigos contra a revisão oficial nova.
+- **Validação:** 118 grades conciliadas UF ↔ Brasil e setores ↔ total, 27/27 testes de CAGED e regressão de outubro aprovados. Outubro: Brasil total 3.271/construção −15.486; AL total 650/construção −377. Interface/fluxo de carregamento sem alteração; nenhuma nova coleta imobiliária ou escrita Monday.
+- **Impacto em Etapas/Pendências:** carga de outubro e acionamento pelo Scheduler comprovados; próxima execução diária às 08h Brasília. Frontend/contingência ainda locais, junto das correções `7a5bc3a2` e documentação `440f4831`, sem autorização de push. Conferir fonte online/geração real após publicação; encerramento final do job não observado diretamente pelo agente.
+- **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+
 ### 09/12/2026 — Maceió outubro: preços Geobrain, revisão dos slides e CAGED — Lucas com Codex
 - **Ambiente/funcionalidade:** `/rebrain/relatorios-institucionais/maceio` — Sinduscon Maceió mensal/trimestral.
 - **Entrega:** contrato de preços compartilhado do SP/Dashboard/FIERGS (`geobrain-market-v1`): plantas Padrão ofertadas, pesos por qty histórico, m² pela razão das somas; preços/áreas/VGV e auditorias agregadas. Séries acumuladas com 37 fechamentos e quatro aniversários; datas abreviadas, notas de ano parcial, participação dos nove bairros, rótulos pequenos/IVV suave, histórico desde 2014, retirada da média horizontal da capital e Montserrat na prévia/PPTX. Comparação de capacidades preparada, sem inventar as unidades ausentes dos prints.
@@ -2762,6 +2770,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — CAGED:** outubro publicado no BigQuery às 10h44; Scheduler acionou o job e contingência local atualizada/validada. Publicação do frontend e geração autenticada ainda pendentes.
+
 - **09/12 — Maceió outubro:** correções de método/preços e apresentação implementadas e validadas localmente (`7a5bc3a2`, 356 testes). Scheduler CAGED criado pelo usuário; execução direta em andamento. Homologação numérica e publicação do frontend pendentes.
 
 - **08/12 — SP 78:** fórmula monetária reproduzida nas 24 células da referência e aplicada. Capacidade lançada/vendida ainda difere 3.819; diagnóstico agregado preparado para a próxima geração. INCC implantado confirmado pelo Lovable e média de R$ 15.959 confirmada pelo print de Lucas.
@@ -3034,6 +3044,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **09/12 — CAGED, atualização da pendência abaixo:** publicação de outubro e disparo do Scheduler confirmados. Restam autorização de push da contingência/correções de Maceió e conferência da cadeia online na nova geração; não remover lock de execução ativa nem repetir cargas simultâneas.
 
 - **09/12 — Maceió outubro:** publicar mediante autorização e conferir nova geração/JSON com os prints do analista, em especial classificação do 17, capacidade/VGV do 69 e contagens/lançadas do 75/76. Concluir/verificar `caged-mte-loader-tlnr4`, competência nova no BigQuery, primeiro acionamento Scheduler e fonte online; atualizar contingência local somente com dados agregados verificados. [Matriz por slide](../features/relatorios-institucionais/maceio/REVISAO_OUTUBRO_2026-12-09.md).
 

@@ -8,24 +8,24 @@ import { buildMaceioDiagnostic } from './diagnostic';
 
 const selection: MaceioSelection = { uf: 'AL', city: 'Maceió', territory: 'capital-rm', periodicity: 'monthly', year: 2026, position: 5 };
 afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
-describe('CAGED real verificado no BigQuery em 18/11/2026', () => {
-  it('valida os 117 grids e conserva a versão real imutável', () => {
-    expect(snapshot.months).toHaveLength(117);
+describe('CAGED real verificado no BigQuery em 09/12/2026', () => {
+  it('valida os 118 grids e conserva a versão real imutável', () => {
+    expect(snapshot.months).toHaveLength(118);
     const report = reportFromVerifiedSnapshot(snapshot, '2026-05')!;
-    expect(report.snapshotVersion).toBe('8866c0278dfb8cc661f0a7b19055d796f783101a995f87f0c528f7cab6c506dc');
+    expect(report.snapshotVersion).toBe('ece889a81b6835a4ebde569b878e97cf46aa6b099990ad26848f106103e6b7a5');
     expect(report.completePeriods).toHaveLength(12);
     expect(report.rows).toHaveLength(2436);
     for (let page = 9; page <= 14; page++) expect(buildCagedSlide(page, selection, { report, issue: null }).issue).toBeNull();
     expect(cagedBalance(report, '2017', 'BR', 'total')).not.toBeNull();
   });
   it('reproduz os quatro saldos conferidos por SELECT independente para maio e junho', () => {
-    for (const [end, values] of [['2026-05', [81475, 12583, 61, -72]], ['2026-06', [136423, 12991, 2789, 352]]] as const) {
+    for (const [end, values] of [['2026-05', [82477, 12717, 79, -74]], ['2026-06', [138102, 13228, 2804, 353]], ['2026-10', [3271, -15486, 650, -377]]] as const) {
       const report = reportFromVerifiedSnapshot(snapshot, end)!;
       expect([cagedBalance(report, end, 'BR', 'total'), cagedBalance(report, end, 'BR', 'construction'), cagedBalance(report, end, 'AL', 'total'), cagedBalance(report, end, 'AL', 'construction')]).toEqual(values);
     }
   });
   it('não preenche outubro nem ano parcial com competência ausente', () => {
-    expect(reportFromVerifiedSnapshot(snapshot, '2026-10')).toBeNull();
+    expect(reportFromVerifiedSnapshot(snapshot, '2026-11')).toBeNull();
     const partial = structuredClone(snapshot); partial.months = partial.months.filter(row => row.month !== '2026-03');
     expect(reportFromVerifiedSnapshot(partial, '2026-05')).toBeNull();
     const corrupted = structuredClone(snapshot); corrupted.months[0].values[0]++;
@@ -38,7 +38,7 @@ describe('CAGED real verificado no BigQuery em 18/11/2026', () => {
     const selected = { ...selection, periodicity, position: periodicity === 'monthly' ? 5 : 2 };
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({ code: 'PROXY_UPSTREAM', token: 'private-token' }), { status: 502 }));
     const source = await collectMaceioCaged(selected, [...maceioCities(periodicity)], { token: 'private-token', request });
-    expect(source.delivery).toEqual({ kind: 'verified-snapshot', verifiedAt: '2026-11-18' });
+    expect(source.delivery).toEqual({ kind: 'verified-snapshot', verifiedAt: '2026-12-09' });
     expect(source.failure).toEqual({ code: 'PROXY_UPSTREAM', httpStatus: 502 });
     for (let page = 9; page <= 14; page++) {
       const model = buildCagedSlide(page, selected, source);
@@ -66,8 +66,8 @@ describe('CAGED real verificado no BigQuery em 18/11/2026', () => {
     const request = vi.fn<typeof fetch>().mockRejectedValue(new Error('private network details'));
     const source = await collectMaceioCaged(selection, [...maceioCities('monthly')], { token: 'x', request });
     expect(source.delivery?.kind).toBe('verified-snapshot'); expect(source.failure?.code).toBe('NETWORK');
-    const future = await collectMaceioCaged({ ...selection, position: 10 }, [...maceioCities('monthly')], { token: 'x', request });
-    expect(future.report?.end).toBe('2026-09');expect(future.requestedEnd).toBe('2026-10');expect(future.issue).toBeNull();
+    const future = await collectMaceioCaged({ ...selection, position: 11 }, [...maceioCities('monthly')], { token: 'x', request });
+    expect(future.report?.end).toBe('2026-10');expect(future.requestedEnd).toBe('2026-11');expect(future.issue).toBeNull();
     const uncovered=await collectMaceioCaged({...selection,year:2027,position:1},[...maceioCities('monthly')],{token:'x',request});
     expect(uncovered.report).toBeNull();expect(uncovered.issue).toMatch(/não há cópia verificada/);
     expect(JSON.stringify(source)).not.toContain('private');
