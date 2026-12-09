@@ -853,6 +853,13 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — Modelo 01: fechamento com renderização nativa no PowerPoint — Lucas com Codex
+- **Ambiente/funcionalidade:** Rebrain / Modelo 01, todos os nove presets; base `4dc863b9`, main limpa/em dia após fetch (origin único). Lucas autorizou push e pediu nova conferência para evitar entrega incompleta.
+- **Achado/correção:** PowerPoint 16.0 abriu/renderizou 27/22 páginas com 17/14 gráficos editáveis. Encontrados preenchimentos pretos/diagonais em traços da arte, curvas atravessando rótulos e último bairro do ranking sobre o rodapé. Corrigidos no componente/renderizador comum do Modelo 01: traços independentes sem preenchimento, fundo branco dos rótulos e altura total de ranking nativo limitada antes das notas. Não alterou dados nem modelos vizinhos.
+- **Validação:** 67 testes integrados aprovados, lint/tipos/build; duas regressões novas cobrem geometria nativa e traços da arte. Reexportação e nova renderização Office, com capturas inspecionadas; [complemento da conferência](../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-09.md).
+- **Etapas/Pendências:** defeitos visuais nativos corrigidos; diferença entre fontes 1.196/1.197 permanece explícita, sem consulta imobiliária nova nem normalização. Aprovação editorial e implantação continuam independentes do push. Carregamento e controles existentes preservados; nenhuma escrita no Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 09/12/2026 — Modelo 01: revisão global dos nove presets e nova ilustração — Lucas com Codex
 - **Commit:** `80ad0d6f`. Publicação autorizada por Lucas ao concluir as correções; implantação e aceite editorial continuam verificações independentes.
 - **Ambiente/funcionalidade:** Rebrain / Modelo 01, todos os recortes Luxo/MCMV e períodos. Base `4942d6d0`, main limpa/em dia após fetch (origin único). Lucas esclareceu que os dois PPTX são referências de problemas comuns, não limitadores do escopo.
@@ -2796,6 +2803,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — Modelo 01/Office:** reconferência final encontrou e corrigiu três problemas de apresentação nativa; 67 testes e reexportação/renderização no PowerPoint aprovados. Valores de fontes distintas não foram igualados artificialmente.
+
 - **09/12 — Modelo 01 global:** nove presets revalidados, 65 testes integrados aprovados, imagem comum refinada. Apontamentos anteriores atendidos no motor; conciliação de fontes e aceite numérico permanecem separados da validação de layout.
 
 - **09/12 — SP outubro:** preços anteriores confirmados pela nova geração; layouts, histórico dos lançamentos/capacidades e diagnósticos corrigidos localmente. Totais e cobertura pendentes de conferência com a coleta completa após publicação autorizada.
@@ -3076,6 +3085,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **09/12 — Modelo 01/Office:** conferir nova geração implantada após o push autorizado. Permanece a conciliação municipal/detalhado registrada (1.196 × 1.197), sem alegação de nova homologação numérica.
 
 - **09/12 — Modelo 01:** conferir a nova ilustração na geração implantada e obter aceite editorial. Para diferenças municipal/detalhado (ex.: 1.196 × 1.197), investigar a fonte sem forçar igualdade; não confundir ticket da oferta com VGV vendido/vendas. [Matriz e limites](../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-09.md).
 

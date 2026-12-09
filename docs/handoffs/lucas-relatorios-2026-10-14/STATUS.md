@@ -1,5 +1,7 @@
 ## 09/12/2026 — Modelo 01, correções comuns aos nove presets — Lucas com Codex
 
+- Reconferência final solicitada por Lucas: Office 16.0 renderizou os dois decks, 49 páginas e 31 gráficos editáveis. Corrigidos traços da ilustração (preenchimentos/subcaminhos), números atravessados por curvas e ranking nativo sobre o rodapé. 67 testes e build/lint/tipos aprovados; nova reexportação/renderização inspecionada. Push autorizado; conciliação numérica de fontes permanece pendente, sem nova coleta imobiliária.
+
 - Base `4942d6d0`, main limpa/em dia após fetch. Luxo SP e MCMV Sul são referências; Lucas esclareceu escopo global e independente do período. Demais apontamentos já implementados em `5d6cd205` revalidados; ilustração comum refinada com arquitetura genérica vetorial. 65 testes integrados aprovados; replay/reexportação editável de 49 páginas e 18 casos de abertura/ilustração em nove presets e 4T2025. [Matriz](../../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-09.md).
 - Sem nova coleta de mercado ou implantação observada; diferença de fonte não foi normalizada. Controles, carregamento e aprovação editorial preservados; sem escrita Monday.
 

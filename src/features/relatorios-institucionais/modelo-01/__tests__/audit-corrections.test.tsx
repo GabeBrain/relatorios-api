@@ -9,6 +9,7 @@ import {ReportSlide} from '../ReportSlide';
 import {columnLayout,percentText} from '../chart-layout';
 import {addCharts,preserveChartBlanks} from '../native-charts';
 import {diagnostic} from '../diagnostic';
+import {MarketIllustration} from '../MarketIllustration';
 
 it('participação pequena ocupa a área útil; colunas começam em zero na prévia e no PPTX',async()=>{
  const chart={kind:'columns' as const,table:{columns:['Participação'],rows:[{label:'2T2026',values:[1.2]},{label:'3T2026',values:[1.8]}],formats:['percent' as const],unit:'%'},colors:['#206082'],box:{x:70,y:195,w:880,h:135},percent:true,labelDigits:1};
@@ -39,4 +40,21 @@ it('equipe/consultoria seguem SP atualizado, preservando a analista do Modelo 01
  const team=renderToStaticMarkup(<ReportSlide page={pages.find(p=>p.slide.referenceNumber===27)!} selection={selection}/>),consulting=renderToStaticMarkup(<ReportSlide page={pages.find(p=>p.slide.referenceNumber===29)!} selection={selection}/>);
  expect(team).toContain('Luiza Araujo');expect(team).not.toContain('Mariana Andretta');expect(team).toContain('data-sp-editable-photo');
  expect(consulting).toContain('Antônio Kahtalian');expect(consulting).toContain('Diogo Cabrero');expect(consulting).toContain('Sócia e Especialista');
+});
+
+it('traços decorativos não viram polígonos pretos no PowerPoint',()=>{
+ const markup=renderToStaticMarkup(<svg><MarketIllustration/></svg>);
+ const paths=[...markup.matchAll(/<path\b[^>]*>/g)].map(m=>m[0]).filter(p=>p.includes('stroke='));
+ expect(paths.length).toBeGreaterThan(10);
+ expect(paths.every(p=>p.includes('fill="none"'))).toBe(true);
+ expect(paths.every(p=>(p.match(/M/g)??[]).length===1)).toBe(true);
+});
+
+it('a moldura nativa do ranking inteiro termina antes das notas de rodapé',async()=>{
+ const pptx=new PptxGenJS();
+ addCharts(pptx.addSlide(),[{kind:'bars',table:{columns:['Preço'],rows:Array.from({length:10},(_,i)=>({label:`Bairro ${i}`,values:[10000-i]})),formats:['money'],unit:'R$/m²'},colors:['#5b7536'],box:{x:70,y:180,w:1100,h:390}}]);
+ const files=unzipSync(await pptx.write({outputType:'uint8array'}) as Uint8Array),xml=strFromU8(files['ppt/slides/slide1.xml']);
+ const frame=xml.match(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/)![0];
+ const y=Number(frame.match(/<a:off[^>]*y="(\d+)"/)![1]),height=Number(frame.match(/<a:ext[^>]*cy="(\d+)"/)![1]);
+ expect((y+height)/9525).toBeLessThanOrEqual(590.01);
 });

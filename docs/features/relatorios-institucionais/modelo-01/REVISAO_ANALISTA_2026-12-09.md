@@ -35,3 +35,13 @@ Numeração abaixo é a dos arquivos recebidos, anterior à unificação/remoç�
 Não houve nova coleta imobiliária autenticada nem observação de implantação. Replay não é homologação de números atuais. O requisito editorial de aprovação institucional por edição é independente das correções do motor e foi preservado.
 
 **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Nenhuma escrita no Monday.
+
+## Revisão final solicitada após a publicação
+
+Lucas pediu reconferência antes de encerrar. A validação anterior examinava navegador, conteúdo/estrutura do PPTX e exportação; a nova conferência abriu os dois arquivos no **PowerPoint 16.0**, renderizando todas as 49 páginas (17/14 gráficos nativos editáveis). Isso revelou três problemas adicionais que não haviam sido detectados:
+
+- Traços SVG da nova ilustração sem preenchimento explícito viravam polígonos pretos; subcaminhos desconectados recebiam diagonais. Aplicado `fill="none"` e um caminho por traço independente, sem alterar o exportador compartilhado de outros modelos.
+- Fundos brancos nativos adicionados aos rótulos das curvas para impedir que outras séries atravessem os números. Posições, valores e curvas preservados.
+- A altura de ranking nativo do Office incluía 70 px além da área de plotagem, levando a última linha ao rodapé. A moldura inteira passa a terminar até y=590, antes das notas em y=612; prévia não perde linhas.
+
+67 testes integrados aprovados, com regressões para traços sem preenchimento/subcaminhos e limite inferior do gráfico nativo. Lint, tipos e build aprovados. PPTX completos reexportados e renderizados novamente no PowerPoint; figuras, faixas, VGL, rankings e consultoria inspecionados. Não substituir essa evidência por afirmação de nova coleta ou de igualdade municipal/detalhado: a pendência numérica descrita acima permanece.

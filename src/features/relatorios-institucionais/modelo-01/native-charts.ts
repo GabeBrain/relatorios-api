@@ -29,6 +29,9 @@ export function preserveChartBlanks(bytes:Uint8Array){
 }
 /** Columns/rankings remain native charts; pure lines are editable SVG paths in ReportSlide. */
 export function addCharts(slide:PptxGenJS.Slide,charts:ChartPanel[]){for(const chart of charts){
+ // Office includes category/margin space in addition to the requested plot height.
+ // Keep that full native frame above the report's notes, including ten-row rankings.
+ const safeChart=chart.kind==='bars'?{...chart,box:{...chart.box,h:Math.min(chart.box.h,Math.max(40,590-chart.box.y-70))}}:chart;
  if(chart.kind==='columns'&&chart.table.columns.length===1&&!chart.lineSeries?.length){
   const {box,table}=chart,g=columnLayout(chart),digits=chart.labelDigits??(table.formats[0]==='count'?0:1);
   slide.addChart('bar',[{name:table.columns[0],labels:table.rows.map(r=>r.label),values:table.rows.map(r=>r.values[0] as number)}],{
@@ -41,11 +44,11 @@ export function addCharts(slide:PptxGenJS.Slide,charts:ChartPanel[]){for(const c
   });continue;
  }
  if(chart.kind==='bars'&&chart.table.rows.some(r=>r.values[0]===0)){
-  const {table,box}=chart,values=table.rows.map(r=>r.values[0] as number),percent=table.formats[0]==='percent';
+  const {table,box}=safeChart,values=table.rows.map(r=>r.values[0] as number),percent=table.formats[0]==='percent';
   slide.addChart('bar',[{name:table.columns[0],labels:table.rows.map(r=>r.label),values}],{x:box.x/96,y:box.y/96,w:box.w/96,h:(box.h+70)/96,barDir:'bar',barGrouping:'clustered',chartColors:chart.colors.map(c=>c.replace('#','')),showLegend:false,dataLabelFontFace:'Tahoma',catAxisLabelFontFace:'Tahoma',valAxisLabelFontFace:'Tahoma',showValue:true,dataLabelColor:'333333',dataLabelFontSize:12,dataLabelFormatCode:percent?'0.0"%"':'#,##0',catAxisOrientation:'maxMin' as unknown as 'minMax',catAxisLabelFontSize:12,valAxisMinVal:Math.min(0,...values),valAxisMaxVal:Math.max(1,...values),valAxisHidden:true,catAxisLineShow:false,valGridLine:{style:'none'},displayBlanksAs:'gap',lang:'pt-BR'});
   continue;
  }
- if(chart.lineSeries?.length!==chart.table.columns.length){addSharedCharts(slide,[chart]);continue;}
+ if(chart.lineSeries?.length!==chart.table.columns.length){addSharedCharts(slide,[safeChart]);continue;}
  // Pure line families use the same monotone SVG geometry as Modelo 03. The shared
  // DrawingML writer preserves editable paths/points/text without Office spline overshoot.
 }}
