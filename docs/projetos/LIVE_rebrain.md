@@ -853,6 +853,13 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — Modelo 01: revisão global dos nove presets e nova ilustração — Lucas com Codex
+- **Ambiente/funcionalidade:** Rebrain / Modelo 01, todos os recortes Luxo/MCMV e períodos. Base `4942d6d0`, main limpa/em dia após fetch (origin único). Lucas esclareceu que os dois PPTX são referências de problemas comuns, não limitadores do escopo.
+- **Achados/entrega:** arquivos antecedem `5d6cd205`; demais ajustes já implementados no motor foram revalidados. Ilustração simples substituída por arquitetura abstrata isométrica na identidade Brain, componente comum e exportável, sem cidade atribuída. Preços, regras de cálculo, controles e carregamento existentes preservados. [Matriz completa por apontamento](../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-09.md).
+- **Validação:** 65/65 testes em seis arquivos; replay/reexportação editável das 49 páginas dos dois materiais, sem exceções, texto fora dos slides ou colisões verificadas nas curvas; 18 cenários da abertura/ilustração dos nove presets em 4T2025, desktop/celular. Encerrado o limite de worker da revisão de 08/12; não confundir replay com nova coleta do Geobrain.
+- **Impacto em Etapas/Pendências:** correções comuns implementadas; diferença de uma unidade entre fluxos municipais/detalhados continua explícita, sem normalização. Homologação numérica atual e implantação não observadas; aprovação editorial por edição permanece independente do motor. Sem escrita no Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 09/12/2026 — SP institucional: correções após nova conferência de outubro — Lucas com Codex
 - **Fechamento:** implementação `21b2e720`; push autorizado por Lucas ao terminar. A publicação Git não comprova implantação nem os novos totais reais.
 - **Ambiente/funcionalidade:** Rebrain / SP institucional mensal e renderizadores trimestrais compartilhados; base `c9b9189a` após fetch, somente origin, main limpa/em dia na abertura.
@@ -2788,6 +2795,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — Modelo 01 global:** nove presets revalidados, 65 testes integrados aprovados, imagem comum refinada. Apontamentos anteriores atendidos no motor; conciliação de fontes e aceite numérico permanecem separados da validação de layout.
+
 - **09/12 — SP outubro:** preços anteriores confirmados pela nova geração; layouts, histórico dos lançamentos/capacidades e diagnósticos corrigidos localmente. Totais e cobertura pendentes de conferência com a coleta completa após publicação autorizada.
 
 - **09/12 — Reabertura Maceió:** correções de seleção/classificação e apresentação implementadas em `077b3134`, 352 testes e QA visual aprovados. Nova geração imobiliária para conciliação definitiva pendente de publicação autorizada.
@@ -3066,6 +3075,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **09/12 — Modelo 01:** conferir a nova ilustração na geração implantada e obter aceite editorial. Para diferenças municipal/detalhado (ex.: 1.196 × 1.197), investigar a fonte sem forçar igualdade; não confundir ticket da oferta com VGV vendido/vendas. [Matriz e limites](../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-09.md).
 
 - **09/12 — SP outubro:** autorizar publicação e regerar; conferir contagens históricas de 15, reconciliação de 25, capacidade/VGV do 78 e cobertura elegível de 69/74/75/79/80. Para 39/51, nova mensagem identifica o registro histórico com venda/qty ausente: corrigir/completar a fonte antes de liberar, sem zeros presumidos. [Evidência e limites](../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md).
 

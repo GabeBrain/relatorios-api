@@ -1,3 +1,8 @@
+## 09/12/2026 — Modelo 01, correções comuns aos nove presets — Lucas com Codex
+
+- Base `4942d6d0`, main limpa/em dia após fetch. Luxo SP e MCMV Sul são referências; Lucas esclareceu escopo global e independente do período. Demais apontamentos já implementados em `5d6cd205` revalidados; ilustração comum refinada com arquitetura genérica vetorial. 65 testes integrados aprovados; replay/reexportação editável de 49 páginas e 18 casos de abertura/ilustração em nove presets e 4T2025. [Matriz](../../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-09.md).
+- Sem nova coleta de mercado ou implantação observada; diferença de fonte não foi normalizada. Controles, carregamento e aprovação editorial preservados; sem escrita Monday.
+
 ## 09/12/2026 — SP outubro: nova conferência e correções — Lucas com Codex
 
 - Fechamento: implementação `21b2e720`, push autorizado por Lucas ao concluir. Deploy e nova coleta imobiliária permanecem verificações independentes do push.
