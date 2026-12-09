@@ -1,3 +1,9 @@
+## 09/12/2026 — Reabertura Maceió após comparação do PPTX — Lucas com Codex
+
+- Base `c97e2ea9`, main limpa/em dia após fetch. Novo PPTX exportado às 14:08:51 UTC encontrado na pasta de auditorias já informada por Lucas; diagnóstico embutido lido, original preservado. Comparação de capacidades dos projetos selecionados não mostra diferença cadastral/histórica; seleção apenas por estoque positivo era mais restrita que status histórico Ativo.
+- `077b3134`: capacidade/contagem inclui ativos históricos sem estoque; classificação do lançamento usa fotografia histórica e conciliação com unidades; ranking isola negativos por painel; rodapé/IVV/variações/arte =/estágios corrigidos. 352 testes, tipos/lint/build e 32 cenários visuais aprovados. [Limites e pendências](../../features/relatorios-institucionais/maceio/REABERTURA_OUTUBRO_2026-12-09.md).
+- Sem nova coleta imobiliária autenticada, sem push ou escrita Monday nesta rodada. Totais de capacidade e Luxo do 17 exigem confirmação em nova geração, não validação por plausibilidade. Preços corrigidos e CAGED preservados.
+
 ## 09/12/2026 — CAGED outubro confirmado — Lucas com Codex
 
 - Atualização da evidência abaixo: o Scheduler acionou `xdp87` enquanto `tlnr4` manual rodava; 412 de concorrência, nenhum lock removido. BigQuery publicou outubro às 10h44 Brasília, versão `ece889a81b6835a4ebde569b878e97cf46aa6b099990ad26848f106103e6b7a5`. Contingência local regenerada dos agregados verificados, 118 meses; 27 testes aprovados. Maio/junho revisados conferidos por SELECT independente. Publicação frontend/geração autenticada ainda pendentes; não foi feito push.

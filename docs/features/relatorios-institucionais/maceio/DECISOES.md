@@ -2,6 +2,14 @@
 
 Registro de fatos comprovados, hipóteses e decisões. Atualizado a cada entrega.
 
+## 09/12/2026 — Reabertura: histórico dos lançamentos e ativos sem estoque
+
+- **Classificação do 17:** fotografia do mês de lançamento prevalece sobre `standard` atual; Alto + Luxo pertencem a Luxo, conforme de-para já confirmado. Várias plantas da mesma família contam um projeto; famílias conflitantes não recebem escolha arbitrária. Falta de fotografia usa cadastro legado com auditoria. Unidades positivas no ano, sem projeto na mesma cidade/família, não podem aparecer como zero silencioso.
+- **Universo da capacidade:** stock positivo não é a única forma de identificar projeto ativo. `building_status=Ativo` explicitamente observado no fechamento inclui o projeto sem estoque na contagem/capacidade histórica. Cadastro atual não substitui o status histórico; Esgotado sem estoque permanece fora. Preços seguem plantas Padrão com oferta positiva, e chácaras continuam excluídas. Oferta final não recebe unidades novas por esta regra.
+- **Ranking:** unidade de cada painel depende dos negativos visíveis nele; distrato fora do top 9 não força unidades nos dois painéis. Bairros positivos sobre a soma dos nove exibidos; cidades positivas sobre total regional completo.
+- **Apresentação:** variações dos preços em preto acima das barras, entre meses, sem linha amarela; IVV destaca o mês pelo rótulo real e separa valores da curva; pequenos percentuais de estágio com fio-guia junto ao segmento. Resíduo = da arte base coberto pela superfície dinâmica do gráfico.
+- **Evidência/limite:** `077b3134`, 352 testes, QA local e [matriz da reabertura](REABERTURA_OUTUBRO_2026-12-09.md). Aplicação ao código não comprova 20.163/6.647/28 na geração autenticada ainda não refeita. Nenhuma capacidade de referência foi fixada no runtime.
+
 ## 23/11/2026 — PPTX editável nas duas edições
 
 - **D49 — Objetos editáveis (DET):** Lucas confirmou Maceió mensal/trimestral e autorizou envio ao concluir. Exportar 82/87 páginas na sequência original usando o conversor DrawingML compartilhado, sem capturar a lâmina calculada. Textos, células e elementos vetoriais editáveis; artes/fotos rasterizadas permanecem imagens substituíveis. Gráficos por formas, sem workbook vinculado; Tahoma requerida. Não alterar motores paralelos.

@@ -853,6 +853,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — Maceió: reabertura dos apontamentos e universo ativo no fechamento — Lucas com Codex
+- **Ambiente/funcionalidade:** Sinduscon Maceió — slides 17/28/36/45/50–54/67–69/75–76, mensal/trimestral nos renderizadores comuns.
+- **Origem:** Lucas comprovou nos prints que os apontamentos ainda apareciam após `c97e2ea9`. PPTX novo da pasta de auditorias, exportado às 14:08:51 UTC, inspecionado com seu diagnóstico embutido. Ticket médio confirmado por Lucas como resolvido; fórmula preservada.
+- **Correções:** padrão histórico do mês do lançamento antes do cadastro atual, uma família/projeto e guarda contra zero incompatível com unidades; ativo histórico sem estoque incluído na capacidade/contagem, sem aumentar oferta final nem preço; auditoria específica desse universo. Ranking não deixa negativo fora do top 9 trocar os dois painéis para unidades; caso 115/395=29,1% e 436/456=95,6% reproduzido. Rodapé separado, IVV com aniversários por mês/labels acima da curva e fios-guia, variações pretas acima das barras e entre meses, remoção de −0% e do = incorporado na arte, pequenos percentuais de estágio ligados ao segmento correto.
+- **Commits:** `077b3134`. [Causas, evidências e limites](../features/relatorios-institucionais/maceio/REABERTURA_OUTUBRO_2026-12-09.md).
+- **Validação:** 352/352 testes Maceió em 36 arquivos; tipos/lint/build aprovados. 32 cenários visuais de 16 slides em desktop claro/celular escuro, com fonte carregada e capturas inspecionadas; ranking do print repetido. Renderizadores e identidade existentes reutilizados, sem alteração de carregamento/escopo ou novas consultas API. Comparação cadastral/histórica dos projetos antes selecionados tem delta zero; problema era seleção mais restrita por estoque, não os pesos já corrigidos.
+- **Impacto em Etapas/Pendências:** implementação pronta localmente; confirmar na nova geração os totais 20.163 e 6.647/28, Luxo do 17 e eventual saldo de exclusões por fotografia incompleta. Regra testada não equivale à reprodução numérica do payload real, que não está embutido integralmente no PPTX. Nenhuma unidade fixada para coincidir, status cadastral atual não preenche status histórico, chácaras seguem excluídas. Sem publicação ou escrita Monday nesta reabertura.
+- **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+
 ### 09/12/2026 — CAGED outubro publicado e contingência Maceió atualizada — Lucas com Codex
 - **Ambiente/funcionalidade:** Sinduscon Maceió — emprego/CAGED, slides 9–14.
 - **Evidência remota:** BigQuery publicou outubro às 13:44:10 UTC (10h44 Brasília), versão `ece889a81b6835a4ebde569b878e97cf46aa6b099990ad26848f106103e6b7a5`. 118 meses/2017-01–2026-10, 29 UFs (BR/NI incluídos), sete setores; 23.954 agregados. Scheduler efetivamente acionou `xdp87` pela conta do carregador; essa execução encontrou lock da carga manual `tlnr4` ainda ativa. O 412 é compatível com a proteção de concorrência; nenhum lock foi removido. Publicação de dados comprovada por consulta independente, sem depender do estado de conclusão da UI.
@@ -2770,6 +2779,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — Reabertura Maceió:** correções de seleção/classificação e apresentação implementadas em `077b3134`, 352 testes e QA visual aprovados. Nova geração imobiliária para conciliação definitiva pendente de publicação autorizada.
+
 - **09/12 — CAGED:** outubro publicado no BigQuery às 10h44; Scheduler acionou o job e contingência local atualizada/validada. Publicação do frontend e geração autenticada ainda pendentes.
 
 - **09/12 — Maceió outubro:** correções de método/preços e apresentação implementadas e validadas localmente (`7a5bc3a2`, 356 testes). Scheduler CAGED criado pelo usuário; execução direta em andamento. Homologação numérica e publicação do frontend pendentes.
@@ -3044,6 +3055,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **09/12 — Reabertura Maceió:** publicar mediante autorização e regerar outubro; verificar `zeroStockActiveProjects`/`zeroStockActiveQty`, oferta lançada por padrão/ano/tipo e classificação do 17. Não declarar os deltas 345/563 resolvidos por coincidência antes dessa leitura. Conferir visualmente 28/36/45/50–54/67 no PPTX real da nova versão.
 
 - **09/12 — CAGED, atualização da pendência abaixo:** publicação de outubro e disparo do Scheduler confirmados. Restam autorização de push da contingência/correções de Maceió e conferência da cadeia online na nova geração; não remover lock de execução ativa nem repetir cargas simultâneas.
 
