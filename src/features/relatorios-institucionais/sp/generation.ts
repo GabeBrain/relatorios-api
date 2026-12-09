@@ -1,6 +1,6 @@
 import type { Quarter } from '@/features/panorama-secovi-fiergs/types';
 import { fetchSpTemporalInput,fetchSpLaunchSeriesRows,fetchSpSalesSeriesRows,fetchSpStockSeriesRows,fetchSpMunicipalPrices } from './api';
-import { blockedSpProjects,fetchSpProjects,fetchSpBuildingRecords } from './projects';
+import { blockedSpProjects,buildSpProjects,fetchSpProjects,fetchSpBuildingRecords } from './projects';
 import { buildSpTemporalPreview } from './temporal';
 import { buildSpLaunchSeries,buildSpSalesSeries,blockedSpLaunchSeries } from './launch-series';
 import { buildSpVglSeries,buildSpVgvSeries } from './vgl-series';
@@ -111,6 +111,12 @@ export async function runSpGeneration(seed:SpGenerationSession,options:{signal:A
           const municipalPrices=await api.fetchSpMunicipalPrices(report,progress);check();patchReport({municipalPrices});
           progress.onProgress(session.buildings?'Reaproveitando os históricos desta geração…':'Consultando os históricos detalhados…');
           const buildings=session.buildings??await api.fetchSpBuildingRecords(report,progress);check();session.buildings=buildings;
+          // Refine the register with the same complete history collection already needed
+          // by this step. Original launch patterns/capacities replace current metadata.
+          if (buildings.length) {
+            const projects=buildSpProjects(buildings,report);
+            patchReport({projects,metrics:{...session.state.report!.metrics,projects:projects.total}});
+          }
           const granularDetails=await api.buildSpGranularDetailsAsync(buildings,report,progress);check();
           const salesNeighborhoods=buildSpSalesNeighborhoods(buildings,report);patchReport({granularDetails,salesNeighborhoods});
           const reviews=reviewSpSlides(session.state.report!).filter(slide=>[39,51,...Array.from({length:28},(_,i)=>i+53)].includes(slide.number));

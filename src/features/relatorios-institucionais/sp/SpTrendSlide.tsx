@@ -1,4 +1,4 @@
-import { spSmoothPath } from './chart-path';
+import { spSmoothPath, spCurveLabelY } from './chart-path';
 import { spSlidePeriod, type SpPreview } from './model';
 import type { SpAnnualSegments, SpProjectComparison } from './project-trends';
 
@@ -41,7 +41,7 @@ export function SpTrendSlide({ report, number }: { report: SpPreview; number: nu
       {minimum < 0 && <line x1="75" x2="1205" y1={y(0)} y2={y(0)} stroke="#aaa" strokeDasharray="5 4" />}
       <path d={spSmoothPath(plotted)} fill="none" stroke="#5b7638" strokeWidth="3" />
       {plotted.map((row, i) => <g key={i}>
-                {(!rolling && !monthly || highlighted(i)) && <><circle cx={row.x} cy={row.y} r="4" fill="#5b7638" /><text x={row.x} y={highlighted(i)?row.y-16:row.value < 0 ? row.y + 18 : row.y - 16} textAnchor="middle" fontSize={highlighted(i)?23:16} fontWeight={highlighted(i)?'bold':'normal'} fill={highlighted(i)?'#5b7638':'#aaa'}>{format(row.value)}</text></>}
+                {(!rolling && !monthly || highlighted(i)) && <><circle cx={row.x} cy={row.y} r="4" fill="#5b7638" /><text x={row.x} y={spCurveLabelY(plotted,i,format(row.value).length*(highlighted(i)?14:10))} textAnchor="middle" fontSize={highlighted(i)?23:16} fontWeight={highlighted(i)?'bold':'normal'} fill={highlighted(i)?'#5b7638':'#aaa'}>{format(row.value)}</text></>}
         {(!rolling && !monthly || i % (monthly&&!rolling?3:4) === 0 || i === points.length - 1) && <text x={row.x} y="552" textAnchor="middle" fontSize={rolling ? 16 : 14}>{row.label.split(' ').map((part, j) => <tspan key={j} x={row.x} dy={j ? 18 : 0}>{part}</tspan>)}</text>}
       </g>)}
       <text x="62" y="588" fontSize="14">{rolling ? 'Cada ponto reúne 12 meses completos, incluindo o mês indicado.' : points.some(row => row.partial) ? '* Trimestre atual parcial; comparações anuais usam os mesmos meses.' : 'Comparações anuais usam os mesmos meses.'} Base anterior zero: variação —.</text>
@@ -81,8 +81,8 @@ function AnnualChart({ rows, throughMonth, format = fmt }: { rows: SpAnnualSegme
       {row.total === 0 && <text x={row.x} y="400" textAnchor="middle" fontSize="14">Sem lançamentos</text>}
       <text x={row.x} y="535" textAnchor="middle" fontSize="20" fontWeight="bold">{row.year}{row.partial ? '*' : ''}</text>
     </g>)}
-    {order.map((name, i) => <g key={name}><rect x={90 + i * 275} y="552" width="15" height="15" fill={colors[name]} /><text x={113 + i * 275} y="566" fontSize="18">{name}</text></g>)}
-    <text x="62" y="588" fontSize="14">* Ano atual até {month(throughMonth)}. Totais anuais no topo; participação calculada sobre o total da cidade.</text>
+    {order.map((name, i) => <g key={name}><rect x={90 + i * 275} y="567" width="15" height="15" fill={colors[name]} /><text x={113 + i * 275} y="581" fontSize="18">{name}</text></g>)}
+    <text x="62" y="618" fontSize="13">* Ano atual até {month(throughMonth)}. Totais anuais no topo; participação calculada sobre o total da cidade.</text>
   </g>;
 }
 function AnnualSignedTable({ rows, throughMonth, format }: { rows: SpAnnualSegments[]; throughMonth: string; format: (value: number) => string }) {

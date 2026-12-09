@@ -853,6 +853,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 09/12/2026 — SP institucional: correções após nova conferência de outubro — Lucas com Codex
+- **Ambiente/funcionalidade:** Rebrain / SP institucional mensal e renderizadores trimestrais compartilhados; base `c9b9189a` após fetch, somente origin, main limpa/em dia na abertura.
+- **Evidência:** nova geração de Lucas às 16:08:42 UTC confirma os 39 preços de 53/55/57, médias 731 mil/15.959 e valores MCMV/MAP de 63/64. INCC liberou 26–30/40–44. Três bloqueios e cinco lacunas identificados por slide. [Matriz, regras e limites](../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md).
+- **Correções:** classificação e qty no mês do lançamento reutilizam históricos completos já coletados; ativos explícitos no fechamento sem estoque entram na capacidade. Nada de status atual para preencher histórico nem constantes para coincidir com os alvos. Mapas e cenário Standard distinguem exclusão pelo critério de preços de informação incompleta; denominador elegível e unidades excluídas ficam declarados. 78 ganha ressalva por divergência de capacidades. 39/51 identificam registro/campo/mês ausente. Layouts de 20/36/61 ajustados, sem mudar os preços conciliados.
+- **Validação:** 409/409 testes SP em 48 arquivos, tipos/lint/build aprovados; 12 casos visuais sintéticos e seis replays de layout com agregados exportados, Edge headless desktop/celular com rede externa bloqueada. Reutilizados SVGs dos slides, controles e carregamento existentes; nenhum novo fluxo de carregamento. Evidências privadas em `.local-inputs/sp-review-2026-12-09/`.
+- **Impacto em Etapas/Pendências:** implementação local para publicação autorizada. Nova coleta imobiliária não observada; diagnóstico agregado não permite confirmar 24/36 empreendimentos ou capacidade 495.274, nem completar vendas ausentes de 39/51. Conferir próxima geração antes de homologar, mantendo bloqueios reais. Nenhum push/deploy ou escrita no Monday nesta rodada.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 09/12/2026 — Maceió: reabertura dos apontamentos e universo ativo no fechamento — Lucas com Codex
 - **Ambiente/funcionalidade:** Sinduscon Maceió — slides 17/28/36/45/50–54/67–69/75–76, mensal/trimestral nos renderizadores comuns.
 - **Origem:** Lucas comprovou nos prints que os apontamentos ainda apareciam após `c97e2ea9`. PPTX novo da pasta de auditorias, exportado às 14:08:51 UTC, inspecionado com seu diagnóstico embutido. Ticket médio confirmado por Lucas como resolvido; fórmula preservada.
@@ -2779,6 +2787,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **09/12 — SP outubro:** preços anteriores confirmados pela nova geração; layouts, histórico dos lançamentos/capacidades e diagnósticos corrigidos localmente. Totais e cobertura pendentes de conferência com a coleta completa após publicação autorizada.
+
 - **09/12 — Reabertura Maceió:** correções de seleção/classificação e apresentação implementadas em `077b3134`, 352 testes e QA visual aprovados. Nova geração imobiliária para conciliação definitiva pendente de publicação autorizada.
 
 - **09/12 — CAGED:** outubro publicado no BigQuery às 10h44; Scheduler acionou o job e contingência local atualizada/validada. Publicação do frontend e geração autenticada ainda pendentes.
@@ -3055,6 +3065,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **09/12 — SP outubro:** autorizar publicação e regerar; conferir contagens históricas de 15, reconciliação de 25, capacidade/VGV do 78 e cobertura elegível de 69/74/75/79/80. Para 39/51, nova mensagem identifica o registro histórico com venda/qty ausente: corrigir/completar a fonte antes de liberar, sem zeros presumidos. [Evidência e limites](../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md).
 
 - **09/12 — Reabertura Maceió:** publicar mediante autorização e regerar outubro; verificar `zeroStockActiveProjects`/`zeroStockActiveQty`, oferta lançada por padrão/ano/tipo e classificação do 17. Não declarar os deltas 345/563 resolvidos por coincidência antes dessa leitura. Conferir visualmente 28/36/45/50–54/67 no PPTX real da nova versão.
 

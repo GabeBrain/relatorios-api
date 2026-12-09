@@ -22,7 +22,7 @@ export function spMapPlan(projects:SpMapProject[],mode:SpMapMode,close:boolean,t
   const activePlan=plan;
   const within=activePlan?(close?all.filter(p=>{const pos=activePlan.positionOf(p);return pos.left>=0&&pos.left<=100&&pos.top>=0&&pos.top<=100;}):core.points):[];
   const positioned=plan?positionMapPoints(within,plan as MapTilePlan):[];
-  return {plan,positioned,palette,value,limits,standards,colors,all,visible:within.length,total:projects.length,mappedUnits:all.reduce((s,p)=>s+p.stock,0),totalUnits:projects.reduce((s,p)=>s+p.stock,0),missingValues:mode==='standard'?0:all.filter(p=>value(p)===null).length};
+  return {plan,positioned,palette,value,limits,standards,colors,all,visible:within.length,total:projects.length,mappedUnits:all.reduce((s,p)=>s+p.stock,0),totalUnits:projects.reduce((s,p)=>s+p.stock,0),missingValues:mode==='standard'?0:all.filter(p=>value(p)===null&&p.priceEligibility!=='excluded').length,excludedValues:mode==='meter'||mode==='vgv'?all.filter(p=>p.priceEligibility==='excluded').length:0};
 }
 
 /** Wide view frames the dense urban area: 2nd-98th percentile box plus 15% margin. Points outside are counted, never pinned to the edge. */

@@ -10,3 +10,11 @@ export function spSmoothPath(points:{x:number;y:number}[]):string {
   }
   return path;
 }
+
+/** Curve controls stay between adjacent values; clear the entire label width. */
+export function spCurveLabelY(points:{x:number;y:number}[], index:number, width:number) {
+  const point=points[index],left=point.x-width/2,right=point.x+width/2;
+  let top=point.y;
+  for(let i=1;i<points.length;i++)if(points[i-1].x<=right&&points[i].x>=left)top=Math.min(top,points[i-1].y,points[i].y);
+  return top-14;
+}

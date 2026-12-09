@@ -57,7 +57,7 @@ describe('SP — projeção de oferta comprovada e VGV monetário parcial',()=>{
     expect(vgv.plantValuation!.total.offeredVgv).toBeNull();
     expect(vgv.rows.filter(row=>row.label!==candidate.group).every(row=>row.offeredVgv!==null)).toBe(true);
     const preview={...report,granularDetails:data},slides=reviewSpSlides(preview);
-    expect(slides.find(row=>row.number===78)!.state).toBe('available');
+    expect(slides.find(row=>row.number===78)).toMatchObject({state:'partial',reason:expect.stringContaining('capacidade')});
     expect(spReviewSnapshot(preview,slides).calculatedSalesAudit!.priceMissingCount).toBe(1);
     const svg=renderToStaticMarkup(<SpMarketStateSlide report={preview} slide={78}/>);
     expect(svg).not.toContain('Dados em conferência');expect(svg).toContain('ticket da linha');expect(candidate.row.price).toBeNull();

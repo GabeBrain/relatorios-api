@@ -42,7 +42,7 @@ export function buildSpSalesNeighborhoods(buildings: Record<string, unknown>[], 
       if (seen.has(identity)) { if (seen.get(identity) !== fingerprint) return block('Há vendas conflitantes para a mesma tipologia e competência.'); continue; }
       seen.set(identity, fingerprint);
       const value = typeof row.sold_in_period === 'number' || typeof row.sold_in_period === 'string' && row.sold_in_period.trim() ? Number(row.sold_in_period) : NaN;
-      if (!Number.isSafeInteger(value)) return block('Há venda mensal ausente ou inválida. Ausência não representa zero.');
+      if (!Number.isSafeInteger(value)) return block(`${label}, tipologia ${id}, competência ${month}: sold_in_period ausente ou inválido. Ausência não representa zero.`);
       observed.add(month); units += value;hasMovement ||= value!==0;
       const covered=typologyMonths.get(id)??new Set<string>();covered.add(month);typologyMonths.set(id,covered);
       monthly.set(month, (monthly.get(month) ?? 0) + value);

@@ -28,7 +28,7 @@ describe('SP — correções da comparação dos85slides',()=>{
   it('capacidade considera projetos em oferta, incluindo tipologia esgotada, e preserva fonte e identidades',()=>{
     const rows=[observation(),observation({typology:'2',qty:30,stock:0,price:300000,sold:30}),observation({project:'esgotado',qty:1000,stock:0,price:null,stage:null})];
     const source=structuredClone(rows),data=market(rows);
-    expect(data.capacityUniverse).toEqual({selection:'projects-with-positive-stock',includedProjects:1,excludedProjects:1});
+    expect(data.capacityUniverse).toEqual({selection:'projects-with-positive-stock-or-historical-active',includedProjects:1,excludedProjects:1,zeroStockActiveProjects:0,zeroStockActiveQty:0});
     expect(data.vgv.total).toMatchObject({qty:50,sold:40,stock:10,offeredVgv:22500000,soldVgv:18000000,stockVgv:4500000});
     expect(data.vgv.plantValuation!.total).toMatchObject({offeredVgv:18000000,soldVgv:13500000,stockVgv:4500000});
     expect(data.vgv.partial).toBe(false);

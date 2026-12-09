@@ -7,11 +7,13 @@ import { buildSpProjectTrends, buildSpTrendBreakdown, type SpProjectTrends, type
 import { buildSpLaunchNeighborhoods, type SpLaunchNeighborhoods } from './neighborhoods';
 import { SpReadError } from './read-errors';
 import type { SpWorkProgress } from './work-progress';
+import { spLaunchHistory } from './launch-history';
 
 export const SP_BUILDING_HISTORY_V2 = 'https://app.geobrain.com.br/public-api/v2/building-with-history-internal';
 
 type Building = Record<string, unknown>;
 export interface SpProjects {
+  launchSourceAudit?: { historical: number; legacy: number; reclassified: number; ambiguous: number };
   status: 'ready' | 'blocked';
   issues: string[];
   source: 'building';
@@ -34,6 +36,7 @@ export function buildSpProjects(buildings: Building[], report: SpPreview, receiv
   const byId = new Map<string, Building>();
   const launchesByMonth = new Map<string, number>();
   const launchesByPattern: { month: string; group: unknown; value: number }[] = [];
+  const launchSourceAudit = { historical: 0, legacy: 0, reclassified: 0, ambiguous: 0 };
   for (const building of buildings) {
     if (normalized(building.city) !== 'sao paulo' || normalized(building.state ?? building.uf) !== 'sp' || normalized(building.building_type) !== 'vertical') throw new Error('A coleta contém empreendimento fora de São Paulo/SP vertical.');
     insertBuilding(byId, { ...building, __panoramaSource: { source: 'building', page: 1 } });
@@ -44,11 +47,17 @@ export function buildSpProjects(buildings: Building[], report: SpPreview, receiv
     if (!/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(date) || !Number.isFinite(Date.parse(day)) || new Date(day).toISOString().slice(0, 10) !== day) throw new Error('Há empreendimento sem data de lançamento válida; a contagem permanece indisponível.');
     const launchMonth = day.slice(0, 7);
     launchesByMonth.set(launchMonth, (launchesByMonth.get(launchMonth) ?? 0) + 1);
-    launchesByPattern.push({ month: launchMonth, group: building.standard, value: 1 });
+    const classification = spLaunchHistory(building);
+    if (launchMonth >= '2021-01' && launchMonth <= report.throughMonth) {
+      launchSourceAudit[classification.origin === 'launch-history' ? 'historical' : 'legacy']++;
+      if (classification.reclassified) launchSourceAudit.reclassified++;
+      if (classification.issue) launchSourceAudit.ambiguous++;
+    }
+    launchesByPattern.push({ month: launchMonth, group: classification.issue ? undefined : classification.group, value: 1 });
     const row = monthly.find(row => row.month === day.slice(0, 7));
     if (row) row.value++;
   }
-  return { status: 'ready', issues: [], source: 'building', received, distinct: byId.size, monthly, total: monthly.reduce((sum, row) => sum + row.value, 0), trends: buildSpProjectTrends(launchesByMonth, report.quarter, report.throughMonth, report.edition), breakdown: buildSpTrendBreakdown(launchesByPattern, report.quarter, report.throughMonth, report.edition), neighborhoods: buildSpLaunchNeighborhoods([...byId.values()], report) };
+  return { status: 'ready', issues: [], source: 'building', received, distinct: byId.size, monthly, total: monthly.reduce((sum, row) => sum + row.value, 0), trends: buildSpProjectTrends(launchesByMonth, report.quarter, report.throughMonth, report.edition), breakdown: buildSpTrendBreakdown(launchesByPattern, report.quarter, report.throughMonth, report.edition), neighborhoods: buildSpLaunchNeighborhoods([...byId.values()], report), launchSourceAudit };
 }
 
 interface Options {

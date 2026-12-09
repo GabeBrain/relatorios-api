@@ -1,4 +1,5 @@
 import type { SpPreview } from './model';
+import { spLaunchHistory } from './launch-history';
 
 export interface SpLaunchNeighborhoods {
   warnings?: string[];
@@ -15,10 +16,12 @@ export function buildSpLaunchNeighborhoods(buildings: Record<string, unknown>[],
   const groups = new Map<string, { neighborhood: string; units: number }>();
   for (const building of buildings) {
     if (!months.has(String(building.release_date).slice(0, 7))) continue;
-    const raw = building.total_units;
+    const historical = spLaunchHistory(building);
+    // A supplied history must contain the launch snapshot. No later capacity fills it.
+    const raw = Array.isArray(building.typologies_history) ? historical.quantity : building.total_units;
     const units = typeof raw === 'number' || typeof raw === 'string' && raw.trim() ? Number(raw) : NaN;
     const neighborhood = String(building.neighborhood ?? '').trim().replace(/\s+/g, ' ');
-    if (!Number.isSafeInteger(units) || units < 0 || !neighborhood) return blocked('Há lançamento sem bairro ou quantidade válida. O ranking não usa somente os registros preenchidos.');
+    if (!Number.isSafeInteger(units) || units < 0 || !neighborhood) return blocked(`Empreendimento ${building.building_id ?? building.id}: lançamento sem bairro ou quantidade histórica válida em ${String(building.release_date).slice(0,7)}. O ranking não usa somente os registros preenchidos.`);
     const key = neighborhood.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const group = groups.get(key) ?? { neighborhood, units: 0 };
     group.units += units; groups.set(key, group);

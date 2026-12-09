@@ -11,7 +11,7 @@ const sum=(values:(number|null)[])=>{if(values.some(value=>value===null))return 
 
 /** Comparison only. Missing closing typologies never receive invented stock,
  * and current registry capacity never replaces a historical snapshot. */
-export function spCapacitySourceAudit(rows:SpObservation[],buildings:Raw[],month:string){
+export function spCapacitySourceAudit(rows:SpObservation[],buildings:Raw[],month:string,selection:'projects-with-positive-stock'|'projects-with-positive-stock-or-historical-active'='projects-with-positive-stock'){
   const ids=new Set(rows.map(row=>row.project)),byProject=new Map(buildings.map(building=>[String(building.building_id??building.id),building]));
   const present=new Set(rows.map(row=>`${row.project}/${row.typology??''}`));
   const patterns=new Map<string,Set<string>>();
@@ -49,7 +49,7 @@ export function spCapacitySourceAudit(rows:SpObservation[],buildings:Raw[],month
       missingOriginalSold:current.filter(row=>row.sold===null).length,
       originalSold:current.some(row=>row.sold===null)?null:current.reduce((total,row)=>total+row.sold!,0)};
   };
-  return {role:'comparison-only' as const,month,selection:'projects-with-positive-stock' as const,
+  return {role:'comparison-only' as const,month,selection,
     missingProjectHistories,invalidHistoricalIdentities,conflictingHistoricalSnapshots,unclassifiedHistoricalTypologies:historical.filter(row=>row.standard===null).length,
     groups:[...new Set(rows.map(row=>row.standard))].sort().map(compare),total:compare(null)};
 }

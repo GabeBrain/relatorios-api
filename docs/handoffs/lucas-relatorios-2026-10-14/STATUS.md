@@ -1,3 +1,8 @@
+## 09/12/2026 — SP outubro: nova conferência e correções — Lucas com Codex
+
+- Base `c9b9189a`, main limpa/em dia após fetch de todos os remotes (origin). Nova geração de Lucas confirma os preços corrigidos em 08/12 e a remoção do bloqueio INCC. Corrigidos layouts 20/36/61, classificação/capacidade no mês de lançamento e universo de capacidade com Ativo histórico sem estoque; reaproveitada a coleta detalhada existente, sem consultas extras. Mapas/cenário Standard distinguem exclusão de plantas de campos ausentes. Vendas incompletas de 39/51 continuam bloqueadas com identidade do registro, e divergência de capacidade ganha ressalva no 78.
+- Tipos/lint/build e testes de regressão verificados; Edge headless desktop/celular, sem acesso externo. [Regras e limites](../../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md). Sem nova coleta imobiliária autenticada; não afirmar 24/36 ou 495.274 reproduzidos antes da próxima geração. Entrega local, sem push/deploy ou escrita no Monday.
+
 ## 09/12/2026 — Reabertura Maceió após comparação do PPTX — Lucas com Codex
 
 - Base `c97e2ea9`, main limpa/em dia após fetch. Novo PPTX exportado às 14:08:51 UTC encontrado na pasta de auditorias já informada por Lucas; diagnóstico embutido lido, original preservado. Comparação de capacidades dos projetos selecionados não mostra diferença cadastral/histórica; seleção apenas por estoque positivo era mais restrita que status histórico Ativo.

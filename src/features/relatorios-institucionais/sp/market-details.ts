@@ -10,7 +10,7 @@ export const SP_MARKET_STANDARDS = ['Compacto','Econômico','Standard','Médio',
 export const SP_STAGES = ['Planta','Construção','Pronto'] as const;
 export const SP_STOCK_AREAS = ['Até 34m²','35–39m²','40–44m²','45–49m²','50–59m²','60–69m²','70–84m²','85–99m²','100–150m²','151–200m²','201–250m²','251m² ou mais'] as const;
 export interface SpStockRow { label:string; units:number; share:number|null }
-export interface SpMapProject { id:string; name:string; standard:string; latitude:number|null; longitude:number|null; stock:number; meter:number|null; vgv:number|null; ticket:number|null }
+export interface SpMapProject { id:string; name:string; standard:string; latitude:number|null; longitude:number|null; stock:number; meter:number|null; vgv:number|null; ticket:number|null; priceEligibility?:'eligible'|'excluded'|'missing' }
 export interface SpStageGroup { label:string; values:Record<typeof SP_STAGES[number],number>; total:number }
 export interface SpVgvRow { label:string; qty:number; sold:number; stock:number; ticket:number|null; offeredVgv:number|null; soldVgv:number|null; stockVgv:number|null }
 export interface SpMarketDetails {
@@ -23,8 +23,8 @@ export interface SpMarketDetails {
   matrix:{status:'ready'|'blocked';issues:string[];columns:string[];rows:{label:string;values:number[];total:number}[];totals:number[]}; smallAreaShare:number|null;
   stages:{launched:{ready:boolean;issues:string[];typologies:SpStageGroup[];segments:SpStageGroup[]}; final:{ready:boolean;issues:string[];typologies:SpStageGroup[];segments:SpStageGroup[]}};
   vgv:{method?:'rounded-ticket-times-units-v1';plantValuation?:{rows:SpVgvRow[];total:SpVgvRow};ready:boolean;issues:string[];warnings?:string[];partial?:boolean;priceMissingCount?:number;calculatedDifferenceCount?:number;rows:SpVgvRow[];total:SpVgvRow|null}; projects:SpMapProject[]; priceBandShare:number|null;
-  priceBand?:{numerator:number|null;denominator:number;minimum:number;maximum:number;selection:'standard-project-ticket-v1'};
-  capacityUniverse?:{selection:'projects-with-positive-stock';includedProjects:number;excludedProjects:number};
+  priceBand?:{numerator:number|null;denominator:number;minimum:number;maximum:number;selection:'standard-project-ticket-v1';excludedUnits?:number};
+  capacityUniverse?:{selection:'projects-with-positive-stock-or-historical-active';includedProjects:number;excludedProjects:number;zeroStockActiveProjects:number;zeroStockActiveQty:number};
 }
 const norm=(value:unknown)=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 const number=(value:unknown)=>typeof value==='number'||typeof value==='string'&&value.trim()?Number(value):NaN;
@@ -36,8 +36,9 @@ const stage=(value:unknown):typeof SP_STAGES[number]|null=>{
 const bedroom=(value:number|null)=>value===1?'1 dormitório':value===2?'2 dormitórios':value===3?'3 dormitórios':value!==null&&value>=4?'4 ou mais dormitórios':value===0?'Studio / 0 dormitórios':'Não informado';
 function price(rows:SpObservation[]):SpPriceValue {
   const selected=rows.filter(row=>row.stock!>0),units=selected.reduce((s,r)=>s+r.stock!,0);
-  const {ticket,meter}=geobrainPriceContributions(selected.map(row=>({kind:row.typologyKind,status:row.marketStatus,stock:row.stock,quantity:row.qty,price:row.price,area:row.area})));
-  return {units,ticket,meter,issues:ticket===null||meter===null?['Sem plantas Padrão elegíveis ou com tipo, quantidade, preço ou área privativa incompletos para esta média.']:[]};
+  const {ticket,meter,population,unsafe}=geobrainPriceContributions(selected.map(row=>({kind:row.typologyKind,status:row.marketStatus,stock:row.stock,quantity:row.qty,price:row.price,area:row.area})));
+  const eligibility = !unsafe && Object.values(population.missing).every(n=>n===0) && population.eligible===0 ? 'excluded' : ticket===null||meter===null ? 'missing' : 'eligible';
+  return {units,ticket,meter,eligibility,issues:eligibility==='excluded'?['Sem plantas Padrão elegíveis neste empreendimento/recorte; exclusão pelo critério de preços, não falta de fonte.']:eligibility==='missing'?['Tipo, quantidade, preço ou área privativa incompletos para esta média.']:[]};
 }
 export function spMarketSlideIssue(market:SpMarketDetails|undefined,slide:number):string|undefined {
   if(market?.status!=='ready')return undefined;
@@ -51,12 +52,14 @@ export function buildSpMarketDetails(rows:SpObservation[], buildings:Record<stri
   result.priceMethod='geobrain-market-v1';
   if(problem)return result;
   const available=rows.filter(row=>row.stock!>0), year=Number(report.throughMonth!.slice(0,4));
-  // Capacity belongs to the enterprises represented in the current offer, including
-  // their sold-out typologies. Fully sold-out enterprises are outside this universe.
-  const activeProjects=new Set(available.map(row=>row.project));
+  // Keep all typologies of projects with offer or explicitly active in the closing
+  // history. Current root status never supplies historical activity.
+  const activeProjects=new Set([...available,...rows.filter(row=>norm(row.marketStatus)==='ativo')].map(row=>row.project));
   const capacityRows=rows.filter(row=>activeProjects.has(row.project));
-  result.capacitySourceAudit=spCapacitySourceAudit(capacityRows,buildings,report.throughMonth!);
-  result.capacityUniverse={selection:'projects-with-positive-stock',includedProjects:activeProjects.size,excludedProjects:new Set(rows.filter(row=>!activeProjects.has(row.project)).map(row=>row.project)).size};
+  result.capacitySourceAudit=spCapacitySourceAudit(capacityRows,buildings,report.throughMonth!,'projects-with-positive-stock-or-historical-active');
+  const positiveProjects=new Set(available.map(row=>row.project));
+  const zeroStockActive=capacityRows.filter(row=>!positiveProjects.has(row.project));
+  result.capacityUniverse={selection:'projects-with-positive-stock-or-historical-active',includedProjects:activeProjects.size,excludedProjects:new Set(rows.filter(row=>!activeProjects.has(row.project)).map(row=>row.project)).size,zeroStockActiveProjects:new Set(zeroStockActive.map(row=>row.project)).size,zeroStockActiveQty:zeroStockActive.reduce((sum,row)=>sum+(row.qty??0),0)};
   result.prices=[1,2,3,4].map(value=>({bedroom:value,...price(rows.filter(row=>row.bedrooms===value)),mcmv:price(rows.filter(row=>row.bedrooms===value&&row.standard==='Econômico')),map:price(rows.filter(row=>row.bedrooms===value&&row.standard!=='Econômico'))}));
   if(classificationIssues.mcmv)for(const item of result.prices)for(const key of ['mcmv','map'] as const){item[key].ticket=null;item[key].meter=null;item[key].issues=[classificationIssues.mcmv];}
   if(available.some(row=>row.bedrooms===null))for(const item of result.prices){item.ticket=null;item.meter=null;item.mcmv.ticket=null;item.mcmv.meter=null;item.map.ticket=null;item.map.meter=null;}
@@ -90,11 +93,13 @@ export function buildSpMarketDetails(rows:SpObservation[], buildings:Record<stri
   const segmentOf=(standard:string)=>Object.entries(SP_SEGMENT_RULE.groups).find(([,patterns])=>(patterns as readonly string[]).includes(standard))?.[0];
   const mixed=[...byProject].find(([,list])=>new Set(list.map(row=>segmentOf(row.standard))).size>1);
   if(mixed)result.classificationIssues.mapPatterns=`Empreendimento ${mixed[0]}: tipologias em segmentos diferentes na mesma competência. O mapa aguarda representação por tipologia; nenhum segmento único foi presumido.`;
-  for(const [id,list] of byProject){const p=price(list),building=meta.get(id)!;const stock=list.reduce((s,r)=>s+r.stock!,0),lat=number(building.latitude),lon=number(building.longitude);const geographic=Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-34&&lat<=6&&lon>=-74&&lon<=-34;result.projects.push({id,name:String(building.name??`Empreendimento ${id}`),standard:list[0].standard,latitude:geographic?lat:null,longitude:geographic?lon:null,stock,meter:p.meter,ticket:p.ticket,vgv:p.ticket===null?null:p.ticket*stock});}
+  for(const [id,list] of byProject){const p=price(list),building=meta.get(id)!;const stock=list.reduce((s,r)=>s+r.stock!,0),lat=number(building.latitude),lon=number(building.longitude);const geographic=Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-34&&lat<=6&&lon>=-74&&lon<=-34;result.projects.push({id,name:String(building.name??`Empreendimento ${id}`),standard:list[0].standard,latitude:geographic?lat:null,longitude:geographic?lon:null,stock,meter:p.meter,ticket:p.ticket,priceEligibility:p.eligibility,vgv:p.ticket===null?null:p.ticket*stock});}
   const standardProjects=[...byProject.values()].map(list=>price(list.filter(row=>row.standard==='Standard'))).filter(item=>item.units>0);
-  const denominator=standardProjects.reduce((sum,item)=>sum+item.units,0);
-  const numerator=standardProjects.some(item=>item.ticket===null)?null:standardProjects.filter(item=>item.ticket!>=400000&&item.ticket!<=500000).reduce((sum,item)=>sum+item.units,0);
-  result.priceBand={numerator,denominator,minimum:400000,maximum:500000,selection:'standard-project-ticket-v1'};
+  const excludedUnits=standardProjects.filter(item=>item.eligibility==='excluded').reduce((sum,item)=>sum+item.units,0);
+  const eligibleProjects=standardProjects.filter(item=>item.eligibility!=='excluded');
+  const denominator=eligibleProjects.reduce((sum,item)=>sum+item.units,0);
+  const numerator=eligibleProjects.some(item=>item.ticket===null)?null:eligibleProjects.filter(item=>item.ticket!>=400000&&item.ticket!<=500000).reduce((sum,item)=>sum+item.units,0);
+  result.priceBand={numerator,denominator,minimum:400000,maximum:500000,selection:'standard-project-ticket-v1',excludedUnits};
   result.priceBandShare=denominator>0&&numerator!==null?numerator/denominator*100:null;
   const capacityWarnings:string[]=[];
   const capacityIssues=capacityRows.flatMap(row=>{

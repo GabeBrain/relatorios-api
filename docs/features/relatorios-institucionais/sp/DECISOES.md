@@ -1,5 +1,9 @@
 # Decisões e pontos abertos — SP
 
+## 09/12/2026 — Reabertura após nova geração — Lucas com Codex
+
+Histórico no lançamento precede classificação/capacidade cadastral; capacidades incluem status Ativo explícito no fechamento mesmo sem estoque. Não altera preços nem oferta final. Exclusão de plantas pelo contrato de preços não é falta de fonte; cenário Standard declara denominador elegível e unidades excluídas. Divergência entre capacidades fica parcial no 78. Fluxos ausentes no 39/51 seguem bloqueados com identidade do registro. [Escopo, regras e limites](REABERTURA_OUTUBRO_2026-12-09.md).
+
 ## 08/12/2026 — VGV do slide 78 pelo ticket da linha — Codex/Lucas
 
 Os dois prints enviados por Lucas comprovam outra fórmula no quadro de

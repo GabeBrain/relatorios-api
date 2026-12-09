@@ -19,7 +19,7 @@ export function spAreaBand(area: number, mcmv: boolean): number | null {
   if (area < 40) return mcmv ? 2 : 3;
   return [45,50,60,70,85,100,151,201,251,Infinity].findIndex(limit => area < limit) + 4;
 }
-export interface SpPriceValue { units: number; ticket: number | null; meter: number | null; issues: string[]; partial?:boolean }
+export interface SpPriceValue { units: number; ticket: number | null; meter: number | null; issues: string[]; partial?:boolean; eligibility?:'eligible'|'excluded'|'missing' }
 export interface SpPricePoint { label: string; month: string; value: number | null; variation: number | null; issue?: string; partial?:boolean }
 export interface SpAreaRow { label: string; openingStock: number; stock: number; launches: number; sales: number; stockShare: number | null; launchShare: number | null; salesShare: number | null; ivv: number | null }
 export interface SpGranularDetails {
@@ -235,7 +235,7 @@ class DetailBuilder {
       let monthlySales = 0, monthlyLaunches = 0;
       for (const item of this.frames.get(month)!.rows) {
         const launch = month !== opening && item.release === month;
-        if (month !== opening && (item.sales === null || launch && item.qty === null)) return blocked('Faltam vendas mensais ou quantidades no mês de lançamento.');
+        if (month !== opening && (item.sales === null || launch && item.qty === null)) return blocked(`Empreendimento ${item.project}, tipologia ${item.typology}, competência ${month}: ${item.sales === null ? 'sold_in_period' : 'qty no lançamento'} ausente ou inválido. IVV por área aguarda a fonte completa; ausência não representa zero.`);
         const needsArea = (month === opening || month === closing) && this.stock(month,item) !== 0 || month !== opening && item.sales !== 0 || launch && item.qty !== 0;
         const band = item.area !== null ? spAreaBand(item.area, item.standard === 'Econômico') : null;
         if (needsArea && band === null) return blocked('Há unidades ou vendas sem área privativa válida. Nenhuma faixa é presumida.');

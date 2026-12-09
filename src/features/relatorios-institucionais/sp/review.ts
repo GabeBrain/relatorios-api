@@ -89,6 +89,7 @@ export function reviewSpSlides(report:SpPreview, mapToken=import.meta.env.VITE_M
     if(number===63||number===64){const field=number===63?'ticket':'meter',rows=market!.prices;return !rows.some(row=>row[field]!==null)?blocked('Sem oferta e preços completos nas tipologias.'):rows.some(row=>row[field]===null||row.bedroom<=2&&(row.mcmv[field]===null||row.map[field]===null))?partial(market!.classificationIssues?.mcmv??'Há tipologia ou recorte MCMV/MAP sem oferta ou preço completo.'):available;}
     if(number===73)return source(market!.matrix,'a área privativa de toda a oferta');
     if(number===76||number===77){const stages=market!.stages;return stages.launched.ready&&stages.final.ready?available:stages.launched.ready||stages.final.ready?partial('Uma das composições por estágio não foi comprovada.') :blocked(stages.final.issues[0]??'Estágio não informado.');}
+    if(number===78&&market!.vgv.ready&&market!.capacitySourceAudit?.groups.some(row=>row.registryMinusClosing!==null&&row.registryMinusClosing!==0||row.latestMinusClosing!==null&&row.latestMinusClosing!==0||row.missingClosingTypologies>0))return partial('Há divergência entre capacidade no fechamento, cadastro ou última observação histórica. Quantidades históricas preservadas; confira capacitySourceAudit antes de homologar o VGV.');
     if(number===78&&market!.vgv.ready&&market!.vgv.method==='rounded-ticket-times-units-v1')return market!.vgv.partial?partial('Ticket incompleto em parte da fotografia; VGV dependente e totais afetados aparecem como —. Quantidades preservadas.'): {...available,reason:'Vendido e VGV vendido calculados com capacidade menos oferta; VGV = ticket da linha em reais inteiros × unidades. Total usa ticket geral, sem somar VGV dos padrões. Capacidade cadastral e histórica e valoração por tipologia permanecem na auditoria.'};
     if(number===78)return market!.vgv.ready?market!.vgv.partial?partial(`${market!.vgv.priceMissingCount} tipologia(s) sem preço válido. Contagens e valores completos preservados; valores monetários dependentes e seus totais aparecem como —. Vendido calculado por capacidade menos oferta; sold original auditado.`):{...available,reason:'Vendido e VGV vendido calculados por capacidade menos oferta da fotografia; campo sold original preservado na auditoria.'}:blocked(market!.vgv.issues[0]??'Capacidade ou estoque não compatíveis.');
     if([67,68,70,71,74,75,79,80].includes(number)){
@@ -98,10 +99,10 @@ export function reviewSpSlides(report:SpPreview, mapToken=import.meta.env.VITE_M
       const gaps:string[]=[];
       if(located.length<market!.projects.length)gaps.push(`${market!.projects.length-located.length} empreendimento(s) sem coordenadas`);
       if(!mapToken.trim())gaps.push('base cartográfica sem chave configurada');
-      if(located.some(p=>number===74||number===75?p.meter===null:number===79||number===80?p.vgv===null:false))gaps.push('pontos sem medição, indicados em cinza');
+      if(located.some(p=>p.priceEligibility!=='excluded'&&(number===74||number===75?p.meter===null:number===79||number===80?p.vgv===null:false)))gaps.push('pontos sem medição, indicados em cinza');
       return gaps.length?partial(`${gaps.join('; ')}. Confira a cobertura no mapa.`):available;
     }
-    if(number===69&&market!.priceBandShare===null)return partial('Estoque por padrão disponível; cenário de ticket sem preço completo.');
+    if(number===69&&market!.priceBandShare===null&&market!.priceBand?.denominator!==0)return partial('Estoque por padrão disponível; cenário de ticket sem preço completo.');
     return available;
   }
   return spSlideDefinitions(report.edition).map(slide=>{
