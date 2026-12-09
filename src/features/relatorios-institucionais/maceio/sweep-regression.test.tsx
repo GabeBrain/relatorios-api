@@ -96,7 +96,7 @@ describe('varredura mensal e trimestral: semântica e preservação dos dados',(
  it('linhas de IVV e variação de preços não atravessam meses sem dado',()=>{
   const model:OfferPriceSlide={...buildOfferPriceSlide(45,selection,remainingFixture(selection)),groups:['a','b','c','d','e','f'],series:[{label:'IVV',values:[1,null,2,3,null,4]}]};
   let chart=xml(renderToStaticMarkup(<MaceioOfferPriceChart model={model}/>));
-  expect([...chart.querySelectorAll('polyline')].map(line=>line.getAttribute('points')!.split(' ').length)).toEqual([1,2,1]);
+  expect([...chart.querySelectorAll('[data-maceio-ivv-curve]')].map(line=>(line.getAttribute('d')!.match(/ [LC]/g)??[]).length+1)).toEqual([1,2,1]);
   chart=xml(renderToStaticMarkup(<MaceioOfferPriceChart model={{...model,price:true,series:[{label:'Preço',values:[1,2,null,8,16]}],groups:['a','b','c','d','e']}}/>));
   expect(chart.querySelectorAll('[data-maceio-price-variation] polyline')).toHaveLength(2);
  });

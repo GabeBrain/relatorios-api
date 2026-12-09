@@ -1,4 +1,5 @@
 import type { OfferPriceSlide } from './offer-price-data';
+import {monotonePath} from './line-geometry';
 
 const palette = ['#5B7537', '#FFC000'];
 const format = (value: number | null, unit: OfferPriceSlide['unit']) => value === null ? '—' : value.toLocaleString('pt-BR', {maximumFractionDigits:unit==='count'||unit==='money'?0:1}) + (unit==='percent'?'%':'');
@@ -19,8 +20,9 @@ export default function MaceioOfferPriceChart({model}:{model:OfferPriceSlide}) {
       const x=340+s*420;let outsideFloor=Infinity;
       return <g key={series.label}>
       {series.values.map((value,i)=>{const height=(value??0)*3.5,before=series.values.slice(0,i).reduce<number>((sum,v)=>sum+(v??0),0)*3.5,middle=530-before-height/2,inside=height>=28;
-        const labelY=inside?middle+7:Math.min(middle+7,outsideFloor-24);if(!inside&&(value??0)>0)outsideFloor=labelY;
-        return <g key={i}><rect x={x} y={530-before-height} width={170} height={height} fill={colors[i]}/>{(value??0)>0&&(inside?<text data-maceio-share-label="inside" x={x+85} y={labelY} textAnchor="middle" fontSize={23} fill={i<2?'white':'#262626'}>{format(value,'percent')}</text>:<g data-maceio-share-label="outside"><line x1={x+170} x2={x+180} y1={middle} y2={labelY-7} stroke="#777"/><text x={x+184} y={labelY} textAnchor="start" fontSize={23} fontWeight={700} fill="#262626">{format(value,'percent')}</text></g>)}</g>})}
+        // Keep all small-segment labels centered on their bar, with a leader to the segment.
+        const labelY=inside?middle+7:Math.min(530-before-height-10,outsideFloor-26);if(!inside&&(value??0)>0)outsideFloor=labelY;
+        return <g key={i}><rect x={x} y={530-before-height} width={170} height={height} fill={colors[i]}/>{(value??0)>0&&(inside?<text data-maceio-share-label="inside" x={x+85} y={labelY} textAnchor="middle" fontSize={23} fill={i<2?'white':'#262626'}>{format(value,'percent')}</text>:<g data-maceio-share-label="outside"><line x1={x+85} x2={x+85} y1={middle} y2={labelY+3} stroke="#777"/><text x={x+85} y={labelY} textAnchor="middle" fontSize={23} fontWeight={700} fill="#262626">{format(value,'percent')}</text></g>)}</g>})}
       <text x={x+85} y={570} textAnchor="middle" fontSize={24}>{series.label}</text>
     </g>;})}{model.groups.map((group,i)=><g key={group} transform={`translate(${160+i*270} 610)`}><rect y={-15} width={18} height={18} fill={colors[i]}/><text x={25} fontSize={18}>{group}</text></g>)}</g>;
   }
@@ -63,12 +65,12 @@ export default function MaceioOfferPriceChart({model}:{model:OfferPriceSlide}) {
   return <g data-maceio-chart>
     <line x1={left} x2={right} y1={y(0)} y2={y(0)} stroke="#D4D4D4"/>
     {model.series.map((series,s)=><g key={series.label}>
-      {line&&!model.price&&segments(series.values,(v,i)=>`${left+step*(i+.5)},${y(v)}`).map((points,i)=><polyline key={i} fill="none" stroke={palette[s%2]} strokeWidth={4} points={points}/>)}
+      {line&&!model.price&&segments(series.values,(v,i)=>`${left+step*(i+.5)},${y(v)}`).map((points,i)=><path key={i} data-maceio-ivv-curve fill="none" stroke={palette[s%2]} strokeWidth={4} d={monotonePath(points.split(' ').map(point=>{const [x,y]=point.split(',').map(Number);return {x,y};}))}/>)}
       {series.values.map((v,i)=>{const x=left+step*(i+.5)+(s-(seriesCount-1)/2)*bar;return v!==null&&(!line||model.price)&&<rect key={i} x={x-bar*.45} y={Math.min(y(v),y(0))} width={bar*.9} height={Math.max(1,Math.abs(y(v)-y(0)))} fill={palette[s%2]}/>;})}
     </g>)}
     {model.averages?.map((average,i)=>average.value!==null&&<g key={average.label}><line x1={left} x2={right} y1={y(average.value)} y2={y(average.value)} stroke={i?'#856700':'#425428'} strokeWidth={3}/><rect x={right-90} y={y(average.value)-23-i*25} width={90} height={23} fill={i?'#856700':'#425428'}/><text x={right-45} y={y(average.value)-6-i*25} textAnchor="middle" fill="white" fontSize={17}>{format(average.value,model.unit)}</text></g>)}
     {model.series.map((series,s)=><g key={series.label} data-maceio-value-labels>
-      {series.values.map((v,i)=>{const x=left+step*(i+.5)+(s-(seriesCount-1)/2)*bar;return <text key={i} x={x} y={valueY(v)} textAnchor="middle" fontSize={valueSize} fill="#425428" fontWeight={700}>{format(v,model.unit)}</text>;})}
+      {series.values.map((v,i)=>{const x=left+step*(i+.5)+(s-(seriesCount-1)/2)*bar,highlight=line&&!model.price&&i%12===0;return <g key={i} data-maceio-period-highlight={highlight||undefined}>{highlight&&<rect x={x-30} y={valueY(v)-18} width={60} height={25} fill={palette[s%2]}/>}<text x={x} y={valueY(v)} textAnchor="middle" fontSize={valueSize} fill={highlight?'white':'#425428'} fontWeight={700}>{format(v,model.unit)}</text></g>;})}
     </g>)}
     {variation.length>0&&<g data-maceio-price-variation>
       {segments(variation,(v,i)=>`${left+step*(i+.5)},${365-v/variationMax*80}`).map((points,i)=><polyline key={i} fill="none" stroke="#FFC000" strokeWidth={3} points={points}/>)}
@@ -76,6 +78,6 @@ export default function MaceioOfferPriceChart({model}:{model:OfferPriceSlide}) {
       {variation.map((v,i)=>{if(v===null)return null;const labelY=355-v/variationMax*80,bar=model.series[0].values[i],overBar=bar!==null&&labelY-11>=y(bar)+2;return <text key={i} data-maceio-variation-label x={left+step*(i+.5)} y={labelY} textAnchor="middle" fontSize={13} fontWeight={700} fill={overBar?'#FFFFFF':'#425428'}>{format(v,'percent')}</text>;})}
     </g>}
     {model.groups.map((group,i)=><text key={group} x={left+step*(i+.5)} y={555} textAnchor={line?'end':'middle'} transform={line?`rotate(-45 ${left+step*(i+.5)} 555)`:undefined} fontSize={line?15:17}>{group}</text>)}
-    <g transform="translate(210 610)" fontSize={18}>{model.series.map((series,s)=><g key={series.label} transform={`translate(${s*380} 0)`}><rect y={-15} width={20} height={18} fill={palette[s%2]}/><text x={30}>{series.label}</text></g>)}{variation.length>0&&<text x={430}>Variação entre fechamentos (%)</text>}</g>
+    <g transform="translate(210 610)" fontSize={18}>{model.series.map((series,s)=><g key={series.label} transform={`translate(${s*380} 0)`}><rect y={-15} width={20} height={18} fill={palette[s%2]}/><text x={30}>{series.label}</text></g>)}{variation.length>0&&<text x={430}>Variação (%)</text>}</g>
   </g>;
 }

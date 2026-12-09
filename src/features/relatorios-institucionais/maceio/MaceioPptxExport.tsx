@@ -56,7 +56,7 @@ export default function MaceioPptxExport({selection,generation,renderSlide,revis
  };
  return <section className="space-y-3 rounded-xl border bg-card p-4" aria-label="Exportar PowerPoint Maceió">
   <div className="flex flex-wrap items-center gap-3"><h3 className="font-semibold">PowerPoint editável</h3><Button disabled={!ready||!!job} onClick={start}>Baixar PPTX editável</Button></div>
-  <p className="text-sm text-muted-foreground">{count} páginas na ordem da prévia. Textos, células e elementos dos gráficos são editáveis; fotos e artes são imagens substituíveis. Os gráficos usam formas separadas. Requer Tahoma instalada.</p>
+  <p className="text-sm text-muted-foreground">{count} páginas na ordem da prévia. Textos, células e elementos dos gráficos são editáveis; fotos e artes são imagens substituíveis. Os gráficos usam formas separadas. Requer Montserrat instalada.</p>
   <p className="text-xs text-muted-foreground">Usa os dados desta geração. Fontes pendentes permanecem identificadas; cobertura, avisos e competência CAGED constam nas notas e na auditoria do arquivo.</p>
   {!ready&&!job&&<p className="text-sm text-muted-foreground">Conclua uma geração deste período para liberar o download.</p>}
   {job&&<><BrainLoadingState variant="operation" title={`${stage} · ${progress} de ${job.count} páginas`} startedAt={job.startedAt}/><Button variant="outline" onClick={()=>job.controller.abort()}>Cancelar exportação</Button></>}

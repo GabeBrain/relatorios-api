@@ -53,7 +53,7 @@ export async function buildMaceioPptx(slides:HTMLElement[],options:{selection:Ma
  await waitAsset(document.fonts?.ready??Promise.resolve(),signal);check(signal);
  const pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.author='Brain Inteligência Estratégica';
  pptx.title=`Maceió e RM · ${selection.periodicity==='monthly'?'Mensal':'Trimestral'} · ${period.label}`;
- pptx.subject='Textos, células e formas dos gráficos editáveis; fotos e artes substituíveis. Requer Tahoma. Fontes e cobertura nas notas e auditoria.';
+ pptx.subject='Textos, células e formas dos gráficos editáveis; fotos e artes substituíveis. Requer Montserrat. Fontes e cobertura nas notas e auditoria.';
  const patches:NativePatch[]=[],images=new Map<string,string>();
  for(const [i,root] of slides.entries()){
   check(signal);
@@ -68,7 +68,7 @@ export async function buildMaceioPptx(slides:HTMLElement[],options:{selection:Ma
     let data=images.get(url);if(!data){data=await imageData(url,signal);images.set(url,data);}check(signal);
     restored.push({element,attribute,value:url});element.setAttribute(attribute,data);
    }
-   slide=await addNativePptxSlide(pptx,root,signal,patches);
+   slide=await addNativePptxSlide(pptx,root,signal,patches,{fontFace:'Montserrat'});
   }finally{for(const item of restored)item.element.setAttribute(item.attribute,item.value);}
   const entry=audit.slides[i];
   const values=entry.values as {warnings?:string[];warning?:string;sourceNotice?:string;note?:string}|null;

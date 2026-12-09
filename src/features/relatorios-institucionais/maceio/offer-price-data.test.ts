@@ -39,10 +39,10 @@ describe('Maceió41–60 · oferta, IVV e preços',()=>{
   });
   it('tabela histórica preserva competências sem cobertura como ausentes',()=>{
     // Reading B (dev, 03/12/2026): 2024+ only; reference months before the selected period end, engine afterwards.
-    const model=buildOfferPriceSlide(46,selection,offerPriceFixture(selection));expect(model.columns).toEqual(['2024','2025','2026']);
-    expect(model.rows[0].values).toEqual([6.9,11,10.2]);expect(model.rows[5].values[2]).toBeNull();
+    const model=buildOfferPriceSlide(46,selection,offerPriceFixture(selection));expect(model.columns).toEqual(Array.from({length:13},(_,i)=>String(2014+i)));
+    expect(model.rows[0].values.slice(-3)).toEqual([6.9,11,10.2]);expect(model.rows[5].values.at(-1)).toBeNull();
     const closing={...selection,position:12},late=buildOfferPriceSlide(46,closing,offerPriceFixture(closing));
-    expect(late.rows[8].values[2]).not.toBeNull();expect(late.ivvOrigins!.find(cell=>cell.month==='2026-09')!.origin).toBe('motor');
+    expect(late.rows[8].values.at(-1)).not.toBeNull();expect(late.ivvOrigins!.find(cell=>cell.month==='2026-09')!.origin).toBe('motor');
   });
   it('IVV12meses usa estoque inicial e soma fluxos',()=>{
     const model=buildOfferPriceSlide(48,selection,offerPriceFixture(selection)),row=model.rows.at(-1)!;

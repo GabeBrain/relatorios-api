@@ -18,7 +18,7 @@ export type SlideMetric='releases'|'sales'|'stock'|'details';
 export type SlideGroup='Padrão'|'Tipologia'|'Empreendimento';
 export interface SlideSource {city:string;metric:SlideMetric;group:SlideGroup;rows:MarketRow[];complete:boolean;issue:string|null;requests:number;failure?:{code:string;httpStatus:number|null};endpoint?:string}
 export interface MaceioMarketSlidesData {start:string;end:string;sources:SlideSource[];finishedAt:string;horizontal?:SlideSource[];commercial?:SlideSource[]}
-export interface MaceioChartData {kind:'line'|'area'|'comparison'|'ranking';series:MaceioSeries;groups:string[];values:number[][];years:string[];ranking:{label:string;value:number}[];cities:{label:string;value:number}[];issue:string|null;note:string;money:boolean;warnings?:string[]}
+export interface MaceioChartData {kind:'line'|'area'|'comparison'|'ranking';series:MaceioSeries;groups:string[];values:number[][];years:string[];ranking:{label:string;value:number}[];cities:{label:string;value:number}[];issue:string|null;note:string;money:boolean;rankingVisibleBase?:boolean;warnings?:string[]}
 const patterns=['Luxo','Médio Padrão','MCMV','Compactos'];
 export const maceioSourceMonths=(selection:MaceioSelection)=>{
  const end=maceioPeriod(selection).end.slice(0,7),count=60+Number(end.slice(5));
@@ -140,7 +140,7 @@ function calculateMaceioMarketSlide(page:number,selection:MaceioSelection,data:M
  if(comparison){
   const typology=page===23||page===34,groups=typology?['1 dorm','2 dorm','3 dorm','4 ou + dorm']:['Compactos','MCMV','Médio Padrão','Luxo'];
   const input=typology?readCells(selection,data,metric,'Tipologia',false,policy):read;
-  if(input.issue)return block(input.issue);result.groups=groups;result.years=[selection.year-1,selection.year].map(year=>selection.periodicity==='monthly'?`${end.slice(5)}/${year}`:`${selection.position}T/${year}`);
+  if(input.issue)return block(input.issue);result.groups=groups;result.years=[selection.year-1,selection.year].map(year=>selection.periodicity==='monthly'?`${new Intl.DateTimeFormat('pt-BR',{month:'short',timeZone:'UTC'}).format(new Date(`${end}-01T00:00:00Z`)).replace('.','')}/${String(year).slice(2)}`:`${selection.position}T/${year}`);
   result.values=[selection.year-1,selection.year].map(year=>groups.map(()=>0));
   for(const [index,year] of [selection.year-1,selection.year].entries()){
    const window=periodMonths(year),values=input.cells.map(cell=>({...cell,group:typology?cell.group:maceioPatternFamily(cell.group)??cell.group})).filter(cell=>window.includes(cell.month));
@@ -153,7 +153,7 @@ function calculateMaceioMarketSlide(page:number,selection:MaceioSelection,data:M
   checkTotals(result.values);if(result.values.some(row=>row.some(value=>value<0))){(result.warnings??=[]).push('Vendas líquidas negativas preservadas. Comparação em unidades com sinal; participações percentuais não são apresentadas.');result.note+=' Comparação em unidades com sinal, sem percentuais.';}return result;
  }
  if(ranking)return buildRanking(result,selection,data,read.cells,metric,page===36);
- const keys=(rolling?months.slice(-38):selection.periodicity==='monthly'?months.slice(-25):months.slice(-51).filter((_,i)=>i%3===2)).filter(month=>{const count=metric==='stock'?1:rolling?12:selection.periodicity==='monthly'?1:3;return !money||!Array.from({length:count},(_,i)=>shiftMonth(month,i-count+1)).some(month=>unavailable.includes(month));});
+ const keys=(rolling?months.slice(-37):selection.periodicity==='monthly'?months.slice(-25):months.slice(-51).filter((_,i)=>i%3===2)).filter(month=>{const count=metric==='stock'?1:rolling?12:selection.periodicity==='monthly'?1:3;return !money||!Array.from({length:count},(_,i)=>shiftMonth(month,i-count+1)).some(month=>unavailable.includes(month));});
  if(!keys.length)return block('Nenhuma janela com cobertura de INCC-DI para o indicador.');
  result.series={labels:keys.map(month=>selection.periodicity==='quarterly'&&!rolling?`${Math.ceil(Number(month.slice(5))/3)}T/${month.slice(2,4)}`:`${new Intl.DateTimeFormat('pt-BR',{month:'short',timeZone:'UTC'}).format(new Date(`${month}-01T00:00:00Z`)).replace('.','')}/${month.slice(2,4)}`),capital:[],rm:[],issue:null,note};
  for(const month of keys){const count=metric==='stock'?1:rolling?12:selection.periodicity==='monthly'?1:3,window=Array.from({length:count},(_,i)=>shiftMonth(month,i-count+1));result.series.capital.push(sum(cells.filter(cell=>normalizeMarketText(cell.city)==='maceio'&&window.includes(cell.month))));result.series.rm.push(sum(cells.filter(cell=>normalizeMarketText(cell.city)!=='maceio'&&window.includes(cell.month))));}
@@ -207,6 +207,7 @@ function buildRanking(result:MaceioChartData,selection:MaceioSelection,data:Mace
   if(excludedProjects)result.note+=` Base parcial dos bairros: ${excludedProjects} empreendimento(s) desconsiderado(s); bairros somam ${actual}, total municipal ${expected}. Ranking de cidades mantém os agregados municipais completos.`;
  }
  result.ranking=[...map].map(([label,value])=>({label,value})).filter(row=>row.value!==0).sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR'));
+ result.rankingVisibleBase=includeCities;
  result.cities=includeCities?cityValues.sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR')):[];
  if(result.ranking.some(row=>row.value<0)||result.cities.some(row=>row.value<0)){(result.warnings??=[]).push('Vendas líquidas negativas preservadas no ranking em unidades com sinal; sem converter distratos em participações positivas.');result.note+=' Ranking em unidades com sinal, sem percentuais quando houver vendas negativas.';}
  return result;

@@ -10,6 +10,7 @@ import { maceioMonetaryPolicy } from './criteria';
 import { auditMaceioSource } from './source-audit';
 import { maceioHorizontalProduct } from './classification';
 import { auditMaceioStock } from './stock-audit';
+import {auditMaceioCapacity} from './capacity-audit';
 
 export type DiagnosticGeneration = Pick<MaceioGenerationState, 'phase' | 'startedAt' | 'finishedAt' | 'blueprint' | 'report' | 'intro'>;
 type Status = 'available' | 'source-pending' | 'method-pending' | 'editorial-review' | 'not-implemented';
@@ -33,11 +34,11 @@ export function buildMaceioDiagnostic(selection: MaceioSelection, state: Diagnos
       return calculated(value, value.money && maceioMonetaryPolicy(selection) === 'unconfirmed');
     }
     if (page >= 41 && page <= 60) {
-      const value = buildOfferPriceSlide(page, selection, intro?.slides ?? null, 'stock-weighted');
+      const value = buildOfferPriceSlide(page, selection, intro?.slides ?? null, 'geobrain-market-v1');
       return value.kind === 'editorial' ? base : calculated(value);
     }
     if (page >= 61) {
-      const value = buildRemainingSlide(page, selection, intro?.slides ?? null, 'stock-weighted');
+      const value = buildRemainingSlide(page, selection, intro?.slides ?? null, 'geobrain-market-v1');
       return value.kind === 'editorial' ? base : calculated(value);
     }
     return base;
@@ -64,7 +65,7 @@ export function buildMaceioDiagnostic(selection: MaceioSelection, state: Diagnos
     homologated: false,
     auditVersion: 'maceio-source-audit-v2',
     collection: { vertical: collectionStatus(sources?.sources), horizontal: collectionStatus(sources?.horizontal), commercial: collectionStatus(sources?.commercial) },
-    criteria: { prices: 'stock-weighted', monetaryIndex: maceioMonetaryPolicy(selection), monetaryBase: maceioPeriod(selection).end.slice(0, 7),
+    criteria: { prices: 'geobrain-market-v1', monetaryIndex: maceioMonetaryPolicy(selection), monetaryBase: maceioPeriod(selection).end.slice(0, 7),
       horizontalUniverse: { excluded: ['Condomínio de Chácaras'], confirmedBy: 'Lucas, com confirmação do analista em 18/11/2026', reconciliation: 'full-source-before-exclusion', ambiguousClosed: '10 scoped project exceptions = Condomínio de Casas; other projects use explicit product, recognized project price standard or selected-month positive bedrooms; unresolved remain pending' },
       emptyPeriods: 'completed-scoped-scan-as-zero; failed scans and missing numeric fields remain unavailable',
       launchesByTypology: 'explicit flow preferred; missing flow derived from historical qty only in project launch month, zero in other eligible months; authorized by Lucas 2026-11-19; monthly municipal reconciliation required; no current catalog or stock differences',
@@ -84,6 +85,7 @@ export function buildMaceioDiagnostic(selection: MaceioSelection, state: Diagnos
       horizontal: auditMaceioStock(sources?.horizontal, maceioCities(selection.periodicity), maceioPeriod(selection).end.slice(0, 7)),
       commercial: selection.periodicity === 'quarterly' ? auditMaceioStock(sources?.commercial, ['Maceió'], maceioPeriod(selection).end.slice(0, 7)) : [],
     },
+    capacityComparison:{vertical:auditMaceioCapacity(sources?.sources,maceioPeriod(selection).end.slice(0,7)),horizontal:auditMaceioCapacity(sources?.horizontal,maceioPeriod(selection).end.slice(0,7))},
     sources: {
       vertical: metadata(sources?.sources), horizontal: metadata(sources?.horizontal, true), commercial: metadata(sources?.commercial, true),
       launches: intro?.cities.map(city => ({ city: city.city, unitsComplete: city.unitsComplete, buildingsComplete: city.buildingsComplete, issues: city.issues, failures: city.failures ?? [] })) ?? [],
@@ -91,6 +93,6 @@ export function buildMaceioDiagnostic(selection: MaceioSelection, state: Diagnos
         delivery: intro.caged.delivery?.kind??(intro.caged.report?'online':null), verifiedAt: intro.caged.delivery?.verifiedAt??null,
         failure: intro.caged.failure?{code:intro.caged.failure.code,httpStatus:intro.caged.failure.httpStatus}:null } : null,
     },
-    limits: ['Diagnóstico de conferência; não equivale à homologação.', 'Preços ponderados pelo estoque histórico; critério registrado para revisão do analista.', maceioMonetaryPolicy(selection) === 'INCC-DI' ? 'VGL/VGV corrigidos pelo INCC-DI até o mês de fechamento; série autorizada por Lucas em 17/11/2026.' : 'Valores corrigidos pelo INCC permanecem indisponíveis até a definição da série.'],
+    limits: ['Diagnóstico de conferência; não equivale à homologação.', 'Preços usam geobrain-market-v1: plantas Padrão com estoque positivo, pesos por qty e razão das somas para m²; capacidade cadastral é apenas comparação.', maceioMonetaryPolicy(selection) === 'INCC-DI' ? 'VGL/VGV corrigidos pelo INCC-DI até o mês de fechamento; série autorizada por Lucas em 17/11/2026.' : 'Valores corrigidos pelo INCC permanecem indisponíveis até a definição da série.'],
   };
 }

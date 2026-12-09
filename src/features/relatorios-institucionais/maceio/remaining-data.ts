@@ -6,11 +6,12 @@ import {readNumber,type MaceioMarketSlidesData,type SlideSource} from './market-
 import type {PricePolicy} from './offer-price-data';
 import {partialNotice,excludeInvalidProjects} from './partial-data';
 import {projectsForSnapshot} from './project-validation';
+import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
 
 type Cell=number|string|null;
-export interface RemainingTable {title?:string;columns:string[];rows:{label:string;values:Cell[]}[];formats:('count'|'percent'|'money'|'decimal'|'text')[]}
-export interface RemainingSlide {kind:'editorial'|'tables'|'stages';tables:RemainingTable[];groups:string[];stages:{label:string;values:(number|null)[][]}[];issue:string|null;note:string;price:boolean;warnings:string[]}
-interface Detail {id:string;city:string;year:number;standard:string;family:string;type:string;bedroom:unknown;area:unknown;price:unknown;stock:number;qty:unknown;stage:unknown}
+export interface RemainingTable {title?:string;totalRow?:boolean;columns:string[];rows:{label:string;values:Cell[]}[];formats:('count'|'percent'|'money'|'decimal'|'text')[]}
+export interface RemainingSlide {kind:'editorial'|'tables'|'stages';tables:RemainingTable[];groups:string[];stages:{label:string;values:(number|null)[][]}[];issue:string|null;note:string;price:boolean;warnings:string[];priceAudit?:{field:string;calculation:ReturnType<typeof geobrainPriceContributions>}[]}
+interface Detail {id:string;city:string;year:number;standard:string;family:string;type:string;bedroom:unknown;area:unknown;price:unknown;stock:number;qty:unknown;stage:unknown;kind:string|null;status:string|null}
 const number=(value:unknown,decimal=false)=>{const n=readNumber(value,false,decimal);if(n===null)throw new Error('Campo histórico ausente ou inválido. Cadastro atual não substitui a fotografia.');return n;};
 const sum=(values:number[])=>{const n=values.reduce((a,b)=>a+b,0);if(!Number.isFinite(n)||Math.abs(n)>=Number.MAX_SAFE_INTEGER/100)throw new Error('Totais fora da precisão segura.');return n;};
 const ratio=(a:number,b:number)=>b>0?a/b*100:null;
@@ -49,7 +50,7 @@ function details(data:MaceioMarketSlidesData,selection:MaceioSelection,cities:re
         if(readNumber(row.typology_stock,false)===null){invalidSnapshot=true;continue;}
         const current=segment==='Comercial'?{standard:String(building.standard??''),retired:null}:maceioCurrentStandard(row.pattern??building.standard);
         if(current.retired){retiredRecords++;retiredUnits+=readNumber(row.typology_stock,false)??0;}
-        result.push({id:`${city}/${id}`,city,year:Number(release.slice(0,4)),standard:current.standard,family:String(row.standard_family??(row.pattern!=null?maceioPatternFamily(row.pattern):building.standard_family??maceioPatternFamily(building.standard))??''),type:maceioHorizontalProduct(building,end),bedroom:row.number_bedroom,area:row.private_area,price:row.price,stock:number(row.typology_stock),qty:row.qty,stage:row.estagio_empreendimento??row.building_status});
+        result.push({id:`${city}/${id}`,city,year:Number(release.slice(0,4)),standard:current.standard,family:String(row.standard_family??(row.pattern!=null?maceioPatternFamily(row.pattern):building.standard_family??maceioPatternFamily(building.standard))??''),type:maceioHorizontalProduct(building,end),bedroom:row.number_bedroom,area:row.private_area,price:row.price,stock:number(row.typology_stock),qty:row.qty,stage:row.estagio_empreendimento??row.building_status,kind:typeof row.type_of_typology==='string'?row.type_of_typology:null,status:typeof row.building_status==='string'?row.building_status:null});
       }
       if(invalidSnapshot||!seen.size||[...established].some(tid=>!seen.has(tid))){
         const excluded=result.filter(row=>row.id===`${city}/${id}`);
@@ -99,7 +100,20 @@ export function buildRemainingSlide(page:number,selection:MaceioSelection,data:M
   if(role==='editorial')return {...result,kind:'editorial',note:'Arte e equipe do modelo de referência, preservadas para revisão editorial da nova edição.'};
   try{
     if(!data)throw new Error('Gere o relatório para consultar as fontes deste bloco.');
-    if(result.price&&policy!=='stock-weighted')throw new Error('Confirme o critério de preços para esta prévia; o método do original ainda não foi homologado.');
+    if(result.price&&policy==='unconfirmed')throw new Error('Confirme o critério de preços para esta prévia; o método do original ainda não foi homologado.');
+    const calculateWeighted=(part:Detail[],field:'price'|'area'|'meter',capacity=false)=>{
+      if(policy!=='geobrain-market-v1')return weighted(part,field,capacity);
+      const calculation=geobrainPriceContributions(part.map(row=>({kind:row.kind,status:row.status,stock:row.stock,quantity:readNumber(row.qty,false),price:readNumber(row.price,false,true),area:readNumber(row.area,false,true)})));
+      (result.priceAudit??=[]).push({field,calculation});
+      if(Object.values(calculation.population.missing).some(count=>count>0)){
+        const notice='Contrato Geobrain: campos históricos ausentes em plantas elegíveis; médias afetadas ficam sem valor. Consulte priceAudit.';
+        if(!result.warnings.includes(notice))result.warnings.push(notice);
+      }
+      if(field==='price')return calculation.ticket;
+      if(field==='meter')return calculation.meter;
+      // Same eligible population and capacity weights as the Geobrain ticket/m².
+      return calculation.meter===null?null:calculation.contributions.privateArea/calculation.contributions.meterQuantity;
+    };
     const horizontal=role.startsWith('horizontal'),commercial=role.startsWith('commercial'),segment=horizontal?'Horizontal':commercial?'Comercial':'Vertical';
     const cities=role.endsWith('-rm')?maceioCities(selection.periodicity).filter(city=>norm(city)!=='maceio'):role.endsWith('-capital')||commercial||['area','range'].includes(role)?['Maceió']:maceioCities(selection.periodicity);
     const detailRows=details(data,selection,cities,segment,result.warnings);
@@ -115,8 +129,10 @@ export function buildRemainingSlide(page:number,selection:MaceioSelection,data:M
       if(role==='commercial-type'||role==='commercial-years'||role==='commercial-prices')match(row.standard,['Econômico','Standard','Médio','Alto','Alto +']);
       const needsArea=['area','range'].includes(role)||role.includes('prices'),needsPrice=role==='range'||role==='vgv'||role.includes('prices');
       const contributes=role==='vgv'?qty(row)>0:row.stock>0;
-      if(contributes&&needsArea&&number(row.area,true)<=0)throw new Error('Área histórica sem base positiva.');
-      if(contributes&&needsPrice&&number(row.price,true)<=0)throw new Error('Preço histórico sem base positiva.');
+      if(policy!=='geobrain-market-v1'){
+        if(contributes&&needsArea&&number(row.area,true)<=0)throw new Error('Área histórica sem base positiva.');
+        if(contributes&&needsPrice&&number(row.price,true)<=0)throw new Error('Preço histórico sem base positiva.');
+      }
     },result.warnings,`slide ${page}`);
     if(horizontal)result.warnings.push('Tipos explícitos da API e dez IDs confirmados são preservados. Horizontal sem tipo definido com padrão de preço reconhecido do empreendimento ou quartos positivos na fotografia do fechamento é classificado como Condomínio de Casas/Sobrados, por regra autorizada. Zero ou ausência de quartos não define loteamento aberto/fechado. Consulte os detalhes da geração.');
     if(!rows.length)throw new Error('Nenhum empreendimento com estoque positivo no fechamento deste recorte.');
@@ -144,7 +160,7 @@ export function buildRemainingSlide(page:number,selection:MaceioSelection,data:M
       result.tables=[{columns:[...typologies,'Total'],formats:['count','count','count','count','count'],rows:[...labels.map((label,i)=>({label,values:values(offered(rows).filter(row=>group(row)===i))})),{label:'Total',values:values(offered(rows))}]}];
       result.warnings.push('Faixas contínuas incluem áreas fracionárias; rótulos inteiros do original precisam de homologação.');
     }else if(role==='range'){
-      const values=(part:Detail[]):Cell[]=>{const active=offered(part);if(!active.length)return [null,null,null,null,null,null,0];const areas=active.map(row=>number(row.area,true)),meters=active.map(row=>{const area=number(row.area,true);if(area<=0)throw new Error('Área inválida.');return number(row.price,true)/area;});return [Math.min(...areas),weighted(active,'area'),Math.max(...areas),Math.min(...meters),weighted(active,'meter'),Math.max(...meters),sum(active.map(row=>row.stock))];};
+      const values=(part:Detail[]):Cell[]=>{const active=offered(part),priced=policy==='geobrain-market-v1'?active.filter(row=>norm(row.kind)==='padrao'&&norm(row.status)!=='futuro'):active;if(!active.length)return [null,null,null,null,null,null,0];const areas=priced.map(row=>readNumber(row.area,false,true)),meters=priced.map(row=>{const area=readNumber(row.area,false,true),price=readNumber(row.price,false,true);return area&&price?price/area:null;});const validAreas=areas.filter((v):v is number=>v!==null&&v>0),validMeters=meters.filter((v):v is number=>v!==null&&v>0);return [validAreas.length?Math.min(...validAreas):null,calculateWeighted(active,'area'),validAreas.length?Math.max(...validAreas):null,validMeters.length?Math.min(...validMeters):null,calculateWeighted(active,'meter'),validMeters.length?Math.max(...validMeters):null,sum(active.map(row=>row.stock))];};
       offered(rows).forEach(beds);const overall=values(rows);overall[0]=null;overall[2]=null;overall[3]=null;overall[5]=null;
       result.tables=[{columns:['Área mín.','Área média','Área máx.','R$/m² mín.','R$/m² médio','R$/m² máx.','Oferta final'],formats:['decimal','decimal','decimal','money','money','money','count'],rows:[...typologies.map((label,i)=>({label,values:values(offered(rows).filter(row=>beds(row)===i))})),{label:'Média geral',values:overall}]}];
     }else if(role.startsWith('stage-')){
@@ -154,7 +170,7 @@ export function buildRemainingSlide(page:number,selection:MaceioSelection,data:M
       result.warnings.push('O original chama estes gráficos de tempo médio, mas mostra participação por estágio de obra. Estágio vem exclusivamente da fotografia histórica, sem usar status cadastral atual.');
     }else if(role==='vgv'){
       const groups=selection.periodicity==='monthly'?standards:rmStandards;rows.forEach(row=>match(row.standard,groups));
-      const values=(part:Detail[]):Cell[]=>{const a=amounts(part),ticket=weighted(part,'price',true),sold=a.capacity-a.stock;return [ticket,a.capacity,sold,a.stock,ticket===null?null:ticket*a.capacity/1e6,ticket===null?null:ticket*sold/1e6,ticket===null?null:ticket*a.stock/1e6];};
+      const values=(part:Detail[]):Cell[]=>{const a=amounts(part),ticket=calculateWeighted(part,'price',true),sold=a.capacity-a.stock,value=(units:number)=>units===0?0:ticket===null?null:(policy==='geobrain-market-v1'?Math.round(ticket):ticket)*units/1e6;return [ticket,a.capacity,sold,a.stock,value(a.capacity),value(sold),value(a.stock)];};
       result.tables=[{columns:['Ticket médio','Oferta lançada','Vendidas','Oferta final','VGV lançada (mi)','VGV vendida (mi)','VGV final (mi)'],formats:['money','count','count','count','decimal','decimal','decimal'],rows:[...groups.map((label,i)=>({label,values:values(rows.filter(row=>match(row.standard,groups)===i))})),{label:'Total residencial',values:values(rows)}]}];
       result.note+=' VGV de conferência = ticket ponderado pela capacidade histórica do grupo × quantidade. Vendidas = capacidade−estoque, não fluxo da janela. Valores nominais, sem INCC; fórmula e classificação não homologadas.';
     }else{
@@ -163,8 +179,8 @@ export function buildRemainingSlide(page:number,selection:MaceioSelection,data:M
       // classification. Typology prices do not reclassify a project.
       const group=(row:Detail)=>match(commercial?row.standard:row.type,groups);rows.forEach(group);
       if(role.includes('prices')){
-        const values=(part:Detail[]):Cell[]=>[weighted(part,'price'),weighted(part,'area'),weighted(part,'meter')];
-        result.tables=[{columns:['Preço médio','Área privativa média','R$/m² privativo'],formats:['money','decimal','money'],rows:[...groups.map((label,i)=>({label,values:values(rows.filter(row=>group(row)===i))})),{label:'Média geral',values:values(rows)}]}];
+        const values=(part:Detail[]):Cell[]=>[calculateWeighted(part,'price'),calculateWeighted(part,'area'),calculateWeighted(part,'meter')];
+        result.tables=[{totalRow:role!=='horizontal-prices-capital',columns:['Preço médio','Área privativa média','R$/m² privativo'],formats:['money','decimal','money'],rows:[...groups.map((label,i)=>({label,values:values(rows.filter(row=>group(row)===i))})),...(role==='horizontal-prices-capital'?[]:[{label:'Média geral',values:values(rows)}])]}];
       }else result.tables=[capacityTable(groups,rows,group,true)];
       result.warnings.push(commercial?'Padrão comercial declarado no empreendimento pela API, seguindo o critério dos quadros mensais. Preços das tipologias não reclassificam o empreendimento. Faixas do modelo são referência visual e não comprovam o enquadramento cadastral.':'Horizontal: tipos explícitos prevalecem; sem tipo, padrão de preço reconhecido identifica casas/sobrados conforme confirmação do gestor GeoBrain, ou quartos históricos positivos conforme autorização anterior. Loteamentos sem identificação aberto/fechado continuam para conferência.');
     }
@@ -178,6 +194,7 @@ export function buildRemainingSlide(page:number,selection:MaceioSelection,data:M
     }
     for(const table of result.tables)for(const row of table.rows)for(const value of row.values)if(typeof value==='number'&&(!Number.isFinite(value)||Math.abs(value)>=Number.MAX_SAFE_INTEGER/100))throw new Error('Totais fora da precisão segura.');
     if(result.price)result.note+=' Médias de preços/áreas ponderadas por estoque histórico positivo, salvo o ticket-capacidade do VGV, explicitado acima. Sem correção monetária implícita.';
+    if(result.price&&policy==='geobrain-market-v1')result.note='Fotografia do fechamento. Preços: contrato Geobrain, plantas Padrão com estoque positivo e não Futuro. Ticket e área ponderados por qty histórico; m² = Σ(qty×preço)÷Σ(qty×área). Quantidades continuam no universo completo dos empreendimentos ativos, incluindo tipologias sem estoque; ausências não são estimadas. VGV = ticket arredondado em reais × quantidade; total usa o ticket geral. Valores nominais; auditoria agregada por cálculo.';
     if(result.warnings.some(warning=>warning.startsWith('Base parcial:')))result.note+=' Base parcial: empreendimento(s) inconsistente(s) desconsiderado(s); totais e médias representam somente os registros válidos. Consulte os avisos desta geração.';
     return result;
   }catch(error){return {...result,tables:[],stages:[],issue:error instanceof Error?error.message:'Fonte indisponível para este slide.'};}

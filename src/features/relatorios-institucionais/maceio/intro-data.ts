@@ -91,7 +91,7 @@ export function buildMaceioLaunchSeries(page:number,selection:MaceioSelection,da
       if(!Number.isSafeInteger(bucket.capital)||!Number.isSafeInteger(bucket.rm))return empty('Quantidade fora do limite seguro.');
     }
   }
-  const keys=rolling?months.slice(-39):selection.periodicity==='monthly'?months.slice(-25):months.slice(-51).filter((_,index)=>index%3===2);
+  const keys=rolling?months.slice(-37):selection.periodicity==='monthly'?months.slice(-25):months.slice(-51).filter((_,index)=>index%3===2);
   const values=keys.map(month=>{
     const size=rolling?12:selection.periodicity==='monthly'?1:3;
     const chunk=Array.from({length:size},(_,i)=>totals.get(shiftMonth(month,i-size+1))!);
@@ -99,7 +99,7 @@ export function buildMaceioLaunchSeries(page:number,selection:MaceioSelection,da
   });
   if(values.some(value=>!Number.isSafeInteger(value.capital)||!Number.isSafeInteger(value.rm)))return empty('Quantidade acumulada fora do limite seguro.');
   const labels=keys.map(month=>!rolling&&selection.periodicity==='quarterly'?`${Math.ceil(Number(month.slice(5))/3)}T/${month.slice(2,4)}`:`${new Intl.DateTimeFormat('pt-BR',{month:'short',timeZone:'UTC'}).format(new Date(`${month}-01T00:00:00Z`)).replace('.','')}/${month.slice(2,4)}`);
-  return {labels,capital:values.map(value=>value.capital),rm:values.map(value=>value.rm),issue:null,note:rolling?`${note} Soma de 12 competências; 39 fechamentos mensais completos.`:note};
+  return {labels,capital:values.map(value=>value.capital),rm:values.map(value=>value.rm),issue:null,note:rolling?`${note} Soma de 12 competências; 37 fechamentos mensais completos, do mesmo mês três anos antes até o panorama.`:note};
 }
 
 export function buildMaceioPattern(selection:MaceioSelection,data:MaceioIntroData|null){

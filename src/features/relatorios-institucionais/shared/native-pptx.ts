@@ -12,6 +12,8 @@ const solid=(value:string,opacity=1)=>transparent(value)?'<a:noFill/>':`<a:solid
 
 /** No slide/chart screenshot: every visible primitive becomes a DrawingML object. */
 export interface NativeSlideOptions {
+ /** Explicit template font; existing callers retain Tahoma. */
+ fontFace?:string;
  /** Elements matching this selector are painted after `beforeDeferred` (e.g. annotations above native charts). */
  deferSelector?:string;
  beforeDeferred?:(page:PptxGenJS.Slide)=>void|Promise<void>;
@@ -59,7 +61,7 @@ export async function addNativePptxSlide(pptx:PptxGenJS,root:HTMLElement,signal:
  };
  const text=(element:SVGTextElement)=>{
    if(typeof element.getNumberOfChars!=='function'){
-     const b=box(element),style=getComputedStyle(element);if(b.w&&b.h&&element.textContent?.trim())page.addText(element.textContent,{...b,fontFace:'Tahoma',fontSize:parseFloat(style.fontSize)*sx*72,color:color(style.fill),margin:0,wrap:false,objectName:'Texto SVG editável'});return;
+     const b=box(element),style=getComputedStyle(element);if(b.w&&b.h&&element.textContent?.trim())page.addText(element.textContent,{...b,fontFace:options.fontFace??'Tahoma',fontSize:parseFloat(style.fontSize)*sx*72,color:color(style.fill),margin:0,wrap:false,objectName:'Texto SVG editável'});return;
    }
    const count=element.getNumberOfChars(),matrix=element.getScreenCTM(),style=getComputedStyle(element);if(!count||!matrix)return;
    const angle=Math.atan2(matrix.b,matrix.a)*180/Math.PI,scale=Math.hypot(matrix.a,matrix.b)*sx;
@@ -71,7 +73,7 @@ export async function addNativePptxSlide(pptx:PptxGenJS,root:HTMLElement,signal:
      else lines.push({value,x:extent.x,y:extent.y,right:extent.x+extent.width,bottom:extent.y+extent.height});
    }
    for(const line of lines){if(!line.value.trim())continue;const w=(line.right-line.x)*scale,h=(line.bottom-line.y)*scale,center=new DOMPoint((line.x+line.right)/2,(line.y+line.bottom)/2).matrixTransform(matrix);
-     page.addText(line.value,{x:(center.x-frame.left)*sx-w/2,y:(center.y-frame.top)*sy-h/2,w:w+.015,h:h+.01,fontFace:'Tahoma',fontSize:parseFloat(style.fontSize)*scale*72,color:color(style.fill),bold:Number(style.fontWeight)>=600||style.fontWeight==='bold',italic:style.fontStyle==='italic',rotate:(angle+360)%360,margin:0,wrap:false,breakLine:false,fit:'shrink',valign:'middle',objectName:`Texto editável: ${line.value.slice(0,60)}`});
+     page.addText(line.value,{x:(center.x-frame.left)*sx-w/2,y:(center.y-frame.top)*sy-h/2,w:w+.015,h:h+.01,fontFace:options.fontFace??'Tahoma',fontSize:parseFloat(style.fontSize)*scale*72,color:color(style.fill),bold:Number(style.fontWeight)>=600||style.fontWeight==='bold',italic:style.fontStyle==='italic',rotate:(angle+360)%360,margin:0,wrap:false,breakLine:false,fit:'shrink',valign:'middle',objectName:`Texto editável: ${line.value.slice(0,60)}`});
    }
  };
  const table=(element:Element)=>{
@@ -104,7 +106,7 @@ export async function addNativePptxSlide(pptx:PptxGenJS,root:HTMLElement,signal:
    if(element instanceof HTMLCanvasElement){page.addImage({data:element.toDataURL('image/png'),...box(element),objectName:'Base cartográfica substituível'});return;}
    if(element instanceof HTMLElement){
      if(!transparent(style.backgroundColor)){const b=box(element);if(b.w&&b.h)page.addShape(pptx.ShapeType.rect,{...b,fill:{color:color(style.backgroundColor)},line:{transparency:100},objectName:'Fundo editável'});}
-     for(const node of [...element.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE&&node.textContent?.trim())){const range=document.createRange();range.selectNodeContents(node);const r=range.getBoundingClientRect();if(!r.width||!r.height)continue;page.addText(node.textContent!,{x:(r.left-frame.left)*sx,y:(r.top-frame.top)*sy,w:r.width*sx+.02,h:r.height*sy+.01,fontFace:'Tahoma',fontSize:parseFloat(style.fontSize)*sx*72,color:color(style.color),margin:0,wrap:false,fit:'shrink',objectName:'Texto HTML editável'});}
+     for(const node of [...element.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE&&node.textContent?.trim())){const range=document.createRange();range.selectNodeContents(node);const r=range.getBoundingClientRect();if(!r.width||!r.height)continue;page.addText(node.textContent!,{x:(r.left-frame.left)*sx,y:(r.top-frame.top)*sy,w:r.width*sx+.02,h:r.height*sy+.01,fontFace:options.fontFace??'Tahoma',fontSize:parseFloat(style.fontSize)*sx*72,color:color(style.color),margin:0,wrap:false,fit:'shrink',objectName:'Texto HTML editável'});}
    }
    for(const child of [...element.children])await visit(child,allowDefer);
  };

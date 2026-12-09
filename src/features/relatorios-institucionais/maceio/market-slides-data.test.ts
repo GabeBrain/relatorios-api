@@ -43,9 +43,9 @@ describe('Maceió · contratos dos slides21–40',()=>{
   expect(buildMaceioMarketSlide(30,selection,data).series.capital.at(-1)).toBe(-8);
   source.rows=source.rows.filter(row=>row.period!=='2026-05-01');expect(buildMaceioMarketSlide(30,selection,data).series.capital.at(-1)).toBe(0);
  });
- it('soma12meses por fechamento e preserva38posições nos acumulados novos',()=>{
+ it('soma12meses por fechamento e preserva37posições nos acumulados novos',()=>{
   const data=marketSlidesFixture(selection),model=buildMaceioMarketSlide(31,selection,data),source=data.sources.find(source=>source.city==='Maceió'&&source.metric==='sales'&&source.group==='Padrão')!;
-  expect(model.series.capital).toHaveLength(38);expect(model.series.capital.at(-1)).toBe(source.rows.slice(-48).reduce((sum,row)=>sum+Number(row.liquid_sales),0));
+  expect(model.series.capital).toHaveLength(37);expect(model.series.capital.at(-1)).toBe(source.rows.slice(-48).reduce((sum,row)=>sum+Number(row.liquid_sales),0));
  });
  it('bloqueia INCC não escolhido, corrige mês a mês e não usa índice anterior ausente',()=>{
   const data=marketSlidesFixture(selection);expect(buildMaceioMarketSlide(26,selection,data).issue).toMatch(/INCC/);

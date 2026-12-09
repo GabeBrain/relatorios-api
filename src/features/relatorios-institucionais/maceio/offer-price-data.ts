@@ -8,9 +8,10 @@ import { readCells, readNumber, type MaceioMarketSlidesData } from './market-sli
 import {partialNotice,excludeInvalidProjects} from './partial-data';
 import {projectsForSnapshot} from './project-validation';
 import ivvReference from './assets/ivv-liquido-referencia.json';
+import { geobrainPriceContributions } from '../shared/geobrain-price-contributions';
 
-/** Dev decision 03/12/2026 (audit ago/2026, slide 46, reading B): the IVV calendar shows 2024 onwards. */
-export const MACEIO_IVV_DISPLAY_FROM = 2024;
+/** October review (09/12/2026) restores the analyst's historical calendar from 2014. */
+export const MACEIO_IVV_DISPLAY_FROM = 2014;
 export interface IvvCellOrigin { month: string; origin: 'referência' | 'motor' | 'sem valor'; value: number | null; reference: number | null; engine: number | null; engineIssue?: string }
 /** Official analyst table, versioned in assets/ivv-liquido-referencia.json; null outside its coverage. */
 export function maceioIvvReference(month: string): number | null {
@@ -18,7 +19,7 @@ export function maceioIvvReference(month: string): number | null {
   return typeof value === 'number' ? value : null;
 }
 
-export type PricePolicy = 'unconfirmed' | 'stock-weighted';
+export type PricePolicy = 'unconfirmed' | 'stock-weighted' | 'geobrain-market-v1';
 export interface OfferPriceSlide {
   kind: 'editorial' | 'bars' | 'series' | 'table' | 'shares';
   groups: string[];
@@ -34,6 +35,7 @@ export interface OfferPriceSlide {
   emptyOffer?: boolean;
   averages?: {label:string;value:number|null}[];
   ivvOrigins?: IvvCellOrigin[];
+  priceAudit?: { group: string; calculation: ReturnType<typeof geobrainPriceContributions> }[];
 }
 // Super Luxo left the GeoBrain list (audit ago/2026); remaining records are counted as Luxo in snapshots().
 const standards = ['Compacto', 'Econômico', 'Standard', 'Médio', 'Médio-Alto', 'Alto', 'Luxo'];
@@ -76,7 +78,7 @@ function ivv(data: MaceioMarketSlidesData, month: string) {
   if (opening + releases - sales !== quantity(data, 'Maceió', 'stock', month)) throw new Error(`Balanço municipal não reconciliado em ${month}; confira as fontes do IVV.`);
   return sales / total([opening, releases]) * 100;
 }
-interface Snapshot { id:string; city: string; standard: string; bedroom: unknown; area: unknown; price: unknown; stock: number; releases: unknown; sales: unknown; derivedLaunch: boolean }
+interface Snapshot { id:string; city: string; standard: string; bedroom: unknown; area: unknown; price: unknown; stock: number; releases: unknown; sales: unknown; derivedLaunch: boolean; quantity: unknown; kind: string|null; status: string|null }
 /** No root prices/stock fill historical observations. Every established typology needs a snapshot. */
 function snapshots(data: MaceioMarketSlidesData, cities: readonly string[], month: string, resolveLaunches = false, warnings:string[]=[],excludedProjects?:Set<string>): Snapshot[] {
   const result: Snapshot[] = [];
@@ -105,7 +107,7 @@ function snapshots(data: MaceioMarketSlidesData, cities: readonly string[], mont
         const launch = resolveLaunches ? maceioHistoricalLaunch(row, release, month) : null;
         const current = maceioCurrentStandard(row.pattern??building.standard);
         if(current.retired){retiredRecords++;retiredUnits+=readNumber(row.typology_stock,false)??0;}
-        result.push({ id:`${city}/${id}`, derivedLaunch: launch?.origin === 'historical-launch-cohort', city, standard: current.standard, bedroom: row.number_bedroom, area: row.private_area, price: row.price, stock: requiredNumber(row.typology_stock), releases: launch ? launch.value : row.releases_in_period, sales: row.sold_in_period });
+        result.push({ id:`${city}/${id}`, derivedLaunch: launch?.origin === 'historical-launch-cohort', city, standard: current.standard, bedroom: row.number_bedroom, area: row.private_area, price: row.price, stock: requiredNumber(row.typology_stock), releases: launch ? launch.value : row.releases_in_period, sales: row.sold_in_period, quantity:row.qty,kind:typeof row.type_of_typology==='string'?row.type_of_typology:null,status:typeof row.building_status==='string'?row.building_status:null });
       }
       if (invalidSnapshot || !observed || [...established].some(id => !seen.has(id))){
         excludedProjects?.add(`${city}/${id}`);
@@ -124,7 +126,14 @@ function snapshots(data: MaceioMarketSlidesData, cities: readonly string[], mont
   }
   return result;
 }
-function price(rows: Snapshot[], meter: boolean,warnings:string[]) {
+function price(rows: Snapshot[], meter: boolean,warnings:string[],policy:PricePolicy,audit:NonNullable<OfferPriceSlide['priceAudit']>,group:string) {
+  if(policy==='geobrain-market-v1'){
+    const calculation=geobrainPriceContributions(rows.map(row=>({kind:row.kind,status:row.status,stock:row.stock,quantity:readNumber(row.quantity,false),price:readNumber(row.price,false,true),area:readNumber(row.area,false,true)})));
+    audit.push({group,calculation});
+    const value=meter?calculation.meter:calculation.ticket;
+    if(value===null&&calculation.population.eligible>0)warnings.push(`${group}: preço sem base completa no contrato Geobrain; confira os campos ausentes na auditoria.`);
+    return value;
+  }
   const offered = excludeInvalidProjects(rows.filter(row => row.stock > 0),row=>{
     if(requiredNumber(row.price,false,true)<=0||meter&&requiredNumber(row.area,false,true)<=0)throw new Error('Preço ou área histórica sem base positiva.');
   },warnings,'média de preço'), units = total(offered.map(row => row.stock));
@@ -256,8 +265,11 @@ export function buildOfferPriceSlide(page: number, selection: MaceioSelection, d
       result.note='Oferta inicial/final são fotografias; lançamentos e vendas são fluxos da janela. IVV acumulado usa vendas ÷ (estoque anterior à janela + lançamentos), sem somar taxas mensais. Faixas contínuas: (35,40], (40,50] etc.; agrupamento a homologar.';
     } else if (result.price) {
       let universeSeen=false,targetSeen=false;
-      if(policy!=='stock-weighted')throw new Error('Confirme o critério de ponderação dos preços para esta prévia. O original não comprova a fórmula.');
+      if(policy==='unconfirmed')throw new Error('Confirme o critério de ponderação dos preços para esta prévia. O original não comprova a fórmula.');
+      result.priceAudit=[];
+      const calculatePrice=(rows:Snapshot[],meter:boolean,group:string)=>price(rows,meter,result.warnings,policy,result.priceAudit!,group);
       result.note='Critério de conferência: todas as tipologias com estoque histórico positivo, incluindo Garden e Cobertura. Ticket = Σ(estoque×preço)÷Σestoque; R$/m² = Σ(estoque×preço/área)÷Σestoque. Preços nominais, sem INCC. Critério não homologado.';
+      if(policy==='geobrain-market-v1')result.note='Contrato Geobrain: plantas Padrão com estoque histórico positivo, excluindo Futuro. Ticket = Σ(qty×preço)÷Σqty; R$/m² = Σ(qty×preço)÷Σ(qty×área privativa). Capacidade, preço e área da competência; dados ausentes não recebem valores do cadastro. Preços nominais, sem INCC. Auditoria agregada por recorte.';
       result.unit='money';
       if(logical<=54){
         const months=Array.from({length:13},(_,i)=>shiftMonth(end,(i-12)*(selection.periodicity==='monthly'?1:3)));
@@ -265,22 +277,22 @@ export function buildOfferPriceSlide(page: number, selection: MaceioSelection, d
         result.series=[{label:logical===50?'Média':`${logical===54?'4 ou mais':logical-50} dormitório(s)`,values:months.map(month=>{
           const rawRows=snapshots(data,['Maceió'],month,false,result.warnings).filter(row=>row.stock>0);
           if(rawRows.some(row=>maceioBedroomIndex(row.bedroom)===null||maceioBedroomIndex(row.bedroom)===logical-51))targetSeen=true;
-          const rows=excludeInvalidProjects(rawRows,row=>{if(logical!==50)bedroom(row.bedroom);if(requiredNumber(row.price,false,true)<=0||requiredNumber(row.area,false,true)<=0)throw new Error('Preço ou área histórica sem base positiva.');},result.warnings,month);
+          const rows=policy==='geobrain-market-v1'?rawRows:excludeInvalidProjects(rawRows,row=>{if(logical!==50)bedroom(row.bedroom);if(requiredNumber(row.price,false,true)<=0||requiredNumber(row.area,false,true)<=0)throw new Error('Preço ou área histórica sem base positiva.');},result.warnings,month);
           if(rows.length)universeSeen=true;
-          return price(logical===50?rows:rows.filter(row=>bedroom(row.bedroom)===logical-51),true,result.warnings);
+          return calculatePrice(logical===50?rows:rows.filter(row=>bedroom(row.bedroom)===logical-51),true,month);
         })}];
         if(selection.periodicity==='quarterly')result.warnings.push('Série trimestral utiliza o preço no fechamento de cada trimestre. O original51 apresenta datas mensais inconsistentes com as outras séries; critério a homologar.');
       }else{
         const typology=logical>=59,meter=logical!==56&&logical!==59,rawRows=snapshots(data,maceioCities(selection.periodicity),end,false,result.warnings).filter(row=>row.stock>0);
         result.unit=meter?'money':'ticket';result.groups=typology?['1 dorm','2 dorm','3 dorm','4 ou + dorm']:standards;
         const group=(row:Snapshot)=>{const index=typology?bedroom(row.bedroom):standards.findIndex(name=>normalizeMarketText(name)===normalizeMarketText(row.standard));if(index<0)throw new Error('Padrão granular sem correspondência explícita com as categorias de preço do original.');return index;};
-        const rows=excludeInvalidProjects(rawRows,row=>{group(row);if(requiredNumber(row.price,false,true)<=0||meter&&requiredNumber(row.area,false,true)<=0)throw new Error('Preço ou área histórica sem base positiva.');},result.warnings,end);
+        const rows=policy==='geobrain-market-v1'?rawRows:excludeInvalidProjects(rawRows,row=>{group(row);if(requiredNumber(row.price,false,true)<=0||meter&&requiredNumber(row.area,false,true)<=0)throw new Error('Preço ou área histórica sem base positiva.');},result.warnings,end);
         const combined=logical===57;
         for(const capital of combined?[null]:[true,false]){
           const selected=capital===null?rows:rows.filter(row=>(normalizeMarketText(row.city)==='maceio')===capital);
           const label=capital===null?'Maceió + RM':capital?'Maceió':'Região Metropolitana';
-          result.series.push({label,values:result.groups.map((_,i)=>{const value=price(selected.filter(row=>group(row)===i),meter,result.warnings);return value===null?null:meter?value:value/1000;})});
-          if(!typology){const average=price(selected,meter,result.warnings);(result.averages??=[]).push({label:`Média ${label}`,value:average===null?null:meter?average:average/1000});}
+          result.series.push({label,values:result.groups.map((name,i)=>{const value=calculatePrice(selected.filter(row=>group(row)===i),meter,`${label} / ${name}`);return value===null?null:meter?value:value/1000;})});
+          if(!typology){const average=calculatePrice(selected,meter,`${label} / total`);(result.averages??=[]).push({label:`Média ${label}`,value:average===null?null:meter?average:average/1000});}
         }
       }
       if(result.series.every(series=>series.values.every(value=>value===null))){

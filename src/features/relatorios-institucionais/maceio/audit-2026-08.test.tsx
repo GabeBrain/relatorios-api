@@ -94,17 +94,17 @@ describe('C4 · percentual de segmento fino não some (slides 42 e 43)',()=>{
  });
 });
 
-describe('C5 · IVV líquido (slide 46) a partir de 2024 com a referência do analista',()=>{
- it('colunas 2024+, células da referência rastreáveis, motor após a cobertura',()=>{
+describe('C5 · IVV líquido (slide 46) a partir de 2014 com a referência do analista',()=>{
+ it('colunas 2014+, células da referência rastreáveis, motor após a cobertura',()=>{
   const model=buildOfferPriceSlide(46,august,offerPriceFixture(august));
-  expect(model.issue).toBeNull();expect(model.columns).toEqual(['2024','2025','2026']);
+  expect(model.issue).toBeNull();expect(model.columns).toEqual(Array.from({length:13},(_,i)=>String(2014+i)));
   for(const [c,year] of model.columns.entries())for(let m=0;m<12;m++){
    const month=`${year}-${String(m+1).padStart(2,'0')}`,value=model.rows[m].values[c];
    if(month>'2026-08')expect(value).toBeNull();
    else{expect(value).toBe(maceioIvvReference(month));expect(value).toBe((reference.values as Record<string,(number|null)[]>)[year][m]);
     expect(model.ivvOrigins!.find(cell=>cell.month===month)).toMatchObject({origin:'referência',reference:value});}
   }
-  const averages=model.rows.at(-1)!.values.map(value=>Number(value!.toFixed(1)));
+  const averages=model.rows.at(-1)!.values.slice(-3).map(value=>Number(value!.toFixed(1)));
   expect(averages).toEqual([reference.annualAverages['2024'],reference.annualAverages['2025'],reference.annualAverages['2026']]);
   expect(model.warnings.join(' ')).toMatch(/IVV referência × motor: \d+ competência/);
   const closing={...august,position:12},late=buildOfferPriceSlide(46,closing,offerPriceFixture(closing));
@@ -151,12 +151,12 @@ describe('C6/C7 no XML do PPTX exportado',()=>{
  // attributes as the browser's computed style would expose them to the exporter.
  const exportable=(markup:string)=>{
   const doc=svg(markup),texts=[...doc.querySelectorAll('text')].map(node=>{
-   const style=[`fill:${node.getAttribute('fill')??'#000'}`,`font-size:${node.getAttribute('font-size')}px`,`font-weight:${node.getAttribute('font-weight')??400}`].join(';');
+   const style=['font-family:Montserrat',`fill:${node.getAttribute('fill')??'#000'}`,`font-size:${node.getAttribute('font-size')}px`,`font-weight:${node.getAttribute('font-weight')??400}`].join(';');
    return `<text style="${style}">${node.textContent}</text>`;
   });
   return `<svg>${texts.join('')}</svg>`;
  };
- it('variação em FFFFFF (50) e rótulos de valor com mesmo sz e Tahoma (58)',async()=>{
+ it('variação em FFFFFF (50) e rótulos de valor com mesmo sz e Montserrat (58)',async()=>{
   const data=offerPriceFixture(august),count=maceioReference('monthly').slideCount;
   const charts:Record<number,string>={50:exportable(renderToStaticMarkup(<MaceioOfferPriceChart model={buildOfferPriceSlide(50,august,data,'stock-weighted')}/>)),58:exportable(renderToStaticMarkup(<MaceioOfferPriceChart model={buildOfferPriceSlide(58,august,data,'stock-weighted')}/>))};
   const slides=Array.from({length:count},(_,i)=>{const root=document.createElement('div');root.dataset.maceioExportSlide=String(i+1);root.innerHTML=charts[i+1]??`<svg><text style="fill:#262626;font-size:20px">Página ${i+1}</text></svg>`;document.body.append(root);return root;});
@@ -172,6 +172,6 @@ describe('C6/C7 no XML do PPTX exportado',()=>{
   expect(variation.length).toBeGreaterThan(0);for(const shape of variation)expect(shape.color).toBe('FFFFFF');
   const values=shapes(58).filter(shape=>/^[\d.]+$/.test(shape.text)&&shape.color==='425428');
   expect(values.length).toBeGreaterThanOrEqual(4);
-  expect(new Set(values.map(shape=>shape.size)).size).toBe(1);expect(new Set(values.map(shape=>shape.font))).toEqual(new Set(['Tahoma']));
+  expect(new Set(values.map(shape=>shape.size)).size).toBe(1);expect(new Set(values.map(shape=>shape.font))).toEqual(new Set(['Montserrat']));
  },60_000);
 });

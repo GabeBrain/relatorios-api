@@ -8,10 +8,10 @@ export default function MaceioRemainingChart({model}:{model:RemainingSlide}){
       <rect x={15} y={56} width={100} height={48} rx={6} fill="#777"/>{panel.label.split(' ').map((word,i)=><text key={i} x={65} y={75+i*18} textAnchor="middle" fontSize={13} fontWeight={700} fill="white">{word}</text>)}
       {[...panel.values.keys()].reverse().map((i,r)=><g key={i}>
         <text x={225} y={r*44+22} textAnchor="end" fontSize={16} fill="#777">{model.groups[i].replace('Dormitórios','dorms').replace('Dormitório','dorm')}</text>
-        {panel.values[i].map((value,s)=>{const before=panel.values[i].slice(0,s).reduce<number>((a,b)=>a+(b??0),0),width=(value??0)*8;return <g key={s}><rect x={245+before*8} y={r*44} width={width} height={27} fill={colors[s]}/>{width>40&&<text x={245+before*8+width/2} y={r*44+21} textAnchor="middle" fontSize={18} fontWeight={700} fill="white">{value?.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</text>}</g>})}
+        {panel.values[i].map((value,s)=>{const before=panel.values[i].slice(0,s).reduce<number>((a,b)=>a+(b??0),0),width=(value??0)*8;return <g key={s}><rect x={245+before*8} y={r*44} width={width} height={27} fill={colors[s]}/>{(value??0)>0&&<text data-maceio-stage-label x={width>40?245+before*8+width/2:1060} y={r*44+(width>40?21:13+panel.values[i].slice(0,s).filter(v=>(v??0)>0&&(v??0)*8<=40).length*17)} textAnchor={width>40?'middle':'start'} fontSize={width>40?18:14} fontWeight={700} fill={width>40?'white':colors[s]}>{(value??0)>0&&(value??0)<.1?'<0,1':value?.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</text>}</g>})}
         {panel.values[i].every(value=>value===null)&&<text x={260} y={r*44+22} fontSize={18}>—</text>}
       </g>)}
-      {['Planta','Construção','Pronto'].map((name,s)=><g key={name} transform={`translate(1065 ${55+s*30})`}><rect y={-14} width={12} height={12} fill={colors[s]}/><text x={19} fontSize={16} fill="#777">{name}</text></g>)}
+      {['Planta','Construção','Pronto'].map((name,s)=><g key={name} transform={`translate(${350+s*220} 207)`}><rect y={-14} width={12} height={12} fill={colors[s]}/><text x={19} fontSize={16} fill="#777">{name}</text></g>)}
     </g>)}</g>;
   }
   return <g data-maceio-chart data-maceio-table>{model.tables.map((table,t)=>{
@@ -20,11 +20,11 @@ export default function MaceioRemainingChart({model}:{model:RemainingSlide}){
       <text x={left+labelWidth/2} y={top+31} textAnchor="middle" fontSize={17} fontWeight={700} fill="white">Categoria</text>
       {table.columns.map((name,i)=>wrap(name,Math.max(8,Math.floor(cell/8))).map((line,l)=><text key={`${i}/${l}`} x={left+labelWidth+cell*(i+.5)} y={top+21+l*18} textAnchor="middle" fontSize={table.columns.length>=8?13:Math.min(16,cell/5.5)} fontWeight={700} fill="white">{line}</text>))}
       {table.rows.map((row,r)=><g key={row.label}>
-        <rect x={left} y={top+header+height*r} width={width} height={height} fill={r===table.rows.length-1?'#5B7537':r%2?'#EDF2E6':'white'} stroke="#D9D9D9" strokeWidth={.5}/>
-        {wrap(row.label,22).slice(0,2).map((line,l)=><text key={l} x={left+8} y={top+header+height*r+height*.6+l*14} fontSize={Math.min(17,height*.5)} fill={r===table.rows.length-1?'white':'#262626'} fontWeight={r===table.rows.length-1?700:400}>{line}</text>)}
+        <rect x={left} y={top+header+height*r} width={width} height={height} fill={(table.totalRow!==false&&r===table.rows.length-1)?'#5B7537':r%2?'#EDF2E6':'white'} stroke="#D9D9D9" strokeWidth={.5}/>
+        {wrap(row.label,22).slice(0,2).map((line,l)=><text key={l} x={left+8} y={top+header+height*r+height*.6+l*14} fontSize={Math.min(17,height*.5)} fill={(table.totalRow!==false&&r===table.rows.length-1)?'white':'#262626'} fontWeight={(table.totalRow!==false&&r===table.rows.length-1)?700:400}>{line}</text>)}
         {row.values.map((value,c)=>{const format=table.formats[c],text=value===null?'—':typeof value==='string'?value:value.toLocaleString('pt-BR',{maximumFractionDigits:format==='decimal'||format==='percent'?1:0})+(format==='percent'?'%':'');return <g key={c}>
-          {r!==table.rows.length-1&&percentColumns.includes(c)&&typeof value==='number'&&value>0&&<rect x={left+labelWidth+cell*c+2} y={top+header+height*r+3} width={Math.min(100,value)/100*(cell-4)} height={height-6} fill="#B9CBA8"/>}
-          <text x={left+labelWidth+cell*(c+.5)} y={top+header+height*r+height*.65} textAnchor="middle" fontSize={typeof value==='string'?Math.min(12,cell/Math.max(1,text.length)*1.7):font} fill={r===table.rows.length-1?'white':'#262626'} fontWeight={r===table.rows.length-1?700:400}>{text}</text>
+          {(table.totalRow===false||r!==table.rows.length-1)&&percentColumns.includes(c)&&typeof value==='number'&&value>0&&<rect x={left+labelWidth+cell*c+2} y={top+header+height*r+3} width={Math.min(100,value)/100*(cell-4)} height={height-6} fill="#B9CBA8"/>}
+          <text x={left+labelWidth+cell*(c+.5)} y={top+header+height*r+height*.65} textAnchor="middle" fontSize={typeof value==='string'?Math.min(12,cell/Math.max(1,text.length)*1.7):font} fill={(table.totalRow!==false&&r===table.rows.length-1)?'white':'#262626'} fontWeight={(table.totalRow!==false&&r===table.rows.length-1)?700:400}>{text}</text>
         </g>})}
       </g>)}
     </g>;

@@ -8,7 +8,7 @@ describe('Maceió · fontes e séries dos slides16–20',()=>{
  it('separa capital/RM, soma três meses no trimestre e12no acumulado sem usar totais do original',()=>{
   const data=introFixture(selection),monthly=buildMaceioLaunchSeries(19,selection,data),rolling=buildMaceioLaunchSeries(20,selection,data);
   expect(monthly.capital).toHaveLength(25);expect(monthly.capital.at(-1)).toBe(280);expect(monthly.rm.at(-1)).toBe(390);
-  expect(rolling.capital).toHaveLength(39);expect(rolling.capital.at(-1)).toBe(Array.from({length:12},(_,i)=>280-i*3).reduce((a,b)=>a+b,0));
+  expect(rolling.capital).toHaveLength(37);expect(rolling.capital.at(-1)).toBe(Array.from({length:12},(_,i)=>280-i*3).reduce((a,b)=>a+b,0));
   const quarterly={...selection,periodicity:'quarterly' as const,position:2};
   const quarter=buildMaceioLaunchSeries(19,quarterly,introFixture(quarterly));
   expect(quarter.labels).toHaveLength(17);expect(quarter.labels.at(-1)).toBe('2T/26');expect(quarter.capital.at(-1)).toBe(280+277+274);
