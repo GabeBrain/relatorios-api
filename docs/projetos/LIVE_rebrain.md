@@ -854,6 +854,7 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 ## 1. Desenvolvimentos
 
 ### 09/12/2026 — Modelo 01: revisão global dos nove presets e nova ilustração — Lucas com Codex
+- **Commit:** `80ad0d6f`. Publicação autorizada por Lucas ao concluir as correções; implantação e aceite editorial continuam verificações independentes.
 - **Ambiente/funcionalidade:** Rebrain / Modelo 01, todos os recortes Luxo/MCMV e períodos. Base `4942d6d0`, main limpa/em dia após fetch (origin único). Lucas esclareceu que os dois PPTX são referências de problemas comuns, não limitadores do escopo.
 - **Achados/entrega:** arquivos antecedem `5d6cd205`; demais ajustes já implementados no motor foram revalidados. Ilustração simples substituída por arquitetura abstrata isométrica na identidade Brain, componente comum e exportável, sem cidade atribuída. Preços, regras de cálculo, controles e carregamento existentes preservados. [Matriz completa por apontamento](../features/relatorios-institucionais/modelo-01/REVISAO_ANALISTA_2026-12-09.md).
 - **Validação:** 65/65 testes em seis arquivos; replay/reexportação editável das 49 páginas dos dois materiais, sem exceções, texto fora dos slides ou colisões verificadas nas curvas; 18 cenários da abertura/ilustração dos nove presets em 4T2025, desktop/celular. Encerrado o limite de worker da revisão de 08/12; não confundir replay com nova coleta do Geobrain.
