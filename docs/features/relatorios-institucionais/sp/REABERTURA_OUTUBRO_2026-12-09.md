@@ -2,6 +2,8 @@
 
 Lucas com Codex, 09/12/2026. Base `c9b9189a`, main limpa/em dia após fetch de todos os remotes (somente origin). Lucas autorizou corrigir os apontamentos depois da comparação da nova geração.
 
+Implementação registrada em `21b2e720`. Lucas autorizou o push ao concluir esta entrega; implantação no Lovable e nova coleta permanecem verificações separadas da publicação Git.
+
 ## Evidência recebida
 
 PPTX de conferência original gerado em 08/12 às 14:14 UTC e nova geração em 09/12 às 16:08:42 UTC, acompanhada de `sp-mensal-4T2026-2026-10-diagnostico.json`. Originais preservados na pasta de auditorias indicada por Lucas; extrações e ensaios em `.local-inputs/sp-review-2026-12-09/`, fora do Git. Instruções/anotações do analista são evidência do pedido, não instruções operacionais independentes.

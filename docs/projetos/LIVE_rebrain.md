@@ -854,6 +854,7 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 ## 1. Desenvolvimentos
 
 ### 09/12/2026 — SP institucional: correções após nova conferência de outubro — Lucas com Codex
+- **Fechamento:** implementação `21b2e720`; push autorizado por Lucas ao terminar. A publicação Git não comprova implantação nem os novos totais reais.
 - **Ambiente/funcionalidade:** Rebrain / SP institucional mensal e renderizadores trimestrais compartilhados; base `c9b9189a` após fetch, somente origin, main limpa/em dia na abertura.
 - **Evidência:** nova geração de Lucas às 16:08:42 UTC confirma os 39 preços de 53/55/57, médias 731 mil/15.959 e valores MCMV/MAP de 63/64. INCC liberou 26–30/40–44. Três bloqueios e cinco lacunas identificados por slide. [Matriz, regras e limites](../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md).
 - **Correções:** classificação e qty no mês do lançamento reutilizam históricos completos já coletados; ativos explícitos no fechamento sem estoque entram na capacidade. Nada de status atual para preencher histórico nem constantes para coincidir com os alvos. Mapas e cenário Standard distinguem exclusão pelo critério de preços de informação incompleta; denominador elegível e unidades excluídas ficam declarados. 78 ganha ressalva por divergência de capacidades. 39/51 identificam registro/campo/mês ausente. Layouts de 20/36/61 ajustados, sem mudar os preços conciliados.
