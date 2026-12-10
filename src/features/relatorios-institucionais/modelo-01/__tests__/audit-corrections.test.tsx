@@ -11,6 +11,7 @@ import {addCharts,preserveChartBlanks} from '../native-charts';
 import {diagnostic} from '../diagnostic';
 import {MarketIllustration} from '../MarketIllustration';
 import {lineLabelLayout,lineLayout} from '../line-layout';
+import {Chart} from '../Chart';
 
 it('participação pequena ocupa a área útil; colunas começam em zero na prévia e no PPTX',async()=>{
  const chart={kind:'columns' as const,table:{columns:['Participação'],rows:[{label:'2T2026',values:[1.2]},{label:'3T2026',values:[1.8]}],formats:['percent' as const],unit:'%'},colors:['#206082'],box:{x:70,y:195,w:880,h:135},percent:true,labelDigits:1};
@@ -67,4 +68,16 @@ it('o retângulo inteiro do número fica acima da curva ascendente, inclusive na
  expect(label.y+4).toBeLessThanOrEqual(curveAtRight-7.9);
  expect(Math.abs(labels[0][0]!.y-labels[0][1]!.y)).toBeGreaterThanOrEqual(19);
  expect(labels[1][1]).toBeNull();expect(Number.isFinite(labels[0][1]!.y)).toBe(true);
+});
+
+it('cinco linhas usam a altura disponível e escala observada com rótulos identificados por cor',()=>{
+ const chart={kind:'columns' as const,table:{columns:['A','B','C','D','E'],rows:[{label:'1T2026',values:[.5,7.4,9.3,11.4,71.4]},{label:'2T2026',values:[.5,7.4,9.3,11.4,71.4]}],formats:Array.from({length:5},()=>'percent' as const),unit:'%'},lineSeries:[0,1,2,3,4],colors:['#8b7464','#4472c4','#ed7d31','#ffc000','#595959'],box:{x:85,y:200,w:1100,h:365},percent:true};
+ const g=lineLayout(chart),labels=lineLabelLayout(chart,v=>`${v.toFixed(1)}%`);
+ expect(g.max).toBe(71.4);expect(g.py(71.4)).toBeLessThan(250);
+ for(const row of labels){const ys=row.map(label=>label!.y).sort((a,b)=>a-b);for(let i=1;i<ys.length;i++)expect(ys[i]-ys[i-1]).toBeGreaterThanOrEqual(19);}
+ const markup=renderToStaticMarkup(<svg><Chart chart={chart}/></svg>);
+ expect(markup).toContain('data-line-leader');expect(markup).toContain('fill="#4472c4"');expect(markup).toContain('fill="#896600"');
+ expect((markup.match(/data-line-value=/g)??[])).toHaveLength(10);
+ const signed={...chart,table:{...chart.table,rows:[{label:'1T',values:[-8,0,1,2,null]}]}};
+ expect(lineLayout(signed).min).toBe(-8);expect(lineLabelLayout(signed,String)[0][4]).toBeNull();
 });

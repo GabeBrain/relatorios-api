@@ -5,6 +5,7 @@ export function slideNotes(page:Page,segment:string){
  const s=page.slide,notes:string[]=[];
  notes.push(segment==='Luxo'?'Luxo = padrões Alto e Luxo. Nos preços, os dois padrões aparecem separadamente.':'MCMV = padrão Econômico da API.');
  if(s.kind==='price-series')notes.push('Preços da oferta disponível, ponderados pelo estoque no fechamento; não equivalem a VGV vendido ÷ vendas.');
+ if(s.kind==='flow'&&s.referenceNumber===18)notes.push('Segmento: vendas líquidas do histórico detalhado, mesma base das faixas de preço; mercado total: fonte municipal.');
  if(s.kind==='band-flow'||s.kind==='band-share'){
   notes.push('Faixas pelo preço nominal da unidade: limite inferior incluído e superior excluído; não definem padrão Luxo.');
   if(s.tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number'&&v<0))))notes.push('Valores negativos: saldo líquido de vendas negativo; a fonte não separa vendas brutas e distratos.');

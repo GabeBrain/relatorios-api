@@ -71,7 +71,14 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
  const quarterCount=referenceFor(selection).quarterPoints,quarterEnds=Array.from({length:quarterCount},(_,i)=>shift(p.end,(i-quarterCount+1)*3)),semester=semesterWindow(selection);
  const series=(scope:City[],metric:Metric,money:boolean,group:string,sem=false)=>{
   const ends=sem?[shift(semester.end,-24),shift(semester.end,-12),semester.end]:quarterEnds;
-  return table([group==='total'?'Mercado total':preset.segment],ends.map(end=>({label:sem?`${end.endsWith('06')?'1':'2'}S${end.slice(0,4)}`:quarterLabel(end),values:[aggregate(scope,metric,shift(end,sem?-5:-2),end,money,group)]})),[money?'decimal':'count'],money?'R$ milhões · INCC-DI do fechamento':'Unidades');
+  return table([group==='total'?'Mercado total':preset.segment],ends.map(end=>{
+   const start=shift(end,sem?-5:-2);let value:number|null;
+   if(metric==='sales'&&!money&&group==='family'){
+    try{value=flowDetail(scope,'sales',start,end).reduce((n,f)=>n+f.value,0);}
+    catch(error){addWarning(error instanceof Error?error.message:'Fluxo detalhado de vendas indisponível.');value=null;}
+   }else value=aggregate(scope,metric,start,end,money,group);
+   return {label:sem?`${end.endsWith('06')?'1':'2'}S${end.slice(0,4)}`:quarterLabel(end),values:[value]};
+  }),[money?'decimal':'count'],money?'R$ milhões · INCC-DI do fechamento':'Unidades');
  };
  const chart=(t:Table,color:string,box:ChartPanel['box'],title:string,percent=false):ChartPanel=>({...panel('columns',t,[color],box),title,percent,labelInside:false,labelDigits:percent||t.formats[0]==='decimal'?1:0});
  /** Historical cohort capacity is allowed only when it reconciles with the municipal flow.
@@ -105,7 +112,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
    if(derived){
     if(expected===null||actual!==expected||excluded)throw new Error(`${c.city}, ${a} a ${b}: lançamentos por capacidade histórica da coorte ${actual} não reconciliados com municipal ${expected??'indisponível'}; faixas não estimadas.`);
     addWarning(`${c.city}, ${a} a ${b}: ${derived} tipologia(s) de lançamento calculada(s) pela capacidade histórica da coorte, reconciliada ao total municipal ${actual}.`);
-   }else if(expected===null||actual!==expected)addWarning(`${c.city}, ${a} a ${b}: fluxo detalhado observado ${actual} versus municipal ${expected??'indisponível'}; faixas priorizam o detalhado, sem redistribuir diferenças. ${excluded?'Base parcial por fluxos excluídos.':'Divergência registrada.'}`);
+   }else if(expected===null||actual!==expected)addWarning(`${c.city}, ${a} a ${b}: fluxo detalhado observado ${actual} versus municipal ${expected??'indisponível'}; quadros detalhados do segmento priorizam o detalhado, sem redistribuir diferenças. ${excluded?'Base parcial por fluxos excluídos.':'Divergência registrada.'}`);
   }
   return result;
  };
@@ -113,6 +120,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
   currentTitle=ref.title;onProgress?.(slides.length,refs.length,currentTitle);
   warnings=new Set<string>();used=new Set<string>();aggregationChecks=[];
   const slide:Slide={id:ref.key,referenceNumber:ref.number,title:ref.title,kind:ref.kind,status:'available',coverage:'complete',tables:[],charts:[],warnings:[],sourceKeys:[],note,paragraphs:[]};
+  if(ref.kind==='flow'&&ref.metric==='sales'&&!ref.money)slide.note+=' Vendas do segmento: histórico detalhado, mesma base das faixas; mercado total: fonte municipal.';
   const sem=ref.window==='semester',metric=ref.metric??'releases',money=!!ref.money,colors=metric==='sales'?yellow:green,caption=sem?`Semestre encerrado ${semester.label}`:p.label;
   try{
    if(ref.kind==='brand'||ref.kind==='cover'||ref.kind==='opening'||ref.kind==='section'){slide.note=ref.kind==='section'?caption:note;}
@@ -148,7 +156,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
    }else if(ref.kind==='band-flow'||ref.kind==='band-share'){
     const labels=['Abaixo de R$ 2 milhões','De R$ 2 a R$ 4 milhões','De R$ 4 a R$ 6 milhões','De R$ 6 a R$ 8 milhões','R$ 8 milhões ou mais'];
     const rows=quarterEnds.map(end=>{try{const flows=flowDetail(cities,metric,shift(end,-2),end),values=[0,0,0,0,0];for(const f of flows){if(f.value===0)continue;if(f.row.price===null||f.row.price<=0)throw new Error(`Preço histórico ausente para a faixa em ${end}.`);const price=f.row.price/1e6;values[price<2?0:price<4?1:price<6?2:price<8?3:4]+=f.value;}const total=values.reduce((a,b)=>a+b,0);return {label:quarterLabel(end),values:ref.kind==='band-share'?values.map(v=>ratio(v,total,metric==='sales')):values};}catch(error){addWarning(error instanceof Error?error.message:'Fluxo por faixa indisponível.');return {label:quarterLabel(end),values:labels.map(()=>null)};}});
-    const t=table(labels,rows,labels.map(()=>ref.kind==='band-share'?'percent':'count'),'Preço nominal da tipologia na competência do fluxo; faixas não definem o padrão Luxo');slide.tables=[t];slide.charts=[{...panel('columns',t,['#8b7464','#4472c4','#ed7d31','#ffc000','#595959'],{x:85,y:215,w:1100,h:320}),lineSeries:[0,1,2,3,4],percent:ref.kind==='band-share'}];
+    const t=table(labels,rows,labels.map(()=>ref.kind==='band-share'?'percent':'count'),'Preço nominal da tipologia na competência do fluxo; faixas não definem o padrão Luxo');slide.tables=[t];slide.charts=[{...panel('columns',t,['#8b7464','#4472c4','#ed7d31','#ffc000','#595959'],{x:85,y:200,w:1100,h:365}),lineSeries:[0,1,2,3,4],percent:ref.kind==='band-share'}];
    }else if(ref.kind==='city-price-rank'){
     const group=ref.priceGroup??'Alto',values=cities.flatMap(c=>{try{const rows=selectedHistory(c,p.end,group),projects=new Set(rows.map(r=>r.id.split('/').slice(0,-1).join('/'))).size,value=weighted(rows,'meter');if(projects<6){addWarning(`${c.city}: ranking ${group} exige mais de cinco empreendimentos ativos; recebidos ${projects}.`);return [];}return value===null?[]:[{label:`${c.city}/${c.uf}`,values:[value]}];}catch(error){addWarning(error instanceof Error?error.message:'Preço indisponível.');return [];}}).sort((a,b)=>Number(b.values[0])-Number(a.values[0])).slice(0,10);
     slide.tables=[table(['Preço médio'],values,['money'],'R$/m² · mínimo de 6 empreendimentos ativos por cidade/padrão')];slide.charts=[{...panel('bars',slide.tables[0],['#577832'],{x:70,y:180,w:1100,h:Math.min(390,Math.max(40,values.length*40))}),labelDigits:0}];

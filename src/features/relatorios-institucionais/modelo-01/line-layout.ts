@@ -3,8 +3,15 @@ import {smoothPaths,lineLabelYs} from '../shared/report-visuals';
 /** Reserve label space above the plot without changing the observed values or scale bounds. */
 export function lineLayout(chart:ChartPanel){
  const {table,box}=chart,values=table.rows.flatMap(r=>r.values.filter((v):v is number=>typeof v==='number'));
- const min=Math.min(0,...values),max=Math.max(chart.percent?100:1,...values);
- const top=box.y+table.columns.length*19+4,bottom=box.y+box.h;
+ const min=Math.min(0,...values),max=Math.max(1,...values),bottom=box.y+box.h;
+ // Reserve only the headroom actually required by clustered values, rather than
+ // shrinking every five-series chart by 99px (and every percentage chart to 100%).
+ let top=box.y+28;
+ for(let attempt=0;attempt<8;attempt++){
+  const py=(v:number)=>bottom-(v-min)/(max-min||1)*(bottom-top);
+  const highest=Math.min(...table.rows.flatMap(r=>lineLabelYs(r.values,py).filter((v):v is number=>v!==null)));
+  const overflow=box.y+18-highest;if(overflow<=0)break;top+=overflow;
+ }
  return {min,max,top,bottom,py:(v:number)=>bottom-(v-min)/(max-min||1)*(bottom-top),px:(i:number)=>box.x+(i+.5)*box.w/Math.max(1,table.rows.length)};
 }
 

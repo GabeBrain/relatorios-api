@@ -54,6 +54,29 @@ describe('Modelo único Luxo São Paulo para os nove produtos',()=>{
  });
 });
 describe('Modelo 01 · dados e editabilidade',()=>{
+ it('histórico de vendas do segmento prioriza o mesmo detalhado das faixas e preserva mercado municipal/VGV',()=>{
+  const sources=fixture(),baseline=report(),municipal=sources.find(s=>s.metric==='sales'&&s.group==='Padrão')!;
+  municipal.rows.find(r=>r.period==='2024-10-01'&&r.group==='Alto')!.liquid_sales=1166;
+  const historyRows=sources.find(s=>s.metric==='details')!.rows[0].typologies_history as Record<string,unknown>[];
+  historyRows.find(r=>r.period==='2024-10-01'&&r.pattern==='Alto')!.sold_in_period=1162;
+  const r=report(selection,sources),history=r.slides.find(s=>s.referenceNumber===18)!,bands=r.slides.find(s=>s.referenceNumber===19)!;
+  const index=history.tables[1].rows.findIndex(row=>row.label==='4T2024');
+  expect(history.tables[1].rows[index].values[0]).toBe(1197);
+  expect(bands.tables[0].rows[index].values.reduce<number>((n,v)=>n+Number(v),0)).toBe(1197);
+  expect(history.tables[1].rows.at(-1)!.values[0]).toBe(36);
+  expect(history.tables[0].rows[index].values[0]).toBe(1214);
+  expect(history.warnings.join(' ')).toContain('fluxo detalhado observado 1197 versus municipal 1196');
+  expect(history.note).toContain('Vendas do segmento: histórico detalhado');
+  expect(diagnostic(r).criteria.salesHistory).toContain('Mercado total e quadros de VGV permanecem municipais');
+  expect(r.slides.find(s=>s.referenceNumber===21)!.tables).toEqual(baseline.slides.find(s=>s.referenceNumber===21)!.tables);
+ });
+ it('histórico de vendas não troca detalhado ausente por municipal nem transforma ausências em zero',()=>{
+  const sources=fixture();sources.find(s=>s.metric==='details')!.complete=false;
+  const history=report(selection,sources).slides.find(s=>s.referenceNumber===18)!;
+  expect(history.tables[1].rows.every(row=>row.values[0]===null)).toBe(true);
+  expect(history.tables[0].rows.every(row=>typeof row.values[0]==='number')).toBe(true);
+  expect(history.coverage).toBe('partial');
+ });
  it('fluxos por faixa não dependem de estoque preenchido na fotografia',()=>{
   const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;
   for(const b of detail.rows)for(const row of b.typologies_history as Record<string,unknown>[])row.typology_stock=null;
@@ -128,7 +151,7 @@ describe('Modelo 01 · dados e editabilidade',()=>{
  });
  it('prioriza fluxos observados do detalhado nas faixas e registra divergência municipal',()=>{
   const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;for(const b of detail.rows)for(const row of b.typologies_history as Record<string,unknown>[])if(String(row.period).startsWith('2026-09'))row.releases_in_period=999;
-  const r=report(selection,sources),band=r.slides.find(s=>s.kind==='band-flow')!;expect(band.tables[0].rows.at(-1)!.values.reduce((n,v)=>Number(n)+Number(v),0)).toBe(6*2*(2+2+999));expect(band.warnings.join(' ')).toMatch(/faixas priorizam o detalhado/);
+  const r=report(selection,sources),band=r.slides.find(s=>s.kind==='band-flow')!;expect(band.tables[0].rows.at(-1)!.values.reduce((n,v)=>Number(n)+Number(v),0)).toBe(6*2*(2+2+999));expect(band.warnings.join(' ')).toMatch(/quadros detalhados do segmento priorizam o detalhado/);
  });
  it('recupera lançamento pela capacidade histórica da coorte somente com conciliação municipal',()=>{
   const sources=fixture(),detail=sources.find(s=>s.metric==='details')!;
