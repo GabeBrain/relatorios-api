@@ -853,6 +853,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 10/12/2026 — Modelo 01: ticket vendido pela fórmula da analista — Lucas com Codex
+- **Commit:** `17696ed9` (implementação).
+- **Ambiente/funcionalidade:** Rebrain / Modelo 01, ticket dos relatórios Luxo; base `35184b3e`, main com dois commits locais da revisão de faixas/vendas e sem atraso após fetch de origin, único remote.
+- **Decisão:** fórmula do ticket médio alterada a pedido da analista, conforme confirmação de Lucas, para VGV vendido ÷ unidades vendidas. O critério difere da interpretação anterior, baseada no preço da oferta.
+- **Entrega:** uma série da família Alto + Luxo; VGV municipal corrigido pelo INCC-DI do fechamento dividido pelas vendas líquidas detalhadas dos históricos. Fontes, valores e indisponibilidade por trimestre em `ticketAudit`; R$ mil na prévia/PPTX e reais completos no JSON/CSV. R$/m² e ticket MCMV preservam suas regras. [Fórmula e evidências](../features/relatorios-institucionais/modelo-01/REVISAO_2026-12-10.md).
+- **Validação/etapas:** 81 testes em sete arquivos, tipos/build/lint dirigidos aprovados. Teste 3.679 milhões/492 = R$ 7.477.642,28; nulos/zero/negativos não recebem ticket da oferta. Seis slides sintéticos no Edge e PowerPoint 16.0, incluindo ticket 7.478 em R$ mil, fórmula e comparativos. Reutilizados colunas/rodapés/exportador existentes; sem nova consulta ou mudança de carregamento.
+- **Pendências:** definição metodológica antes pendente está resolvida; publicar mediante autorização e conferir nova geração real. Sem coleta imobiliária autenticada, push/deploy ou escrita no Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 10/12/2026 — Modelo 01: cinco linhas mais legíveis e vendas do segmento pelo detalhado — Lucas com Codex
 - **Commit:** `2f2f6ae0` (implementação).
 - **Ambiente/funcionalidade:** Rebrain / Modelo 01. Lucas confirmou manter as cinco linhas juntas e priorizar detalhado no histórico de vendas do segmento (físico 17/ref.18). Base `f7a9dd62`, main limpa/origin 0/0 após fetch, único remote origin.
@@ -2843,6 +2852,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **10/12 — Modelo 01/ticket:** fórmula da analista confirmada por Lucas e implementada para Alto + Luxo em uma série. 81 testes e conferência sintética Edge/PowerPoint aprovados; pendência de definição encerrada, geração real após publicação ainda necessária.
+
 - **10/12 — Modelo 01/faixas e vendas:** layout das cinco linhas revisado na prévia/PPTX; histórico do segmento usa detalhado conforme Lucas. Testes sintéticos aprovados; nova geração real pendente. Fórmula/recorte do ticket aguarda definição.
 
 - **10/12 — Modelo 01/desempenho:** fluxos indexados por geração; progresso por quadro/cidade/mês e interrupção após 120 segundos sem avanço no cálculo. Integridade/resultados sintéticos preservados; conferência real pendente.
@@ -3135,6 +3146,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **10/12 — Modelo 01/ticket, atualização da pendência abaixo:** fórmula e recorte definidos: VGV vendido ÷ vendas líquidas de Alto + Luxo. Publicar mediante autorização e conferir numerador/denominador do `ticketAudit` na nova geração real. Não permanece pendência de escolha entre oferta e vendas.
 
 - **10/12 — Modelo 01/revisão:** definir ticket vendido por padrão/família ou ticket da oferta; publicar alterações autorizadas e conferir faixas e histórico de vendas na nova geração. Não aplicar R$ 3.679 milhões ÷ 492 ao padrão Luxo isolado sem mesmo universo.
 

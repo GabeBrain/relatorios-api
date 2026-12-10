@@ -1,3 +1,10 @@
+## 10/12/2026 — Modelo 01: fórmula do ticket confirmada — Lucas com Codex
+
+- **Implementação:** `17696ed9`.
+
+- Fórmula do ticket médio alterada a pedido da analista, conforme confirmação de Lucas, para VGV vendido ÷ unidades vendidas. O critério difere da interpretação anterior, baseada no preço da oferta.
+- Relatórios Luxo usam uma série Alto + Luxo, com VGV municipal/INCC do fechamento e unidades líquidas detalhadas; origem e operandos no `ticketAudit`. Preço por m² e ticket MCMV preservados. 81 testes, tipos/build/lint e sexto slide sintético no Edge/PowerPoint aprovados. [Contrato e evidências](../../features/relatorios-institucionais/modelo-01/REVISAO_2026-12-10.md). Definição antes pendente resolvida; sem coleta autenticada, push/deploy ou Monday.
+
 ## 10/12/2026 — Modelo 01: faixas e prioridade do detalhado nas vendas — Lucas com Codex
 
 - **Implementação:** `2f2f6ae0`.
