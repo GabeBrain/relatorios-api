@@ -853,6 +853,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 10/12/2026 — Modelo 01: cinco linhas mais legíveis e vendas do segmento pelo detalhado — Lucas com Codex
+- **Commit:** `2f2f6ae0` (implementação).
+- **Ambiente/funcionalidade:** Rebrain / Modelo 01. Lucas confirmou manter as cinco linhas juntas e priorizar detalhado no histórico de vendas do segmento (físico 17/ref.18). Base `f7a9dd62`, main limpa/origin 0/0 após fetch, único remote origin.
+- **Entrega:** gráfico mais alto, reserva superior adaptativa, escala percentual observada com zero, legenda acima, rótulos identificados por cor e fios-guia; quantidades/participações de lançamentos e vendas. Histórico de vendas do segmento usa mesmos fluxos detalhados das faixas; mercado total e VGV municipais preservados, diferenças auditadas. [Regras, provas e limite do ticket](../features/relatorios-institucionais/modelo-01/REVISAO_2026-12-10.md).
+- **Validação:** 75 testes Modelo 01, tipos/build/lint dirigido; teste integrado de 1.197 detalhado × 1.196 municipal com soma coerente sem valor fixo no código. Cinco slides sintéticos no Edge/PowerPoint, 195 rótulos sem colisões/cortes verificados, lacunas/zero/negativos preservados. Reutilizados SVG e exportador existentes.
+- **Etapas/Pendências:** alterações locais; publicar mediante autorização e conferir nova geração real. Ticket da oferta continua no contrato anterior: anotação usa VGV/vendas do conjunto Alto + Luxo e requer definição de fórmula/recorte pelo usuário. Sem nova coleta autenticada, push/deploy ou escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 10/12/2026 — Modelo 01: histórico indexado e interrupção de cálculo parado — Lucas com Codex
 - **Commit:** `34304213` (implementação); documentação complementar nesta entrega.
 - **Ambiente/funcionalidade:** Rebrain / Modelo 01, motor comum dos nove presets. Lucas relatou Luxo SP parado em 11/27 por até 120 minutos; base `46457026`, main limpa/origin 0/0 após fetch, único remote origin.
@@ -2835,6 +2843,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **10/12 — Modelo 01/faixas e vendas:** layout das cinco linhas revisado na prévia/PPTX; histórico do segmento usa detalhado conforme Lucas. Testes sintéticos aprovados; nova geração real pendente. Fórmula/recorte do ticket aguarda definição.
+
 - **10/12 — Modelo 01/desempenho:** fluxos indexados por geração; progresso por quadro/cidade/mês e interrupção após 120 segundos sem avanço no cálculo. Integridade/resultados sintéticos preservados; conferência real pendente.
 
 - **09/12 — SP/base parcial:** exclusão dos três IDs autorizados implementada apenas em 39/51, com numeradores/denominadores coerentes, avisos e auditoria de cobertura; testes e exportação sintéticos aprovados. Próxima geração real pendente de conferência.
@@ -3125,6 +3135,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **10/12 — Modelo 01/revisão:** definir ticket vendido por padrão/família ou ticket da oferta; publicar alterações autorizadas e conferir faixas e histórico de vendas na nova geração. Não aplicar R$ 3.679 milhões ÷ 492 ao padrão Luxo isolado sem mesmo universo.
 
 - **10/12 — Modelo 01/Luxo SP parado:** publicar mediante autorização, cancelar worker antigo, atualizar página e regerar a competência afetada. Confirmar passagem de 11/27 e conclusão real; benchmark não mede coleta/geração completa do usuário.
 

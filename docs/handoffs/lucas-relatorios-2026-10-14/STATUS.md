@@ -1,3 +1,10 @@
+## 10/12/2026 — Modelo 01: faixas e prioridade do detalhado nas vendas — Lucas com Codex
+
+- **Implementação:** `2f2f6ae0`.
+
+- Base `f7a9dd62`, main limpa/origin 0/0 após fetch. Cinco linhas preservadas por escolha de Lucas; gráfico ocupa melhor a altura, legenda acima e rótulos por cor/fios-guia. Histórico de vendas do segmento usa detalhado como as faixas; total municipal/VGV preservados. Teste 1.197 × 1.196 reconciliado no segmento, sem hardcode.
+- 75 testes, tipos/build/lint e cinco slides sintéticos Edge/PowerPoint aprovados. [Evidências e limite do ticket](../../features/relatorios-institucionais/modelo-01/REVISAO_2026-12-10.md). Ticket continua da oferta até definição do usuário sobre fórmula e recorte; não confundir padrão Luxo com família Alto + Luxo. Sem coleta autenticada, publicação ou Monday.
+
 ## 10/12/2026 — Modelo 01: cálculo parado em 11/27 — Lucas com Codex
 
 - **Implementação:** `34304213`.
