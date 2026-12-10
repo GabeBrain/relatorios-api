@@ -2,6 +2,8 @@
 
 **Implementação:** `34304213`.
 
+**Atualização posterior — `b3d2660e`:** watchdog observa apenas a aba visível; ocultar interrompe a observação e retornar inicia novo prazo de 120 segundos. Teste cobre dez minutos ocultos sem encerramento indevido. Índice histórico e progresso seguem comuns aos nove relatórios. [Infraestrutura compartilhada, exportações e limites](SEGUNDO_PLANO_2026-12-10.md).
+
 Lucas relatou Luxo São Paulo parado em 11/27, com a legenda Histórico de unidades lançadas, inclusive por 120 minutos. Base `46457026`, main limpa/origin 0/0 após fetch; único remote origin. Sem acesso à geração real travada ou leitura de credenciais.
 
 ## Causa reproduzível e correção

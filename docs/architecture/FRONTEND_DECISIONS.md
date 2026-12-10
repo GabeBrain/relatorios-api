@@ -1,3 +1,9 @@
+## 10/12/2026 — Relatórios: agendamento sem depender de frames da aba
+
+`b3d2660e`: MessageChannel para yields e worker compartilhado para esperas positivas na janela; timers nativos dentro dos workers de relatório. Preservar pacing/Retry-After/cancelamento e progresso real. Relógio Brain sincroniza ao retornar; watchdog do Modelo 01 observa enquanto visível. ReportLoading/ReportGenerationPanel/BrainLoadingState mantidos, sem fluxo visual novo.
+
+html-to-image 1.11.13 aguarda requestAnimationFrame após decode, suspendendo capturas quando a aba fica oculta. Plugin Vite remove essa espera para todos os consumidores, sem substituir APIs globais. Biblioteca fora de optimizeDeps para paridade dev/build; mudança da dependência exige revisão explícita. Congelamento/descarte e suspensão do computador permanecem limites do processamento cliente. [Provas e abrangência](../features/relatorios-institucionais/modelo-01/SEGUNDO_PLANO_2026-12-10.md).
+
 ## 10/12/2026 — Modelo 01: cálculo sem avanço tem interrupção recuperável
 
 Após relato de 120 minutos em 11/27, o cliente encerra o worker quando o cálculo local fica 120 segundos sem mensagem de progresso. O erro existente oferece nova tentativa e preserva filtros. O prazo começa somente em `calculations`, reinicia nos avanços de quadro/cidade/mês e é limpo ao terminar/cancelar. Coleta/429 seguem o contrato atual. Índice histórico por geração elimina a serialização integral repetida na origem do gargalo; progresso continua real e usa ReportLoading/BrainLoadingState existentes. [Evidências e limites](../features/relatorios-institucionais/modelo-01/DESEMPENHO_2026-12-10.md).

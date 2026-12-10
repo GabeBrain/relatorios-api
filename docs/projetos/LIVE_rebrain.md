@@ -853,6 +853,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 10/12/2026 — Modelo 01: nove recortes e exportação em segundo plano — Lucas com Codex
+- **Commit:** `b3d2660e` (implementação). Base `59c9ace0`, main limpa e origin 0/0 após fetch; único remote origin.
+- **Pedido/abrangência:** correções anteriores e atuais do Modelo 01 aplicáveis aos nove presets, Luxo e MCMV. Índice histórico, progresso, vendas pelo detalhado e renderizadores são comuns; removida a exceção do ticket MCMV, agora VGV vendido municipal/INCC-DI ÷ vendas líquidas detalhadas de sua família. Faixas aparecem onde previstas na referência, sem cortes de Luxo aplicados a MCMV.
+- **Entrega:** “Estudos Geobrain” cabe em uma linha por item, com corpo/alinhamento uniformes na prévia e PPTX. MessageChannel nos yields e worker de timers nas esperas positivas da janela, preservando pacing, Retry-After e cancelamento. Correção comum de html-to-image elimina espera pós-decode por frame, bloqueio reproduzido no PDF; vale também para clones de canvas. Coletores/exportadores institucionais e Panorama usam infraestrutura corrigida. Relógio Brain sincroniza ao retornar; watchdog do Modelo 01 observa apenas aba visível e reinicia na retomada.
+- **Metodologia:** fórmula alterada a pedido da analista e confirmada por Lucas, apesar da interpretação anterior baseada no preço da oferta; aplicação comum entre os segmentos solicitada nesta sessão. Fontes/resultados/motivos em ticketAudit; R$/m² conserva indicador próprio.
+- **Validação:** 91 testes Modelo 01 aprovados, incluindo os nove presets com divergência intencional. Suíte ampliada: 521 aprovados/2 ignorados; duas falhas FIERGS reproduzidas na base intacta. Build/tipos/lint aprovados. Edge concluiu PPTX editável e PDF reais com frames suspensos; pacing ~500 ms e 100 yields sem timers da janela. Slide conferido no PowerPoint, sem corte/quebra dos 16 textos. ReportLoading/ReportGenerationPanel/BrainLoadingState reutilizados.
+- **Etapas/Pendências:** implementação local concluída; aguarda autorização de push e conferência autenticada no Opera GX. Headless simula ocultação/suspensão; não prova a aba real. Descarte/congelamento ou suspensão do computador permanecem limites do processamento cliente. [Regras, evidências e limites](../features/relatorios-institucionais/modelo-01/SEGUNDO_PLANO_2026-12-10.md). Sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 10/12/2026 — Modelo 01: ticket vendido pela fórmula da analista — Lucas com Codex
 - **Commit:** `17696ed9` (implementação).
 - **Ambiente/funcionalidade:** Rebrain / Modelo 01, ticket dos relatórios Luxo; base `35184b3e`, main com dois commits locais da revisão de faixas/vendas e sem atraso após fetch de origin, único remote.
@@ -2852,6 +2861,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **10/12 — Modelo 01/abrangência e segundo plano:** correções comuns verificadas nos nove presets; ticket vendido também em MCMV e cartões alinhados. Coleta/exportação compartilhadas corrigidas, testes/build aprovados; geração real após publicação pendente. Atualiza o escopo das entradas anteriores que preservavam ticket MCMV.
+
 - **10/12 — Modelo 01/ticket:** fórmula da analista confirmada por Lucas e implementada para Alto + Luxo em uma série. 81 testes e conferência sintética Edge/PowerPoint aprovados; pendência de definição encerrada, geração real após publicação ainda necessária.
 
 - **10/12 — Modelo 01/faixas e vendas:** layout das cinco linhas revisado na prévia/PPTX; histórico do segmento usa detalhado conforme Lucas. Testes sintéticos aprovados; nova geração real pendente. Fórmula/recorte do ticket aguarda definição.
@@ -3146,6 +3157,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **10/12 — Modelo 01/segundo plano:** autorizar envio de `b3d2660e` e documentação, atualizar página e gerar novamente em Luxo/MCMV. Conferir coleta e PPTX/PDF ao alternar abas no Opera GX e ticketAudit por família. Duas falhas FIERGS já presentes na base registradas no relatório técnico, sem intervenção na seleção nesta entrega.
 
 - **10/12 — Modelo 01/ticket, atualização da pendência abaixo:** fórmula e recorte definidos: VGV vendido ÷ vendas líquidas de Alto + Luxo. Publicar mediante autorização e conferir numerador/denominador do `ticketAudit` na nova geração real. Não permanece pendência de escolha entre oferta e vendas.
 
