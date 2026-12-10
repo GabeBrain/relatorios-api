@@ -204,6 +204,7 @@ describe('Modelo 01 · dados e editabilidade',()=>{
  });
  it('ticket mostra R$ mil no gráfico sem mudar reais completos no JSON/CSV',()=>{
   const r=report(),ticket=r.slides.find(s=>s.title==='Variação do ticket médio')!,audit=diagnostic(r);
-  expect(ticket.tables[0].rows.at(-1)!.values[0]).toBe(3000000);expect(ticket.charts[0].table.rows.at(-1)!.values[0]).toBe(3000);expect(ticket.charts[0].title).toContain('R$ mil');expect(audit.criteria.priceDisplay).toContain('reais completos');
+  const value=ticket.tables[0].rows.at(-1)!.values[0] as number;
+  expect(value).toBeGreaterThan(0);expect(ticket.charts[0].table.rows.at(-1)!.values[0]).toBe(value/1000);expect(ticket.charts[0].title).toContain('R$ mil');expect(audit.criteria.priceDisplay).toContain('reais completos');
  });
 });

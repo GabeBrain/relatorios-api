@@ -16,7 +16,10 @@ import {ReportSlide} from '/src/features/relatorios-institucionais/modelo-01/Rep
 import {addNativePptxSlide,patchNativePptx} from '/src/features/relatorios-institucionais/shared/native-pptx';
 import {addCharts} from '/src/features/relatorios-institucionais/modelo-01/native-charts';
 import '/src/index.css';
-const report=calculateReport(selection,citiesFor(selection,catalog),[],fixture(),'2026-12-10');
+const sources=fixture();
+for(const row of sources.find(s=>s.metric==='sales').rows)if(/^2026-0[789]/.test(row.period)&&['Alto','Luxo'].includes(row.group))row.vgv_liquid_sales=row.period==='2026-09-01'?(row.group==='Alto'?1000000000:2679000000):0;
+sources.find(s=>s.metric==='details').rows[0].typologies_history.find(row=>row.period==='2026-09-01'&&row.pattern==='Alto').sold_in_period=457;
+const report=calculateReport(selection,citiesFor(selection,catalog),[],sources,'2026-12-10');
 const releases=[[101,568,304,168,192],[34,362,187,80,149],[84,698,175,153,318],[80,750,269,265,399],[245,482,318,252,369],[54,464,119,55,88],[4,52,69,43,271],[2,35,28,43,270]];
 const sales=[[94,547,235,150,191],[119,312,199,73,205],[122,401,159,72,125],[64,535,164,105,230],[130,312,223,118,370],[61,360,109,80,197],[-8,127,129,111,126],[18,104,104,103,163]];
 for(const slide of report.slides.filter(s=>['band-flow','band-share'].includes(s.kind))){
@@ -27,7 +30,7 @@ for(const slide of report.slides.filter(s=>['band-flow','band-share'].includes(s
 const pages=physicalPages(report.slides).filter(p=>['band-flow','band-share'].includes(p.slide.kind));
 // Two adverse data states, preserving negatives, zero and missing points.
 const base=pages[3],extra=[{...base,slide:{...base.slide,id:'gaps',title:'Teste de lacunas e valores negativos'},charts:base.charts.map(c=>({...c,table:{...c.table,rows:c.table.rows.map((r,i)=>({...r,values:i===3?r.values.map(()=>null):i===5?[-8,0,0,0,0]:r.values}))}}))}];
-const all=[...pages,...extra];
+const all=[...pages,...extra,...physicalPages(report.slides).filter(p=>p.slide.referenceNumber===25)];
 window.exportBands=async()=>{const {default:Pptx}=await import('pptxgenjs'),pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.theme={headFontFace:'Tahoma',bodyFontFace:'Tahoma'};const patches=[],signal=new AbortController().signal;
  for(const [i,node]of [...document.querySelectorAll('[data-export-page]')].entries()){await addNativePptxSlide(pptx,node,signal,patches,{deferSelector:'[data-modelo01-overlay]',beforeDeferred:target=>addCharts(target,all[i].charts)});}
  const bytes=patchNativePptx(await pptx.write({outputType:'uint8array'}),patches),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes]));a.download='bandas.pptx';a.click();};
@@ -44,10 +47,10 @@ try{
   const collisions=boxes.flatMap((a,j)=>boxes.slice(j+1).flatMap((b,k)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height?[{a:labels[j].textContent,b:labels[j+k+1].textContent}]:[]));
   return {page:i,labels:labels.length,bounds,collisions};
  }));
- for(let i=0;i<5;i++)await page.locator('[data-preview-page]').nth(i).screenshot({path:resolve(folder,'preview-'+i+'.png')});
+ for(let i=0;i<6;i++)await page.locator('[data-preview-page]').nth(i).screenshot({path:resolve(folder,'preview-'+i+'.png')});
  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Exportar faixas'}).click();await(await pending).saveAs(resolve(folder,'bandas.pptx'));
- const files=unzipSync(await readFile(resolve(folder,'bandas.pptx'))),slides=Object.entries(files).filter(([n])=>/^ppt\/slides\/slide\d+\.xml$/.test(n));assert.equal(slides.length,5);
- const xml=slides.map(([,bytes])=>strFromU8(bytes)).join('');assert.ok(xml.includes('71,4%'));assert.ok(xml.includes('-8'));assert.ok(xml.includes('4472C4')||xml.includes('4472c4'));
+ const files=unzipSync(await readFile(resolve(folder,'bandas.pptx'))),slides=Object.entries(files).filter(([n])=>/^ppt\/slides\/slide\d+\.xml$/.test(n));assert.equal(slides.length,6);
+ const xml=slides.map(([,bytes])=>strFromU8(bytes)).join('');assert.ok(xml.includes('71,4%'));assert.ok(xml.includes('-8'));assert.ok(xml.includes('4472C4')||xml.includes('4472c4'));assert.ok(xml.includes('Ticket vendido ='));assert.ok(xml.includes('Luxo (Alto + Luxo)'));
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.locator('[data-preview-page]').nth(1).screenshot({path:resolve(folder,'mobile.png')});
  const results={basis:'synthetic adversarial aggregate tables; no authenticated market collection',geometry,errors,exportedSlides:slides.length};await writeFile(resolve(folder,'results.json'),JSON.stringify(results,null,2));console.log(JSON.stringify(results));assert.deepEqual(errors,[]);assert.deepEqual(geometry.flatMap(g=>g.bounds),[]);assert.deepEqual(geometry.flatMap(g=>g.collisions),[]);
 }finally{await browser?.close();server.kill();}

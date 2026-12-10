@@ -3,8 +3,9 @@ import type {Page} from './types';
 
 export function slideNotes(page:Page,segment:string){
  const s=page.slide,notes:string[]=[];
- notes.push(segment==='Luxo'?'Luxo = padrões Alto e Luxo. Nos preços, os dois padrões aparecem separadamente.':'MCMV = padrão Econômico da API.');
- if(s.kind==='price-series')notes.push('Preços da oferta disponível, ponderados pelo estoque no fechamento; não equivalem a VGV vendido ÷ vendas.');
+ notes.push(s.ticketAudit?'Luxo = conjunto dos padrões Alto e Luxo; ticket vendido calculado para a família.':segment==='Luxo'?'Luxo = padrões Alto e Luxo. Nos preços, os dois padrões aparecem separadamente.':'MCMV = padrão Econômico da API.');
+ if(s.ticketAudit)notes.push('Ticket vendido = VGV vendido municipal (INCC-DI do fechamento) ÷ unidades líquidas vendidas detalhadas.');
+ else if(s.kind==='price-series')notes.push('Preços da oferta disponível, ponderados pelo estoque no fechamento; não equivalem a VGV vendido ÷ vendas.');
  if(s.kind==='flow'&&s.referenceNumber===18)notes.push('Segmento: vendas líquidas do histórico detalhado, mesma base das faixas de preço; mercado total: fonte municipal.');
  if(s.kind==='band-flow'||s.kind==='band-share'){
   notes.push('Faixas pelo preço nominal da unidade: limite inferior incluído e superior excluído; não definem padrão Luxo.');

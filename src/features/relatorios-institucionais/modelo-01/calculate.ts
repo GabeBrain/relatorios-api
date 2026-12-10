@@ -149,8 +149,22 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
      slide.tables.push(table([`Total ${annual?selection.year-2:'anterior'}`,`Total ${annual?selection.year-1:'atual'}`,'Var. total (%)',`${preset.segment} anterior`,`${preset.segment} atual`,'Var. segmento (%)','Part. anterior (%)','Part. atual (%)'],rows,[monetary?'decimal':'count',monetary?'decimal':'count','percent',monetary?'decimal':'count',monetary?'decimal':'count','percent','percent','percent'],`${annual?'Anos completos':caption} · ${monetary?'R$ milhões · INCC-DI':'Unidades'}`));
     }
    }else if(ref.kind==='price-series'){
+    if(money&&preset.segment==='Luxo'){
+     const units=series(cities,'sales',false,'family'),vgv=series(cities,'sales',true,'family');
+     slide.ticketAudit=units.rows.map((row,i)=>{
+      const n=row.values[0] as number|null,v=vgv.rows[i].values[0] as number|null;
+      const reason=n===null?'Unidades vendidas detalhadas indisponíveis.':n<=0?'Unidades líquidas vendidas não positivas; ticket indisponível.':v===null?'VGV vendido municipal indisponível.':v<0?'VGV líquido vendido negativo; ticket indisponível.':null;
+      const value=reason===null?v!*1e6/n!:null;
+      if(reason)addWarning(`${row.label}: ${reason}`);
+      return {period:row.label,vgvMillions:v,units:n,value,baseMonth:p.end,numeratorSource:'municipal-patterns' as const,denominatorSource:'detailed-sales' as const,reason};
+     });
+     const t=table(['Luxo (Alto + Luxo)'],slide.ticketAudit.map(a=>({label:a.period,values:[a.value]})),['money'],'Ticket vendido em R$ por unidade · VGV vendido / unidades líquidas vendidas · INCC-DI do fechamento');
+     slide.tables=[t];slide.charts=[{...chart({...t,rows:t.rows.map(row=>({...row,values:row.values.map(v=>typeof v==='number'?v/1000:v)})),unit:'R$ mil por unidade'},'#ed7d31',{x:70,y:220,w:880,h:330},'Luxo (Alto + Luxo) · ticket vendido em R$ mil'),labelDigits:0}];
+     slide.note+=' Ticket vendido da família Alto + Luxo = VGV vendido municipal (INCC-DI do fechamento) / unidades líquidas vendidas detalhadas. Critério da analista confirmado por Lucas em 10/12/2026.';
+    }else{
     const ends=Array.from({length:quarterCount},(_,i)=>shift(p.end,(i-(quarterCount-1))*3)),groups=preset.segment==='Luxo'?['Alto','Luxo']:['family'];
     for(const [i,group]of groups.entries()){const t=table([group==='family'?'MCMV':group],ends.map(end=>({label:quarterLabel(end),values:[price(cities,end,money?'price':'meter',group)]})),['money'],money?'R$ por unidade · estoque histórico positivo':'R$/m² · estoque histórico positivo');slide.tables.push(t);const display=money?{...t,rows:t.rows.map(r=>({...r,values:r.values.map(v=>typeof v==='number'?v/1000:v)})),unit:'R$ mil por unidade'}:t;slide.charts.push({...chart(display,i?'#f8cbad':preset.segment==='Luxo'?'#ed7d31':'#577832',groups.length===1?{x:70,y:220,w:880,h:330}:{x:70,y:195+i*245,w:880,h:135},`${t.columns[0]} · ${money?'ticket em R$ mil':'R$/m²'}`),labelDigits:0});}
+    }
    }else if(ref.kind==='price-table'){
     const before=shift(p.end,-12);slide.tables=[table([quarterLabel(before),quarterLabel(p.end),'Variação (%)'],[...cities.map(c=>({label:c.city,values:[price([c],before),price([c],p.end),variation(price([c],p.end),price([c],before))]})),{label:'Média ponderada do recorte',values:[price(cities,before),price(cities,p.end),variation(price(cities,p.end),price(cities,before))]}],['money','money','percent'],'R$/m² · ponderado por estoque positivo')];
    }else if(ref.kind==='band-flow'||ref.kind==='band-share'){

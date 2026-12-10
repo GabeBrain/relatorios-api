@@ -29,10 +29,10 @@ it('ranking sem base fica nos Insights/diagnóstico sem página vazia para o cli
  const pages=physicalPages(r.slides);expect(pages.some(p=>p.slide.id===ranking.id)).toBe(false);expect(pages.map(p=>p.number)).toEqual(pages.map((_,i)=>i+1));
 });
 
-it('preço traz comparações trimestral/anual sem misturar ticket da oferta com VGV vendido',()=>{
+it('preço por m² mantém a oferta e traz comparações trimestral/anual',()=>{
  const sources=fixture();
  for(const b of sources.find(s=>s.metric==='details')!.rows)for(const row of b.typologies_history as Record<string,unknown>[])if(String(row.period).startsWith('2026-09'))row.price=Number(row.price)*1.1;
- const r=calculateReport(selection,citiesFor(selection,catalog),[],sources,'2026-12-08'),page=physicalPages(r.slides).find(p=>p.slide.title==='Variação do ticket médio')!;
+ const r=calculateReport(selection,citiesFor(selection,catalog),[],sources,'2026-12-08'),page=physicalPages(r.slides).find(p=>p.slide.referenceNumber===24)!;
  const markup=renderToStaticMarkup(<ReportSlide page={page} selection={selection}/>);
  expect(markup).toContain('+10,0%');expect(markup).toContain('trimestre anterior');expect(markup).toContain('ano anterior');expect(markup).toContain('ponderados pelo estoque');expect(markup).toContain('não equivalem');
 });
