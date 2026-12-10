@@ -1,3 +1,4 @@
+import {backgroundDelay} from '@/lib/background-task';
 /**
  * Coleta multi-cidade (G-01). Consulta cada município autorizado isoladamente, com concorrência
  * limitada e `AbortSignal`, e nunca consolida em silêncio: uma cidade que falha aparece nomeada na
@@ -49,13 +50,7 @@ export function isTransientCityFailure(error: unknown): boolean {
   return true; // erro de transporte sem status HTTP
 }
 
-function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
-  if (signal?.aborted) return Promise.reject(abortError(signal));
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal?.addEventListener('abort', () => { clearTimeout(timer); reject(abortError(signal)); }, { once: true });
-  });
-}
+const abortableSleep = backgroundDelay;
 
 function abortError(signal: AbortSignal): Error {
   const reason = signal.reason;

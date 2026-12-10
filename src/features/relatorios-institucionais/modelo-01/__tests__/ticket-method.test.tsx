@@ -43,8 +43,12 @@ describe('Ticket vendido Luxo · critério da analista confirmado em 10/12/2026'
   const ticket=run(sources).slides.find(s=>s.referenceNumber===25)!;
   expect(ticket.tables[0].rows.at(-1)!.values[0]).toBeNull();expect(ticket.ticketAudit!.at(-1)!.reason).toMatch(/VGV vendido municipal indisponível/);
  });
- it('MCMV conserva o contrato anterior do ticket da oferta',()=>{
-  const s={...selection,report:'mcmv-sp'},ticket=run(fixture(s),s).slides.find(s=>s.referenceNumber===25)!;
-  expect(ticket.ticketAudit).toBeUndefined();expect(ticket.tables[0].rows.at(-1)!.values[0]).toBe(250000);
+ it('MCMV usa o mesmo ticket vendido, mesmo quando o preço da oferta é diferente',()=>{
+  const s={...selection,report:'mcmv-sp'},sources=fixture(s);
+  for(const building of sources.find(s=>s.metric==='details')!.rows)for(const row of building.typologies_history as Record<string,unknown>[])row.price=999999;
+  const ticket=run(sources,s).slides.find(s=>s.referenceNumber===25)!;
+  expect(ticket.tables[0].columns).toEqual(['MCMV (Econômico)']);
+  const a=ticket.ticketAudit!.at(-1)!;
+  expect(a.value).toBeCloseTo(a.vgvMillions!*1e6/a.units!,6);expect(a.value).not.toBe(999999);
  });
 });

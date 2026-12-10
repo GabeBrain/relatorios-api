@@ -1,3 +1,4 @@
+import {backgroundDelay} from '@/lib/background-task';
 import { useEffect,useMemo,useRef,useState,type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ export function SpPptxExport({report,renderSlide,manualEdits}:{manualEdits?:unkn
         while(deck.current?.querySelector('[data-sp-map-loading="true"]')){
           if(signal.aborted)throw new DOMException('Cancelado','AbortError');
           if(Date.now()>deadline)throw new Error('A base cartográfica não concluiu o carregamento. Tente novamente.');
-          await new Promise(done=>setTimeout(done,100));
+          await backgroundDelay(100,signal);
         }
         const audit={...spReviewSnapshot(job.report,reviewSpSlides(job.report)),manualEdits:job.manualEdits};
         const blob=await buildSpEditablePptx(slides,spSlidePeriod(job.report),signal,value=>setProgress(value),audit);

@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import type { PresentationChart } from '../../report/presentation/contract';
 
@@ -36,7 +37,7 @@ export async function preserveWorkbookValues(data: ArrayBuffer, charts: Presenta
     }
     workbook['xl/worksheets/sheet1.xml'] = strToU8(sheet);
     zip[workbookPath] = zipSync(workbook, { level: 6 });
-    if (index % 8 === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    if (index % 8 === 0) await yieldToBrowser();
   }
   if (signal?.aborted) throw new Error('Exportação cancelada.');
   const bytes = zipSync(zip, { level: 6 });

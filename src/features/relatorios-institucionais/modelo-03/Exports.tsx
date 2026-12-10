@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import {BrainLoadingState} from '@/components/feedback/BrainLoadingState';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -23,7 +24,7 @@ export default function Exports({report}:{report:Report}){
   void(async()=>{try{
    if(job.kind!=='pptx'){const text=await runWorker<string>({mode:job.kind,report:job.report},signal);if(signal.aborted||active.current!==job)return;setValue(100);download(new Blob([text],{type:job.kind==='json'?'application/json':'text/csv;charset=utf-8'}),`${filename(job.report.selection)}-${job.kind==='json'?'diagnostico.json':'conferencia.csv'}`);}
    else{
-    await new Promise(r=>setTimeout(r,0));await waitFonts(signal);
+    await yieldToBrowser();await waitFonts(signal);
     const {default:Pptx}=await import('pptxgenjs');if(signal.aborted)return;
     const auditText=await runWorker<string>({mode:'json',report:job.report},signal),audit=JSON.parse(auditText) as ReturnType<typeof diagnostic>;
     const pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.theme={headFontFace:'Tahoma',bodyFontFace:'Tahoma'};pptx.author='Brain Inteligência Estratégica';pptx.title=`${job.report.selection.entity} · ${job.report.selection.city} · ${period(job.report.selection).label}`;
@@ -33,7 +34,7 @@ export default function Exports({report}:{report:Report}){
     for(let i=0;i<nodes.length;i++){
      if(signal.aborted)throw new DOMException('Cancelado.','AbortError');const slide=await addNativePptxSlide(pptx,nodes[i],signal,patches),p=pages[i];
      slide.addNotes([`${job.report.selection.entity} · ${period(job.report.selection).label}`,`Referência ADEMI-PR: posição ${p.slide.definition.derivedFrom??p.slide.definition.sourcePage}${p.slide.definition.derivedFrom?' · ranking adicional':''}${p.parts>1?` · parte ${p.part}/${p.parts}`:''}`,`Situação: ${p.slide.status}`,p.slide.issue??'',...p.slide.warnings,p.slide.note,'Textos/células/gráficos vetoriais editáveis; artes institucionais são imagens substituíveis. Gráficos sem planilha vinculada. Não homologado.'].filter(Boolean).join('\n'));
-     if(active.current!==job||signal.aborted)return;setValue(Math.round((i+1)/nodes.length*95));await new Promise(r=>setTimeout(r,0));
+     if(active.current!==job||signal.aborted)return;setValue(Math.round((i+1)/nodes.length*95));await yieldToBrowser();
     }
     const blob=await pptx.write({outputType:'blob',compression:true}) as Blob;if(signal.aborted||active.current!==job)return;
     const bytes=embedReportPptxAudit(patchNativePptx(new Uint8Array(await blob.arrayBuffer()),patches),audit,{part:'customXml/modelo03-audit.xml',namespace:'urn:brain:modelo03:audit:v1',relationshipId:'rIdModelo03Audit'});

@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {Button} from '@/components/ui/button';
@@ -18,7 +19,7 @@ export default function MaceioPptxExport({selection,generation,renderSlide,revis
   void(async()=>{
    try{
     // Paint the loading state before processing the complete deck.
-    await new Promise<void>(resolve=>setTimeout(resolve,0));
+    await yieldToBrowser();
     if(job.controller.signal.aborted)throw new DOMException('Exportação cancelada.','AbortError');
     const audit=await new Promise<MaceioPptxAudit>((resolve,reject)=>{
      const instance=new Worker(new URL('./pptx-audit.worker.ts',import.meta.url),{type:'module'});worker.current=instance;

@@ -1,3 +1,4 @@
+import {backgroundDelay} from '@/lib/background-task';
 import {RENTAL_ENDPOINT,RENTAL_METHOD,rentalQuery} from './rental-contract';
 import {httpRequest,type HttpResponse,type RequestOptions} from '@/lib/http-client';
 import {norm,period,periodIssue,scopeIssue,selectedCities,location,type Selection} from './model';
@@ -5,7 +6,7 @@ import {sourceKey,type Progress,type Row,type Source} from './types';
 export interface Envelope {data?:Row[];meta?:{current_page?:number;last_page?:number;total?:number};links?:{next?:string|null}}
 class SourceError extends Error {}
 export type Request=(o:RequestOptions)=>Promise<HttpResponse<Envelope>>;
-export function sleep(ms:number,signal:AbortSignal){return new Promise<void>((resolve,reject)=>{const abort=()=>{clearTimeout(t);reject(new DOMException('Consulta cancelada.','AbortError'));};if(signal.aborted){reject(new DOMException('Consulta cancelada.','AbortError'));return;}const t=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},ms);signal.addEventListener('abort',abort,{once:true});});}
+export const sleep=backgroundDelay;
 export const check=(signal:AbortSignal)=>{if(signal.aborted)throw new DOMException('Operação cancelada.','AbortError');};
 export async function collect(s:Selection,catalog:Record<string,string[]>|null,options:{token:string;signal:AbortSignal;onProgress:(p:Progress)=>void;request?:Request;wait?:typeof sleep}):Promise<Source[]> {
  const controller=new AbortController(),signal=controller.signal,abort=()=>controller.abort();

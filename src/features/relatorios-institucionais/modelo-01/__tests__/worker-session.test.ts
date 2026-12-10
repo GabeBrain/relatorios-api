@@ -25,9 +25,20 @@ class MockWorker {
 const config=()=>({selection,catalog:catalogFor(),token:'TEST_SECRET',startedAt:'2026-11-30'});
 const realReport=()=>calculateReport(selection,citiesFor(selection,catalogFor()),[],fixture(),'2026-11-30');
 beforeEach(()=>{MockWorker.instances=[];vi.stubGlobal('Worker',MockWorker);vi.stubGlobal('Blob',NodeBlob);});
-afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers();});
+afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();vi.useRealTimers();});
 
 describe('Sessão do worker do Modelo 01',()=>{
+ it('não encerra cálculo ao ocultar a aba e observa um prazo novo ao retornar',async()=>{
+  vi.useFakeTimers();let visibility:DocumentVisibilityState='visible';
+  vi.spyOn(document,'visibilityState','get').mockImplementation(()=>visibility);
+  const pending=generateReport(config(),new AbortController().signal),worker=MockWorker.instances[0];
+  worker.reply({id:1,type:'progress',progress:{stage:'calculations',completed:11,total:27,message:'Faixas',waiting:false}});
+  await vi.advanceTimersByTimeAsync(119000);visibility='hidden';document.dispatchEvent(new Event('visibilitychange'));
+  await vi.advanceTimersByTimeAsync(600000);expect(worker.terminated).toBe(false);
+  visibility='visible';document.dispatchEvent(new Event('visibilitychange'));await vi.advanceTimersByTimeAsync(119000);expect(worker.terminated).toBe(false);
+  worker.reply({id:1,type:'ready',report:previewReport(realReport())});const report=await pending;releaseReport(report);
+  expect(vi.getTimerCount()).toBe(0);
+ });
  it('interrompe cálculo sem avanço, libera o worker e permite gerar novamente',async()=>{
   vi.useFakeTimers();
   const pending=generateReport(config(),new AbortController().signal),worker=MockWorker.instances[0];

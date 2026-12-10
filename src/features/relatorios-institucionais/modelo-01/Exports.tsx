@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal,flushSync} from 'react-dom';
 import {Button} from '@/components/ui/button';
@@ -24,7 +25,7 @@ export default function Exports({report}:{report:Report}){
     const {default:Pptx}=await import('pptxgenjs'),pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.theme={headFontFace:'Tahoma',bodyFontFace:'Tahoma'};pptx.author='Brain Inteligência Estratégica';pptx.title=`${presetOf(report.selection)?.label} · ${period(report.selection).label}`;
     const patches:NativePatch[]=[];
     for(let i=0;i<pages.length;i++){
-     check();flushSync(()=>setExportPage(i));await new Promise(r=>setTimeout(r,0));await document.fonts.ready;check();
+     check();flushSync(()=>setExportPage(i));await yieldToBrowser();await document.fonts.ready;check();
      const node=deck.current;if(!node)throw new Error('Prévia indisponível para exportação.');
      const page=pages[i],slide=await addNativePptxSlide(pptx,node,signal,patches,{deferSelector:'[data-modelo01-overlay]',beforeDeferred:target=>{if(page.slide.status==='available')addCharts(target,page.charts);}});
      slide.addNotes([`Referência original: ${page.slide.referenceNumber}`,page.slide.title,page.slide.note,...page.slide.warnings].join('\n'));setCompleted(i+1);

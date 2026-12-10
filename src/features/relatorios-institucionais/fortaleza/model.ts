@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import originals from './references.json';
 
 export const FORTALEZA_ROUTE = '/rebrain/relatorios-institucionais/fortaleza';
@@ -78,7 +79,7 @@ export async function prepareFortalezaBlueprint(
     pages.push({ ...slide, status: slide.kind === 'analytical' ? 'source-pending' : 'editorial-pending' });
     if (pages.length % 10 === 0 || pages.length === reference.slides.length) {
       options.onProgress?.(pages.length, reference.slides.length);
-      await (options.yieldControl ?? (() => new Promise<void>(resolve => setTimeout(resolve, 0))))();
+      await (options.yieldControl ?? yieldToBrowser)();
     }
   }
   check();

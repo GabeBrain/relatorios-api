@@ -1,12 +1,8 @@
+import {backgroundDelay} from '@/lib/background-task';
 import { httpRequest } from '@/lib/http-client';
 import type { MaceioEnvelope, MaceioRequest } from './api';
 
-const pause = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
-  if(signal?.aborted)return reject(new DOMException('Consulta cancelada.','AbortError'));
-  const abort=()=>{clearTimeout(timer);reject(new DOMException('Consulta cancelada.','AbortError'));};
-  const timer=setTimeout(()=>{signal?.removeEventListener('abort',abort);resolve();},ms);
-  signal?.addEventListener('abort',abort,{once:true});
-});
+const pause = backgroundDelay;
 
 /** One lane for all GeoBrain collectors, including their retries and pages.
  * No data caching or skipped queries. Conservative pacing, not a provider quota. */

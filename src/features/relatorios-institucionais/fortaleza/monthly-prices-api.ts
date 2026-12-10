@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import { httpRequest } from '@/lib/http-client';
 import { requestWithRetry } from '@/features/panorama-secovi-fiergs/lib/request-with-retry';
 import { insertBuilding,readBuildingPage } from '@/features/panorama-secovi-fiergs/domain/building-source';
@@ -42,7 +43,7 @@ export async function fetchMonthlyPrices(selection:FortalezaSelection,authorized
         if (!source.complete) throw new Error();
         source.records = [...records.values()];
         options.onProgress?.(`${task.city} · conferindo identidades e fotografias de preços`);
-        await new Promise<void>(resolve => setTimeout(resolve,0)); check();
+        await yieldToBrowser(); check();
         source.frames = normalizePriceFrames(source,months);
       } catch { check(); source.complete = false; source.records = []; source.frames = {}; source.issue = 'A coleta v2 de preços não comprovou uma cobertura estável de empreendimentos. Confira acesso e disponibilidade.'; }
       source.finishedAt = new Date().toISOString(); completed.set(index,source);

@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import type PptxGenJS from 'pptxgenjs';
 import type { PanoramaPresentationPackage, PresentationChart, PresentationPage } from '../../report/presentation/contract';
 import type { PanoramaExportMetadata, PanoramaPptxResult, PanoramaPdfProgress } from '../pdf-export';
@@ -193,7 +194,7 @@ export async function renderPanoramaEditablePptx(pkg: PanoramaPresentationPackag
     await renderPage(slide, pptx, page, load);
     slide.addNotes(JSON.stringify({ schemaVersion: pkg.schemaVersion, generation: pkg.generation, page: page.id, rasterized: page.rasterized }));
     options.onProgress?.({ current: i + 1, total: pkg.pages.length });
-    if (i % 4 === 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    if (i % 4 === 0) await yieldToBrowser();
   }
   checkAbort(options.signal); options.onAssembling?.();
   const data = await pptx.write({ outputType: 'arraybuffer', compression: true }) as ArrayBuffer;

@@ -1,3 +1,4 @@
+import {backgroundDelay, yieldToBrowser} from '@/lib/background-task';
 export const PANORAMA_PDF_WIDTH = 960;
 export const PANORAMA_PDF_HEIGHT = 540;
 export const PANORAMA_EXPORT_WIDTH = 1920;
@@ -56,11 +57,13 @@ export async function waitForSlide(slide: HTMLElement) {
  * layout, que é o que a captura precisa, continua sendo calculado.
  */
 export async function settlePaint() {
+  if(document.visibilityState==='hidden'){await yieldToBrowser();return;}
   await new Promise<void>((resolve) => {
+    const fallback = new AbortController();
     let firstFrame: number | undefined;
     let secondFrame: number | undefined;
     const done = () => {
-      clearTimeout(timer);
+      fallback.abort();
       if (firstFrame !== undefined) cancelAnimationFrame(firstFrame);
       if (secondFrame !== undefined) cancelAnimationFrame(secondFrame);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -69,7 +72,7 @@ export async function settlePaint() {
     const onVisibility = () => { if (document.visibilityState === 'hidden') done(); };
     // Se a aba mudar depois do agendamento, não ficar preso aguardando um frame suspenso.
     // O limite também cobre ambientes que não notificam a visibilidade a tempo.
-    const timer = setTimeout(done, document.visibilityState === 'hidden' ? 0 : 250);
+    void backgroundDelay(250,fallback.signal).then(done,()=>{if(!fallback.signal.aborted)done();});
     document.addEventListener('visibilitychange', onVisibility);
     if (document.visibilityState !== 'hidden')
       firstFrame = requestAnimationFrame(() => { secondFrame = requestAnimationFrame(done); });

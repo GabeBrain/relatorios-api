@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import {addNativePptxSlide,patchNativePptx,type NativePatch} from '../shared/native-pptx';
 import {embedReportPptxAudit} from '../shared/pptx-audit';
 import {maceioPeriod,maceioReference,type MaceioSelection} from './model';
@@ -75,7 +76,7 @@ export async function buildMaceioPptx(slides:HTMLElement[],options:{selection:Ma
   slide.addNotes([`Maceió / SINDUSCON-AL · ${period.label} · posição ${i+1}/${count}.`,entry.title,`Situação: ${entry.status}.`,entry.issue??'',values?.note??'',...(values?.warnings??[]),values?.warning??'',values?.sourceNotice??'','Textos e elementos vetoriais editáveis; imagens substituíveis. Gráficos compostos por formas, sem planilha de dados vinculada. Sem homologação automática.'].filter(Boolean).join('\n'));
   check(signal);options.onProgress(i+1,count);
   // Let the progress paint and cancellation run between pages.
-  await new Promise<void>(resolve=>setTimeout(resolve,0));
+  await yieldToBrowser();
  }
  check(signal);const blob=await pptx.write({outputType:'blob',compression:true}) as Blob;check(signal);
  const bytes=embedReportPptxAudit(patchNativePptx(new Uint8Array(await blob.arrayBuffer()),patches),{schema:'maceio-pptx-review-v1',exportedAt:new Date().toISOString(),mode:'editable',report:audit},{part:MACEIO_PPTX_AUDIT_PART,namespace:'urn:brain:maceio-institutional:audit:v1',relationshipId:'rIdMaceioAudit'});check(signal);

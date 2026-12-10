@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import { useEffect, useRef } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { BrainLoadingState } from '@/components/feedback/BrainLoadingState';
@@ -37,7 +38,7 @@ export default function PanoramaExportHost() {
 
     // Aguarda o deck pintar antes de capturar; o efeito roda no mesmo commit que o monta.
     const run = async () => {
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      await yieldToBrowser();
       if (signal?.aborted || usePanoramaExportStore.getState().controller !== controller) return;
       try {
         const blockReason = panoramaExportBlockReason(report, { consistencyAcknowledged });

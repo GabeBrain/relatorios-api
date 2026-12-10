@@ -1,3 +1,4 @@
+import {yieldToBrowser} from '@/lib/background-task';
 import { shiftQuarter } from '@/features/panorama-secovi-fiergs/domain/quarters';
 import { historyFingerprint } from '@/features/panorama-secovi-fiergs/domain/building-history';
 import { isSpMunicipalPreview, monthOf, type SpPreview } from './model';
@@ -293,7 +294,7 @@ export async function buildSpGranularDetailsAsync(buildings: Record<string,unkno
   for (let i=0;i<buildings.length;i++) {
     if (options.signal.aborted) throw new DOMException('Processamento cancelado.','AbortError');
     builder.ingest(buildings[i]);
-    if (i % 20 === 0) { options.onProgress?.(`Conferindo áreas e preços: ${i+1} de ${buildings.length} empreendimentos…`);options.onWorkProgress?.({completed:i+1,total:buildings.length,unit:'empreendimentos'}); await new Promise(done => setTimeout(done,0)); }
+    if (i % 20 === 0) { options.onProgress?.(`Conferindo áreas e preços: ${i+1} de ${buildings.length} empreendimentos…`);options.onWorkProgress?.({completed:i+1,total:buildings.length,unit:'empreendimentos'}); await yieldToBrowser(); }
   }
   if (options.signal.aborted) throw new DOMException('Processamento cancelado.','AbortError');
   options.onWorkProgress?.({completed:buildings.length,total:buildings.length,unit:'empreendimentos'});

@@ -30,9 +30,16 @@ export function BrainLoadingState({ title, description, startedAt, variant = 'op
 
   useEffect(() => {
     if (!startedAt) return undefined;
-    setNow(Date.now());
-    const interval = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(interval);
+    const sync = () => setNow(Date.now());
+    sync();
+    const interval = window.setInterval(sync, 1000);
+    document.addEventListener('visibilitychange',sync);
+    window.addEventListener('focus',sync);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange',sync);
+      window.removeEventListener('focus',sync);
+    };
   }, [startedAt]);
 
   const elapsed = elapsedLabel(startedAt, now);
