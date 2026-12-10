@@ -1,3 +1,7 @@
+## 10/12/2026 — Modelo 01: cálculo sem avanço tem interrupção recuperável
+
+Após relato de 120 minutos em 11/27, o cliente encerra o worker quando o cálculo local fica 120 segundos sem mensagem de progresso. O erro existente oferece nova tentativa e preserva filtros. O prazo começa somente em `calculations`, reinicia nos avanços de quadro/cidade/mês e é limpo ao terminar/cancelar. Coleta/429 seguem o contrato atual. Índice histórico por geração elimina a serialização integral repetida na origem do gargalo; progresso continua real e usa ReportLoading/BrainLoadingState existentes. [Evidências e limites](../features/relatorios-institucionais/modelo-01/DESEMPENHO_2026-12-10.md).
+
 ## 04/12/2026 — Acabamento dos Modelos 01/02/03 e curvas editáveis
 
 Pedido de Lucas: usar SP/Maceió como base, Tahoma em todos os textos dos relatórios, marca branca/amarela comum, divisórias 48 pt e suavização das séries dos três modelos. `shared/report-visuals.ts` centraliza a identidade e a curva monotônica já usada pelo Modelo 03; ausência interrompe cada série, sem extrapolação entre observações. Os renderizadores e o tema PPTX usam Tahoma, incluindo medição e XML de gráficos.

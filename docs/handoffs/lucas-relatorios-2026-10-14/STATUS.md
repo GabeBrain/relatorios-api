@@ -1,3 +1,10 @@
+## 10/12/2026 — Modelo 01: cálculo parado em 11/27 — Lucas com Codex
+
+- **Implementação:** `34304213`.
+
+- Base `46457026`, main limpa/origin 0/0 após fetch; único remote origin. Corrigida serialização integral repetida dos históricos no cálculo das faixas. Índice por geração, progresso por quadro/cidade/mês e interrupção após 120 segundos sem avanço no cálculo; coleta e guardas preservadas.
+- Comparação sintética de 300 empreendimentos/24 meses: 28.611 ms → 36,48 ms, resultados/advertências idênticos. 72 testes Modelo 01, lint dirigido, tipos/build e seis cenários Edge headless aprovados. [Evidências e limites](../../features/relatorios-institucionais/modelo-01/DESEMPENHO_2026-12-10.md). Sem coleta autenticada ou acesso à aba travada; publicação/nova geração real pendentes. Sem push/deploy/Monday.
+
 ## 09/12/2026 — SP: exclusão parcial autorizada em 39/51 — Lucas com Codex
 
 - Base `1ec1365b` limpa/em dia após fetch, implementação `06f6005b`. Diagnóstico (2): 23 campos pendentes em 89463/88795/66516, três consultas individuais compatíveis e nenhuma recuperação. Lucas autorizou exclusão dos três apenas no ranking por bairro e IVV por área, com aviso. Demais fontes/slides e totais municipais preservados; projetos retornam quando completos. [Contrato](../../features/relatorios-institucionais/sp/RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).

@@ -853,6 +853,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 10/12/2026 — Modelo 01: histórico indexado e interrupção de cálculo parado — Lucas com Codex
+- **Commit:** `34304213` (implementação); documentação complementar nesta entrega.
+- **Ambiente/funcionalidade:** Rebrain / Modelo 01, motor comum dos nove presets. Lucas relatou Luxo SP parado em 11/27 por até 120 minutos; base `46457026`, main limpa/origin 0/0 após fetch, único remote origin.
+- **Entrega:** índice histórico por mês/tipologia por geração; identidade completa somente para IDs repetidos. Conservadas guardas de conflitos, faltas e conciliação. Progresso indica quadro atual e cidade/mês; cliente encerra cálculo sem progresso por 120 segundos com erro/nova tentativa, sem limitar coleta/429. [Causa, benchmark e limites](../features/relatorios-institucionais/modelo-01/DESEMPENHO_2026-12-10.md).
+- **Evidência:** 300 empreendimentos/40.500 linhas/24 meses: 28.611 ms antes, 36,48 ms depois, resultados/advertências idênticos; 72 testes, lint dirigido, tipos/build e seis cenários Edge headless aprovados. Exportações JSON/CSV/PPTX verificadas no cenário sintético. Prazo validado com relógio simulado; benchmark não comprova duração total nem causa exclusiva da sessão real.
+- **Impacto em Etapas/Pendências:** correção local; publicação e nova geração da competência afetada pendentes. Worker e painel Brain existentes reutilizados; nenhuma coleta autenticada ou deploy observado. Sem push ou escrita no Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 09/12/2026 — SP: base parcial autorizada para os slides 39 e 51 — Lucas com Codex
 - **Ambiente/funcionalidade:** Rebrain / motor SP institucional mensal e trimestral. Base `1ec1365b`, main limpa/em dia após fetch de origin, único remoto. **Implementação:** `06f6005b`.
 - **Evidência/autorização:** diagnóstico (2) confirma três consultas compatíveis sem recuperação: 23 campos mensais ausentes nos projetos 89463, 88795 e 66516. Lucas autorizou excluir os três apenas de 39/51 e avisar; não é falha HTTP nem zero comprovado.
@@ -2827,6 +2835,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **10/12 — Modelo 01/desempenho:** fluxos indexados por geração; progresso por quadro/cidade/mês e interrupção após 120 segundos sem avanço no cálculo. Integridade/resultados sintéticos preservados; conferência real pendente.
+
 - **09/12 — SP/base parcial:** exclusão dos três IDs autorizados implementada apenas em 39/51, com numeradores/denominadores coerentes, avisos e auditoria de cobertura; testes e exportação sintéticos aprovados. Próxima geração real pendente de conferência.
 
 - **09/12 — SP recuperação:** regra genérica de recuperação mensal implementada e validada; novo diagnóstico expõe origem/falhas e projetos com capacidade divergente. Homologação dos registros reais depende de nova geração autenticada.
@@ -3115,6 +3125,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **10/12 — Modelo 01/Luxo SP parado:** publicar mediante autorização, cancelar worker antigo, atualizar página e regerar a competência afetada. Confirmar passagem de 11/27 e conclusão real; benchmark não mede coleta/geração completa do usuário.
 
 - **09/12 — SP 39/51/78:** regerar após publicação e conferir `monthlySalesRecovery`, `flowExclusions`, `neighborhoodSalesCoverage`, `details.area.coverage` e `capacitySourceAudit.projectComparisons`. Diagnóstico (2) confirmou 23 campos ausentes em 89463/88795/66516; Lucas autorizou exclusão parcial apenas de 39/51. Conferir avisos e base coberta reais; completar a origem para reinclusão automática. Não liberar outras ausências nem presumir zero. Divergência cadastral de 78 permanece explícita, sem alterar histórico.
 
