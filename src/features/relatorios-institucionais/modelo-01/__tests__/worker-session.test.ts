@@ -25,9 +25,30 @@ class MockWorker {
 const config=()=>({selection,catalog:catalogFor(),token:'TEST_SECRET',startedAt:'2026-11-30'});
 const realReport=()=>calculateReport(selection,citiesFor(selection,catalogFor()),[],fixture(),'2026-11-30');
 beforeEach(()=>{MockWorker.instances=[];vi.stubGlobal('Worker',MockWorker);vi.stubGlobal('Blob',NodeBlob);});
-afterEach(()=>vi.unstubAllGlobals());
+afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers();});
 
 describe('Sessão do worker do Modelo 01',()=>{
+ it('interrompe cálculo sem avanço, libera o worker e permite gerar novamente',async()=>{
+  vi.useFakeTimers();
+  const pending=generateReport(config(),new AbortController().signal),worker=MockWorker.instances[0];
+  const failure=expect(pending).rejects.toThrow(/sem avançar por 2 minutos/);
+  worker.reply({id:1,type:'progress',progress:{stage:'calculations',completed:11,total:27,message:'Faixas',waiting:false}});
+  await vi.advanceTimersByTimeAsync(119000);expect(worker.terminated).toBe(false);
+  worker.reply({id:1,type:'progress',progress:{stage:'calculations',completed:11,total:27,message:'Faixas · 2026-09',waiting:false}});
+  await vi.advanceTimersByTimeAsync(119000);expect(worker.terminated).toBe(false);
+  await vi.advanceTimersByTimeAsync(1000);await failure;expect(worker.terminated).toBe(true);
+  const controller=new AbortController(),next=generateReport(config(),controller.signal),cancelled=expect(next).rejects.toMatchObject({name:'AbortError'});
+  expect(MockWorker.instances).toHaveLength(2);controller.abort();await cancelled;
+ });
+ it('não aplica prazo de cálculo à coleta e limpa o prazo ao receber o relatório',async()=>{
+  vi.useFakeTimers();
+  const pending=generateReport(config(),new AbortController().signal),worker=MockWorker.instances[0];
+  worker.reply({id:1,type:'progress',progress:{stage:'sources',completed:1,total:5,message:'Fonte lenta',waiting:true}});
+  await vi.advanceTimersByTimeAsync(180000);expect(worker.terminated).toBe(false);
+  worker.reply({id:1,type:'progress',progress:{stage:'calculations',completed:0,total:27,message:'Calculando',waiting:false}});
+  worker.reply({id:1,type:'ready',report:previewReport(realReport())});const report=await pending;
+  await vi.advanceTimersByTimeAsync(180000);expect(worker.terminated).toBe(false);releaseReport(report);
+ });
  it('envia somente configuração; exports reutilizam o worker e liberar geração encerra a sessão',async()=>{
   const pending=generateReport(config(),new AbortController().signal),worker=MockWorker.instances[0],message=worker.messages[0];
   expect(message.mode).toBe('generate');expect(message).not.toHaveProperty('sources');expect(message).not.toHaveProperty('report');

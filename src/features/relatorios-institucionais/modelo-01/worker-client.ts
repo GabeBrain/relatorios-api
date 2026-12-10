@@ -8,10 +8,17 @@ class ReportSession {
  private pending=new Map<number,Pending>();
  private sequence=0;
  private closed=false;
+ private calculationTimer:ReturnType<typeof setTimeout>|undefined;
+ private clearCalculationTimer(){clearTimeout(this.calculationTimer);this.calculationTimer=undefined;}
  constructor(){
   this.worker.onmessage=event=>{
    const data=event.data,job=this.pending.get(data.id);if(!job)return;
-   if(data.type==='progress'){job.progress?.(data.progress);return;}
+   if(data.type==='progress'){
+    this.clearCalculationTimer();
+    if(data.progress.stage==='calculations')this.calculationTimer=setTimeout(()=>this.close(new Error('O cálculo do relatório ficou sem avançar por 2 minutos e foi interrompido. Tente gerar novamente. Se persistir, informe o relatório e a competência.')),120000);
+    job.progress?.(data.progress);return;
+   }
+   this.clearCalculationTimer();
    job.cleanup();if(data.type==='error')job.reject(new Error(data.message));else job.resolve(data.type==='ready'?data.report:data.blob);
   };
   this.worker.onerror=()=>this.close(new Error('Não foi possível processar o relatório. Tente novamente.'));
@@ -27,7 +34,7 @@ class ReportSession {
   });
  }
  close(error:Error=cancelled()){
-  if(this.closed)return;this.closed=true;this.worker.terminate();
+  if(this.closed)return;this.closed=true;this.clearCalculationTimer();this.worker.terminate();
   for(const job of this.pending.values()){job.cleanup();job.reject(error);}this.pending.clear();
  }
 }

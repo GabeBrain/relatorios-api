@@ -1,9 +1,29 @@
 import {describe,it,expect} from 'vitest';
-import {flowHistory} from '../flow-history';
+import {createFlowHistory,flowHistory} from '../flow-history';
 import {fixture} from './fixture';
 
 const source=()=>fixture(undefined,1).find(s=>s.metric==='details')!;
 describe('Modelo 01 · validade independente dos fluxos históricos',()=>{
+ it('indexa cada histórico uma vez e não serializa cadastros sem duplicidade a cada mês',()=>{
+  const s=source(),building=s.rows[0],raw=building.typologies_history as Record<string,unknown>[];
+  let historyReads=0,unusedReads=0;
+  Object.defineProperty(building,'typologies_history',{enumerable:true,get:()=>{historyReads++;return raw;}});
+  Object.defineProperty(building,'unusedPayload',{enumerable:true,get:()=>{unusedReads++;return 'not needed for flows';}});
+  const read=createFlowHistory(s);
+  for(const m of ['2026-07','2026-08','2026-09'])expect(read(m).rows).toHaveLength(3);
+  expect(historyReads).toBeLessThanOrEqual(4);expect(unusedReads).toBe(0);
+ });
+ it('a indexação mantém faltas, conflitos e primeira existência de cada tipologia por mês',()=>{
+  const s=source(),building=s.rows[0],raw=building.typologies_history as Record<string,unknown>[];
+  building.typologies_history=raw.filter(r=>r.period!=='2026-08-01'||r.typology_id!==2);
+  (building.typologies_history as Record<string,unknown>[]).push({...raw[0],period:'2026-09-01',typology_id:99});
+  s.rows.push(structuredClone(building));
+  const read=createFlowHistory(s);
+  expect(read('2026-07').rows).toHaveLength(3);
+  expect(()=>read('2026-08')).toThrow(/fotografia válida/);
+  expect(read('2026-09').rows).toHaveLength(4);
+  expect(read('2026-07').rows).toHaveLength(3);
+ });
  it('não duplica empreendimento ou tipologia idênticos',()=>{
   const s=source(),building=s.rows[0],history=building.typologies_history as Record<string,unknown>[];
   history.push({...history.find(r=>r.period==='2026-09-01')!});s.rows.push(structuredClone(building));
