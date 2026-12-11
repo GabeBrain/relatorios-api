@@ -20,6 +20,7 @@ export function buildModelo03Insights(report:Report){
   const ref=slide.definition.sourcePage;if(slide.status==='editorial'||slide.status==='not-applicable')continue;
   if(slide.status==='waiting-source')add(slide.issue??'Fonte pendente de conferência.','pending',ref);
   if(slide.warnings.length)withWarnings++;
+  for(const c of slide.snapshotCoverage??[])if(c.excludedProjects||c.unavailable)add(`${c.city} · ${c.segment} · ${c.month}: base parcial — ${c.includedProjects} empreendimento(s) incluído(s), ${c.excludedProjects} excluído(s). Motivos: ${c.reasons.map(r=>`${r.projects} × ${r.reason}`).join('; ')}. Estoque observado excluído: ${c.observedExcludedStock}; não representa o total das unidades ausentes.`,'coverage',ref);
   if(slide.tables.some(t=>t.rows.some(r=>r.values.some(v=>v===null)))){withMissingValues++;add(`Quadro com células sem valor: ${slide.definition.title}. Conferir cobertura, denominadores e ressalvas; traço não representa zero.`,'coverage',ref);}
   for(const message of slide.warnings){const text=norm(message),kind:InsightKind=/versus|diferenca|ajuste de base|nao reconciliad/.test(text)?'divergence':/ausen|sem cobertura|base parcial|excluid|fotografia|decomposicao|indisponivel/.test(text)?'coverage':/sem classificacao|nao identific|desconhecid|ambigu/.test(text)?'ambiguity':'method';add(message,kind,ref);}
   for(const t of slide.tables)for(const r of t.rows){

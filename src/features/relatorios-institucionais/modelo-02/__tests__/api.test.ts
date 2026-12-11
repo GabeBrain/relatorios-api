@@ -22,11 +22,12 @@ describe('Modelo 02 · coleta regional',()=>{
   expect(pages.every(s=>!s.complete)).toBe(true);
  });
  it('respeita 500ms, pausa global de 429, retoma e permite cancelar',async()=>{
-  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-26T12:00:00Z'));
+  // MessageChannel runs outside Vitest fake time; exercise the timer fallback here.
+  vi.stubGlobal('MessageChannel',undefined);vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-26T12:00:00Z'));
   try{const calls:number[]=[],states:boolean[]=[],controller=new AbortController();
    const pending=collect(selection,{PR:['Curitiba']},{token:'synthetic',signal:controller.signal,onProgress:p=>states.push(p.waiting),request:async()=>{calls.push(Date.now());return calls.length===1?{...response(null,429),retryAfterMs:3000}:empty();}});
    await vi.runAllTimersAsync();expect((await pending).every(s=>s.complete)).toBe(true);expect(calls[1]-calls[0]).toBeGreaterThanOrEqual(3000);expect(calls.slice(1).every((t,i)=>t-calls[i]>=500)).toBe(true);expect(states).toContain(true);
    const c=new AbortController();c.abort();await expect(collect(selection,{PR:['Curitiba']},{token:'synthetic',signal:c.signal,onProgress:()=>{},request:async()=>empty()})).rejects.toMatchObject({name:'AbortError'});
-  }finally{vi.useRealTimers();}
+  }finally{vi.useRealTimers();vi.unstubAllGlobals();}
  });
 });

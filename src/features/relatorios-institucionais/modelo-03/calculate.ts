@@ -1,3 +1,4 @@
+import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
 import {standardPriceBands,priceBandLegend} from './standard-price-bands';
 import {CoverageError,expectedObservations,surveyCadence} from './coverage';
 import {rentalSlide} from './rentals';
@@ -6,7 +7,7 @@ import indicesFile from '../fortaleza/incc-di.json';
 import {historyFingerprint} from '@/features/panorama-secovi-fiergs/domain/building-history';
 import {DEFINITIONS_FOR,type Definition} from './blueprint';
 import {norm,period,shift,location,isPairStudy,studyLabel,geographyMode,regionalPreset,regionalLabel,closingLabel,competence,type Selection} from './model';
-import {sourceKey,type Cell,type Row,type Slide,type Source,type Table} from './types';
+import {sourceKey,type SnapshotCoverage,type Cell,type Row,type Slide,type Source,type Table} from './types';
 
 export const num=(v:unknown,signed=false):number|null=>{if(typeof v!=='number'&&(typeof v!=='string'||!v.trim()))return null;const n=Number(v);return Number.isFinite(n)&&Math.abs(n)<Number.MAX_SAFE_INTEGER/100&&(signed||n>=0)?n:null;};
 export interface MonetaryIssue {
@@ -34,7 +35,7 @@ const month=(v:unknown)=>typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])(?:-|$)/.te
 const months=(a:string,b:string)=>{const out:string[]=[];for(let m=a;m<=b;m=shift(m,1))out.push(m);return out;};
 const ratio=(n:number,d:number)=>d>0?n/d*100:null;
 const pctChange=(now:number|null,before:number|null)=>now!==null&&before!==null&&before>0?(now-before)/before*100:null;
-interface Detail {id:string;city:string;release:string;standard:string;beds:string;area:number|null;price:number|null;meter:number|null;stock:number;qty:number|null;sales:number|null;launches:number|null;product:string;stage:string;mcmv:boolean|null;raw:Row}
+interface Detail {id:string;city:string;release:string;standard:string;beds:string;area:number|null;price:number|null;meter:number|null;stock:number;qty:number|null;sales:number|null;launches:number|null;product:string;stage:string;mcmv:boolean|null;raw:Row;month:string;segment:Source['segment'];kind:string|null;marketStatus:string|null}
 const table=(columns:string[],rows:Table['rows'],formats:Table['formats'],unit='unidades'):Table=>({columns,rows,formats,unit});
 const rawStandards=['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo','Super Luxo'];
 const standards=[...Object.keys(STANDARD_GROUPS),'Super Luxo'];
@@ -53,10 +54,10 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
   const target=location(city,s.uf),matches=sources.filter(x=>norm(x.city)===norm(target.city)&&x.uf===target.uf&&x.segment===segment&&x.metric===metric&&x.group===group);
   if(matches.length!==1||!matches[0].complete)throw new CoverageError(`${city}/${segment}/${metric}/${group}: fonte não concluída.`);return matches[0];
  }
- const used=new Set<string>();
+ const used=new Set<string>(),coverage=new Map<string,SnapshotCoverage>(),usedCoverage=new Map<string,SnapshotCoverage>();let priceAudit:NonNullable<Slide['priceAudit']>=[],flowAudit:NonNullable<Slide['flowAudit']>=[];
  function source(city:string,segment:Source['segment'],metric:Source['metric'],group:Source['group']='Padrão'){const target=location(city,s.uf);used.add(sourceKey({...target,segment,metric,group}));return get(city,segment,metric,group);}
  function snapshot(city:string,segment:Source['segment'],m:string):Detail[]{
-  const src=source(city,segment,'details','Empreendimento'),key=`${city}/${segment}/${m}`;if(cache.has(key)){for(const w of snapshotWarnings.get(key)??[])warnings.add(w);return cache.get(key)!;}
+  const src=source(city,segment,'details','Empreendimento'),key=`${city}/${segment}/${m}`;if(coverage.has(key))usedCoverage.set(key,coverage.get(key)!);if(cache.has(key)){for(const w of snapshotWarnings.get(key)??[])warnings.add(w);return cache.get(key)!;}
   const out:Detail[]=[],projects=new Map<string,string>(),excluded=new Map<string,number>();let excludedStock=0;
   for(const b of src.rows){
    const before=out.length;try{
@@ -68,11 +69,12 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
    for(const r of frame){const tid=String(r.typology_id??'');if(!tid)throw new Error(`${city}: tipologia sem ID.`);const signature=historyFingerprint(r);if(seen.has(tid)){if(seen.get(tid)!==signature)throw new Error(`${city}: tipologia duplicada conflitante.`);continue;}seen.set(tid,signature);
     const stock=integer(r.typology_stock),area=num(r.private_area),price=num(r.price),explicit=num(r.price_private_area),qty=num(r.qty),launch=num(r.releases_in_period),sales=num(r.sold_in_period,true);
     const hasMcmv=r.is_mcmv??b.is_mcmv;
-    out.push({id:`${city}/${id}/${tid}`,city,release,standard:standardFamily(r.pattern??b.standard??'Sem padrão'),beds:bedroom(r.number_bedroom),area,price,meter:explicit!==null?explicit:price!==null&&area!==null&&area>0?price/area:null,stock,qty,sales,launches:launch,product:segment==='Horizontal'?horizontal(b,r):segment,stage:String(r.estagio_empreendimento??r.building_status??''),mcmv:typeof hasMcmv==='boolean'?hasMcmv:norm(r.standard_family??b.standard_family??r.pattern??b.standard)==='mcmv'?true:null,raw:{neighborhood:b.neighborhood}});
+    out.push({id:`${city}/${id}/${tid}`,city,release,standard:standardFamily(r.pattern??b.standard??'Sem padrão'),beds:bedroom(r.number_bedroom),area,price,meter:explicit!==null?explicit:price!==null&&area!==null&&area>0?price/area:null,stock,qty,sales,launches:launch,product:segment==='Horizontal'?horizontal(b,r):segment,stage:String(r.estagio_empreendimento??r.building_status??''),mcmv:typeof hasMcmv==='boolean'?hasMcmv:norm(r.standard_family??b.standard_family??r.pattern??b.standard)==='mcmv'?true:null,raw:{neighborhood:b.neighborhood},month:m,segment,kind:typeof r.type_of_typology==='string'?r.type_of_typology:null,marketStatus:typeof r.building_status==='string'?r.building_status:null});
    }
    if([...established].some(id=>!seen.has(id)))throw new Error(`${city}: fotografia incompleta por tipologia em ${m}.`);
    }catch(error){const reason=error instanceof Error?error.message:'Fotografia inválida';excluded.set(reason,(excluded.get(reason)??0)+1);excludedStock+=out.slice(before).reduce((n,r)=>n+r.stock,0);out.splice(before);if(reason.includes('duplicado conflitante')){const prefix=`${city}/${String(b.building_id??b.id)}/`;for(let i=out.length-1;i>=0;i--)if(out[i].id.startsWith(prefix)){excludedStock+=out[i].stock;out.splice(i,1);}}}
   }
+  const audit:SnapshotCoverage={city,segment,month:m,includedProjects:new Set(out.map(r=>r.id.split('/').slice(0,-1).join('/'))).size,excludedProjects:[...excluded.values()].reduce((a,b)=>a+b,0),observedExcludedStock:excludedStock,reasons:[...excluded].map(([reason,projects])=>({reason,projects}))};coverage.set(key,audit);usedCoverage.set(key,audit);
   const notices=[...excluded].map(([reason,count])=>`${city}, ${m}: ${count} empreendimento(s) excluído(s) da base detalhada: ${reason} Estoque observado excluído ${excludedStock}; base parcial, sem preencher ausências.`);
   for(const notice of notices)warnings.add(notice);snapshotWarnings.set(key,notices);
   if(excluded.size&&!out.length)throw new CoverageError(`${city}, ${m}: nenhum empreendimento com fotografia válida; base indisponível, não oferta zero.`);
@@ -105,7 +107,7 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
   return rows;
  }
  const groupKey=(d:Detail,group:Definition['group'])=>group==='standard'?d.standard:group==='beds'?d.beds:group==='year'?Number(d.release.slice(0,4))<=s.year-5?`Até ${s.year-5}`:d.release.slice(0,4):group==='product'?d.product:group==='neighborhood'?(String(d.raw.neighborhood??'').trim().replace(/\s+/g,' ')||'Bairro não informado'):areaBand(d.area);
- function weighted(rows:Detail[],field:'price'|'meter'|'area',capacity=false){const included=rows.filter(r=>(capacity?r.qty??0:r.stock)>0),weight=sum(included.map(r=>capacity?required(r.qty):r.stock));if(!weight)return null;if(included.some(r=>r[field]===null||r[field]!<=0)){warnings.add(`Média ${field} indisponível: há unidades contribuintes sem preço/área positivo no histórico. Quantidades preservadas; nenhum preço cadastral utilizado.`);return null;}return sum(included.map(r=>r[field]!*(capacity?required(r.qty):r.stock)))/weight;}
+ function weighted(rows:Detail[],field:'price'|'meter'|'area',capacity=false){if(field!=='area'&&!capacity&&rows.every(r=>r.segment==='Vertical')){const calculation=geobrainPriceContributions(rows.map(r=>({kind:r.kind,status:r.marketStatus,stock:r.stock,quantity:r.qty,price:r.price,area:r.area}))),active=rows.filter(r=>r.stock>0),weight=sum(active.map(r=>r.stock)),legacyStockWeighted=weight&&active.every(r=>r[field]!==null&&r[field]!>0)?sum(active.map(r=>r[field]!*r.stock))/weight:null;priceAudit.push({field,cities:[...new Set(rows.map(r=>r.city))],months:[...new Set(rows.map(r=>r.month))],groups:[...new Set(rows.map(r=>r.standard+' / '+r.beds))],legacyStockWeighted,calculation});const value=field==='price'?calculation.ticket:calculation.meter;if(value===null&&rows.length)warnings.add(`Preço Geobrain indisponível: conferir tipo de planta, estoque, quantidade, preço e área históricos. Ausências não viram zero; nenhum preço cadastral utilizado. Faltas: ${JSON.stringify(calculation.population.missing)}.`);return value;}const included=rows.filter(r=>(capacity?r.qty??0:r.stock)>0),weight=sum(included.map(r=>capacity?required(r.qty):r.stock));if(!weight)return null;if(included.some(r=>r[field]===null||r[field]!<=0)){warnings.add(`Média ${field} indisponível: há unidades contribuintes sem preço/área positivo no histórico. Quantidades preservadas; nenhum preço cadastral utilizado.`);return null;}return sum(included.map(r=>r[field]!*(capacity?required(r.qty):r.stock)))/weight;}
  function capacity(rows:Detail[]){const active=new Set(rows.filter(r=>r.stock>0).map(r=>r.id.split('/').slice(0,-1).join('/')));return rows.filter(r=>active.has(r.id.split('/').slice(0,-1).join('/')));}
  function bucketDefinitions(d:Definition){
   if(d.group||['ticket','meter','distribution','capacity','range','area','age','availability','vgv'].includes(d.role!))return [];
@@ -118,7 +120,7 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
   for(const m of expectedObservations(src,a,b)){
    const frame=snapshot(city,'Vertical',m),start=shift(m,1-cadence),metric=d.role==='sales'?'sales':'releases',expected=temporal(city,metric,start,m);let derived=false;
    const values=frame.map(r=>{let v=metric==='sales'?r.sales:r.launches;if(v===null&&metric==='releases'){v=r.release>=start&&r.release<=m?r.qty:0;derived=true;}if(v===null||!Number.isSafeInteger(v)||metric==='releases'&&v<0)throw new Error('Fluxo histórico por tipologia ausente ou inválido.');return {...r,stock:v};});
-   const actual=sum(values.map(r=>r.stock));
+   const actual=sum(values.map(r=>r.stock));flowAudit.push({city,month:m,metric,detailed:actual,municipal:expected,delta:actual-expected,derived});
    if(actual!==expected){
     if(derived)throw new CoverageError(`${city}, ${m}: lançamentos derivados ${actual} versus municipal ${expected}; não há reconciliação para comprovar a derivação.`);
     warnings.add(`${city}, ${m}: ${metric==='sales'?'vendas':'lançamentos'} detalhados ${actual} versus municipal ${expected} (diferença ${actual-expected}). Este quadro usa o fluxo detalhado observado; série municipal preservada, sem redistribuir a diferença entre categorias.`);
@@ -127,7 +129,7 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
   }return rows;
  }
  function evaluate(d:Definition):Slide {
-  warnings.clear();used.clear();d={...d,title:d.title.replace(/ · 12 meses/g,' · Acumulado 12 meses').replace(/período selecionado/i,competence(s))};if(['paired-cities','combined-cities','named-cities'].includes(geographyMode(s)))d={...d,title:d.title.replace(/RM/g,d.rmOnly||[137,141].includes(d.sourcePage)?regionalLabel(s):studyLabel(s))};const result:Slide={definition:d,status:d.kind==='editorial'?'editorial':'waiting-source',issue:null,warnings:[],tables:[],sourceKeys:[],note:'Fonte: Geobrain. INCC-DI aplicado aos fluxos de VGV; preços ponderados pelo estoque elegível. Dados não homologados.'};
+  warnings.clear();used.clear();usedCoverage.clear();priceAudit=[];flowAudit=[];d={...d,title:d.title.replace(/Evolução do preço médio por m²$/, 'Evolução do preço médio por m² · Residencial vertical').replace(/Evolução do preço por m² ·/, 'Evolução do preço por m² vertical ·').replace(/ · 12 meses/g,' · Acumulado 12 meses').replace(/período selecionado/i,competence(s))};if(['paired-cities','combined-cities','named-cities'].includes(geographyMode(s)))d={...d,title:d.title.replace(/RM/g,d.rmOnly||[137,141].includes(d.sourcePage)?regionalLabel(s):studyLabel(s))};const result:Slide={definition:d,status:d.kind==='editorial'?'editorial':'waiting-source',issue:null,warnings:[],tables:[],sourceKeys:[],note:'Fonte: Geobrain. INCC-DI aplicado aos fluxos de VGV. Preços verticais: plantas padrão com oferta positiva, não futuras; ticket = Σ(qty × preço) / Σqty; R$/m² = Σ(qty × preço) / Σ(qty × área). Dados não homologados.'};
   if(d.kind==='editorial'){
    if(d.sourcePage===7){const locations=[{uf:s.uf,city:s.city},...s.includeRm?s.rmCities.map(c=>location(c,s.uf)):[]];result.tables=[table(['UF','Faixa'],locations.map((l,i)=>({label:l.city,values:[l.uf,i===0?'Cidade principal':geographyMode(s)!=='city-and-rm'?'Município do estudo':'RM']})),['text','text'],'Municípios selecionados')];}
    if(d.sourcePage>=144&&d.sourcePage<=153)result.issue='Texto prospectivo depende da revisão do analista; não reutilizamos previsões de 2025.';
@@ -162,7 +164,7 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
    }else{
     for(const t of territories){
      const segment=d.segment??'Vertical';
-     let coveragePartial=false;const covered=(city:string,segment:Source['segment'])=>{try{return d.role==='sales'||d.role==='launches'?flowDetail(city,d,p.start,p.end):checkedSnapshot(city,segment,p.end);}catch(error){if(!(error instanceof CoverageError))throw error;coveragePartial=true;warnings.add(error.message+' Território sem cobertura excluído do quadro parcial.');return [];}};
+     let coveragePartial=false;const covered=(city:string,segment:Source['segment'])=>{try{return d.role==='sales'||d.role==='launches'?flowDetail(city,d,p.start,p.end):checkedSnapshot(city,segment,p.end);}catch(error){if(!(error instanceof CoverageError))throw error;coveragePartial=true;const key=`${city}/${segment}/${p.end}`;if(!usedCoverage.has(key))usedCoverage.set(key,{city,segment,month:p.end,includedProjects:0,excludedProjects:0,unavailable:true,observedExcludedStock:0,reasons:[{reason:error.message,projects:0}]});warnings.add(error.message+' Território sem cobertura excluído do quadro parcial.');return [];}};
      let rows=t.cities.flatMap(city=>covered(city,segment));
      if(d.role==='vgv'&&d.rmOnly)rows=t.cities.flatMap(city=>(['Vertical','Horizontal','Comercial'] as const).flatMap(seg=>covered(city,seg)));
      if(d.group==='neighborhood')rows=rows.filter(r=>groupKey(r,d.group)!=='Bairro não informado'||r.stock!==0);
@@ -206,7 +208,7 @@ export function createCalculator(s:Selection,sources:Source[],indices:Readonly<R
    const unavailable=[...warnings].find(w=>/sem cobertura|fonte não concluída|nenhum empreendimento com fotografia válida|indisponível|competências ausentes|não há reconciliação|não há decomposição/i.test(w));
    if(!hasNumbers&&unavailable){result.status='waiting-source';result.issue=unavailable;}
   }catch(error){result.status='waiting-source';result.issue=error instanceof Error?error.message:'Não foi possível calcular este slide.';result.tables=[];}
-  result.sourceKeys=[...used];result.warnings=[...warnings];return result;
+  result.sourceKeys=[...used];result.warnings=[...warnings];result.snapshotCoverage=[...usedCoverage.values()];result.priceAudit=priceAudit;result.flowAudit=flowAudit;return result;
  }
  return {evaluate,snapshot,temporal,notices:()=>[...warnings],clearNotices:()=>warnings.clear()};
 }

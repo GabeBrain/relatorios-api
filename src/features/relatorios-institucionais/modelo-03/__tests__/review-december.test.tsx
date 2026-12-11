@@ -59,11 +59,11 @@ describe('Revisão Modelo 03 · dezembro/2026',()=>{
   for(const row of source.rows)if(String(row.neighborhood).trim()==='')for(const h of row.typologies_history as Row[])h.releases_in_period=0;
   expect(createCalculator(sel,sources).evaluate(def(56)).tables[0].rows.some(r=>r.label==='Bairro não informado')).toBe(false);
  });
- it('preserva médias ponderadas e pesos no cálculo, exibindo médias separadas de categorias e sem Unidades',()=>{
+ it('pondera os preços pela capacidade histórica elegível como no SP, exibindo médias separadas de categorias e sem Unidades',()=>{
   const sel={...s,includeRm:false,rmCities:[]},sources=fixture(sel),detail=sources.find(x=>x.metric==='details'&&x.segment==='Vertical')!;
   for(const r of detail.rows[0].typologies_history as Row[]){r.typology_stock=r.typology_id===1?1:3;r.price=r.typology_id===1?100:300;}
-  const slide=createCalculator(sel,sources).evaluate(def(86));expect(slide.tables[0].rows.at(-1)?.values).toEqual([250,4]);
-  const page=presentationPages([slide])[0];expect(page.table?.chart).toBe('comparison');expect(page.table?.means).toEqual([{label:'Média · Curitiba',value:250}]);expect(page.table?.rows.some(r=>r.label==='Total')).toBe(false);expect(page.table?.columns).toEqual(['Curitiba']);
+  const slide=createCalculator(sel,sources).evaluate(def(86));expect(slide.tables[0].rows.at(-1)?.values).toEqual([200,4]);
+  const page=presentationPages([slide])[0];expect(page.table?.chart).toBe('comparison');expect(page.table?.means).toEqual([{label:'Média · Curitiba',value:200}]);expect(page.table?.rows.some(r=>r.label==='Total')).toBe(false);expect(page.table?.columns).toEqual(['Curitiba']);
   const html=renderToStaticMarkup(<ReportSlide page={page} selection={sel}/>);expect(html).toContain('Média · Curitiba');expect(html).not.toContain('Unidades');
  });
  it.each([80,81,82,83,84])('usa barras municipais na evolução de preços %s',ref=>{const t=calculator().evaluate(def(ref)).tables[0];expect(t.chart).toBe('bar');expect(t.columns).toEqual(['Curitiba']);});
@@ -99,7 +99,7 @@ describe('Revisão Modelo 03 · dezembro/2026',()=>{
   expect(rentalQuery('Curitiba','PR','collected-in-period','2026-07','2026-09',1)).toMatchObject({coletado_em_gt:'2026-06-30',coletado_em_lt:'2026-10-01'});
   const source=fixture(s).find(x=>x.metric==='rentals')!,row=source.rows[0];row.coletado_em='2026-02-30';expect(rentalOffer(row,'Curitiba','PR').collectedAt).toBeNull();expect(rentalSample(source,'2026-07','2026-09').excluded).toEqual({'invalid-collection-date':1});
   const report:Report={schema:'modelo-03-report-v1',selection:s,key:selectionKey(s),startedAt:'2026-12-03',finishedAt:'2026-12-03',sources:fixture(s),slides:calculateSlides(s,fixture(s)),errors:[],origin:'Geobrain API',homologated:false};
-  const audit=diagnostic(report);expect(audit.processingVersion).toBe('2026-12-03-review-v1');expect(audit.sources.find(x=>x.metric==='rentals')?.rentalAudit?.filters).toMatchObject({cidade:'Curitiba'});expect(JSON.stringify(audit)).not.toContain('synthetic');
+  const audit=diagnostic(report);expect(audit.processingVersion).toBe('2026-12-11-price-coverage-v2');expect(audit.sources.find(x=>x.metric==='rentals')?.rentalAudit?.filters).toMatchObject({cidade:'Curitiba'});expect(JSON.stringify(audit)).not.toContain('synthetic');
  });
  it('audita exclusões de escopo, tipo, ID e data sem incorporar esses anúncios à amostra',()=>{
   const source=fixture(s).find(x=>x.metric==='rentals')!,row=source.rows[0];

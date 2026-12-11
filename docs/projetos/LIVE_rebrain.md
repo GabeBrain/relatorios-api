@@ -853,6 +853,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-11 — Modelos 01/03: rótulos, preços Geobrain e motivo de base parcial — Codex/Lucas
+- **Ambiente/funcionalidade:** Relatórios institucionais no Rebrain — revisão dos Modelos 01/02/03 a partir dos prints Curitiba + RM 3T2026.
+- **O quê/por quê:** geometria compartilhada dos rótulos de linha 01/03 com mais área útil no 03, proteção contra caixas/curvas e linhas de média atrás dos textos. Preços verticais do 03 adotam o contrato Geobrain vigente no SP (plantas Padrão com oferta, ponderação por qty; razão valor/área). Recorte vertical explícito; ticket vendido 01 preservado. Base parcial identifica município/mês/motivos/contagens no slide, Insights e JSON; auditorias de preços e fluxos conservam operandos e diferenças.
+- **Evidência/limites:** [Regras, comparação e validação](../features/relatorios-institucionais/REVISAO_GRAFICOS_PRECOS_2026-12-11.md). Testes dirigidos e regressões aprovados após adaptar fake timers a MessageChannel somente nos testes. Edge/PPTX sintéticos 01/03 sem cortes/colisões. Modelo02 exportou três arquivos com asserções aprovadas, mas roteiro parou esperando aviso final. Sem homologação dos valores reais ou de todas as páginas dos demais relatórios. Lucas informou não possuir JSON da analista; páginas físicas 66–69 dependem da próxima geração.
+- **Arquivos:** shared/line-layout, modelo-01/line-layout, modelo-03/{calculate,ReportSlide,types,diagnostic,insights,Modelo03Insights}, testes e roteiro de diagnóstico visual.
+- **Commits:** implementação desta entrada no commit da sessão; base 6d7eaa87.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — 12880538203.
+- **Impacto em Etapas/Pendências:** correções locais verificadas; publicar mediante autorização e gerar Curitiba + RM para conciliação real, mapa físico 66–69 e revisão visual dos demais relatórios. Sem push/deploy ou escrita Monday.
+
+
 ### 10/12/2026 — Modelo 01: nove recortes e exportação em segundo plano — Lucas com Codex
 - **Commit:** `b3d2660e` (implementação). Base `59c9ace0`, main limpa e origin 0/0 após fetch; único remote origin.
 - **Pedido/abrangência:** correções anteriores e atuais do Modelo 01 aplicáveis aos nove presets, Luxo e MCMV. Índice histórico, progresso, vendas pelo detalhado e renderizadores são comuns; removida a exceção do ticket MCMV, agora VGV vendido municipal/INCC-DI ÷ vendas líquidas detalhadas de sua família. Faixas aparecem onde previstas na referência, sem cortes de Luxo aplicados a MCMV.
@@ -2861,6 +2871,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- 🟡 **11/12 — Revisão de gráficos e preços dos relatórios:** correções locais 01/03 e regressão 02; fórmula do 03 alinhada ao SP. Homologação real Curitiba + RM e varredura visual dos demais relatórios pendentes.
+
 - **10/12 — Modelo 01/abrangência e segundo plano:** correções comuns verificadas nos nove presets; ticket vendido também em MCMV e cartões alinhados. Coleta/exportação compartilhadas corrigidas, testes/build aprovados; geração real após publicação pendente. Atualiza o escopo das entradas anteriores que preservavam ticket MCMV.
 
 - **10/12 — Modelo 01/ticket:** fórmula da analista confirmada por Lucas e implementada para Alto + Luxo em uma série. 81 testes e conferência sintética Edge/PowerPoint aprovados; pendência de definição encerrada, geração real após publicação ainda necessária.
@@ -3157,6 +3169,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **11/12 — Curitiba + RM 3T2026:** após autorização de publicação, nova geração com PPTX/JSON/CSV pareados para conciliar preços, base parcial e páginas físicas 66–69. JSON antigo indisponível conforme Lucas. Completar revisão visual dos demais relatórios e investigar espera do aviso final no roteiro Modelo02.
 
 - **10/12 — Modelo 01/segundo plano:** autorizar envio de `b3d2660e` e documentação, atualizar página e gerar novamente em Luxo/MCMV. Conferir coleta e PPTX/PDF ao alternar abas no Opera GX e ticketAudit por família. Duas falhas FIERGS já presentes na base registradas no relatório técnico, sem intervenção na seleção nesta entrega.
 

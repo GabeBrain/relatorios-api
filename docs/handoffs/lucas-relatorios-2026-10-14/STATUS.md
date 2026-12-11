@@ -1,3 +1,9 @@
+## 11/12/2026 — Revisão de linhas e preços Curitiba + RM — Lucas com Codex
+
+- Ambiente Windows deste checkout, main, origin único, fetch confirmado, base 6d7eaa87 limpa/0–0 na abertura. Node/npm.cmd disponíveis; tipos, lint dirigido e build aprovados. Nenhuma credencial lida ou coleta autenticada realizada.
+- Modelos01/03 compartilham geometria de rótulos; Modelo03 adota contrato de preços verticais do SP de08/12 e identifica motivo/cobertura da base parcial. Vendas detalhadas versus municipal auditadas. Ticket vendido01 e regras02 preservados.
+- [Evidências e limites](../../features/relatorios-institucionais/REVISAO_GRAFICOS_PRECOS_2026-12-11.md). Lucas não possui JSON da analista: conferir números/páginas físicas66–69 na próxima geração pareada. Validação sintética não é homologação. Publicação depende de autorização, sem escritaMonday.
+
 ## 10/12/2026 — Modelo 01: fórmula do ticket confirmada — Lucas com Codex
 
 - **Implementação:** `17696ed9`.
