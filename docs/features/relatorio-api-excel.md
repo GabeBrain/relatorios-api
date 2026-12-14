@@ -37,6 +37,10 @@ Implementação exclusiva em `src/features/relatorio-api-excel/` e `src/pages/Re
 
 ## Visão, datas e agregação
 
+Em **3. Selecionar Colunas**, **Padrão atual** usa o cadastro `data[].standard`, uma vez por empreendimento. **Padrão histórico** usa `data[].typologies_history[].pattern` no último fechamento de cada tipologia em cada período, com uma coluna/valor para cada período no layout em colunas e o valor correspondente à linha no layout tabular. Ausência do campo permanece vazia.
+
+**Mensal** exibe cada mês; **Trimestral**, **Semestral** e **Anual** agrupam as competências observadas em `1T/2026`, `1S/2026` e `2026`. Nos períodos agrupados, vendas e distratos somam os fechamentos observados no recorte, enquanto estoque e preços usam o último fechamento disponível. As datas inicial/final continuam inclusivas e podem produzir um período agrupado parcial.
+
 Padrão **Mensal** (`jan/2026`, `fev/2026`); alternativa **Trimestral** (`1T/2026`, `2T/2026`). Data inicial e Data final usam calendário de competências em pt-BR, com apenas mês/ano selecionáveis, sempre exibindo `01/mm/aaaa` e armazenando `aaaa-mm-01`. O filtro incide em `typologies_history[].period`, não em `release_date`. Ambos os meses são inclusivos: a competência final inclui todos os seus dias, inclusive fevereiro bissexto. Ex.: inicial/final `01/02/2026` inclui o fechamento `2026-02-28`, sem incluir março. No trimestral, somente os fechamentos dos meses escolhidos entram na soma/posição; trimestre pode ser parcial em meses.
 
 Datas começam vazias; cada limite vazio é inferido do histórico e normalizado para competência somente ao clicar em Gerar relatório. Não há processamento de histórico ao abrir o calendário ou trocar mês/ano. O resumo do resultado mostra as competências em pt-BR. Os períodos gerados respeitam também município, tipo e status selecionados. O motor conserva o recorte diário para seus consumidores explícitos que não usam `periodRange: month`; a interface deste relatório sempre usa competência mensal.

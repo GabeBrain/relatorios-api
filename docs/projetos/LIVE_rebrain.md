@@ -1,5 +1,14 @@
 # Rebrain (Plataforma) — Documento Vivo
 
+## 14/12/2026 — Relatório API Excel: visões semestral/anual e padrão histórico — Edgar / Codex
+
+- **Ambiente/funcionalidade:** `/rebrain/relatorio-api-excel` — Configurar relatório e Selecionar Colunas.
+- **O quê:** adicionadas as visões Semestral e Anual, com agregação igual à trimestral: vendas/distratos acumulados e estoque/preços pelo último fechamento observado. O recorte de meses continua inclusivo e pode gerar períodos parciais. `Padrão` foi renomeado para `Padrão atual` (cadastro `data[].standard`) e `Padrão histórico` foi adicionado por período, usando `data[].typologies_history[].pattern` do último fechamento da tipologia naquele período.
+- **Autor/origem:** Edgar / Codex. **Base sincronizada:** `72fb5036`; alterações desta entrega locais, ainda sem commit.
+- **Validação:** 51 testes focados, TypeScript, `git diff --check` e `npm run check:live-docs -- 05d806e9 HEAD` aprovados. Fetch posterior integrou `upstream/main` por fast-forward; API autenticada e validação visual não executadas.
+- **Etapas/Pendências:** implementação e verificações headless concluídas; validação autenticada/visual e publicação pendentes.
+- **Monday:** —
+
 ## 03/12/2026 — Maceió mensal: correções da auditoria ago/2026 (C1–C8) — Claude Code/Diego
 
 - **Origem:** caixas do analista no PPTX `maceio-mensal-2026-08-editavel (1).pptx` (slides 16, 17, 18, 42, 43, 46, 50, 58, 63, 69). Os renderizadores são compartilhados, então as correções valem também para o trimestral.

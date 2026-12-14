@@ -180,18 +180,39 @@ describe('Relatório API Excel — regras posteriores à coleta', () => {
     }
   });
 
-  it.each(['month', 'quarter'] as const)('preserva exatamente a ordem das 12 métricas na visão %s e nos dois layouts', (granularity) => {
+  it.each(['month', 'quarter', 'semester', 'year'] as const)('preserva exatamente a ordem das 12 métricas na visão %s e nos dois layouts', (granularity) => {
     const expected = ['Vendas Brutas', 'Distratos', 'Vendas Líquidas', 'Estoque', 'Preço Atual',
       'Preço Médio Empreendimento', 'Preço m²', 'VGL', 'VGV Vendas Brutas', 'VGV Distratos', 'VGV Vendas Líquidas', 'VGV Estoque'];
     expect([...MEASURES]).toEqual(expected);
     const wide = report({ granularity });
-    expect(wide.columns.slice(FIXED_COLUMNS.length + 3 * wide.periods.length)).toEqual(expected.flatMap((metric) => wide.periods.map(({ label }) => `${metric} ${label}`)));
+    expect(wide.columns.slice(-expected.length * wide.periods.length)).toEqual(expected.flatMap((metric) => wide.periods.map(({ label }) => `${metric} ${label}`)));
     const tabular = report({ granularity, layout: 'rows' });
     expect(tabular.columns.slice(FIXED_COLUMNS.length)).toEqual(['Período', ...expected]);
     expect(FIXED_COLUMNS).not.toContain('VGL');
     for (const row of tabular.rows) for (const metric of expected) {
       expect(row[metric]).toBe(wide.rows[0][`${metric} ${row['Período']}`]);
     }
+  });
+
+  it('agrupa semestral e anualmente e seleciona padrão histórico por período', () => {
+    const data = [{ ...building, typologies_history: [
+      { typology_id: 20, period: '2026-01-31', pattern: 'Econômico', gross_sales: 2, distractions: 1, typology_stock: 80, price: 100 },
+      { typology_id: 20, period: '2026-06-30', pattern: 'Médio', gross_sales: 3, distractions: 1, typology_stock: 60, price: 120 },
+      { typology_id: 20, period: '2026-07-31', pattern: 'Alto', gross_sales: 4, distractions: 1, typology_stock: 40, price: 150 },
+    ] }];
+    const half = buildReport(data, { ...options, from: '2026-01-01', to: '2026-12-31', granularity: 'semester' });
+    expect(half.periods.map(({ label }) => label)).toEqual(['1S/2026', '2S/2026']);
+    expect(half.rows[0]['Vendas Brutas 1S/2026']).toBe(5);
+    expect(half.rows[0]['Estoque 1S/2026']).toBe(60);
+    const selected = selectReportFields(half, ['Padrão atual', 'Padrão histórico']);
+    expect(selected.columns).toEqual(['Padrão atual', 'Padrão histórico 1S/2026', 'Padrão histórico 2S/2026']);
+    expect(selected.rows[0]['Padrão atual']).toBe('Alto');
+    expect(selected.rows[0]['Padrão histórico 1S/2026']).toBe('Médio');
+    expect(selected.rows[0]['Padrão histórico 2S/2026']).toBe('Alto');
+    const year = buildReport(data, { ...options, from: '2026-01-01', to: '2026-12-31', granularity: 'year' });
+    expect(year.periods.map(({ label }) => label)).toEqual(['2026']);
+    expect(year.rows[0]['Vendas Brutas 2026']).toBe(9);
+    expect(year.rows[0]['Padrão histórico 2026']).toBe('Alto');
   });
 
   const multiTypology: RawBuilding = { ...building, typologies_history: [
@@ -307,7 +328,7 @@ describe('Relatório API Excel — regras posteriores à coleta', () => {
     expect(row.Região).toBe('Centro-Oeste');
     expect(row['Região Administrativa']).toBe('Norte');
     expect(row.Tipo).toBe('Vertical');
-    expect(row.Padrão).toBe('Alto');
+    expect(row['Padrão atual']).toBe('Alto');
     expect(row.Tipologia).toBe('Padrao');
     expect(row.Quartos).toBe(2);
     expect(row.Garagem).toBe('0');
@@ -364,7 +385,7 @@ describe('Relatório API Excel — regras posteriores à coleta', () => {
     const after = (field: string, length: number) => FIXED_COLUMNS.slice(FIXED_COLUMNS.indexOf(field) + 1, FIXED_COLUMNS.indexOf(field) + 1 + length);
     expect(after('Região', 1)).toEqual(['Região Administrativa']);
     expect(after('Cidade/UF', 1)).toEqual(['Tipo']);
-    expect(after('Padrão', 3)).toEqual(['Faixa MCMV', 'Preço Médio para Faixa MCMV', 'Tipologia']);
+    expect(after('Padrão atual', 3)).toEqual(['Padrão histórico', 'Faixa MCMV', 'Preço Médio para Faixa MCMV']);
     expect(after('Unidades por Tipologia', 1)).toEqual(['Unidades Totais do Empreendimento']);
     expect(after('Tipologia', 4)).toEqual(['Preço de Lançamento', 'Preço Médio para VGL', 'M² Lançado', 'R$/m² Lançado']);
     expect(after('Data de Entrega', 2)).toEqual(['Quartos', 'Garagem']);

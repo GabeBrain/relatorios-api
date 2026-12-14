@@ -3,7 +3,7 @@ import { mcmvBand } from './mcmv';
 
 export type Cell = string | number | null;
 export type Row = Record<string, Cell>;
-export type Granularity = 'month' | 'quarter';
+export type Granularity = 'month' | 'quarter' | 'semester' | 'year';
 export type PriceMode = 'current' | 'period';
 export type VglPriceMode = 'launch' | 'current';
 export type BuildingAverageMode = 'simple' | 'quantity' | 'stock' | 'simple-standard' | 'quantity-standard' | 'stock-standard';
@@ -37,7 +37,7 @@ export interface ReportOptions {
 }
 export const FIXED_COLUMNS = [
   'ID Empreendimento', 'ID Tipologia', 'Status Empreendimento', 'Status Tipologia',
-  'Região', 'Região Administrativa', 'Cidade/UF', 'Tipo', 'Padrão', 'Faixa MCMV', 'Preço Médio para Faixa MCMV', 'Tipologia',
+  'Região', 'Região Administrativa', 'Cidade/UF', 'Tipo', 'Padrão atual', 'Padrão histórico', 'Faixa MCMV', 'Preço Médio para Faixa MCMV', 'Tipologia',
   'Preço de Lançamento', 'Preço Médio para VGL', 'M² Lançado', 'R$/m² Lançado', 'Tempo de Vendas', 'Empreendimentos',
   'Taxa Administrativa', 'Bairro', 'Endereço', 'Número', 'Incorporadoras', 'Unidades por Tipologia', 'Unidades Totais do Empreendimento',
   'Data de Lançamento', 'Ano', 'Data de Entrega', 'Quartos', 'Garagem', 'Entrada', 'Nº de Parcelas', 'Valor da parcela',
@@ -97,6 +97,11 @@ export function periodOf(date: string, granularity: Granularity): Period {
     const q = Math.ceil(month / 3);
     return { key: `${year}-${String((q - 1) * 3 + 1).padStart(2, '0')}`, label: `${q}T/${year}` };
   }
+  if (granularity === 'semester') {
+    const semester = month <= 6 ? 1 : 2;
+    return { key: `${year}-${semester === 1 ? '01' : '07'}`, label: `${semester}S/${year}` };
+  }
+  if (granularity === 'year') return { key: `${year}-01`, label: year };
   const months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   return { key: date.slice(0, 7), label: `${months[month - 1]}/${year}` };
 }
@@ -160,7 +165,7 @@ function fixedRow(building: RawBuilding, id: string, entries: DatedEntry[]): Row
     'Status Empreendimento': text(building.status), 'Status Tipologia': stock === null ? '' : stock > 0 ? 'Ativo' : 'Esgotado',
     'Região': text(building.region ?? building.administrative_region),
     'Região Administrativa': text(building.administrative_area),
-    'Cidade/UF': municipalityKey(building), 'Tipo': text(building.building_type), 'Padrão': text(building.standard),
+    'Cidade/UF': municipalityKey(building), 'Tipo': text(building.building_type), 'Padrão atual': text(building.standard),
     'Tipologia': text(last.type_of_typology), 'Preço de Lançamento': launchPrice,
     'M² Lançado': product(qty, area),
     'R$/m² Lançado': launchPrice !== null && launchArea !== null && launchArea > 0 ? rounded(launchPrice / launchArea) : null,
@@ -281,6 +286,7 @@ export function buildReport(buildings: RawBuilding[], options: ReportOptions): R
         const last = entries.at(-1)?.entry;
         const beforeRelease = releaseKey !== null && period.key < releaseKey;
         wide[`Faixa MCMV ${period.label}`] = last ? historicalMcmv[index] : '';
+        wide[`Padrão histórico ${period.label}`] = last ? text(last.pattern) : '';
         wide[`Preço Médio para Faixa MCMV ${period.label}`] = last ? historicalMcmvPrices[index] : null;
         wide[`Preço Médio para VGL ${period.label}`] = last ? vglPrice : null;
         const gross = sumField(entries, 'gross_sales');
@@ -310,7 +316,7 @@ export function buildReport(buildings: RawBuilding[], options: ReportOptions): R
           }
         }
         if (options.layout === 'rows' && last && !beforeRelease) {
-          const row = { ...fixed, 'Faixa MCMV': historicalMcmv[index], 'Preço Médio para Faixa MCMV': historicalMcmvPrices[index], 'Período': period.label, ...values };
+          const row = { ...fixed, 'Padrão histórico': last.pattern == null ? '' : text(last.pattern), 'Faixa MCMV': historicalMcmv[index], 'Preço Médio para Faixa MCMV': historicalMcmvPrices[index], 'Período': period.label, ...values };
           launchWeights.set(row, launchQty);
           longRows.push(row);
         }
@@ -328,7 +334,7 @@ export function buildReport(buildings: RawBuilding[], options: ReportOptions): R
       || text(a['ID Tipologia']).localeCompare(text(b['ID Tipologia']), undefined, { numeric: true });
   };
   const columns = options.layout === 'columns'
-    ? [...FIXED_COLUMNS.flatMap((column) => ['Faixa MCMV', 'Preço Médio para Faixa MCMV', 'Preço Médio para VGL'].includes(column) ? [column, ...periods.map((period) => `${column} ${period.label}`)] : [column]), ...MEASURES.flatMap((metric) => periods.map((period) => `${metric} ${period.label}`))]
+    ? [...FIXED_COLUMNS.flatMap((column) => column === 'Padrão histórico' ? periods.length ? [`${column} ${periods[0].label}`, ...periods.slice(1).map((period) => `${column} ${period.label}`)] : [] : ['Faixa MCMV', 'Preço Médio para Faixa MCMV', 'Preço Médio para VGL'].includes(column) ? [column, ...periods.map((period) => `${column} ${period.label}`)] : [column]), ...MEASURES.flatMap((metric) => periods.map((period) => `${metric} ${period.label}`))]
     : [...FIXED_COLUMNS, 'Período', ...MEASURES];
   const result = { columns, rows: (options.layout === 'columns' ? wideRows : longRows).sort(compare), periods, series, typologyCount: wideRows.length, typologyRows: wideRows, vgvScale: options.vgvScale ?? 'standard' };
   return options.level === 'building' ? buildingReport(result, observations, launchWeights) : result;
@@ -341,7 +347,7 @@ const totalMeasure = (column: string) => BUILDING_TOTALS.find((field) => column 
 const BUILDING_FIELDS = new Set<string>([
   ...BUILDING_TOTALS,
   'ID Empreendimento', 'Status Empreendimento', 'Região', 'Região Administrativa', 'Cidade/UF',
-  'Tipo', 'Padrão', 'Faixa MCMV', 'Preço Médio para Faixa MCMV', 'Preço Médio para VGL', 'Preço Médio Empreendimento',
+  'Tipo', 'Padrão atual', 'Padrão histórico', 'Faixa MCMV', 'Preço Médio para Faixa MCMV', 'Preço Médio para VGL', 'Preço Médio Empreendimento',
   'Empreendimentos', 'Bairro', 'Endereço', 'Número', 'Incorporadoras',
   'Unidades Totais do Empreendimento', 'Data de Lançamento', 'Ano', 'Data de Entrega',
   'Entrada', 'Nº de Parcelas', 'Valor da parcela', '% de Juros Mensal', 'Indíce de Juros', 'Desconto à Vista', 'Período',
@@ -361,6 +367,7 @@ export function selectReportFields(report: Report, fields: string[] | null): Rep
   if (fields === null) return report;
   const selected = new Set(fields);
   const columns = report.columns.filter((column) => selected.has(column)
+    || (selected.has('Padrão histórico') && column.startsWith('Padrão histórico '))
     || (selected.has('Faixa MCMV') && column.startsWith('Faixa MCMV '))
     || (selected.has('Preço Médio para Faixa MCMV') && column.startsWith('Preço Médio para Faixa MCMV '))
     || (selected.has('Preço Médio para VGL') && column.startsWith('Preço Médio para VGL '))
