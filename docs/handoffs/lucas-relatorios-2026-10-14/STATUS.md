@@ -1,5 +1,7 @@
 ## 14/12/2026 — Institucionais Imprensa: revisão comum das cinco regiões — Lucas com Codex
 
+- **Fechamento final:** `28ada6a7` (revisão visual) e `8b78f396` (contrato Geobrain). 190 testes, tipos, lint dirigido, build e check de documentos vivos aprovados. Sem push/deploy; preços reais e deltas de estoque ainda exigem nova geração e conciliação, conforme matriz.
+
 - **Complemento metodológico:** confirmado desvio de preços do Imprensa frente ao SP/Modelo 03. Corrigido com o helper Geobrain compartilhado (plantas Padrão com oferta, sem Futuro; valor/área ponderados por qty), incluindo recuperação, região e células do mapa. Auditoria/CSV conservam operandos e comparação antiga. Estoques/fluxos preservados. Quantificar preços reais depende de nova geração, sem matéria-prima suficiente no JSON anterior. Sem coleta imobiliária autenticada ou publicação.
 
 - **Commit de implementação:** `28ada6a7`; 183 testes aprovados, tipos/lint/build finais aprovados. Publicação não autorizada nesta sessão.

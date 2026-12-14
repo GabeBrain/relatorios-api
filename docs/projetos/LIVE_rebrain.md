@@ -854,6 +854,7 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 ## 1. Desenvolvimentos
 
 ### 2026-12-14 — Imprensa: preços alinhados ao contrato Geobrain — Codex/Lucas
+- **Commit:** `8b78f396`; revisão visual em `28ada6a7`. Fechamento com 190 testes, tipos, lint, build e check de documentos vivos aprovados; sem push.
 - **Ambiente/funcionalidade:** Institucionais Imprensa — preços regionais, rankings, valorização e mapa de calor nas cinco regiões.
 - **Desvio confirmado e corrigido:** Imprensa ainda calculava média dos R$/m² pelo estoque restante. Agora consome `shared/geobrain-price-contributions.ts`, como SP/Modelo 03: plantas Padrão com oferta positiva, sem Futuro, R$/m² = Σ(qty × preço) ÷ Σ(qty × área privativa). Região/células somam os operandos, sem média de médias. Exclusão de empreendimento mantém o mesmo contrato; faltas não são preenchidas com preço/m² isolado ou dados cadastrais.
 - **Auditoria:** `priceAudit` por cidade/mês registra contribuições, faltas e comparação com a média anterior; CSV inclui operandos e contribuições dos projetos do mapa. Estoques/vendas/lançamentos preservados. [Comparação e limites](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).

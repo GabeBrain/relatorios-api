@@ -4,6 +4,8 @@ Lucas com Codex. Base `26f02b4c`, main limpa, único remote origin, fetch confir
 
 **Revisão visual inicial:** `28ada6a7`, com 183 testes aprovados. **Fechamento após o alinhamento de preços:** 190 testes aprovados (152 do Modelo 02, quatro do contrato compartilhado e 34 FIERGS), tipos, lint dirigido e build de produção aprovados. Sem publicação nesta sessão.
 
+**Contrato de preços:** `8b78f396`. `npm run check:live-docs -- 26f02b4c HEAD` aprovado para o conjunto. Os dois commits de produto e o fechamento documental permanecem locais até autorização de push.
+
 ## Contrato de preços Geobrain
 
 Desvio confirmado no código anterior: o Imprensa calculava `Σ(R$/m² × estoque) ÷ Σestoque`, incluindo outras tipologias. SP e Modelo 03 já adotavam plantas **Padrão**, com oferta positiva, excluindo Futuro, e `Σ(qty × price) ÷ Σ(qty × private_area)`. Essa diferença pode alterar preços, rankings e valorização; não explica por si só os deltas de estoque −946/+310.
