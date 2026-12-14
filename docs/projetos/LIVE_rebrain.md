@@ -853,6 +853,13 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-14 — SP: acumulado MCMV explícito no slide 22 — Codex/Lucas
+- **Ambiente/funcionalidade:** SP institucional mensal/trimestral, participação anual das unidades lançadas.
+- **Pedido/entrega:** confirmado que faltava o volume absoluto citado no destaque 9. Slide 22 agora mostra período janeiro–fechamento, unidades MCMV e total a partir da mesma série anual. Ano/mês/valores dinâmicos; zero preservado e ano/segmento ausente não gera texto. Quantidade não é estimada pelo percentual arredondado. [Evidência e limites](../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md).
+- **Validação:** 28 regressões existentes aprovadas; tipos, lint e build aprovados. Quatro cenários locais desktop/celular escuro/janeiro zero/ano ausente; novos textos editáveis no PPTX. Reutilizado `AnnualChart`/SVG existente na prévia/exportação; nenhuma mudança de carregamento ou de cálculo.
+- **Etapas/pendências:** complemento editorial concluído localmente. Publicação exige autorização; geração atual de 25/39/51/78 e cobertura/preços continuam em conferência. Base `72fb5036`, main/origin 0/0 após fetch; sem coleta imobiliária, push/deploy ou escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-14 — Imprensa: preços alinhados ao contrato Geobrain — Codex/Lucas
 - **Commit:** `8b78f396`; revisão visual em `28ada6a7`. Fechamento com 190 testes, tipos, lint, build e check de documentos vivos aprovados; sem push.
 - **Ambiente/funcionalidade:** Institucionais Imprensa — preços regionais, rankings, valorização e mapa de calor nas cinco regiões.

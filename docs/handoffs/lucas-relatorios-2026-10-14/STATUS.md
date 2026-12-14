@@ -1,3 +1,8 @@
+## 14/12/2026 — SP: acumulado absoluto no slide 22 — Lucas com Codex
+
+- Windows deste checkout; main limpa, único remoto origin, fetch confirmado e base `72fb5036` em 0/0. Confirmada ausência do texto e implementado complemento autorizado por Lucas: período dinâmico, unidades MCMV e total da mesma linha anual, sem derivar valores do percentual. [Registro](../../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md).
+- 28 regressões existentes, tipos/lint/build e cenários locais de apresentação/exportação verificados. Sem nova consulta imobiliária ou confirmação de site/deploy. Pendências de conciliação/cobertura permanecem separadas. Nenhum push ou escrita Monday nesta entrega.
+
 ## 14/12/2026 — Institucionais Imprensa: revisão comum das cinco regiões — Lucas com Codex
 
 - **Fechamento final:** `28ada6a7` (revisão visual) e `8b78f396` (contrato Geobrain). 190 testes, tipos, lint dirigido, build e check de documentos vivos aprovados. Sem push/deploy; preços reais e deltas de estoque ainda exigem nova geração e conciliação, conforme matriz.

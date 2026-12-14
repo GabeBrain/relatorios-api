@@ -1,5 +1,13 @@
 # SP institucional — reabertura de outubro/2026
 
+## 14/12/2026 — complemento do acumulado no slide 22
+
+Lucas pediu conferir e implementar o ponto editorial restante do PPTX anotado, cuja auditoria registra geração em 08/12. O slide 22 exibia o total anual e o percentual MCMV, mas não sua quantidade absoluta. Agora mostra “Acumulado de janeiro a <mês> de <ano>” e “MCMV: <unidades> · Total: <unidades>”, usando a linha do ano selecionado da mesma série anual. Para os operandos do arquivo recebido: **99.423 unidades MCMV de 131.981 unidades**, janeiro–outubro/2026. Não se deriva a quantidade do percentual arredondado, não há valores fixos por competência e não se cria linha se o ano/segmento não estiver disponível.
+
+Reutilizado o SVG `AnnualChart` de `SpTrendSlide`, exclusivo do slide 22, na prévia e no PPTX editável. Mantidas as 85 posições, séries, percentuais e demais estados do relatório. Sem mudança de consultas, carregamento, preços ou regras de cálculo. Foram verificadas as regressões existentes de edição mensal, destaques e distribuições anuais (28 testes), tipos/lint/build e quatro cenários locais de apresentação: desktop, celular/escuro, janeiro com MCMV zero e ano ausente. O PPTX de conferência preserva os novos textos como objetos editáveis. Evidência local ignorada em `.local-inputs/sp-review-2026-12-14/`.
+
+Esta entrega fecha o complemento editorial; não homologa a nova geração dos slides 25/39/51/78 ou os dados imobiliários atuais. Base `72fb5036`, main limpa, origin único e fetch 0/0 na abertura. Sem push/deploy ou escrita no Monday.
+
 Lucas com Codex, 09/12/2026. Base `c9b9189a`, main limpa/em dia após fetch de todos os remotes (somente origin). Lucas autorizou corrigir os apontamentos depois da comparação da nova geração.
 
 Implementação registrada em `21b2e720`. Lucas autorizou o push ao concluir esta entrega; implantação no Lovable e nova coleta permanecem verificações separadas da publicação Git.

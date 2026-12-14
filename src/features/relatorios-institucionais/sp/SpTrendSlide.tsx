@@ -33,7 +33,7 @@ export function SpTrendSlide({ report, number }: { report: SpPreview; number: nu
     <text x="62" y="100" fontSize="27" fontWeight="bold" fill={rolling ? '#c79f00' : '#5b7638'}>{subtitle} · {monthly?spSlidePeriod(report):`${report.quarter.slice(0,2)} ${report.quarter.slice(2)}`}</text>
     <rect x="62" y="116" width="85" height="9" rx="4" fill="#ffcf00" />
     {report.status !== 'quarter-closed' && <text x="62" y="157" fontSize="17">{spSlidePeriod(report)}</text>}
-    {!ready ? <><text x="640" y="335" textAnchor="middle" fontSize="28" fontWeight="bold">Dados em conferência</text>{wrap(message, 88).map((line, i) => <text key={i} x="640" y={380 + i * 28} textAnchor="middle" fontSize="19">{line}</text>)}</> : annual ? <AnnualChart rows={source!.breakdown!.annual!} throughMonth={report.throughMonth!} format={format} /> : <>
+    {!ready ? <><text x="640" y="335" textAnchor="middle" fontSize="28" fontWeight="bold">Dados em conferência</text>{wrap(message, 88).map((line, i) => <text key={i} x="640" y={380 + i * 28} textAnchor="middle" fontSize="19">{line}</text>)}</> : annual ? <AnnualChart rows={source!.breakdown!.annual!} throughMonth={report.throughMonth!} format={format} showLaunchAccumulated={number===22} /> : <>
       <text x="90" y="202" fontSize="16">{rolling ? 'Acumulado nos últimos 12 meses' : `${sales ? 'Vendas líquidas' : vgv ? 'VGV vendido corrigido' : monetary ? 'VGL corrigido' : 'Lançamentos'} no ${monthly?'mês':'trimestre'} selecionado`}</text>
       <text x="90" y="240" fontSize="32" fontWeight="bold" fill="#5b7638">{format(points.at(-1)!.value)}{!rolling && points.at(-1)!.partial ? '*' : ''}</text>
       <ComparisonTable rows={rolling?comparisons:comparisons.slice(-2)} />
@@ -59,9 +59,11 @@ function ComparisonTable({ rows }: { rows: SpProjectComparison[] }) {
   </g>)}</g>;
 }
 
-function AnnualChart({ rows, throughMonth, format = fmt }: { rows: SpAnnualSegments[]; throughMonth: string; format?: (value: number) => string }) {
+function AnnualChart({ rows, throughMonth, format = fmt, showLaunchAccumulated=false }: { rows: SpAnnualSegments[]; throughMonth: string; format?: (value: number) => string; showLaunchAccumulated?: boolean }) {
   if (rows.some(row => row.segments.some(segment => segment.value < 0))) return <AnnualSignedTable rows={rows} throughMonth={throughMonth} format={format} />;
   const order = ['Luxo', 'Médio Padrão', 'MCMV', 'Compactos'];
+  const current=rows.find(row=>row.year===Number(throughMonth.slice(0,4))),mcmv=current?.segments.find(segment=>segment.name==='MCMV');
+  const closingMonth=new Intl.DateTimeFormat('pt-BR',{month:'long',timeZone:'UTC'}).format(new Date(`${throughMonth}-01T12:00:00Z`));
   const points = rows.map((row, i) => {
     let cumulative = 0;
     const bands = order.map(name => {
@@ -74,6 +76,7 @@ function AnnualChart({ rows, throughMonth, format = fmt }: { rows: SpAnnualSegme
     return { ...row, x: 90 + i * 1100 / Math.max(1, rows.length - 1), bands };
   });
   return <g>
+    {showLaunchAccumulated&&current&&mcmv&&Number.isFinite(current.total)&&Number.isFinite(mcmv.value)&&<g aria-label="Acumulado de lançamentos no ano"><text x="62" y="188" fontSize="17" fill="#555">Acumulado de janeiro a {closingMonth} de {current.year}</text><text x="62" y="218" fontSize="20" fontWeight="bold" fill="#405528">MCMV: {fmt(mcmv.value)} unidades · Total: {fmt(current.total)} unidades</text></g>}
     {order.map((name, i) => <polygon key={name} points={[...points.map(row => `${row.x},${row.bands[i].top}`), ...[...points].reverse().map(row => `${row.x},${row.bands[i].bottom}`)].join(' ')} fill={colors[name]} />)}
     {points.map((row, index) => <g key={row.year}>
       <text x={row.x} y="240" textAnchor="middle" fontSize="19" fontWeight="bold">{format(row.total)}</text>
