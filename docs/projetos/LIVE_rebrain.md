@@ -853,6 +853,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-14 — Institucionais Imprensa: revisão da analista e mapa de calor de preço — Codex/Lucas
+- **Ambiente/funcionalidade:** `/rebrain/relatorios-institucionais/institucionais-imprensa` — cinco regiões.
+- **Pedido/evidência:** Sul anotado (78 páginas), Norte PPTX/JSON e Luxo Sul atualizado fornecidos por Lucas. [Comparação item a item e limites](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md). Lucas confirmou mapa de calor de preço. JSON/auditoria Norte registram 65 páginas e mesma geração, mas PPTX recebido tem 61; causa não presumida.
+- **Entrega:** comparabilidade por indicador, período e UF preserva variações válidas; cidades compactas e percentuais uniformes; rótulos de área compartilhados entre prévia/gráfico nativo e eixo sem deslocamento; famílias explícitas, tipologia centralizada, rodapés completos, períodos identificados e abertura sem invadir mapa. Ressalvas completas em Insights/JSON/CSV/notas PPTX, resumo no slide e nenhuma página avulsa de notas. Um mapa de calor de preço por capital, ponderado pela oferta, sem interpolação/descarte; preço incompleto cinza. Artes institucionais/consultoria atualizadas nas cinco regiões em 3T2026; equipe técnica específica preservada.
+- **Validação/limites:** 149 testes do Modelo 02, 10 de auditoria/manifesto FIERGS e 24 de guardas/integração temporal aprovados; tipos/lint/build aprovados. Seis cenários Edge e PPTX renderizados pelo PowerPoint. As 77 cidades reais do Sul cabem numa página; 531 projetos sintéticos num mapa com tiles Mapbox reais. Reapresentação dos operandos Norte preserva +2,9%/−10,1% anual e −11,8%/−12,0% trimestral; sem nova coleta/homologação. Padrões ReportSlide/NativeTable/native-pptx, shell e BrainLoadingState reutilizados. Outros motores/gabaritos preservados.
+- **Etapas/pendências:** revisão validada localmente; publicação autorizada, nova geração pareada e aceite pendentes. Deltas Sul −946 MCMV/+310 Alto + Luxo e VGV real de Santa Cruz não conciliados com JSON Norte; nenhum saldo ajustado artificialmente. Base `26f02b4c`, main/origin 0/0 após fetch. Sem push/deploy/Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-11 — Modelos 01/03: rótulos, preços Geobrain e motivo de base parcial — Codex/Lucas
 - **Ambiente/funcionalidade:** Relatórios institucionais no Rebrain — revisão dos Modelos 01/02/03 a partir dos prints Curitiba + RM 3T2026.
 - **O quê/por quê:** geometria compartilhada dos rótulos de linha 01/03 com mais área útil no 03, proteção contra caixas/curvas e linhas de média atrás dos textos. Preços verticais do 03 adotam o contrato Geobrain vigente no SP (plantas Padrão com oferta, ponderação por qty; razão valor/área). Recorte vertical explícito; ticket vendido 01 preservado. Base parcial identifica município/mês/motivos/contagens no slide, Insights e JSON; auditorias de preços e fluxos conservam operandos e diferenças.
@@ -2871,6 +2879,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **14/12 — Institucionais Imprensa:** revisão das cinco regiões implementada/validada localmente; nova geração produtiva e aceite pendentes. [Matriz](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).
+
 - 🟡 **11/12 — Revisão de gráficos e preços dos relatórios:** correções locais 01/03 e regressão 02; fórmula do 03 alinhada ao SP. Homologação real Curitiba + RM e varredura visual dos demais relatórios pendentes.
 
 - **10/12 — Modelo 01/abrangência e segundo plano:** correções comuns verificadas nos nove presets; ticket vendido também em MCMV e cartões alinhados. Coleta/exportação compartilhadas corrigidas, testes/build aprovados; geração real após publicação pendente. Atualiza o escopo das entradas anteriores que preservavam ticket MCMV.
@@ -3169,6 +3179,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **14/12 — Institucionais Imprensa:** publicar com autorização; gerarSul/Norte comPPTX/JSON/CSVpareados, confirmar paginação/auditoria e conferir mapa de calor. Conciliar−946MCMV/+310Alto+Luxo eVGVdeSantaCruz no próprioSul. Não declarar resolução numérica peloJSONNorte/fixtures. [Comparação](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).
 
 - **11/12 — Curitiba + RM 3T2026:** após autorização de publicação, nova geração com PPTX/JSON/CSV pareados para conciliar preços, base parcial e páginas físicas 66–69. JSON antigo indisponível conforme Lucas. Completar revisão visual dos demais relatórios e investigar espera do aviso final no roteiro Modelo02.
 

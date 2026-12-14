@@ -1,5 +1,7 @@
 # Institucionais Imprensa — panoramas regionais
 
+**Revisão de14/12/2026:** [Comparação dos apontamentosSul comNorte e referência institucional atualizada](REVISAO_ANALISTA_2026-12-14.md). Correções nas cinco regiões, comparabilidade por período/UF, notas sem páginas avulsas e um mapa de calor de preço por capital. Deltas reais de estoqueSul continuam pendentes.
+
 **Revisão visual reaberta — 26/11/2026:** [Plano de correção visual das cinco regiões](PLANO_CORRECAO_VISUAL_REGIONAL_2026-11-26.md). Base: PPTX real de 92 páginas na pasta Desktop/Auditorias. Correções ainda planejadas; a validação sintética anterior não equivale ao aceite visual desta geração.
 
 26/11/2026 · Codex/Lucas · implantação inicial na base `07c09ad4`.

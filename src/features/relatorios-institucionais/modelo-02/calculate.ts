@@ -41,18 +41,11 @@ export function highlightText(region:string,segment:string,cur:string,annualRef:
  return {headline,bullets};
 }
 
+/** One capital per map. Retained export for callers that size synthetic datasets. */
 export const MAX_MAP_POINTS=60;
-/** Stable spatial continuations: no coordinate is discarded or moved. */
+/** All observed coordinates contribute to the same price grid, without spatial pagination. */
 export function mapPartitions(points:MapPoint[]):MapPoint[][] {
- const spatial=(group:MapPoint[]):MapPoint[][]=>{
-  if(group.length<12)return [group];
-  const lat=group.map(p=>p.latitude),lon=group.map(p=>p.longitude),latSpan=(Math.max(...lat)-Math.min(...lat))*111,lonSpan=(Math.max(...lon)-Math.min(...lon))*111*Math.cos(lat.reduce((a,b)=>a+b,0)/lat.length*Math.PI/180);
-  if(Math.max(latSpan,lonSpan)<=20)return [group];
-  const sorted=[...group].sort((a,b)=>(latSpan>lonSpan?a.latitude-b.latitude:a.longitude-b.longitude)||a.id.localeCompare(b.id)),middle=Math.ceil(sorted.length/2);
-  return [...spatial(sorted.slice(0,middle)),...spatial(sorted.slice(middle))];
- };
- if(!points.length)return [[]];
- return Array.from({length:Math.ceil(points.length/MAX_MAP_POINTS)},(_,i)=>points.slice(i*MAX_MAP_POINTS,(i+1)*MAX_MAP_POINTS)).flatMap(spatial);
+ return [points];
 }
 const sum=(values:(number|null)[])=>values.some(v=>v===null)?null:values.reduce<number>((a,b)=>a+(b??0),0);
 const ratio=(a:number|null,b:number|null)=>a!==null&&b!==null&&b>0?a/b*100:null;
@@ -264,7 +257,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
   points.sort((a,b)=>a.longitude-b.longitude||a.latitude-b.latitude||a.id.localeCompare(b.id));
   const eligible=new Set(src.rows.filter(b=>String(b.release_date??'').slice(0,7)<=p.end).map(b=>String(b.building_id??b.id))),valid=new Set(rows.map(r=>r.id.slice(city.city.length+1,r.id.lastIndexOf('/')))),excludedProjects=Math.max(0,eligible.size-valid.size),partitions=mapPartitions(points),parts=partitions.length;
   for(let part=1;part<=parts;part++){
-   add(`map-${uf}-${part}`,`Localização dos empreendimentos · ${capital}${parts>1?` · ${part}/${parts}`:''}`,[],keys,'map','Somente empreendimentos verticais com oferta positiva no fechamento, dentro da capital; coordenadas cadastrais retornadas pela API. Cada empreendimento aparece em uma única continuação. Coordenadas ausentes/inválidas são contadas, sem geocodificação inventada.');
+   add(`map-${uf}-${part}`,`Localização dos empreendimentos · ${capital}`,[],keys,'map','Mapa de calor de preço por capital: células geográficas com média do R$/m² histórico ponderada pela oferta. Todos os empreendimentos verticais localizados com oferta positiva contribuem, sem paginação, interpolação ou densidade. Coordenadas cadastrais; ausências são contadas. Célula com preço incompleto fica sem preço.');
    slides[slides.length-1].map={city,part,parts,points:partitions[part-1],totalProjects:projects.size,locatedProjects:points.length,missingCoordinates,excludedProjects};
    if(missingCoordinates)slides[slides.length-1].warnings.push(`${missingCoordinates} empreendimento(s) com oferta sem coordenadas válidas.`);
    if(excludedProjects)slides[slides.length-1].warnings.push(`${excludedProjects} empreendimento(s) sem fotografia válida excluídos; base parcial.`);
@@ -292,7 +285,8 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
   }
   if(slide.id==='annual-state-comparison'){
    const end=p.end.slice(5),flows=`${accumulatedLabel(selection.year-1,end)} x ${accumulatedLabel(selection.year,end)}`;
-   slide.presentation={kind:'state-comparison',badge:'RESIDENCIAL VERTICAL',displayTable:slide.tables[0],captions:[['Lançamentos',flows],['Vendas',flows],['Oferta',`${annualRef} x ${cur}`]],note:`Lançamentos e vendas: acumulado de janeiro ao mês de fechamento nos dois anos. Oferta: fotografia do fechamento.`};
+   const columns=[`Lançamentos ${accumulatedLabel(selection.year,end)}`,`Lançamentos ${accumulatedLabel(selection.year-1,end)}`,`Vendas ${accumulatedLabel(selection.year,end)}`,`Vendas ${accumulatedLabel(selection.year-1,end)}`,`Estoque ${cur}`,`Estoque ${annualRef}`];
+   slide.presentation={kind:'state-comparison',badge:'RESIDENCIAL VERTICAL',displayTable:{...slide.tables[0],columns},captions:[['Lançamentos',flows],['Vendas',flows],['Oferta',`${annualRef} x ${cur}`]],note:`Lançamentos e vendas: ${flows}. Oferta: fechamento ${annualRef} x ${cur}.`};
   }
   if(slide.id==='releases-states'||slide.id==='sales-states'){
    // Original "Por estado": full state names, equivalent windows in the headers, bold accumulated, grey total.
@@ -314,7 +308,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
    const callout=states?(ranked.length?`Maior participação por estado: ${stateNames.map((name,j)=>{const top=[...body].filter(r=>typeof r.values[j]==='number').sort((a,b)=>(b.values[j] as number)-(a.values[j] as number))[0];return top?`${top.label} em ${name} (${formatValue(top.values[j],'percent')})`:null;}).filter(Boolean).join('; ')}.`:undefined)
     :dimension==='Padrão'?(ranked.length>=2?`Padrão ${ranked[0].label} e ${ranked[1].label} representam ${formatValue(share(ranked[0]),'percent')} e ${formatValue(share(ranked[1]),'percent')} da oferta final da região ${region.label}`:undefined)
     :(ranked.length?`Maior participação geral: ${ranked[0].label} (${formatValue(share(ranked[0]),'percent')})`:undefined);
-   slide.presentation={kind:'share-table',displayTable:display,headerColor:states?'#ffc000':TABLE_GREEN,callout,calloutPlacement:states?'bottom':dimension==='Padrão'?'top':'right',emphasisColumns:[display.columns.length-1]};
+   slide.presentation={kind:'share-table',displayTable:display,headerColor:states?'#ffc000':TABLE_GREEN,callout,calloutPlacement:states||dimension==='Tipologia'?'bottom':'top',note:dimension==='Padrão'?'Padrões brutos da API. Famílias do resumo: Médio Padrão = Standard + Médio + Médio-Alto; Luxo = Alto + Luxo; MCMV = Econômico.':undefined,emphasisColumns:[display.columns.length-1]};
   }
   if(slide.id.startsWith('highlights-')){
    const original=slide.tables[0],current=original.rows[0]?.values as (number|null)[],previous=original.rows[1]?.values as (number|null)[],annual=original.rows[2]?.values as (number|null)[];
@@ -332,6 +326,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
   if(aggregationChecks.length||projectChecks.length||priceCityChecks.length)attachChecks(slide);
  }
  // Partial availability: a flow/stock cell without source is not the same as a complete series.
+ for(const slide of slides)if(slide.id==='summary'||slide.id.startsWith('highlights-'))slide.presentation!.note='Famílias: Médio Padrão = Standard + Médio + Médio-Alto; Luxo = Alto + Luxo; MCMV = Econômico. Quadros detalhados usam os padrões brutos.';
  applyAvailablePeriods(slides,selection);
  for(const slide of slides)if(['data','map'].includes(slide.kind)){slide.coverageAudit=auditCoverage(slide.tables,slide.warnings,!!slide.map&&(slide.map.missingCoordinates>0||slide.map.excludedProjects>0),slide.id==='ranking-meter'?slide.tables.flatMap((t,tableIndex)=>t.rows.flatMap((r,rowIndex)=>r.values[0]===null&&r.values[1]===0?[{tableIndex,rowIndex,columnIndex:0,reasonCode:'zero-stock-no-price'}]:[])):[]);slide.coverage=slide.coverageAudit.coverage;}
  const ordered=editorialSequence(selection,slides);
@@ -348,12 +343,12 @@ function basePhysicalPages(slides:Slide[]):PhysicalPage[]{return slides.filter(s
  const tables=presentation?.displayTable?[presentation.displayTable]:slide.tables;
  return tables.length?tables.flatMap((table,tableIndex)=>{const size=12,parts=Math.max(1,Math.ceil(table.rows.length/size));return Array.from({length:parts},(_,i)=>({slide,table:{...table,rows:table.rows.slice(i*size,(i+1)*size)},charts:[],part:i+1,parts,tableIndex}));}):[{slide,table:null,charts:[],part:1,parts:1,tableIndex:0}];
 });}
-/** Notes are editable SVG text. Long exclusions continue on dedicated pages rather than being truncated. */
+/** Keep concise, complete notes on the data slide; full detail lives in Insights, JSON, CSV and PPTX notes. */
 export function physicalPages(slides:Slide[]):PhysicalPage[]{return slides.flatMap(slide=>{
  const base=basePhysicalPages([slide]);if(!base.length)return [];
- const lines=(slide.exclusionFootnotes??[]).flatMap(note=>wrapByWidth(note,12,1150));
- const pages:PhysicalPage[]=base.map(page=>({...page,exclusionNotes:lines.slice(0,4)}));
- for(let i=4;i<lines.length;i+=24)pages.push({slide,table:null,charts:[],part:1,parts:1,tableIndex:0,notesOnly:true,exclusionNotes:lines.slice(i,i+24)});
- return pages.map((page,i)=>({...page,part:i+1,parts:pages.length}));
+ const lines:string[]=[];let remaining=0;
+ for(const note of slide.exclusionFootnotes??[]){const wrapped=wrapByWidth(note,12,1040);if(lines.length+wrapped.length<=3)lines.push(...wrapped);else remaining++;}
+ if(remaining)lines.push(`* ${remaining} ressalva(s) adicional(is): consulte Insights do analista, diagnóstico JSON e notas deste slide no PowerPoint.`);
+ return base.map(page=>({...page,exclusionNotes:lines}));
 });}
-export const criteria={projectExclusions:'Prioriza excluir até três empreendimentos identificados por cálculo, mantendo a cidade e recalculando os valores históricos restantes. Nome, ID, motivo e janela no rodapé editável e projectExclusions. Fonte íntegra; VGV exige dinheiro histórico explícito, nunca preço × vendas. Sem isolamento verificável, avalia exclusão municipal pontual; sem base calculável, omite o período.',monetaryRecovery:'Lacunas de VGV acionam nova consulta mensal da API por padrão. Persistindo a ausência, o total pode vir da consulta por tipologia se as unidades mensais coincidirem; essa recuperação não preenche a distribuição por padrão. Respostas originais e recuperação ficam auditadas.',monetaryMissing:'VGV sem valor válido ou recuperação conciliada exclui o município apenas da soma do indicador/janela afetados. Publica-se o subtotal com até duas cidades excluídas por cálculo, nota editável e auditoria; acima disso ou sem contribuintes válidos, o período não é exibido. Saldo líquido de unidades zero não comprova VGV zero; valores monetários zero e negativos observados são preservados, sem estimar por preço atual.',families:REPORT_STANDARD_FAMILIES,scope:'Municípios autorizados e monitorados nas UFs da região; o IBGE (Censo 2022) só acrescenta população e participação na UF, nunca municípios. Sem fallback IBGE para o catálogo.',flows:'Somados no calendário de pesquisa municipal; estoques são fotografias no fechamento. Municípios sem contribuição válida são excluídos somente do indicador/período, com nota editável. A série começa no primeiro período calculável, omite períodos inteiramente indisponíveis e não compara universos de cidades distintos.',money:'VGL/VGV de fluxo corrigidos pelo INCC-DI do fechamento antes da soma, em milhões.',prices:'Preços históricos por m² ponderados pelo estoque positivo, sem substituição cadastral.',maps:'Somente capitais, oferta positiva no fechamento. Cores por faixa de preço histórico por m² ponderado pelo estoque do empreendimento: até 5 mil, até 8 mil, até 12 mil, até 16 mil e acima de 16 mil; cinza sem preço válido. Até 60 empreendimentos por continuação, sem descarte de pontos válidos.',limitations:'Coordenadas são cadastrais atuais, não comprovação de georreferenciamento histórico. Não foi feita validação por polígono municipal. Apresentações adaptadas, sem copiar populações do original 4T2025 (população recalculada pelo Censo 2022), projeções ou números institucionais antigos. Rankings mostram o Top 10 da referência; demais municípios na conferência CSV.'};
+export const criteria={projectExclusions:'Prioriza excluir até três empreendimentos identificados por cálculo, mantendo a cidade e recalculando os valores históricos restantes. Resumo de ressalvas no slide; nome, ID, motivo e janela completos em Insights, projectExclusions, CSV e notas do PowerPoint. Fonte íntegra; VGV exige dinheiro histórico explícito, nunca preço × vendas. Sem isolamento verificável, avalia exclusão municipal pontual; sem base calculável, omite o período.',monetaryRecovery:'Lacunas de VGV acionam nova consulta mensal da API por padrão. Persistindo a ausência, o total pode vir da consulta por tipologia se as unidades mensais coincidirem; essa recuperação não preenche a distribuição por padrão. Respostas originais e recuperação ficam auditadas.',monetaryMissing:'VGV sem valor válido ou recuperação conciliada exclui o município apenas da soma do indicador/janela afetados. Publica-se o subtotal com até duas cidades excluídas por cálculo, nota editável e auditoria; acima disso ou sem contribuintes válidos, o período não é exibido. Saldo líquido de unidades zero não comprova VGV zero; valores monetários zero e negativos observados são preservados, sem estimar por preço atual.',families:REPORT_STANDARD_FAMILIES,scope:'Municípios autorizados e monitorados nas UFs da região; o IBGE (Censo 2022) só acrescenta população e participação na UF, nunca municípios. Sem fallback IBGE para o catálogo.',flows:'Somados no calendário de pesquisa municipal; estoques são fotografias no fechamento. Municípios sem contribuição válida são excluídos somente do indicador/período, com nota editável. A série começa no primeiro período calculável, omite períodos inteiramente indisponíveis e não compara universos de cidades distintos.',money:'VGL/VGV de fluxo corrigidos pelo INCC-DI do fechamento antes da soma, em milhões.',prices:'Preços históricos por m² ponderados pelo estoque positivo, sem substituição cadastral.',maps:'Somente capitais, oferta positiva no fechamento. Cores por faixa de preço histórico por m² ponderado pelo estoque do empreendimento: até 5 mil, até 8 mil, até 12 mil, até 16 mil e acima de 16 mil; cinza sem preço válido. Um mapa de calor de preço por capital, sem limite de pontos ou continuações. Células de 32 pixels no plano Web Mercator da capital, com R$/m² ponderado pela oferta; sem interpolação. Célula com preço incompleto fica cinza. Não representa densidade.',limitations:'Coordenadas são cadastrais atuais, não comprovação de georreferenciamento histórico. Não foi feita validação por polígono municipal. Apresentações adaptadas, sem copiar populações do original 4T2025 (população recalculada pelo Censo 2022), projeções ou números institucionais antigos. Rankings mostram o Top 10 da referência; demais municípios na conferência CSV.'};

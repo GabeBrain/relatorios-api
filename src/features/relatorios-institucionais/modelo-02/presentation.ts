@@ -24,6 +24,8 @@ export interface Presentation {kind:PresentationKind;rowsPerPage?:number;display
 export const STATE_COLORS={up:'#2f5222',down:'#e00000'};
 export const regionalReference=(s:Selection)=>manifest[s.region as keyof typeof manifest];
 export const INSTITUTIONAL_APPROVAL={approvedOn:'2026-11-26',edition:'3T2026',sourceEdition:'4T2025',scope:'Números institucionais, contatos e composição da equipe aprovados pelo usuário nesta sessão.'};
+export const INSTITUTIONAL_VISUAL_REFERENCE={receivedOn:'2026-12-14',source:'BRAIN_Mercado_Luxo_Sul_3T2026_VAP_11NOV_09h27.pptx',slides:{'brain-group':4,'about-brain':5,'geobrain-platform':6,consulting:31,'institutional-app':32,closing:33},scope:'Identidade institucional comum às cinco regiões; equipe técnica específica preservada.'};
+export const institutionalAsset=(selection:Selection,key:string)=>selection.year===2026&&selection.quarter===3&&key in INSTITUTIONAL_VISUAL_REFERENCE.slides?`common-2026-${key}`:`${selection.region}-${key}`;
 export const institutionalApproved=(s:Selection)=>(s.year===2026&&s.quarter===3)||(s.year===2025&&s.quarter===4);
 export const FAMILY_ORDER=['Compactos','MCMV','Médio Padrão','Luxo'];
 export const FAMILY_COLORS=['#dce6c5','#ffcf00','#206082','#577832'];
@@ -36,6 +38,8 @@ export const panel=(kind:ChartPanel['kind'],table:Table,colors=SERIES_COLORS,box
 
 /** Space under the plot for category labels, shared by preview and native chart frame. */
 export const CATEGORY_SPACE=40;
+/** Internal reserve prevents first/last percentages and the top series from touching the native plot clip. */
+export const areaGeometry=(chart:ChartPanel)=>({x:chart.box.x+40,y:chart.box.y+24,w:chart.box.w-80,h:chart.box.h-24});
 export function columnGeometry(chart:ChartPanel){
  const {x,y,w,h}=chart.box,n=Math.max(1,chart.table.rows.length),category=w/n,bar=category/(1+(chart.gapPct??70)/100);
  const values=chart.table.rows.map(r=>r.values[0]).filter((v):v is number=>typeof v==='number');
@@ -58,11 +62,12 @@ export function sectionLines(id:string,region:string){
  return lines[id];
 }
 
-/** Cities: one block per UF (Cidade · População · % Part.), split into ≤28-row columns, three columns per page. */
-export const CITY_ROWS_PER_COLUMN=28;
+/** Cities: one block per UF (Cidade · População · % Part.), split into ≤30-row columns, three columns per page. */
+export const CITY_ROWS_PER_COLUMN=30;
 export interface CityChunk {uf:string;rows:Table['rows'];continued:boolean;last:boolean}
-/** Pill reserve fits three lines (partial-coverage sentence) + gap: 28 rows + header + pill = 550px. */
-const CITY_COLUMN_HEIGHT=550,CITY_HEADER=34,CITY_ROW=16,CITY_PILL=68,CITY_GAP=16;
+/** Dense rows leave room for the coverage pill and its partial-coverage sentence. */
+export const CITY_ROW=14;
+const CITY_COLUMN_HEIGHT=550,CITY_HEADER=34,CITY_PILL=68,CITY_GAP=16;
 export const cityChunkHeight=(chunk:CityChunk)=>CITY_HEADER+chunk.rows.length*CITY_ROW+(chunk.last?CITY_PILL:0)+CITY_GAP;
 export function cityColumns(table:Table):CityChunk[][]{
  const ufs=[...new Set(table.rows.map(r=>String(r.values[0])))];
@@ -83,11 +88,11 @@ export function editorialSequence(selection:Selection,input:Slide[]):Slide[]{
   emitted.add(row.key);
   const refs=reference.slides.filter(r=>r.key===row.key).map(r=>r.number);
   const found=input.filter(slide=>row.key.startsWith('map:')?slide.kind==='map'&&norm(slide.map?.city.city??slide.title.split('·')[1]??'')===norm(row.key.slice(4)):slide.id===row.key);
-  for(const slide of found){if(slide.kind==='closing'&&institutionalApproved(selection))slide.presentation={kind:'institutional',asset:`${selection.region}-closing`};slide.referenceNumbers=refs;slide.referenceNumber=refs[Math.min((slide.map?.part??1)-1,refs.length-1)];output.push(slide);}
+  for(const slide of found){if(slide.kind==='closing'&&institutionalApproved(selection))slide.presentation={kind:'institutional',asset:institutionalAsset(selection,'closing')};slide.referenceNumbers=refs;slide.referenceNumber=refs[Math.min((slide.map?.part??1)-1,refs.length-1)];output.push(slide);}
   if(!found.length){
    const institutional=['about-brain','brain-studies','brain-group','geobrain-studies','geobrain-platform','geobrain-app','team','consulting','institutional-app'].includes(row.key);
    const safeArt=['brain-studies','geobrain-studies'].includes(row.key)||institutionalApproved(selection);
-   output.push({id:row.key,title:row.title,kind:institutional?'institutional':'section',status:'available',tables:[],sourceKeys:[],warnings:safeArt?[]:['Conteúdo institucional datado sem fonte atual confirmada: números, contatos e composição de equipe não foram republicados.'],note:row.source,referenceNumber:row.number,referenceNumbers:refs,presentation:{kind:'institutional',asset:safeArt?`${selection.region}-${row.key}`:undefined,paragraphs:safeArt?[]:institutionalText[row.key]??['Conteúdo institucional aguardando conferência para esta edição.']}});
+    output.push({id:row.key,title:row.title,kind:institutional?'institutional':'section',status:'available',tables:[],sourceKeys:[],warnings:safeArt?[]:['Conteúdo institucional datado sem fonte atual confirmada: números, contatos e composição de equipe não foram republicados.'],note:row.source,referenceNumber:row.number,referenceNumbers:refs,presentation:{kind:'institutional',asset:safeArt?institutionalAsset(selection,row.key):undefined,paragraphs:safeArt?[]:institutionalText[row.key]??['Conteúdo institucional aguardando conferência para esta edição.']}});
   }
  }
  return output;

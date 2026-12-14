@@ -1,3 +1,8 @@
+## 14/12/2026 — Institucionais Imprensa: revisão comum das cinco regiões — Lucas com Codex
+
+- Ambiente Windows deste checkout; main, origin único, fetch confirmado e base `26f02b4c` limpa 0/0 na abertura. Node v24.19.0/npm 11.17.0; dependências presentes, tipos/lint/build aprovados. Arquivos locais fornecidos lidos e PPTX renderizados em modo somente leitura pelo PowerPoint. Nenhuma credencial/consulta imobiliária autenticada; Mapbox usado somente como fundo do ensaio com mercado sintético. Drive/site/Lovable não verificados nesta sessão.
+- [Comparação, critérios, validações e pendências](../../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).149 testes 02+34 FIERGS aprovados; cenários Edge/PPTX locais. Correções de apresentação/comparabilidade e mapa de calor confirmado por Lucas; números Sul −946/+310 e VGV real permanecem sem conciliação. Sem alteração de outros motores/gabaritos, push/deploy ou escrita Monday.
+
 ## 11/12/2026 — Revisão de linhas e preços Curitiba + RM — Lucas com Codex
 
 - **Implementação:** 6c6297d7. Fechamento: 387/387 testes em 30 arquivos, tipos, lint dirigido e build final aprovados.

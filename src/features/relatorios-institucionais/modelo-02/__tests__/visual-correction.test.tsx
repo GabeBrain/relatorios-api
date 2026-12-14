@@ -36,10 +36,10 @@ describe('Modelo 02 · correção visual das cinco regiões',()=>{
   expect(new Set(pages.flatMap(p=>p.cityColumns!.flat().map(c=>c.uf)))).toEqual(new Set(region.capitals.map(([uf])=>uf)));
   expect(scope.tables[0].rows.every(r=>typeof r.values[1]==='number')).toBe(true);
  });
- it('divide UF extensa em colunas de até 28 linhas, com cobertura só no último bloco',()=>{
-  const names=Array.from({length:30},(_,i)=>i===0?'Curitiba':`Inexistente ${i}`),report=reportFor('sul',{PR:names,SC:['Florianópolis'],RS:['Porto Alegre']});
+ it('divide UF extensa em colunas de até 30 linhas, com cobertura só no último bloco',()=>{
+  const names=Array.from({length:32},(_,i)=>i===0?'Curitiba':`Inexistente ${i}`),report=reportFor('sul',{PR:names,SC:['Florianópolis'],RS:['Porto Alegre']});
   const columns=physicalPages(report.slides.filter(s=>s.id==='scope')).flatMap(p=>p.cityColumns!).flat().filter(c=>c.uf==='PR');
-  expect(columns.map(c=>c.rows.length)).toEqual([28,2]);expect(columns.map(c=>c.last)).toEqual([false,true]);
+  expect(columns.map(c=>c.rows.length)).toEqual([30,2]);expect(columns.map(c=>c.last)).toEqual([false,true]);
  },60000);
  it('destaques: títulos completos, rótulos com competência e acumulado parcial sem se passar por ano completo',()=>{
   const report=reportFor(),slide=report.slides.find(s=>s.id==='highlights-MCMV')!;
@@ -88,7 +88,7 @@ describe('Modelo 02 · correção visual das cinco regiões',()=>{
   const report=reportFor(region.id);
   for(const id of ['regional-opening','section-highlights','section-releases','section-sales','section-comparison','section-analysis','section-maps']){
    const slide=report.slides.find(s=>s.id===id)!,html=renderToStaticMarkup(<ReportSlide page={physicalPages([slide])[0]} selection={{...selection,region:region.id}}/>);
-   const doc=new DOMParser().parseFromString(html,'image/svg+xml'),headings=[...doc.querySelectorAll('[data-section-title] text[font-size="64"]')];
+   const doc=new DOMParser().parseFromString(html,'image/svg+xml'),headings=[...doc.querySelectorAll('[data-section-title] text[font-weight="700"]')];
    expect(headings.map(t=>t.textContent).join(' ')).toBe(sectionLines(id,region.label).join(' '));
    expect(html).not.toContain('width="650" height="325"');
   }

@@ -23,7 +23,7 @@ export function StateComparison({table,region,captions}:{table:Table;region:stri
       {dir==='up'&&<polygon points={`${x+26},${y+1} ${x+32},${y+11} ${x+20},${y+11}`} fill="#00a651"/>}{dir==='down'&&<polygon points={`${x+20},${y+1} ${x+32},${y+1} ${x+26},${y+11}`} fill="#c00000"/>}</g>;})}
    </g>;
   })}
-  <g><text x="40" y="488" fontSize="15" fontWeight="700" fill="#262626">Variação</text><line x1="38" x2="186" y1="470" y2="470" stroke="#262626"/><line x1="38" x2="186" y1="495" y2="495" stroke="#262626"/>
-   {legend.map((item,i)=><g key={item.label}><text x="40" y={514+i*25} fontSize="14" fill="#262626">{item.label}</text><rect x="156" y={499+i*25} width="30" height="23" fill={item.color}/><line x1="38" x2="186" y1={523+i*25} y2={523+i*25} stroke="#262626" strokeWidth=".8"/></g>)}</g>
+  <g><text x="40" y="288" fontSize="15" fontWeight="700" fill="#262626">Variação</text><line x1="38" x2="186" y1="270" y2="270" stroke="#262626"/><line x1="38" x2="186" y1="295" y2="295" stroke="#262626"/>
+   {legend.map((item,i)=><g key={item.label}><text x="40" y={314+i*25} fontSize={item.label.length>18?11.5:14} fill="#262626">{item.label}</text><rect x="156" y={299+i*25} width="30" height="23" fill={item.color}/><line x1="38" x2="186" y1={323+i*25} y2={323+i*25} stroke="#262626" strokeWidth=".8"/></g>)}</g>
  </g>;
 }

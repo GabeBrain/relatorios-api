@@ -32,10 +32,10 @@ it('começa no primeiro trimestre calculável e omite trimestre totalmente sem d
  const highlights=report.slides.find(s=>s.id==='highlights-Residencial vertical')!;
  expect(highlights.presentation!.displayTable!.rows.every(r=>!r.label.includes('Trimestre anterior')&&r.values.every(v=>typeof v==='number'))).toBe(true);
 });
-it('notas extensas têm continuação sem truncar nomes nem perder gráficos',()=>{
+it('notas extensas ficam nos canais de auditoria, sem páginas avulsas ou perda dos gráficos',()=>{
  const catalog=catalogFor(selection.region),r=calculateReport(selection,citiesFor(selection,catalog),[],fixture(selection,catalog),'2026-12-01');
  const slide=r.slides.find(s=>s.id==='releases-units-quarters')!;slide.exclusionFootnotes=Array.from({length:40},(_,i)=>`* Município ${i}: excluído em 2T2026 por ausência de dados válidos.`);
- const pages=physicalPages([slide]);expect(pages[0].charts).toHaveLength(2);expect(pages.some(p=>p.notesOnly)).toBe(true);expect(pages.flatMap(p=>p.exclusionNotes??[]).join(' ')).toContain('Município 39');
+ const pages=physicalPages([slide]);expect(pages).toHaveLength(1);expect(pages[0].charts).toHaveLength(2);expect(pages.some(p=>p.notesOnly)).toBe(false);expect(pages[0].exclusionNotes?.join(' ')).toContain('Insights do analista');expect(slide.exclusionFootnotes.join(' ')).toContain('Município 39');
  expect(pages.every((p,i)=>p.part===i+1&&p.parts===pages.length)).toBe(true);
 });
 it('diagnóstico distingue política habilitada de exclusão efetivamente aplicada',()=>{

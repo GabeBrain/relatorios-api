@@ -23,11 +23,11 @@ describe('Modelo 02 regional',()=>{
   expect(report.slides.filter(s=>s.map).some(s=>s.map?.city.city==='Pinhais')).toBe(false);
   expect(report.slides.find(s=>s.id==='highlights-Residencial vertical')!.tables[0].rows[0].values[2]).toBe(320);
  });
- it('pagina capital grande sem descartar, repetir ou deslocar empreendimentos',()=>{
+ it('mantém capital grande em um mapa sem descartar, repetir ou deslocar empreendimentos',()=>{
   const catalog=catalogFor(),sources=fixture(),src=sources.find(s=>s.city==='Curitiba'&&s.metric==='details')!,original=src.rows[0];
   src.rows=Array.from({length:MAX_MAP_POINTS+5},(_,i)=>({...structuredClone(original),building_id:`project-${i}`,name:`Projeto ${i}`,latitude:-25+i*.001,longitude:-49+i*.001}));
   const report=calculateReport(selection,citiesFor(selection,catalog),[],sources,started),maps=report.slides.flatMap(s=>s.map?.city.city==='Curitiba'?[s.map]:[]),points=maps.flatMap(m=>m.points);
-  expect(maps).toHaveLength(2);expect(points).toHaveLength(MAX_MAP_POINTS+5);expect(new Set(points.map(p=>p.id)).size).toBe(MAX_MAP_POINTS+5);expect(points[0].latitude).toBe(-25);expect(maps[0].parts).toBe(2);
+  expect(maps).toHaveLength(1);expect(points).toHaveLength(MAX_MAP_POINTS+5);expect(new Set(points.map(p=>p.id)).size).toBe(MAX_MAP_POINTS+5);expect(points[0].latitude).toBe(-25);expect(maps[0].parts).toBe(1);
  });
  it('expõe coordenadas inválidas e não substitui capital sem acesso por município da RM',()=>{
   const catalog={PR:['Pinhais'],SC:['Florianópolis'],RS:['Porto Alegre']},sources=fixture(selection,catalog),src=sources.find(s=>s.city==='Florianópolis'&&s.metric==='details')!;src.rows[0].latitude=0;src.rows[0].longitude=0;
@@ -35,9 +35,9 @@ describe('Modelo 02 regional',()=>{
   expect(report.slides.find(s=>s.id==='map-PR-missing')?.status).toBe('waiting-source');
   const map=report.slides.find(s=>s.map?.city.city==='Florianópolis')!.map!;expect(map.missingCoordinates).toBe(1);expect(map.points).toEqual([]);
  });
- it('abre continuações para uma cidade geograficamente extensa mesmo com menos de 60 pontos',()=>{
+ it('mantém cidade geograficamente extensa em um mapa com todas as posições',()=>{
   const points=Array.from({length:20},(_,i)=>({id:String(i),name:String(i),latitude:-25+i*.02,longitude:-49,stock:1,family:'MCMV'})),parts=mapPartitions(points);
-  expect(parts.length).toBeGreaterThan(1);expect(parts.flat()).toHaveLength(20);expect(parts.flat().map(p=>p.latitude)).toEqual(points.map(p=>p.latitude));
+  expect(parts).toHaveLength(1);expect(parts.flat()).toHaveLength(20);expect(parts.flat().map(p=>p.latitude)).toEqual(points.map(p=>p.latitude));
  });
  it('enquadra os pontos em mapa largo sem cortar tiles ou forçar coordenadas para bordas',()=>{
   const points=Array.from({length:60},(_,i)=>({latitude:-25.5+i*.001,longitude:-49.3+i*.001})),plan=capitalMapPlan(points,'synthetic')!;

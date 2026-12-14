@@ -1,5 +1,5 @@
 import {smoothPaths} from '../shared/report-visuals';
-import {columnGeometry,CATEGORY_SPACE,type ChartPanel} from './presentation';
+import {columnGeometry,areaGeometry,CATEGORY_SPACE,type ChartPanel} from './presentation';
 import {formatValue,formatDigits} from './format';
 import {contrastText} from './text-metrics';
 
@@ -15,7 +15,7 @@ function ScaledColumns({chart}:{chart:ChartPanel}){
 /** Geometry is driven solely by the same chart panel sent to the PPTX writer. */
 export function Chart({chart}:{chart:ChartPanel}){
  if(chart.kind==='columns'&&chart.scaleMax!==undefined&&chart.table.columns.length-(chart.lineSeries?.length??0)===1)return <ScaledColumns chart={chart}/>;
- const {table,box,kind,colors}=chart,{x,y,w,h}=box,rows=table.rows,n=Math.max(1,rows.length),series=table.columns.length;
+ const {table,kind,colors}=chart,box=kind==='stacked-area'?areaGeometry(chart):chart.box,{x,y,w,h}=box,rows=table.rows,n=Math.max(1,rows.length),series=table.columns.length;
  const values=rows.flatMap(r=>r.values.filter((v):v is number=>typeof v==='number'));
  const min=Math.min(0,...values),max=chart.percent?100:Math.max(1,...(chart.stacked?rows.map(r=>r.values.reduce<number>((a,v)=>a+Number(v),0)):values)),range=max-min||1,py=(v:number)=>y+h-(v-min)/range*h,zero=py(0);
  const color=(j:number)=>colors[j%colors.length];
@@ -33,7 +33,6 @@ export function Chart({chart}:{chart:ChartPanel}){
     const lower=[...indexes].reverse().map(i=>[x+i*w/Math.max(1,n-1),py(rows[i].values.slice(0,j).reduce<number>((a,v)=>a+Number(v),0))]);
     return <polygon key={`${j}-${k}`} points={[...upper,...lower].map(p=>p.join(',')).join(' ')} fill={color(j)}/>;
    }))}
-   {rows.map((r,i)=><g key={i}>{r.values.map((v,j)=>typeof v==='number'&&v>=8?<text key={j} x={x+i*w/Math.max(1,n-1)} y={py(r.values.slice(0,j).reduce<number>((a,n)=>a+Number(n),0)+v/2)+4} textAnchor="middle" fontSize="12" fill={color(j)==='#206082'?'white':'#333'}>{formatValue(v,'percent')}</text>:null)}<text x={x+i*w/Math.max(1,n-1)} y={y+h+24} fontSize="13" textAnchor="middle" fill="#444">{r.label}</text>{r.values.some(v=>v===null)&&<text x={x+i*w/Math.max(1,n-1)} y={y+h/2} fontSize="12" textAnchor="middle" fill="#555">Sem dado</text>}</g>)}
   </>:kind==='bars'?rows.map((row,i)=>{
    const value=row.values[0],height=h/n,bx=x+260,bw=w-300,barZero=bx+(0-min)/range*bw;
    const width=typeof value==='number'?Math.abs(value)/range*bw:0,left=typeof value==='number'?Math.min(barZero,bx+(value-min)/range*bw):barZero,inside=width>=70;
@@ -43,6 +42,17 @@ export function Chart({chart}:{chart:ChartPanel}){
    return <g key={i}>{row.values.map((value,j)=>{if(chart.lineSeries?.includes(j))return null;const cx=x+i*group+group*.12+(chart.stacked?0:j)*bw,base=chart.stacked?row.values.slice(0,j).reduce<number>((a,v)=>a+Number(v),0):0,top=typeof value==='number'?base+value:0;return <g key={j}>{typeof value==='number'&&<rect x={cx} y={Math.min(py(top),py(base))} width={bw*.85} height={Math.max(.5,Math.abs(py(base)-py(top)))} fill={color(series===1?i:j)}/>}<text x={cx+bw*.4} y={typeof value==='number'?chart.stacked?py(base+value/2)+4:chart.labelInside?(py(value)+zero)/2+5:py(value)+(value>=0?-8:20):zero-12} textAnchor="middle" fontSize={chart.labelInside?15:series>1?11:14} fontWeight={chart.labelInside?700:400} fill={chart.labelInside&&typeof value==='number'?contrastText(color(series===1?i:j)):'#333'}>{formatValue(value,table.formats[j])}</text></g>;})}<text x={x+(i+.5)*group} y={y+h+24} textAnchor="middle" fontSize="13" fill="#444">{row.label}</text></g>;
   })}
   {chart.lineSeries?.flatMap(j=>smoothPaths(rows.map((r,i)=>typeof r.values[j]==='number'?{x:x+(i+.5)*w/n,y:py(Number(r.values[j]))}:null)).map((d,k)=><path key={`${j}-${k}`} d={d} fill="none" stroke={color(j)} strokeWidth="4"/>))}
-  {kind!=='bars'&&series>1&&table.columns.map((name,j)=><g key={name}><rect x={x+j*w/series} y={y+h+48} width="12" height="12" fill={color(j)}/><text x={x+j*w/series+18} y={y+h+59} fontSize="13" fill="#444">{name}</text></g>)}
+  {kind!=='bars'&&kind!=='stacked-area'&&series>1&&table.columns.map((name,j)=><g key={name}><rect x={x+j*w/series} y={y+h+48} width="12" height="12" fill={color(j)}/><text x={x+j*w/series+18} y={y+h+59} fontSize="13" fill="#444">{name}</text></g>)}
  </g>;
+}
+
+/** Same editable labels over the SVG and native chart; PowerPoint cannot clip them at its plot edges. */
+export function AreaLabels({chart}:{chart:ChartPanel}){
+ const {x,y,w,h}=areaGeometry(chart),{table,colors}=chart,n=table.rows.length;
+ return <g data-modelo02-overlay="true" data-area-labels="true">{table.rows.map((row,i)=>{
+  const cx=x+i*w/Math.max(1,n-1);let cumulative=0;
+  const labels=row.values.flatMap((v,j)=>{const before=cumulative;cumulative+=typeof v==='number'?v:0;return typeof v==='number'&&v>0?[{j,v,target:y+h-(before+v/2)/100*h+4}]:[];}).sort((a,b)=>a.target-b.target);
+  const ys:number[]=[];labels.forEach((label,k)=>ys.push(Math.max(label.target,k?ys[k-1]+17:y+12)));for(let k=ys.length-1;k>=0;k--)ys[k]=Math.min(ys[k],k===ys.length-1?y+h-4:ys[k+1]-17);
+  return <g key={i}>{labels.map((label,k)=><g key={label.j}>{Math.abs(ys[k]-label.target)>6&&<line x1={cx} x2={cx} y1={label.target-4} y2={ys[k]-4} stroke="#555" strokeWidth=".7"/>}<rect x={cx-(formatValue(label.v,'percent').length*7+8)/2} y={ys[k]-12} width={formatValue(label.v,'percent').length*7+8} height="16" rx="3" fill="white" fillOpacity=".94"/><text x={cx} y={ys[k]} textAnchor="middle" fontSize="12" fontWeight="700" fill="#25352e">{formatValue(label.v,'percent')}</text></g>)}<text x={cx} y={y+h+24} textAnchor="middle" fontSize="13" fill="#444">{row.label}</text></g>;
+ })}{table.columns.map((name,j)=><g key={name}><rect x={x+j*w/table.columns.length} y={y+h+43} width="12" height="12" fill={colors[j%colors.length]}/><text x={x+j*w/table.columns.length+18} y={y+h+54} fontSize="13" fill="#444">{name}</text></g>)}</g>;
 }

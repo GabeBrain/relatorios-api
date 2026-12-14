@@ -2,17 +2,18 @@ import type {ReactElement} from 'react';
 import {period,regionOf,type Selection} from './model';
 import type {PhysicalPage} from './calculate';
 import {MapContent} from './MapContent';
-import {Chart} from './Chart';
-import {formatValue,plainPercent,direction} from './format';
+import {Chart,AreaLabels} from './Chart';
+import {formatValue,plainPercent,direction,populationPercent} from './format';
 import {StateComparison} from './StateComparison';
 import {NativeTable} from './NativeTable';
 import {TrendMarks} from './TrendMarks';
 import {StateTable,ShareTable,ComparisonPanel,DeviationMarks} from './TableFamilies';
-import {sectionLines,HIGHLIGHT_COLORS,cityChunkHeight,type CityChunk} from './presentation';
+import {sectionLines,HIGHLIGHT_COLORS,cityChunkHeight,CITY_ROW,type CityChunk} from './presentation';
 import {textWidth,wrapByWidth} from './text-metrics';
 import {POPULATION_LABEL} from './population';
 import type {Slide,Table} from './types';
 import {REPORT_LOGO as logo,REPORT_FONT,SECTION_TITLE_SIZE} from '../shared/report-visuals';
+import bodyLogo from '../../../../assets/logoBrain.png';
 const covers=import.meta.glob('./assets/cover-*.jpg',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const arts=import.meta.glob('./assets/editorial/*.jpg',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const GREEN='#577832',DARK='#273f1c',INK='#25352e',TABLE_GREEN='#5b7536',BAR='#ffd500';
@@ -44,7 +45,7 @@ const coverageSentence=(row:Table['rows'][number]|undefined)=>{
  const [name,,covered,share,missing]=row.values as [string,number|null,number|null,number|null,number];
  const where=row.label==='DF'?'da população do Distrito Federal':`da população do estado ${STATE_PREPOSITION[row.label]??'do'} ${name}`;
  if(covered===null||share===null)return `População das cidades sem correspondência no IBGE; cobertura ${where} indisponível.`;
- return missing?`Cidades com população identificada: ${formatValue(share,'percent')} ${where} (cobertura parcial; ${missing} sem dado IBGE)`:`As cidades somadas representam ${formatValue(share,'percent')} ${where}`;
+ return missing?`Cidades com população identificada: ${populationPercent(share)} ${where} (cobertura parcial; ${missing} sem dado IBGE)`:`As cidades somadas representam ${populationPercent(share)} ${where}`;
 };
 /** Original "Cidades analisadas": per-UF table (Cidade · População · % Part. Total UF) + coverage pill. */
 function Cities({columns,coverage}:{columns:CityChunk[][];coverage?:Table}){
@@ -52,16 +53,16 @@ function Cities({columns,coverage}:{columns:CityChunk[][];coverage?:Table}){
  return <g>{columns.map((column,j)=>{let y=150;const x=64+j*(width+gap);return <g key={j}>{column.map(chunk=>{
   const top=y;y+=cityChunkHeight(chunk);
   const header=[chunk.continued?'Cidade (cont.)':'Cidade','População',`% Part. Total ${chunk.uf}`].map(text=>({text,fill:TABLE_GREEN,color:'#ffffff',bold:true,size:13,padding:[4,4] as [number,number]}));
-  const cells=[header,...chunk.rows.map(r=>[{text:r.label,fill:'#ffffff',size:12.5,padding:[4,4] as [number,number]},{text:formatValue(r.values[1],'count'),fill:'#ffffff',size:12.5},{text:formatValue(r.values[2],'percent'),fill:'#ffffff',size:12.5}])];
-  const sentence=coverageSentence(coverage?.rows.find(r=>r.label===chunk.uf)),lines=wrapByWidth(sentence,14,width-24),pillTop=top+34+chunk.rows.length*16+8;
-  return <g key={`${chunk.uf}-${chunk.continued}`}><NativeTable x={x} y={top} widths={widths} heights={[34,...chunk.rows.map(()=>16)]} cells={cells} label={`Cidades analisadas ${chunk.uf}`}/>
+  const cells=[header,...chunk.rows.map(r=>[{text:r.label,fill:'#ffffff',size:11.5,padding:[4,4] as [number,number]},{text:formatValue(r.values[1],'count'),fill:'#ffffff',size:11.5},{text:populationPercent(r.values[2]),fill:'#ffffff',size:11.5}])];
+  const sentence=coverageSentence(coverage?.rows.find(r=>r.label===chunk.uf)),lines=wrapByWidth(sentence,14,width-24),pillTop=top+34+chunk.rows.length*CITY_ROW+8;
+  return <g key={`${chunk.uf}-${chunk.continued}`}><NativeTable x={x} y={top} widths={widths} heights={[34,...chunk.rows.map(()=>CITY_ROW)]} cells={cells} label={`Cidades analisadas ${chunk.uf}`}/>
    {chunk.last&&<g><rect x={x} y={pillTop} width={width} height={Math.max(44,lines.length*17+10)} rx={10} fill={TABLE_GREEN}/>{lines.map((line,i)=><text key={i} x={x+width/2} y={pillTop+(lines.length>1?18+i*17:27)} textAnchor="middle" fontSize="14" fill="#ffffff">{line}</text>)}</g>}</g>;
  })}</g>;})}</g>;
 }
 
-function Badge({text,color}:{text:string;color:string}){
+function Badge({text,color,y=52}:{text:string;color:string;y?:number}){
  const width=textWidth(text,20,true)+56;
- return <g><rect x={1240-width} y="52" width={width} height="48" rx="24" fill={color}/><text x={1240-width/2} y="83" textAnchor="middle" fontSize="20" fontWeight="700" fill="#ffffff">{text}</text></g>;
+ return <g><rect x={1240-width} y={y} width={width} height="48" rx="24" fill={color}/><text x={1240-width/2} y={y+31} textAnchor="middle" fontSize="20" fontWeight="700" fill="#ffffff">{text}</text></g>;
 }
 function Arrow({x,y,up}:{x:number;y:number;up:boolean}){
  const s=up?-1:1;
@@ -76,7 +77,7 @@ function Highlights({slide,table}:{slide:Slide;table:Table}){
  let line=532+headline.length*28+14;
  const bullets=(presentation?.bullets??[]).flatMap((bullet,i)=>wrapByWidth(bullet,19,1020).map((text,k,all)=>{const at=line;line+=k===all.length-1?40:27;return <g key={`b${i}-${k}`}>{k===0&&<text x="150" y={at} fontSize="19" fill="#262626">•</text>}<text x="172" y={at} fontSize="19" fill="#262626">{text}</text></g>;}));
  return <g>
-  <Badge text={badge} color={color}/>
+  <Badge text={badge} color={color} y={190}/>
   <NativeTable x={x} y={y} widths={widths} heights={[h,h,h,h]} cells={cells} label="Comparativos de lançamentos e vendas"/>
   {table.rows.map((r,i)=>r.values.map((v,j)=>{const d=direction(v as number|null);return d==='up'||d==='down'?<Arrow key={`${i}-${j}`} x={x+widths.slice(0,j+2).reduce((a,b)=>a+b,0)-40} y={y+h*(i+1)+h/2} up={d==='up'}/>:null;}))}
   {headline.map((text,i)=><text key={`h${i}`} x="150" y={532+i*28} fontSize="21" fontWeight="700" fill={DARK}>{text}</text>)}
@@ -104,8 +105,8 @@ function Section({slide,selection}:{slide:Slide;selection:Selection;art?:string}
  // Opaque reference panel covers the original raster text; only native Tahoma remains.
  const first=Math.max(170,335-(lines.length-1)*38),step=76;
  return <g data-section-title="true">
-  <rect x="40" y="100" width="700" height="540" rx="24" fill="#f2f2f2"/>
-  {lines.map((line,i)=><text key={i} x="64.8" y={first+i*step} fontSize={SECTION_TITLE_SIZE} fontWeight="700" fill={INK}>{line}</text>)}
+  <rect x="40" y="100" width={slide.id==='regional-opening'?600:700} height="540" rx="24" fill="#f2f2f2"/>
+  {lines.map((line,i)=><text key={i} x="64.8" y={first+i*step} fontSize={slide.id==='regional-opening'?52:SECTION_TITLE_SIZE} fontWeight="700" fill={INK}>{line}</text>)}
   <rect x="64.8" y={first+(lines.length-1)*step+25} width="120" height="13" rx="6.5" fill={BAR}/>
   <text x="64.8" y={first+(lines.length-1)*step+67} fontSize="24" fill={GREEN}>{period(selection).label}</text>
  </g>;
@@ -130,14 +131,15 @@ export function ReportSlide({page,selection,exporting=false}:{page:PhysicalPage;
     {presentation?.badge&&<Badge text={presentation.badge} color={TABLE_GREEN}/>}
     {table&&slide.status==='available'&&(presentation?.kind==='state-comparison'?<StateComparison table={table} region={selection.region} captions={presentation.captions}/>:cities&&page.cityColumns?<Cities columns={page.cityColumns} coverage={slide.tables[1]}/>:highlights?<Highlights slide={slide} table={table}/>:presentation?.kind==='state-table'?<StateTable table={table} presentation={presentation}/>:presentation?.kind==='share-table'?<ShareTable table={table} presentation={presentation} firstHeader={slide.id.includes('Tipologia')?'Tipologia/ Estado':'Padrão/ Estado'}/>:<DataTable table={table}/>)}
     {!!charts.length&&slide.status==='available'&&!exporting&&charts.map((chart,i)=><Chart key={i} chart={chart}/>)}
+    {slide.status==='available'&&charts.filter(c=>c.kind==='stacked-area').map((chart,i)=><AreaLabels key={i} chart={chart}/>)}
     {presentation?.kind==='comparison'&&slide.status==='available'&&<ComparisonPanel presentation={presentation}/>}
     {presentation?.deviation&&charts[0]&&slide.status==='available'&&<DeviationMarks chart={charts[0]} mean={presentation.deviation.mean}/>}
     {presentation?.trend&&slide.status==='available'&&<TrendMarks charts={charts} trend={presentation.trend}/>}
     {presentation?.annotation&&wrap(presentation.annotation,140).map((line,i)=><text key={i} x="64" y={626+i*20} fontSize="13" fill="#555">{line}</text>)}
    </>}
-   {!!page.exclusionNotes?.length&&<g data-modelo02-overlay="true" data-exclusion-footnotes="true">{page.exclusionNotes.map((line,i)=><text key={i} x="64" y={622+i*16} fontSize="12" fill="#333">{line}</text>)}</g>}
-   {!section&&!closing&&!cities&&slide.kind!=='map'&&!(institution&&art)&&<><text x="10" y="707" fontSize="11" fontWeight="700" fill="#333">FONTE: GEOBRAIN | ELABORAÇÃO: BRAIN</text>{footnote&&<text x="262" y="707" fontSize="11" fill="#555">{footnote.length>120?`${footnote.slice(0,117)}…`:footnote}</text>}<text x="1090" y="687" textAnchor="end" fontSize="12" fill={GREEN}>Região {region?.label} · {p.label}</text></>}
+   {!!page.exclusionNotes?.length&&<g data-modelo02-overlay="true" data-exclusion-footnotes="true">{page.exclusionNotes.map((line,i)=><text key={i} x="64" y={610+i*16} fontSize="12" fill="#333">{line}</text>)}</g>}
+   {!section&&!closing&&!cities&&slide.kind!=='map'&&!(institution&&art)&&<><text x="10" y="713" fontSize="11" fontWeight="700" fill="#333">FONTE: GEOBRAIN | ELABORAÇÃO: BRAIN</text>{footnote&&wrapByWidth(footnote,11,1040).map((line,i)=><text key={i} x="64" y={677+i*13} fontSize="11" fill="#555">{line}</text>)}</>}
   </>}
-  {!cover&&!institution&&!closing&&<g data-modelo02-overlay="true"><rect x="1128" y="658" width="125" height="45" rx="6" fill={GREEN}/><image href={logo} x="1135" y="663" width="111" height="34.6" aria-label="Brain Inteligência Estratégica"/></g>}
+  {!cover&&!institution&&!closing&&<g data-modelo02-overlay="true" data-report-brand="true">{slide.kind!=='map'&&<rect x="1116" y="644" width="164" height="65" fill="white"/>}<image href={bodyLogo} x={slide.kind==='map'?30:1128} y="653" width="125" height="48" aria-label="Brain Inteligência Estratégica"/></g>}
  </svg>;
 }

@@ -1,5 +1,5 @@
 import type PptxGenJS from 'pptxgenjs';
-import {CATEGORY_SPACE,type ChartPanel} from './presentation';
+import {CATEGORY_SPACE,areaGeometry,type ChartPanel} from './presentation';
 import {contrastText} from './text-metrics';
 import {strFromU8,strToU8,unzipSync,zipSync} from 'fflate';
 
@@ -16,7 +16,7 @@ export function addCharts(slide:PptxGenJS.Slide,charts:ChartPanel[]){
    dataLabelFontFace:'Tahoma',legendFontFace:'Tahoma',valAxisLabelFontFace:'Tahoma',catAxisLabelFontFace:'Tahoma',catAxisLabelFontSize:scaled?11:10,valAxisLabelFontSize:9,catAxisLabelColor:'444444',
    chartColors:chart.colors.map(c=>c.replace('#','')),showLegend:!scaled&&kind!=='pie'&&kind!=='bars'&&table.columns.length>1,legendPos:'b',legendFontSize:10,
    displayBlanksAs:'gap',showPercent:false,
-   showValue:true,showLabel:kind==='pie',dataLabelFormatCode:chart.percent||kind==='pie'?'0"%"':digits?`#,##0.${'0'.repeat(digits)}`:'#,##0',lang:'pt-BR',showTitle:false,
+   showValue:kind!=='stacked-area',showLabel:kind==='pie',dataLabelFormatCode:chart.percent||kind==='pie'?'0"%"':digits?`#,##0.${'0'.repeat(digits)}`:'#,##0',lang:'pt-BR',showTitle:false,
    barDir:kind==='bars'?'bar':'col',barGrouping:kind==='stacked-area'||chart.stacked?'stacked':'clustered',
    valAxisMinVal:chart.percent||scaled?0:undefined,valAxisMaxVal:chart.percent?100:scaled?chart.scaleMax:undefined,
    valAxisHidden:true,catAxisLineShow:false,valGridLine:{style:'none'},
@@ -28,6 +28,7 @@ export function addCharts(slide:PptxGenJS.Slide,charts:ChartPanel[]){
     // Ranking reads top-down as in the originals; pptxgenjs writes this value verbatim (its typing omits maxMin).
     catAxisOrientation:'maxMin' as unknown as 'minMax',catAxisLabelFontSize:12,catAxisLabelColor:'1F1F1F',dataLabelPosition:'ctr' as const,dataLabelFontBold:true,dataLabelFontSize:12,dataLabelFontFace:'Tahoma',barGapWidthPct:35}:{},
   };
+  if(kind==='stacked-area'){const plot=areaGeometry(chart);options.showLegend=false;options.catAxisHidden=true;options.layout={x:(plot.x-box.x)/box.w,y:(plot.y-box.y)/(box.h+70),w:plot.w/box.w,h:plot.h/(box.h+70)};}
   // PptxGenJS's multi-chart implementation takes options as its second argument.
   if(combo)slide.addChart(combo,options as unknown as []);else slide.addChart(type,data,options);
  }
@@ -59,6 +60,8 @@ export function preserveChartBlanks(bytes:Uint8Array){
  const files=unzipSync(bytes);
  for(const name of Object.keys(files).filter(k=>/^ppt\/charts\/chart\d+\.xml$/.test(k))){
   let chart=strFromU8(files[name]).replace(/(<a:(?:latin|ea|cs) typeface=")[^"]*(")/g,'$1Tahoma$2');const blanks:string[]=[];
+  // Area categories sit on the first/last gridline, matching SVG labels; "between" adds half a category at both ends.
+  if(chart.includes('<c:areaChart>'))chart=chart.replace(/<c:crossBetween val="between"\/>/g,'<c:crossBetween val="midCat"/>');
   if(!chart.includes('<c:pieChart>'))chart=contrastLabels(chart);
   files[name]=strToU8(chart);
   for(const series of chart.matchAll(/<c:ser>[\s\S]*?<\/c:ser>/g)){
