@@ -853,7 +853,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-14 — Imprensa: preços alinhados ao contrato Geobrain — Codex/Lucas
+- **Ambiente/funcionalidade:** Institucionais Imprensa — preços regionais, rankings, valorização e mapa de calor nas cinco regiões.
+- **Desvio confirmado e corrigido:** Imprensa ainda calculava média dos R$/m² pelo estoque restante. Agora consome `shared/geobrain-price-contributions.ts`, como SP/Modelo 03: plantas Padrão com oferta positiva, sem Futuro, R$/m² = Σ(qty × preço) ÷ Σ(qty × área privativa). Região/células somam os operandos, sem média de médias. Exclusão de empreendimento mantém o mesmo contrato; faltas não são preenchidas com preço/m² isolado ou dados cadastrais.
+- **Auditoria:** `priceAudit` por cidade/mês registra contribuições, faltas e comparação com a média anterior; CSV inclui operandos e contribuições dos projetos do mapa. Estoques/vendas/lançamentos preservados. [Comparação e limites](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).
+- **Validação:** 152 testes do Modelo 02 e quatro do helper compartilhado aprovados, além dos 34 FIERGS da revisão visual; testes dirigidos finais do CSV aprovados. Tipos, lint e build finais aprovados. Seis cenários Edge e exportações locais revalidados após o alinhamento; não medem o delta dos preços reais.
+- **Etapas/pendências:** alinhamento implementado e testado localmente; nova geração real necessária para medir o delta de preços, pois o JSON fornecido não contém as plantas/operandos brutos. Essa mudança não explica os deltas de estoque Sul −946/+310; conciliação própria permanece pendente. Sem push/deploy ou escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-14 — Institucionais Imprensa: revisão da analista e mapa de calor de preço — Codex/Lucas
+- **Commit:** `28ada6a7`. Fechamento: 183 testes, tipos, lint dirigido e build de produção aprovados; check de documentos vivos executado antes da entrega. Sem push.
 - **Ambiente/funcionalidade:** `/rebrain/relatorios-institucionais/institucionais-imprensa` — cinco regiões.
 - **Pedido/evidência:** Sul anotado (78 páginas), Norte PPTX/JSON e Luxo Sul atualizado fornecidos por Lucas. [Comparação item a item e limites](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md). Lucas confirmou mapa de calor de preço. JSON/auditoria Norte registram 65 páginas e mesma geração, mas PPTX recebido tem 61; causa não presumida.
 - **Entrega:** comparabilidade por indicador, período e UF preserva variações válidas; cidades compactas e percentuais uniformes; rótulos de área compartilhados entre prévia/gráfico nativo e eixo sem deslocamento; famílias explícitas, tipologia centralizada, rodapés completos, períodos identificados e abertura sem invadir mapa. Ressalvas completas em Insights/JSON/CSV/notas PPTX, resumo no slide e nenhuma página avulsa de notas. Um mapa de calor de preço por capital, ponderado pela oferta, sem interpolação/descarte; preço incompleto cinza. Artes institucionais/consultoria atualizadas nas cinco regiões em 3T2026; equipe técnica específica preservada.
@@ -3179,6 +3188,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **14/12 — Preços Imprensa:** contrato Geobrain alinhado ao SP/Modelo 03; após publicação autorizada, gerar novamente para medir os preços reais e conferir `priceAudit`, quantidade/valor/área e critérios de elegibilidade. O JSON anterior não permite recomputar as plantas. Estoques −946/+310 seguem em conciliação separada.
 
 - **14/12 — Institucionais Imprensa:** publicar com autorização; gerarSul/Norte comPPTX/JSON/CSVpareados, confirmar paginação/auditoria e conferir mapa de calor. Conciliar−946MCMV/+310Alto+Luxo eVGVdeSantaCruz no próprioSul. Não declarar resolução numérica peloJSONNorte/fixtures. [Comparação](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).
 

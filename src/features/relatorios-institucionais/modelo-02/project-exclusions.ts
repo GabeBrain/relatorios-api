@@ -4,6 +4,7 @@ import {expectedObservations} from '../modelo-03/coverage';
 import {num} from '../modelo-03/calculate';
 import type {City,Selection} from './model';
 import type {Source} from './types';
+import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
 
 export const MAX_EXCLUDED_PROJECTS_PER_CALCULATION=3;
 type Metric='releases'|'sales'|'stock'|'price';
@@ -60,8 +61,9 @@ export function reviewProjectExclusions(selection:Selection,city:City,sources:So
      if(seen.has(tid)){if(seen.get(tid)!==fingerprint)throw new Error('Tipologia duplicada conflitante.');continue;}seen.set(tid,fingerprint);
      let value:number,weight=0;
      if(metric==='price'){
-      weight=integer(r.typology_stock);const explicit=num(r.price_private_area),price=num(r.price),area=num(r.private_area),meter=explicit??(price!==null&&area!==null&&area>0?price/area:null);
-      if(weight>0&&(meter===null||meter<=0))throw new Error('Preço por m² histórico inválido com oferta positiva.');value=meter??0;
+      const calculation=geobrainPriceContributions([{kind:typeof r.type_of_typology==='string'?r.type_of_typology:null,status:typeof r.building_status==='string'?r.building_status:null,stock:num(r.typology_stock),quantity:num(r.qty),price:num(r.price),area:num(r.private_area)}]);
+      if(calculation.unsafe||Object.values(calculation.population.missing).some(n=>n>0))throw new Error('Preço por m² histórico inválido para o contrato Geobrain: conferir tipo de planta, estoque, qty, preço e área.');
+      value=calculation.meter??0;weight=calculation.contributions.privateArea;
      }else if(money){
       const field=metric==='sales'?'vgv_liquid_sales':metric==='releases'?'vgv_release':'vgv_stock',amount=num(r[field],metric==='sales');
       if(amount===null)throw new Error(`Campo monetário histórico ${field} ausente ou inválido; não estimado por preço e unidades.`);

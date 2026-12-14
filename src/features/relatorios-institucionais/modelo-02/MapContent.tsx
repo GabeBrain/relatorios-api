@@ -32,7 +32,7 @@ export function MapContent({data}:{data:MapData}){
   <text x="1136" y={513-(bands.length-5)*32} textAnchor="middle" fontSize="15" fontWeight="700" fill="#262626">PREÇO MÉDIO R$/M²</text>
   {bands.map((band,i)=>{const y=544-(bands.length-5)*32+i*32;return <g key={band.label}><rect x="1038" y={y-8} width="16" height="16" fill={band.color}/><text x="1064" y={y+4} fontSize="15" fill="#262626">{band.label}</text></g>;})}
   <rect x="20" y="590" width="930" height="58" rx="8" fill="white" opacity=".94"/>
-  <text x="30" y="612" fontSize="13" fill="#333">Mapa de calor de preço: média por célula, ponderada pelas unidades em oferta.</text>
+  <text x="30" y="612" fontSize="13" fill="#333">Mapa de calor de preço Geobrain: Σ(qty × preço) ÷ Σ(qty × área) por célula.</text>
   <text x="30" y="634" fontSize="13" fill="#333">Célula cinza: preço incompleto. Não representa densidade de empreendimentos nem preço de áreas sem dados.</text>
   <text x="1250" y="706" textAnchor="end" fontSize="11" fill="#555">{data.points.length} neste slide · localizados {data.locatedProjects}/{data.totalProjects} · sem coordenadas {data.missingCoordinates} · excluídos {data.excludedProjects}</text>
   <text x="30" y="706" fontSize="12" fill="#555">{!token?'Base cartográfica indisponível; posições preservadas na grade geográfica.':failed.size?'Base cartográfica parcialmente indisponível. © Mapbox · © OpenStreetMap contributors.':'© Mapbox · © OpenStreetMap contributors.'}</text>

@@ -30,11 +30,11 @@ it('lacuna no acumulado não apaga comparações trimestrais nem variações de 
  expect(state.tables[0].rows.find(r=>r.label==='RS')!.values.at(-1)).toBeNull();
 });
 
-it('mapa de calor pondera preço pela oferta; ausência não vira zero ou preço estimado',()=>{
+it('mapa de calor agrega valor/área do contrato, sem média de preços pelo estoque ou zero presumido',()=>{
  const base={name:'Sintético',latitude:-25,longitude:-49,family:'MCMV'};
- const points=[{...base,id:'a',stock:1,meter:5000},{...base,id:'b',stock:3,meter:9000},{...base,id:'c',stock:2,meter:null}];
+ const points=[{...base,id:'a',stock:1,meter:5000,priceValue:500000,priceArea:100},{...base,id:'b',stock:3,meter:9000,priceValue:8100000,priceArea:900},{...base,id:'c',stock:2,meter:null,priceValue:null,priceArea:null}];
  const cells=priceHeatCells(points,p=>({x:p.id==='c'?64:5,y:5}));
- expect(cells).toEqual([{x:0,y:0,projects:2,stock:4,meter:8000},{x:64,y:0,projects:1,stock:2,meter:null}]);
+ expect(cells).toEqual([{x:0,y:0,projects:2,stock:4,meter:8600},{x:64,y:0,projects:1,stock:2,meter:null}]);
  expect(priceHeatCells(points,()=>({x:0,y:0}))[0].meter).toBeNull();
  expect(priceHeatCells([],()=>({x:0,y:0}))).toEqual([]);
 });

@@ -1,5 +1,9 @@
 ## 14/12/2026 — Institucionais Imprensa: revisão comum das cinco regiões — Lucas com Codex
 
+- **Complemento metodológico:** confirmado desvio de preços do Imprensa frente ao SP/Modelo 03. Corrigido com o helper Geobrain compartilhado (plantas Padrão com oferta, sem Futuro; valor/área ponderados por qty), incluindo recuperação, região e células do mapa. Auditoria/CSV conservam operandos e comparação antiga. Estoques/fluxos preservados. Quantificar preços reais depende de nova geração, sem matéria-prima suficiente no JSON anterior. Sem coleta imobiliária autenticada ou publicação.
+
+- **Commit de implementação:** `28ada6a7`; 183 testes aprovados, tipos/lint/build finais aprovados. Publicação não autorizada nesta sessão.
+
 - Ambiente Windows deste checkout; main, origin único, fetch confirmado e base `26f02b4c` limpa 0/0 na abertura. Node v24.19.0/npm 11.17.0; dependências presentes, tipos/lint/build aprovados. Arquivos locais fornecidos lidos e PPTX renderizados em modo somente leitura pelo PowerPoint. Nenhuma credencial/consulta imobiliária autenticada; Mapbox usado somente como fundo do ensaio com mercado sintético. Drive/site/Lovable não verificados nesta sessão.
 - [Comparação, critérios, validações e pendências](../../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).149 testes 02+34 FIERGS aprovados; cenários Edge/PPTX locais. Correções de apresentação/comparabilidade e mapa de calor confirmado por Lucas; números Sul −946/+310 e VGV real permanecem sem conciliação. Sem alteração de outros motores/gabaritos, push/deploy ou escrita Monday.
 
