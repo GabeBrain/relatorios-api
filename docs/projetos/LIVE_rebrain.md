@@ -854,6 +854,7 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 ## 1. Desenvolvimentos
 
 ### 2026-12-14 — SP: acumulado MCMV explícito no slide 22 — Codex/Lucas
+- **Commit:** `00040964`; check de documentos vivos aprovado e exportação renderizada no PowerPoint. Sem push nesta entrega.
 - **Ambiente/funcionalidade:** SP institucional mensal/trimestral, participação anual das unidades lançadas.
 - **Pedido/entrega:** confirmado que faltava o volume absoluto citado no destaque 9. Slide 22 agora mostra período janeiro–fechamento, unidades MCMV e total a partir da mesma série anual. Ano/mês/valores dinâmicos; zero preservado e ano/segmento ausente não gera texto. Quantidade não é estimada pelo percentual arredondado. [Evidência e limites](../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md).
 - **Validação:** 28 regressões existentes aprovadas; tipos, lint e build aprovados. Quatro cenários locais desktop/celular escuro/janeiro zero/ano ausente; novos textos editáveis no PPTX. Reutilizado `AnnualChart`/SVG existente na prévia/exportação; nenhuma mudança de carregamento ou de cálculo.
