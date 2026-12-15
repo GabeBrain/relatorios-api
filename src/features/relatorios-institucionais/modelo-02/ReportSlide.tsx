@@ -1,3 +1,4 @@
+import {ConsultingSlide} from './ConsultingSlide';
 import type {ReactElement} from 'react';
 import {period,regionOf,type Selection} from './model';
 import type {PhysicalPage} from './calculate';
@@ -115,13 +116,14 @@ function Section({slide,selection}:{slide:Slide;selection:Selection;art?:string}
 export function ReportSlide({page,selection,exporting=false}:{page:PhysicalPage;selection:Selection;exporting?:boolean}){
  const {slide,table,part,parts,charts}=page,region=regionOf(selection),p=period(selection),cover=slide.kind==='cover',section=slide.kind==='section',closing=slide.kind==='closing',presentation=slide.presentation;
  const art=arts[`./assets/editorial/${presentation?.asset??`${selection.region}-${slide.id}`}.jpg`],institution=presentation?.kind==='institutional';
+ const consulting=slide.id==='consulting'&&presentation?.asset==='common-2026-consulting';
  const highlights=presentation?.kind==='highlights',cities=presentation?.kind==='cities',narrative=presentation?.kind==='narrative'||(institution&&!art);
  if(page.notesOnly)return <svg viewBox="0 0 1280 720" width="100%" data-modelo02-slide={slide.id} style={{fontFamily:REPORT_FONT,background:'white'}}><rect width="1280" height="720" fill="white"/><SlideTitle title={`${slide.title} - notas de exclusão (${part}/${parts})`}/>{page.exclusionNotes?.map((line,i)=><text key={i} x="64" y={190+i*18} fontSize="12" fill="#333">{line}</text>)}</svg>;
  const footnote=[presentation?.note,cities?null:(table??charts[0]?.table)?.unit].filter(Boolean).join(' · ');
  return <svg viewBox="0 0 1280 720" className="block h-auto w-full" role="img" aria-label={`${slide.title} · ${p.label}`} data-modelo02-slide={slide.id} style={{fontFamily:REPORT_FONT}}>
   <rect width="1280" height="720" fill="white"/>
   {cover?<><image href={covers[`./assets/cover-${selection.region}.jpg`]} width="1280" height="720"/><rect x="500" y="494" width="280" height="110" rx="12" fill={DARK}/><image href={logo} x="510" y="506" width="260" height="81" aria-label="Brain Inteligência Estratégica"/><text x="632" y="174" textAnchor="middle" fontSize="24" fill="white">{selection.quarter}º TRIMESTRE/{selection.year}</text>{['Mercado','Imobiliário da',`Região ${region?.label??''}`].map((line,i)=><text key={line} x="606" y={290+i*57} fontSize={line.length>17?36:44} fontWeight="700" fill="#476039">{line}</text>)}</>:<>
-   {art&&(section||institution)?<image href={art} width="1280" height="720"/>:<><path d="M0 0 H120 V20 Q100 50 70 50 H0Z" fill={GREEN}/><path d="M1280 694 H1180 Q1150 694 1140 720 H1280Z" fill={GREEN}/></>}
+   {consulting?<ConsultingSlide/>:art&&(section||institution)?<image href={art} width="1280" height="720"/>:<><path d="M0 0 H120 V20 Q100 50 70 50 H0Z" fill={GREEN}/><path d="M1280 694 H1180 Q1150 694 1140 720 H1280Z" fill={GREEN}/></>}
    {section?<Section slide={slide} selection={selection} art={art}/>:slide.kind==='map'&&slide.map&&slide.status==='available'?<MapContent key={slide.id} data={slide.map}/>:closing&&art?<image href={art} width="1280" height="720"/>:closing?<><rect width="1280" height="720" fill={DARK}/><image href={logo} x="400" y="270" width="480" height="149.5"/></>:institution&&art?null:<>
     <SlideTitle title={`${slide.title}${parts>1?` (${part}/${parts})`:''}`} maxWidth={highlights||presentation?.badge||presentation?.calloutPlacement==='top'?820:1150}/>
     {cities&&<text x="1216" y="138" textAnchor="end" fontSize="12" fill="#555">População: {POPULATION_LABEL}</text>}

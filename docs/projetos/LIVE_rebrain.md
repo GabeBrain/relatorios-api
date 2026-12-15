@@ -862,6 +862,17 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Institucionais Imprensa: pins compactos e consultoria editável — Lucas com Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Institucionais Imprensa, mapas das capitais e consultoria comum 3T2026.
+- **O quê:** retorno dos pins individuais por faixa de preço, mantendo uma página por capital e todos os empreendimentos localizados. Marcadores menores, sem lotes de 60, deslocamento ou agrupamento; sobreposição explicitada. Contrato Geobrain de preço preservado. Notas/JSON atualizados para a representação por pins.
+- **Consultoria:** substituída a imagem única por 13 retratos individuais de 210×210 já existentes em Fortaleza e textos vetoriais/nativos para nomes, cargos, título e Diretoria, preservando a composição aprovada do Imprensa. Prévia e PPTX compartilham ReportSlide/native-pptx. Outras artes institucionais e equipes regionais continuam com suas referências específicas; esta entrega não as declara integralmente editáveis.
+- **Validação:** ensaio Edge headless com 531 empreendimentos sintéticos em Curitiba: uma página, 531 pins e 13 retratos. Prévia com tiles Mapbox inspecionada; PPTX gerado e XML conferido: pins vetoriais e cargos nativos, 13 imagens independentes. 154 testes em 14 arquivos aprovados; build/tipos e lint dirigido aprovados. Evidências locais ignoradas: `.local-inputs/imprensa-pins-2026-12-15/`. Sem nova coleta imobiliária autenticada ou inspeção de deploy; edição no aplicativo PowerPoint não executada nesta rodada, substituída pela conferência dos objetos DrawingML.
+- **Arquivos:** `modelo-02/{MapContent,ConsultingSlide,ReportSlide}.tsx`, `calculate.ts`, `diagnostic.ts`, `__tests__/pins-consulting.test.tsx`.
+- **Commits:** commit isolado desta entrega, sobre `c62a010f`; hash registrado no fechamento da sessão.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+- **Impacto em Etapas/Pendências:** correção de apresentação implementada; aceite visual da próxima geração real e publicação permanecem pendentes. Pins coincidentes podem se sobrepor, sem alteração de coordenadas ou perda no CSV. Nenhum push ou escrita Monday.
+
 ### 2026-12-14 — SP: acumulado MCMV explícito no slide 22 — Codex/Lucas
 - **Commit:** `00040964`; check de documentos vivos aprovado e exportação renderizada no PowerPoint. Sem push nesta entrega.
 - **Ambiente/funcionalidade:** SP institucional mensal/trimestral, participação anual das unidades lançadas.

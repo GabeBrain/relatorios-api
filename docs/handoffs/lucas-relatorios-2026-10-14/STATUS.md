@@ -1,3 +1,8 @@
+## 15/12/2026 — Institucionais Imprensa: pins e consultoria
+
+- Windows deste checkout, `main`, origin único; fetch confirmado, base `c62a010f` limpa e 0/0 na abertura. Retorno dos pins em uma página por capital e consultoria comum 3T2026 com retratos separados e textos editáveis.
+- Build/tipos, lint dirigido e ensaio Edge/PPTX headless conferidos. 531 empreendimentos sintéticos em uma página; 13 retratos individuais e cargos nativos no XML. Sem nova coleta imobiliária autenticada, edição manual PowerPoint ou confirmação de deploy. Evidências ignoradas em `.local-inputs/imprensa-pins-2026-12-15/`. Publicação depende de autorização; nenhuma escrita Monday.
+
 ## 14/12/2026 — SP: acumulado absoluto no slide 22 — Lucas com Codex
 
 - Windows deste checkout; main limpa, único remoto origin, fetch confirmado e base `72fb5036` em 0/0. Confirmada ausência do texto e implementado complemento autorizado por Lucas: período dinâmico, unidades MCMV e total da mesma linha anual, sem derivar valores do percentual. [Registro](../../features/relatorios-institucionais/sp/REABERTURA_OUTUBRO_2026-12-09.md).
