@@ -1,3 +1,9 @@
+## 15/12/2026 — Rio / revisão de novembro: cobertura e leitura do analista
+
+- Base `3fc6048a`/main, recorte automático e meses implementados por Claude Code/Diego preservados. Origin transferido para `inovacaogrupobrain-stack/relatorios-api`. Fetch tentado e bloqueado no sandbox; referência local0/0 não comprova remoto atualizado. Revisão automática indisponível por créditos, sem contornar commit/push.
+- [PPTX de novembro, evidências e correções](../../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md): competência de outubro nas fontes detalhadas, saldo de sete ativos e Insights pouco úteis. Institucionais repostos, padrões/anos/percentuais corrigidos, corte temporal até último dia, 12fontes específicas do Rio e bloqueio de competência incompatível.
+- Lucas apontou possível fechamento de novembro ainda pendente. Insights apresenta essa hipótese com evidência, impacto e ações, sem declarar fechamento confirmado. Preços seguem contrato Geobrain, sem nova coleta autenticada ou substituição por cadastro atual. Validações locais e limites registrados na matriz; sem escrita Monday.
+
 ## 15/12/2026 — Panorama Rio de Janeiro / Sinduscon-RJ: primeira versão por rota
 
 - Windows deste checkout, `main` limpa na abertura, origin único e fetch confirmado; base `b39810e8` em 0/0. Material original de 37 páginas lido em XML e renderizado no PowerPoint somente leitura; conteúdo junho/2026 apesar do nome maio. [Escopo, matriz e evidências](../../features/relatorios-institucionais/rio/README.md).

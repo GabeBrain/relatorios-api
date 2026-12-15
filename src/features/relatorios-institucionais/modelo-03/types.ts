@@ -2,7 +2,7 @@ import type {Selection} from './model';
 import type {Definition} from './blueprint';
 export type Row=Record<string,unknown>;
 export type Segment='Vertical'|'Horizontal'|'Comercial';
-export interface Source {city:string;uf:string;segment:Segment;metric:'releases'|'sales'|'stock'|'details'|'rentals';group:'Padrão'|'Tipologia'|'Empreendimento';rows:Row[];complete:boolean;requests:number;httpStatus:number|null;failure:string|null;endpoint:string;finishedAt:string;pagination?:{expectedPages:number|null;obtainedPages:number;expectedTotal:number|null;receivedRecords:number}}
+export interface Source {city:string;uf:string;segment:Segment;metric:'releases'|'sales'|'stock'|'details'|'rentals';group:'Padrão'|'Tipologia'|'Empreendimento';rows:Row[];complete:boolean;requests:number;httpStatus:number|null;failure:string|null;endpoint:string;finishedAt:string;requestWindow?:{start:string;end:string};pagination?:{expectedPages:number|null;obtainedPages:number;expectedTotal:number|null;receivedRecords:number}}
 export interface Progress {stage:'scope'|'sources'|'calculations'|'slides';completed:number;total:number;message:string;waiting:boolean}
 export type Cell=number|string|null;
 export interface Table {columns:string[];rows:{label:string;values:Cell[]}[];unit:string;formats:('count'|'money'|'decimal'|'percent'|'text')[]; legend?:string[]; legendSource?:string; emptyMessage?:string; dimension?:string; chart?:'line'|'bar'|'comparison'|'ranking'; territories?:string[]; means?:{label:string;value:number|null}[]}

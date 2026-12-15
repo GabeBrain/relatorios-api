@@ -862,6 +862,21 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Rio / fechamento da revisão autorizado por Lucas — Codex/Lucas
+
+- **Entrega/publicação:** Lucas autorizou o push da revisão de novembro do Rio. Revisão automática novamente disponível; fetch concluído, main/origin em0/0 na base `3fc6048a`, build padrão de produção (tsc + Vite/esbuild), diff e documentos vivos aprovados. Correções e evidências na [matriz](../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md).
+- **Etapas/pendências:** implementação pronta para publicação autorizada. Geração real com competência consolidada e homologação numérica continuam pendentes; a hipótese de fechamento não foi convertida em confirmação da origem. O novo apontamento de Fortaleza é investigação separada, sem incluí-lo no commit Rio.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
+### 2026-12-15 — Rio: cobertura do mês/fechamento, institucionais e quadros completos — Lucas com Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Rio. [Auditoria do PPTX de novembro e correções](../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md). Base `3fc6048a`, main limpa na abertura; novo origin após transferência. Fetch tentado, mas gravação de FETCH_HEAD bloqueada; 0/0 é referência local, sem presumir atualização remota.
+- **Causa observada:** fontes detalhadas do arquivo de novembro se identificam como outubro; o quadro mostrava somente sete empreendimentos ativos do saldo de fotografias aceitas e apagava classes não sobreviventes. Mensagens repetidas/dupla contagem de fotografia ausente não explicavam o impacto. Identificado também corte temporal no primeiro dia do mês e consultas Tipologia fora do segmento.
+- **Entrega:** institucionais2–4 repostos com artes originais e textos principais editáveis; sete padrões na ordem da referência, percentuais, faixa Até2020/anos recentes/subtotal A partir2024 dinâmicos. Rio coleta somente Padrão nos três segmentos até o último dia do mês (12fontes). Contrato Geobrain por qty preservado em todos os preços.
+- **Insights:** “Novembro ainda não tem cobertura completa”, hipótese de fechamento pendente separada da evidência da fonte, competência/impacto/ação por segmento e seleção explícita do mês anterior. Fonte de outro mês não gera saldo como mercado integral; PPTX bloqueado nesses casos, JSON disponível. Diagnóstico v2, sem duplicar a mesma ausência; recorte automático e meses de Claude Code/Diego preservados.
+- **Validação/limites:** testes dirigidos Rio/coletor e regressão Modelo03; timeout de varredura sob carga passou isolado21/21. Tipos/lint; build alternativo local sem esbuild e Edge com dados sintéticos, institucionais/padrões/anos/curvas e leitura de arquivos. Sem nova coleta autenticada ou confirmação de fechamento de novembro. Revisão automática sem créditos impede ações elevadas: alterações locais sem contornar commit/push.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
 ### 2026-12-15 — Panorama Rio de Janeiro: recorte automático e lista de meses — Claude Code/Diego
 
 - **Ambiente/funcionalidade:** Rebrain / `/rebrain/relatorios-institucionais/rio-de-janeiro`, configuração do relatório.
@@ -2970,6 +2985,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **15/12 — Rio / revisão de novembro:** cobertura de competência/fechamento, Insights úteis, institucionais e quadros corrigidos localmente; contrato Geobrain preservado. Regerar após publicação autorizada para confirmar cobertura real, sem chamar a hipótese de fechamento de confirmação da origem.
+
 - **15/12 — Panorama Rio de Janeiro / Sinduscon-RJ:** primeira versão analítica por rota, contrato Geobrain nos três segmentos, prévia/PPTX editável/JSON e testes locais. Ensaio real e homologação pendentes; sem item no menu. [Matriz](../features/relatorios-institucionais/rio/README.md).
 
 - **14/12 — Institucionais Imprensa:** revisão das cinco regiões implementada/validada localmente; nova geração produtiva e aceite pendentes. [Matriz](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).
@@ -3272,6 +3289,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **15/12 — Rio / revisão de novembro:** regularizar indisponibilidade da revisão automática para registrar/publicar as alterações, atualizar refs Git e depois gerar competência com dados consolidados. Comparar fonte de outubro/novembro e quantificar efeitos do corte temporal corrigido; não inferir preços ausentes do PPTX antigo. [Auditoria](../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md).
 
 - **15/12 — Sinduscon-RJ:** publicar somente com autorização; gerar competência real delimitada e conciliar oferta/capacidade/fluxos/preços e classificação horizontal com a referência, sem usar fixtures como homologação. Completar composição institucional/equipe editável. Não liberar menu antes de pedido explícito. Falha preexistente de contagem do Modelo01 em `shared/diagnostic-review.test.ts` registrada na matriz.
 

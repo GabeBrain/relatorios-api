@@ -1,6 +1,6 @@
 import {historyFingerprint} from '@/features/panorama-secovi-fiergs/domain/building-history';
 import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
-import {REFERENCE,SEGMENTS,PRICE_CRITERIA,period,shift,norm,segmentLabel,type Selection,type Source,type Segment,type Frame,type Plant,type Issue,type Table,type RioSlide,type RioReport,sourceAudit} from './model';
+import {REFERENCE,SEGMENTS,STANDARDS,PRICE_CRITERIA,period,shift,norm,segmentLabel,type Selection,type Source,type Segment,type Frame,type Plant,type Issue,type Table,type RioSlide,type RioReport,sourceAudit} from './model';
 import type {Row} from '../modelo-03/types';
 
 const number=(v:unknown,integer=false):number|null=>{
@@ -28,6 +28,11 @@ export function readFrame(selection:Selection,sources:Source[],segment:Segment,m
  const issue=(field:string,why:string,impact:Issue['impact']='project-excluded')=>frame.issues.push({segment,month:m,field,reason:why,impact,count:1});
  if(!frame.complete){issue('details','Fonte histórica não concluída.','source-unavailable');return frame;}
  const rows=matches[0].rows;frame.received=rows.length;
+ const published=rows.map(r=>month(r.period)).filter((m):m is string=>m!==null).sort();frame.publicationMonth=published.at(-1)??null;
+ if(frame.publicationMonth&&m>frame.publicationMonth){
+  frame.unavailableReason=`A fonte detalhada retornou competência ${frame.publicationMonth}, anterior à competência solicitada ${m}. Não é possível representar o mês com esse recorte.`;
+  issue('competence',frame.unavailableReason,'source-unavailable');return frame;
+ }
  const fingerprints=new Map<string,string>(),conflicts=new Set<string>();
  for(const b of rows){const id=label(b.building_id!=null?String(b.building_id):b.id!=null?String(b.id):'','');if(!id)continue;const fp=historyFingerprint(b);if(fingerprints.has(id)&&fingerprints.get(id)!==fp)conflicts.add(id);fingerprints.set(id,fp);}
  const seen=new Set<string>();
@@ -50,7 +55,7 @@ export function readFrame(selection:Selection,sources:Source[],segment:Segment,m
    const quantity=number(r.qty,true);
    plants.push({project:id,typology:tid,standard:standard(r.pattern??b.standard),beds:bed(r.number_bedroom),product:product(b),year:release.slice(0,4),kind:typeof r.type_of_typology==='string'?r.type_of_typology:null,status:typeof r.building_status==='string'?r.building_status:null,stock,quantity:quantity!==null&&quantity>0?quantity:null,price:positive(r.price),area:positive(r.private_area)});
   }
-  if([...established].some(id=>!id||!unique.has(id))){issue('typologies_history','Fotografia incompleta: tipologia anterior sem observação no mês');invalid=true;}
+  if(snapshot.length&&[...established].some(id=>!id||!unique.has(id))){issue('typologies_history','Fotografia incompleta: tipologia anterior sem observação no mês');invalid=true;}
   if(invalid){frame.excluded++;continue;}
   frame.included++;frame.plants.push(...plants);
  }
@@ -66,12 +71,12 @@ function priceIssues(calculation:ReturnType<typeof prices>,segment:Segment,m:str
  const fields:Record<string,string>={kind:'type_of_typology',stock:'typology_stock',quantity:'qty',price:'price',area:'private_area'};
  return [...Object.entries(calculation.population.missing).filter(([,count])=>count>0).map(([field,count])=>({segment,month:m,field:fields[field],reason:`${group}: dado histórico necessário ao preço ausente ou inválido`,impact:'value-unavailable' as const,count})),...calculation.unsafe?[{segment,month:m,field:'price/qty/private_area',reason:'Operandos excedem a precisão numérica segura.',impact:'value-unavailable' as const,count:1}]:[]];
 }
-const frameStatus=(frames:Frame[]):RioSlide['status']=>frames.some(f=>!f.complete||f.excluded>0&&!f.included)?'waiting-source':frames.some(f=>f.excluded)?'partial':'available';
+const frameStatus=(frames:Frame[]):RioSlide['status']=>frames.some(f=>!f.complete||f.unavailableReason||f.excluded>0&&!f.included)?'waiting-source':frames.some(f=>f.excluded)?'partial':'available';
 const table=(columns:string[],rows:Table['rows'],formats:Table['formats'],dimension:string):Table=>({columns,rows,formats,unit:'',dimension});
 type Group='standard'|'beds'|'product'|'year';
 const dimension=(group:Group)=>({standard:'Padrão',beds:'Tipologia',product:'Tipo',year:'Ano de lançamento'})[group];
 const basic=(id:string,sourcePage:number|null,title:string,kind:RioSlide['kind'],frames:Frame[]=[]):RioSlide=>({id,sourcePage,title,kind,status:frames.length?frameStatus(frames):'editorial',notes:[],issues:issuesFor(frames.flatMap(f=>f.issues))});
-const groups=(rows:Plant[],group:Group)=>[...new Set(rows.map(r=>r[group]))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));
+const groups=(rows:Plant[],group:Group)=>{const observed=[...new Set(rows.map(r=>r[group]))];return group==='standard'?[...STANDARDS,...observed.filter(s=>!STANDARDS.includes(s)).sort((a,b)=>a.localeCompare(b,'pt-BR'))]:observed.sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));};
 function selectedPlants(frame:Frame,slide:RioSlide,condos:boolean){
  const rows=activePlants(frame);if(!condos)return rows;
  const unknown=rows.filter(r=>r.product==='Tipo não informado'),known=rows.filter(r=>/condominio.*(casa|sobrado)|casa.*condominio/.test(norm(r.product)));
@@ -82,8 +87,11 @@ function capacitySlide(frame:Frame,sourcePage:number,title:string,group:Group,co
  const slide=basic(`reference-${sourcePage}`,sourcePage,title,'table',[frame]);slide.segment=frame.segment;
  const rows=selectedPlants(frame,slide,condos);
  const total=measures(rows);
- const values=(rs:Plant[])=>{const a=measures(rs);return[a.projects,a.quantity,a.stock,a.sold,a.availability];};
- slide.table=table(['Empreend.','Oferta lançada','Oferta final','Vendas acum.','Disponib. (%)'],[...groups(rows,group).map(g=>({label:g,values:values(rows.filter(r=>r[group]===g))})),{label:'Total',values:values(rows)}],['count','count','count','count','percent'],dimension(group));
+ const year=Number(frame.month.slice(0,4)),cutoff=year-6;
+ const key=(r:Plant)=>group==='year'&&Number(r.year)<=cutoff?`Até ${cutoff}`:r[group];
+ const labels=group==='year'?[`Até ${cutoff}`,...Array.from({length:6},(_,i)=>String(cutoff+i+1))]:groups(rows,group);
+ const values=(rs:Plant[],emptyUnknown=false)=>{const a=measures(rs);return emptyUnknown?Array.from({length:8},()=>null):[a.projects,ratio(a.projects,total.projects),a.quantity,ratio(a.quantity,total.quantity),a.stock,ratio(a.stock,total.stock),ratio(a.sold,a.quantity),a.availability];};
+ slide.table=table(['Nº empreend.','Em (%)','Oferta lançada','Em (%)','Oferta final','Em (%)','Vendidas (%)','Disp. / O.L. (%)'],[...labels.map(g=>{const selected=rows.filter(r=>key(r)===g);return {label:g,values:values(selected,!selected.length&&slide.status!=='available')};}),...group==='year'?[{label:`A partir de ${year-2}`,values:values(rows.filter(r=>Number(r.year)>=year-2))}]:[],{label:'Total',values:values(rows)}],['count','percent','count','percent','count','percent','percent','percent'],dimension(group));
  if(total.quantity===null){slide.status=slide.status==='waiting-source'?'waiting-source':'partial';slide.issues.push({segment:frame.segment,month:frame.month,field:'qty',reason:'Capacidade histórica ausente, inválida ou menor que o estoque; quantidades de estoque preservadas.',impact:'value-unavailable',count:rows.filter(r=>r.quantity===null||r.quantity<r.stock).length||1});}
  slide.notes=['Oferta lançada = capacidade histórica dos empreendimentos com oferta no fechamento; não são lançamentos do mês.','Vendas acumuladas = capacidade histórica − oferta final; disponibilidade = oferta final / capacidade histórica.',...condos?['Condomínios de casas identificados pelo subtipo explícito. Tipos desconhecidos permanecem no quadro geral.']:[]];
  return slide;
@@ -108,8 +116,8 @@ export function flow(s:Selection,sources:Source[],metric:'stock'|'sales'|'releas
  return sum(values);
 }
 function shareSlide(frame:Frame,sourcePage:number,group:Group){
- const capacity=capacitySlide(frame,sourcePage,`Participação na oferta lançada e final por ${dimension(group).toLowerCase()}`,group),total=capacity.table!.rows.at(-1)!,quantity=total.values[1] as number|null,stock=total.values[2] as number|null;
- return {...capacity,kind:'shares' as const,table:table(['Oferta lançada (%)','Oferta final (%)'],capacity.table!.rows.filter(r=>r.label!=='Total').map(r=>({label:r.label,values:[ratio(r.values[1] as number|null,quantity),ratio(r.values[2] as number|null,stock)]})),['percent','percent'],dimension(group))};
+ const capacity=capacitySlide(frame,sourcePage,`Participação na oferta lançada e final por ${dimension(group).toLowerCase()}`,group),total=capacity.table!.rows.at(-1)!,quantity=total.values[2] as number|null,stock=total.values[4] as number|null;
+ return {...capacity,kind:'shares' as const,table:table(['Oferta lançada (%)','Oferta final (%)'],capacity.table!.rows.filter(r=>r.label!=='Total').map(r=>({label:r.label,values:[ratio(r.values[2] as number|null,quantity),ratio(r.values[4] as number|null,stock)]})),['percent','percent'],dimension(group))};
 }
 
 export function calculateRio(s:Selection,sources:Source[],startedAt=new Date().toISOString(),onProgress?:(completed:number,total:number)=>void):RioReport {
@@ -117,7 +125,7 @@ export function calculateRio(s:Selection,sources:Source[],startedAt=new Date().t
  const p=period(s),frames:Frame[]=[],cache=new Map<string,Frame>();let completed=0;
  const get=(segment:Segment,m=p.end)=>{const key=segment+'/'+m;if(!cache.has(key)){const f=readFrame(s,sources,segment,m);frames.push(f);cache.set(key,f);onProgress?.(++completed,39);}return cache.get(key)!;};
  const current=SEGMENTS.map(segment=>get(segment));
- const slides:RioSlide[]=[basic('cover',1,'Relatório Rio de Janeiro','cover'),basic('summary-section',6,'Análise geral do mercado por mês','section')];
+ const slides:RioSlide[]=[basic('cover',1,'Relatório Rio de Janeiro','cover'),basic('group',2,'Grupo Brain','institutional'),basic('about',3,'Sobre a Brain','institutional'),basic('geobrain',4,'Geobrain','institutional'),basic('summary-section',6,'Análise geral do mercado por mês','section')];
  const summary=basic('reference-7',7,'Tabela resumo','table',current),totals=current.map(f=>measures(activePlants(f))),q=sum(totals.map(t=>t.quantity)),stock=sum(totals.map(t=>t.stock));
  summary.table=table(['Empreend.','Oferta lançada','Oferta final','Vendas / O.L. (%)','Disp. / O.L. (%)'],[...current.map((f,i)=>({label:segmentLabel(f.segment),values:frameStatus([f])==='waiting-source'?[null,null,null,null,null]:[totals[i].projects,totals[i].quantity,totals[i].stock,ratio(totals[i].sold,totals[i].quantity),totals[i].availability]})),{label:'Total',values:[sum(totals.map(t=>t.projects)),q,stock,q!==null&&stock!==null?ratio(q-stock,q):null,ratio(stock,q)]}],['count','count','count','percent','percent'],'Tipo');
  summary.notes=['Universo: empreendimentos com oferta no fechamento; capacidade e estoque são históricos.'];
@@ -144,7 +152,7 @@ export function calculateRio(s:Selection,sources:Source[],startedAt=new Date().t
  for(const segment of SEGMENTS){
   const months=Array.from({length:13},(_,i)=>shift(p.end,i-12)),history=months.map(m=>get(segment,m));
   const slide=basic(`price-history-${segment}`,null,`Evolução do preço por m² · ${segmentLabel(segment).toLowerCase()}`,'line',history);slide.segment=segment;slide.priceAudits=history.map(f=>({group:f.month,calculation:prices(activePlants(f))}));
-  slide.table=table(['Preço médio (R$/m²)'],history.map((f,i)=>({label:f.month,values:[!f.complete||f.excluded?null:slide.priceAudits![i].calculation.meter]})),['money'],'Mês');
+  slide.table=table(['Preço médio (R$/m²)'],history.map((f,i)=>({label:f.month,values:[!f.complete||f.unavailableReason||f.excluded?null:slide.priceAudits![i].calculation.meter]})),['money'],'Mês');
   slide.issues.push(...slide.priceAudits.flatMap(a=>priceIssues(a.calculation,segment,a.group,'Série mensal')));
   if(!slide.table.rows.some(r=>typeof r.values[0]==='number'))slide.status='waiting-source';else if(slide.table.rows.some(r=>r.values[0]===null))slide.status='partial';
   slide.notes=[PRICE_CRITERIA,'Série adicional ao original: 13 fotografias mensais; lacunas interrompem a curva. Competências com exclusão de projetos não são conectadas como série completa.'];slides.push(slide);
@@ -158,5 +166,5 @@ export function calculateRio(s:Selection,sources:Source[],startedAt=new Date().t
  slides.push(basic('closing',37,'Brain · Sinduscon-RJ','closing'));
  // A failed source must not render the zeros of an empty accumulator as observations.
  for(const slide of slides)if(slide.status==='waiting-source'&&slide.table&&slide.kind!=='line')slide.table={...slide.table,rows:slide.table.rows.map(row=>({...row,values:row.values.map(()=>null)}))};
- return {schema:'sinduscon-rio-report-v1',selection:s,reference:REFERENCE,startedAt,finishedAt:new Date().toISOString(),origin:'Geobrain API',homologated:false,slides,collection:sources.map(sourceAudit),coverage:frames.map(({plants:_plants,...f})=>f),criteria:[PRICE_CRITERIA,'Recorte exclusivo Rio de Janeiro/RJ, sem região metropolitana.','Padrões brutos preservados; sem faixas monetárias inferidas por categoria.','Contagens e preços mantêm universos próprios. Ausência não vira zero.','Comparativos de fluxos: séries municipais por Padrão; estoque detalhado e agregado não são substituídos entre si.','Sem correção INCC nos preços nominais do fechamento.','Tabelas analíticas reconstruídas; imagens de tabelas do original não alimentam os cálculos.']};
+ return {schema:'sinduscon-rio-report-v2',selection:s,reference:REFERENCE,startedAt,finishedAt:new Date().toISOString(),origin:'Geobrain API',homologated:false,slides,collection:sources.map(sourceAudit),coverage:frames.map(({plants:_plants,...f})=>f),criteria:[PRICE_CRITERIA,'Recorte exclusivo Rio de Janeiro/RJ, sem região metropolitana.','Padrões brutos preservados; sem faixas monetárias inferidas por categoria.','Contagens e preços mantêm universos próprios. Ausência não vira zero.','Comparativos de fluxos: séries municipais por Padrão; estoque detalhado e agregado não são substituídos entre si.','Sem correção INCC nos preços nominais do fechamento.','Tabelas analíticas reconstruídas; imagens de tabelas do original não alimentam os cálculos.']};
 }
