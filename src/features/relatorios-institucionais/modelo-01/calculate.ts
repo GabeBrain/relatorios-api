@@ -1,3 +1,4 @@
+import {bundledReportIncc,type ReportInccSource} from '../shared/incc-loader';
 import {aggregationAudit,deduplicateAggregations,type AggregationAudit} from '../shared/aggregation-audit';
 import {auditCoverage} from '../shared/coverage-audit';
 import {createCalculator,num} from '../modelo-03/calculate';
@@ -23,9 +24,9 @@ export const variation=(a:number|null,b:number|null)=>a!==null&&b!==null&&b>0?(a
 const table=(columns:string[],rows:Table['rows'],formats:Table['formats'],unit:string):Table=>({columns,rows,formats,unit});
 const green=['#70ad47','#385723','#a9d18e'],yellow=['#ffd966','#ffc000','#fff2cc'];
 const note='Residencial vertical; Luxo = Alto e Luxo; MCMV = Econômico. Fluxos monetários corrigidos pelo INCC-DI do fechamento. Ausência não é zero.';
-export function calculateReport(selection:Selection,cities:City[],missingCities:string[],sources:Source[],startedAt:string,onProgress?:(completed:number,total:number,message:string)=>void):Report{
+export function calculateReport(selection:Selection,cities:City[],missingCities:string[],sources:Source[],startedAt:string,onProgress?:(completed:number,total:number,message:string)=>void,incc:ReportInccSource=bundledReportIncc()):Report{
  const preset=presetOf(selection);if(!preset||!cities.length)throw new Error('Recorte do Modelo 01 inválido.');
- const p=period(selection),effective=sources.map(recoveredPatternSource),slides:Slide[]=[],refs=referenceSlides(selection),engines=new Map(cities.map(c=>[keyOf(c),createCalculator(citySelection(selection,c),effective.filter(s=>s.uf===c.uf&&s.city===c.city))]));
+ const p=period(selection),effective=sources.map(recoveredPatternSource),slides:Slide[]=[],refs=referenceSlides(selection),engines=new Map(cities.map(c=>[keyOf(c),createCalculator(citySelection(selection,c),effective.filter(s=>s.uf===c.uf&&s.city===c.city),incc.indices)]));
  const valueCache=new Map<string,{value:number|null;warnings:string[]}>(),detailCache=new Map<string,{rows:Detail[];warnings:string[]}>(),flowCache=new Map<string,ReturnType<ReturnType<typeof createFlowHistory>>>(),flowReaders=new Map<Source,ReturnType<typeof createFlowHistory>>();
  let aggregationChecks:AggregationAudit[]=[],currentTitle='';
  let warnings=new Set<string>(),used=new Set<string>();
@@ -41,7 +42,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
    const src=source(c,metric),rows=src.rows.filter(r=>String(r.period).slice(0,7)>=a&&String(r.period).slice(0,7)<=b);
    if(group!=='total'&&rows.some(r=>!reportStandardFamily(r.group)&&(num(r[metric==='releases'?'releases_in_period':metric==='sales'?'liquid_sales':'stock'],metric==='sales')!==0||money&&num(r[metric==='releases'?'vgv_release':metric==='sales'?'vgv_liquid_sales':'vgv_stock'],metric==='sales')!==0)))throw new Error(`${c.city}/${c.uf}, ${a} a ${b}: categoria sem equivalência; segmento não atribuído por estimativa.`);
    if(money&&metric!=='stock'&&group==='total'){
-    const recovered=recoveredMonetaryTotal(src,a,b,p.end,()=>engine.temporal(c.city,metric,a,b));
+    const recovered=recoveredMonetaryTotal(src,a,b,p.end,()=>engine.temporal(c.city,metric,a,b),incc.indices);
     value=recovered??engine.temporal(c.city,metric,a,b,'Padrão',true);
    }else value=engine.temporal(c.city,metric,a,b,'Padrão',money,group==='total'?undefined:r=>belongs(r.group,group));
   }catch(error){notices.push(error instanceof Error?error.message:'Fonte indisponível.');}
@@ -198,7 +199,7 @@ export function calculateReport(selection:Selection,cities:City[],missingCities:
   slide.aggregationAudit=deduplicateAggregations(aggregationChecks);
   slide.sourceKeys=[...used];slide.warnings=[...warnings];slides.push(slide);onProgress?.(slides.length,refs.length,slide.title);
  }
- return {schema:'modelo-01-report-v1',selection,cities,missingCities,startedAt,finishedAt:new Date().toISOString(),sources,slides,homologated:false};
+ return {incc,schema:'modelo-01-report-v1',selection,cities,missingCities,startedAt,finishedAt:new Date().toISOString(),sources,slides,homologated:false};
 }
 /** Unavailable neighborhood rankings stay in diagnostics, omitted from the client deck. */
 export function physicalPages(slides:Slide[]):Page[]{return slides.flatMap<Page>(slide=>{

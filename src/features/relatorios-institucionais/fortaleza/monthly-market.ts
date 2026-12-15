@@ -2,7 +2,7 @@ import { FORTALEZA_CITIES, fortalezaPeriod, type FortalezaSelection } from './mo
 import { marketMonth, normalizeMarketText, type MarketRow } from './market';
 import { monthlyLaunchMonths } from './monthly-launches';
 import { introMonth } from './intro-view';
-import incc from './incc-di.json';
+import {REPORT_INCC_SNAPSHOT as incc} from '../shared/incc-loader';
 import type {ReportInccSource} from '../shared/incc-loader';
 import type { MonthlySourceCoverage } from './municipal-coverage';
 

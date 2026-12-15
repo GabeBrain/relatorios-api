@@ -1,11 +1,18 @@
-import snapshot from '../sp/incc-di.json';
+import snapshot from './incc-di.json';
+export const REPORT_INCC_SNAPSHOT=snapshot;
+export const bundledReportIncc=():ReportInccSource=>({indices:{...snapshot.indices},source:snapshot.source,origin:'bundled',retrievedAt:snapshot.retrievedAt,sha256:snapshot.sha256});
+/** Small provenance record, without duplicating the full series in diagnostic exports. */
+export function reportInccAudit(index:ReportInccSource|undefined,baseMonth:string){
+ const actual=index??bundledReportIncc();
+ return {series:'INCC-DI',scope:'national',baseMonth,baseAvailable:actual.indices[baseMonth]>0,availableThrough:Object.keys(actual.indices).sort().at(-1)??null,source:actual.source,origin:actual.origin,retrievedAt:actual.retrievedAt,sha256:actual.sha256,issue:actual.issue??null};
+}
 
 /** Monetary series transport only; each report retains its own correction policy. */
 export interface ReportInccSource {
  indices:Record<string,number>;source:string;origin:'bundled'|'official-live';retrievedAt:string;sha256:string;issue?:string;
 }
 export async function loadReportIncc(baseMonth:string,options:{signal:AbortSignal;fetch?:typeof fetch;endpoint?:string}):Promise<ReportInccSource>{
- const bundled:ReportInccSource={indices:{...snapshot.indices},source:snapshot.source,origin:'bundled',retrievedAt:snapshot.retrievedAt,sha256:snapshot.sha256};
+ const bundled=bundledReportIncc();
  if(options.signal.aborted)throw new DOMException('Geração cancelada.','AbortError');
  if(bundled.indices[baseMonth]>0)return bundled;
  try{

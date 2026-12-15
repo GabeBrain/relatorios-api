@@ -862,6 +862,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Relatórios: INCC único em Maceió e Modelos01/02/03 — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / relatórios institucionais. Continuação autorizada após Fortaleza `199515db`; main limpa/0–0 após fetch. [Inventário, contrato e evidências](../features/relatorios-institucionais/INCC_COMPARTILHADO_2026-12-15.md).
+- **Entrega:** Maceió e workers01/02/03 carregam o INCC comum por geração e retêm a mesma série para cálculo/diagnóstico/exportação. Recuperações de VGV e exclusões02 recebem o índice injetado. Snapshot único em shared, removidas cópias SP/Fortaleza; adaptador SP mantido. Diagnósticos registram origem/base/hash reais. Rio nominal e motores sem consumidor INCC não receberam correção nova.
+- **Validação:**800testes/74arquivos;86regressões após centralizar snapshot; Edge/worker/JSON sintéticos, integração do hook Maceió, cancelamento, tipos/lint/build. Sem nova coleta imobiliária autenticada ou consulta real da função externa; regras de preços, períodos e exclusão preservadas.
+- **Etapas/pendências:** integração comum concluída localmente; regerar modelos reais após publicação e conferir índice/indicadores. Atualizador VGV segue ferramenta própria multissérie, fora deste escopo. Publicação desta nova entrega depende de autorização específica.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
 ### 2026-12-15 — Fortaleza: INCC automático e continuação dos lançamentos — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / Sinduscon Fortaleza, mensal e trimestral. Base `ebaf30ff`, main limpa e origin atualizado na abertura. [Diagnóstico, correções e limites](../features/relatorios-institucionais/fortaleza/REVISAO_2026-12-15.md).
@@ -2993,6 +3001,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **15/12 — INCC nos relatórios:** SP/Fortaleza/Maceió/Modelos01/02/03 usam carregador e snapshot comuns, incluindo recuperação de VGV/exclusões. Implementação e regressões locais concluídas; publicação/homologação real pendentes. Rio permanece nominal.
+
 - **15/12 — Fortaleza / novembro:** INCC compartilhado com SP e continuações automáticas implementados e validados; publicação autorizada. Prévia/JSON/PPTX/PDF seguem a mesma sequência física. Homologação real após deploy pendente.
 
 - **15/12 — Rio / revisão de novembro:** cobertura de competência/fechamento, Insights úteis, institucionais e quadros corrigidos localmente; contrato Geobrain preservado. Regerar após publicação autorizada para confirmar cobertura real, sem chamar a hipótese de fechamento de confirmação da origem.
@@ -3299,6 +3309,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **15/12 — INCC compartilhado / demais modelos:** autorizar publicação desta entrega e regerar Maceió/01/02/03 com JSON/PPTX pareados; conferir base/origem/hash e quadros monetários. Dependência de publicação da fonte/função oficial permanece explícita. Atualizador VGV não faz parte desta migração.
 
 - **15/12 — Fortaleza / novembro:** após publicação, regerar o relatório real para conferir continuação e seis quadros monetários; divergências de saldo permanecem sob conciliação própria. Auditoria/migração dos demais relatórios ao INCC compartilhado é a próxima entrega, por orientação de Lucas.
 

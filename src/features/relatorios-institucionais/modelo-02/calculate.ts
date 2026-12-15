@@ -1,3 +1,4 @@
+import {bundledReportIncc,type ReportInccSource} from '../shared/incc-loader';
 import {wrapByWidth} from './text-metrics';
 import {applyAvailablePeriods,MAX_EXCLUDED_CITIES_PER_CALCULATION} from './available-periods';
 import {reviewProjectExclusions,recoveredProjectValue,MAX_EXCLUDED_PROJECTS_PER_CALCULATION,type ProjectRecovery,type ProjectExclusionAudit,type ProjectReview} from './project-exclusions';
@@ -66,16 +67,16 @@ const formatCity=(c:City)=>`${c.city} / ${c.uf}`;
 const rankingCity=(c:City)=>`${c.city}-${c.uf}`;
 export const RANKING_TOP=10;
 const rawGroups=(sources:Source[],group:Source['group'])=>[...new Set(sources.filter(s=>s.group===group).flatMap(s=>s.rows.map(r=>String(r.group??'').trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-export function calculateReport(selection:Selection,cities:City[],missingUfs:string[],sources:Source[],startedAt:string,onProgress?:(completed:number,total:number,message:string)=>void):Report {
+export function calculateReport(selection:Selection,cities:City[],missingUfs:string[],sources:Source[],startedAt:string,onProgress?:(completed:number,total:number,message:string)=>void,incc:ReportInccSource=bundledReportIncc()):Report {
  const region=regionOf(selection);if(!region||!cities.length)throw new Error('Recorte regional inválido.');
  const effectiveSources=sources.map(recoveredPatternSource);
- const p=period(selection),warnings=new Set<string>(),slides:Slide[]=[],engines=new Map(cities.map(c=>[keyOf(c),createCalculator(citySelection(selection,c),effectiveSources)]));
+ const p=period(selection),warnings=new Set<string>(),slides:Slide[]=[],engines=new Map(cities.map(c=>[keyOf(c),createCalculator(citySelection(selection,c),effectiveSources,incc.indices)]));
  const milestones=['scope','highlights-Luxo','releases-states','sales-states','comparison','stock-Tipologia-states','coverage','closing'];let completed=0;
  const provenance=(metric:Source['metric'],group:Source['group']='Padrão',scope=cities)=>scope.map(c=>sourceKey({...c,segment:'Vertical',metric,group}));
  let aggregationChecks:AggregationAudit[]=[],projectChecks:ProjectExclusionAudit[]=[],priceCityChecks:PriceCityExclusion[]=[],lastFailure:string|null=null;
  let priceChecks:PriceContractAudit[]=[];
  const projectCache=new Map<string,ProjectReview>();
- const projectReview=(c:City,metric:'releases'|'sales'|'stock'|'price',a:string,b:string,group='Padrão',money=false)=>{const key=JSON.stringify([keyOf(c),metric,a,b,group,money]);if(!projectCache.has(key))projectCache.set(key,reviewProjectExclusions(selection,c,effectiveSources,metric,a,b,group,money));return projectCache.get(key)!;};
+ const projectReview=(c:City,metric:'releases'|'sales'|'stock'|'price',a:string,b:string,group='Padrão',money=false)=>{const key=JSON.stringify([keyOf(c),metric,a,b,group,money]);if(!projectCache.has(key))projectCache.set(key,reviewProjectExclusions(selection,c,effectiveSources,metric,a,b,group,money,incc.indices));return projectCache.get(key)!;};
  const attachChecks=(slide:Slide)=>{for(const engine of engines.values()){engine.notices().forEach(n=>warnings.add(n));engine.clearNotices();}slide.warnings=[...new Set([...slide.warnings,...warnings])];warnings.clear();slide.priceAudit=[...new Map([...(slide.priceAudit??[]),...priceChecks].map(a=>[JSON.stringify(a),a])).values()];slide.priceCityExclusions=[...new Map([...(slide.priceCityExclusions??[]),...priceCityChecks].map(a=>[JSON.stringify(a),a])).values()];slide.aggregationAudit=deduplicateAggregations([...(slide.aggregationAudit??[]),...aggregationChecks]);slide.projectExclusions=[...new Map([...(slide.projectExclusions??[]),...projectChecks].map(a=>[JSON.stringify(a),a])).values()];for(const a of projectChecks)slide.sourceKeys.push(sourceKey({...a,segment:'Vertical',metric:'details',group:'Empreendimento'}));slide.sourceKeys=[...new Set(slide.sourceKeys)];aggregationChecks=[];projectChecks=[];priceCityChecks=[];priceChecks=[];};
  const safe=(c:City,f:()=>number|null)=>{try{return f();}catch(error){const message=error instanceof Error?error.message:'Fonte inválida.';lastFailure=message;warnings.add(message.startsWith('VGV ')?message:`${formatCity(c)}: ${message}`);return null;}};
  const temporal=(c:City,metric:'releases'|'sales'|'stock',a:string,b:string,group:Source['group']='Padrão',money=false,filter?:(r:Record<string,unknown>)=>boolean)=>{
@@ -84,7 +85,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
    if(money&&group==='Padrão'&&metric!=='stock'){
     const matches=sources.filter(source=>source.city===c.city&&source.uf===c.uf&&source.segment==='Vertical'&&source.metric===metric&&source.group===group),source=matches.length===1?matches[0]:undefined;
     if(source?.monetaryRecovery?.length){
-     if(!filter){const value=recoveredMonetaryTotal(source,a,b,p.end,()=>engine.temporal(c.city,metric,a,b));if(value!==null){warnings.add(`${formatCity(c)}: VGV de ${a} a ${b} recuperado pela API por tipologia, com unidades reconciliadas por mês. Recuperação exclusiva do total, sem distribuir entre padrões.`);return value;}}
+     if(!filter){const value=recoveredMonetaryTotal(source,a,b,p.end,()=>engine.temporal(c.city,metric,a,b),incc.indices);if(value!==null){warnings.add(`${formatCity(c)}: VGV de ${a} a ${b} recuperado pela API por tipologia, com unidades reconciliadas por mês. Recuperação exclusiva do total, sem distribuir entre padrões.`);return value;}}
      if(recoveryAudit(source).some(r=>r.month>=a&&r.month<=b&&r.strategy==='pattern-refetch'))warnings.add(`${formatCity(c)}: VGV recuperado em nova consulta da API por padrão; valores e unidades conhecidos reconciliados.`);
     }
    }
@@ -347,7 +348,7 @@ export function calculateReport(selection:Selection,cities:City[],missingUfs:str
  applyAvailablePeriods(slides,selection);
  for(const slide of slides)if(['data','map'].includes(slide.kind)){slide.coverageAudit=auditCoverage(slide.tables,slide.warnings,!!slide.map&&(slide.map.missingCoordinates>0||slide.map.excludedProjects>0),slide.id==='ranking-meter'?slide.tables.flatMap((t,tableIndex)=>t.rows.flatMap((r,rowIndex)=>r.values[0]===null&&r.values[1]===0?[{tableIndex,rowIndex,columnIndex:0,reasonCode:'zero-stock-no-price'}]:[])):[]);slide.coverage=slide.coverageAudit.coverage;}
  const ordered=editorialSequence(selection,slides);
- return {schema:'modelo-02-report-v1',selection,cities,missingUfs,startedAt,finishedAt:new Date().toISOString(),sources,slides:ordered,homologated:false};
+ return {incc,schema:'modelo-02-report-v1',selection,cities,missingUfs,startedAt,finishedAt:new Date().toISOString(),sources,slides:ordered,homologated:false};
 }
 export interface PhysicalPage {slide:Slide;table:Table|null;charts:ChartPanel[];part:number;parts:number;tableIndex:number;cityColumns?:CityChunk[][];exclusionNotes?:string[];notesOnly?:boolean}
 function basePhysicalPages(slides:Slide[]):PhysicalPage[]{return slides.filter(s=>!s.periodPolicy?.omitSlide).flatMap((slide):PhysicalPage[]=>{

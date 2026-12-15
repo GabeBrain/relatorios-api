@@ -7,7 +7,7 @@ import { FORTALEZA_CITIES } from './model';
 import { buildIntroProject,type IntroData } from './intro-data';
 import FortalezaReportSlide from './FortalezaReportSlide';
 import { createFortalezaEditorial } from './monthly-closing';
-import indices from './incc-di.json';
+import indices from '../shared/incc-di.json';
 const selection={...monthlyMarketSelection,periodicity:'quarterly' as const,position:2};
 const cities=[...FORTALEZA_CITIES];
 const fixture=()=>monthlyMarketFixture(selection);

@@ -5,7 +5,7 @@ import {FORTALEZA_CITIES,prepareFortalezaBlueprint} from './model';
 import {novemberSelection as selection,novemberIntro} from './__tests__/november-fixture';
 import {monthlyMarketFixture} from './__tests__/monthly-market-fixture';
 import {buildMonthlySlide} from './monthly-market';
-import snapshot from '../sp/incc-di.json';
+import snapshot from '../shared/incc-di.json';
 const api=vi.hoisted(()=>({core:vi.fn(),intro:vi.fn(),monthly:vi.fn(),index:vi.fn()}));
 vi.mock('./api',()=>({collectFortalezaMarket:api.core}));
 vi.mock('./intro-data',async original=>({...await original<typeof import('./intro-data')>(),fetchFortalezaIntro:api.intro}));

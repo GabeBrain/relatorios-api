@@ -1,4 +1,4 @@
-import indices from '../fortaleza/incc-di.json';
+import {REPORT_INCC_SNAPSHOT as indices} from '../shared/incc-loader';
 import {num} from '../modelo-03/calculate';
 import {sourceKey,type Row,type Source as BaseSource} from '../modelo-03/types';
 import {norm} from './model';
@@ -46,12 +46,12 @@ export function recoveredPatternSource(source:Source):Source {
  return {...source,rows:source.rows.map(row=>replacements.get(monthOf(row))?.find(other=>norm(other.group)===norm(row.group))??row)};
 }
 /** Uses the regular calculator to establish unit coverage, then values the reconciled monthly API totals. */
-export function recoveredMonetaryTotal(source:Source,start:string,end:string,baseMonth:string,verifyCoverage:()=>unknown){
+export function recoveredMonetaryTotal(source:Source,start:string,end:string,baseMonth:string,verifyCoverage:()=>unknown,index:Readonly<Record<string,number>>=indices.indices){
  const recoveries=(source.monetaryRecovery??[]).filter(r=>r.month>=start&&r.month<=end&&!patternRecovery(source,r));
  if(!recoveries.some(r=>typologyRecovery(source,r)))return null;
  verifyCoverage();
  const effective=recoveredPatternSource(source),rows=effective.rows.filter(row=>monthOf(row)>=start&&monthOf(row)<=end);
- const months=[...new Set(rows.map(monthOf))],index=indices.indices as Record<string,number>;let total=0;
+ const months=[...new Set(rows.map(monthOf))];let total=0;
  for(const month of months){const current=rows.filter(row=>monthOf(row)===month),missing=current.some(row=>amount(row,source)===null);
   const recovery=missing?recoveries.find(r=>r.month===month):undefined,alternate=recovery?typologyRecovery(source,recovery):null;
   if(missing&&!alternate)return null;

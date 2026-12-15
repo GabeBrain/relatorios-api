@@ -48,7 +48,7 @@ async function main(){
  const args=process.argv.slice(2),cadence=await loadJson(new URL('src/features/relatorios-institucionais/modelo-03/survey-cadence.json',root));
  if(!args.length||args.includes('--help')){console.log('node scripts/diagnostics/imprensa-api-gaps.mjs --registry | <diagnostico.json|relatorio.pptx> [...]');return;}
  if(args[0]==='--registry'){
-  const incc=await loadJson(new URL('src/features/relatorios-institucionais/fortaleza/incc-di.json',root));
+  const incc=await loadJson(new URL('src/features/relatorios-institucionais/shared/incc-di.json',root));
   console.log(JSON.stringify(registryAudit(cadence,incc.indices),null,2));return;
  }
  const results=[];for(const path of args)results.push(analyzeDiagnostic(await readDiagnostic(path),cadence));

@@ -1,3 +1,8 @@
+## 15/12/2026 — INCC único / continuação autorizada por Lucas
+
+- Base `199515db`, main limpa, origin único e fetch confirmado em0/0. [Matriz da migração](../../features/relatorios-institucionais/INCC_COMPARTILHADO_2026-12-15.md): Maceió/01/02/03 integrados ao carregador comum; recuperação e exclusões02 recebem a mesma série. Snapshot único shared; adaptador SP preservado e cópias antigas removidas sem diferença histórica.
+- 800testes/74arquivos e86regressões de importação, integração do hook Maceió/cancelamento e worker/JSON no Edge sintético. Tipos/lint/build; sem nova coleta autenticada ou consulta real da função de índice. Publicação específica desta entrega ainda não autorizada; homologação posterior pendente, sem escrita Monday.
+
 ## 15/12/2026 — Fortaleza / novembro: INCC compartilhado e continuações
 
 - Windows deste checkout, main, origin único atualizado por fetch na abertura, base `ebaf30ff` limpa após publicação Rio. Diagnóstico recebido mostrou quatro lançamentos excedentes e seis quadros sem INCC de novembro; [correção e validação](../../features/relatorios-institucionais/fortaleza/REVISAO_2026-12-15.md).

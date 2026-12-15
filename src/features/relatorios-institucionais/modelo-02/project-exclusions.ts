@@ -1,4 +1,4 @@
-import indices from '../fortaleza/incc-di.json';
+import {REPORT_INCC_SNAPSHOT as indices} from '../shared/incc-loader';
 import {historyFingerprint} from '@/features/panorama-secovi-fiergs/domain/building-history';
 import {expectedObservations} from '../modelo-03/coverage';
 import {num} from '../modelo-03/calculate';
@@ -30,7 +30,7 @@ export function recoveredProjectValue(recovery:ProjectRecovery,filter?:(r:Row)=>
  * No project is deleted from the source. Monetary flows require explicit historical money fields;
  * price × net sales is deliberately not a substitute for VGV.
  */
-export function reviewProjectExclusions(selection:Selection,city:City,sources:Source[],metric:Metric,start:string,end:string,group='Padrão',money=false):ProjectReview {
+export function reviewProjectExclusions(selection:Selection,city:City,sources:Source[],metric:Metric,start:string,end:string,group='Padrão',money=false,index:Readonly<Record<string,number>>=indices.indices):ProjectReview {
  const matches=sources.filter(s=>s.city===city.city&&s.uf===city.uf&&s.segment==='Vertical'&&s.metric==='details'&&s.group==='Empreendimento');
  const unavailable=(reason:string):ProjectReview=>({recovery:null,reason});
  if(matches.length!==1||!matches[0].complete)return unavailable('Não há fonte detalhada única e concluída para identificar e recalcular empreendimentos.');
@@ -67,7 +67,7 @@ export function reviewProjectExclusions(selection:Selection,city:City,sources:So
      }else if(money){
       const field=metric==='sales'?'vgv_liquid_sales':metric==='releases'?'vgv_release':'vgv_stock',amount=num(r[field],metric==='sales');
       if(amount===null)throw new Error(`Campo monetário histórico ${field} ausente ou inválido; não estimado por preço e unidades.`);
-      const closing=`${selection.year}-${String(selection.quarter*3).padStart(2,'0')}`,index=indices.indices as Record<string,number>;
+      const closing=`${selection.year}-${String(selection.quarter*3).padStart(2,'0')}`;
       if(!index[m]||!index[closing])return unavailable('INCC-DI ausente: não é permitido excluir empreendimentos para contornar falta de índice.');
       value=amount*index[closing]/index[m]/1e6;
      }else value=integer(r[metric==='sales'?'sold_in_period':metric==='releases'?'releases_in_period':'typology_stock'],metric==='sales');

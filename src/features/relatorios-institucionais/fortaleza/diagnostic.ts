@@ -1,6 +1,6 @@
 import { auditFortalezaClosingPrices } from './price-audit';
 import { FORTALEZA_REFERENCES,type FortalezaSelection } from './model';
-import incc from './incc-di.json';
+import {REPORT_INCC_SNAPSHOT as incc} from '../shared/incc-loader';
 import type { FortalezaGenerationState } from './useFortalezaMarket';
 import { buildIntroView } from './intro-view';
 import { introTablePlan } from './intro-layout';

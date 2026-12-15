@@ -8,7 +8,7 @@ import {citiesFor,REGIONS} from '../model';
 import {fixture,selection,catalogFor} from './fixture';
 import {patternRecovery,typologyRecovery,recoveredPatternSource} from '../monetary-recovery';
 import realSulGap from './sul-sales-gap-2026-11-27.json';
-import incc from '../../fortaleza/incc-di.json';
+import incc from '../../shared/incc-di.json';
 
 const catalog={RS:['Santa Cruz do Sul']};
 const envelope=(rows:Row[],status=200)=>({ok:status===200,status,data:{data:rows,meta:{current_page:1,last_page:1,total:rows.length}},text:null,contentType:'application/json',latencyMs:0,bytes:0,error:null,requestHeaders:{},requestQuery:{},requestBody:null,url:'',method:'GET' as const});
