@@ -1,6 +1,7 @@
 import {Button} from '@/components/ui/button';
 import {period,segmentLabel,format,STANDARDS,type RioReport} from './model';
 import {rioPages} from './presentation';
+import {RioProjectIssues} from './RioProjectIssues';
 
 /** Explain the consequence and next action before exposing transport/schema details. */
 export function RioInsights({report,onPage,onUseMonth}:{report:RioReport;onPage:(number:number)=>void;onUseMonth:(month:string)=>void}){
@@ -12,6 +13,7 @@ export function RioInsights({report,onPage,onUseMonth}:{report:RioReport;onPage:
  return <div className="space-y-4"><section className="space-y-3 rounded-xl border bg-card p-5"><h2 className="text-lg font-semibold">{closingPending?`${monthTitle} ainda não tem cobertura completa`:unavailable?'A competência selecionada não está coberta pelas fontes':excluded?'A geração perdeu parte dos empreendimentos':'Conferência da base e dos indicadores'}</h2>
   {closingPending&&<p className="text-sm font-medium">Possível fechamento do mês ainda pendente. As fontes detalhadas retornaram competência anterior à solicitada; os números disponíveis não representam o mercado completo de {monthName}.</p>}
   <p className="text-sm">{coverage.some(f=>!f.complete)?'Uma ou mais fontes não concluíram a consulta. Os indicadores afetados aguardam uma nova coleta; isso não equivale a ausência de oferta no mercado.':unavailable?`A coleta foi recebida, mas isso não confirma dados completos para ${m}. Os quadros afetados ficam indisponíveis para impedir que um saldo pequeno de registros seja apresentado como o mercado do Rio.`:excluded?`${format(excluded)} empreendimentos foram excluídos dos quadros detalhados do mês. Os totais exibidos representam somente os registros válidos; não equivalem à base integral.`:'Não houve exclusão de empreendimentos nas fotografias do mês selecionado. A conciliação com a origem e a revisão do analista continuam necessárias.'}</p>
+  {!!excluded&&<p className="text-sm text-muted-foreground">As mesmas exclusões se repetem nos quadros que dependem delas. O número de slides com ressalva não é o número de empreendimentos com problema. Nomes, IDs, tipologias e competências estão discriminados abaixo.</p>}
   {closingPending&&<div className="space-y-2 rounded-lg border border-warning/40 p-3"><p className="text-sm font-medium">Competência comum às fontes detalhadas: {common}. Solicitada: {m}.</p><p className="text-sm">Ação: aguarde a consolidação do mês ou selecione a competência anterior identificada pelas fontes para gerar novamente.</p><p className="text-xs text-muted-foreground">A resposta indica falta de cobertura; a confirmação do fechamento depende da origem. O período nunca é trocado automaticamente.</p><Button variant="outline" onClick={()=>onUseMonth(common!)}>Selecionar {common} para nova geração</Button></div>}
  </section>
  <div className="grid gap-4 md:grid-cols-3">{coverage.map(f=>{
@@ -26,6 +28,7 @@ export function RioInsights({report,onPage,onUseMonth}:{report:RioReport;onPage:
   </section>;
  })}</div>
  <section className="space-y-3 rounded-xl border bg-card p-4"><h3 className="font-semibold">Pendências que afetam a análise</h3>{!selectedIssues.length?<p className="text-sm">Nenhuma falta de campo ou fotografia registrada para esta competência.</p>:<ul className="list-disc space-y-2 pl-5 text-sm">{[...new Set(selectedIssues.map(i=>`${segmentLabel(i.segment)}: ${i.field==='competence'?'competência da fonte incompatível':i.field==='typologies_history.period'?'empreendimentos sem fotografia no mês':i.field==='typologies_history'?'fotografias incompletas por tipologia':i.field==='qty'?'capacidade não confirmada':i.field==='price'?'preço não confirmado':i.field==='private_area'?'área privativa não confirmada':i.reason}`))].map(t=><li key={t}>{t}</li>)}</ul>}<p className="text-sm text-muted-foreground">Padrão sem registro em uma base incompleta aparece sem valor; não significa que esse padrão não exista no Rio. As categorias permanecem na ordem da referência.</p></section>
+ <RioProjectIssues report={report}/>
  <details className="rounded-xl border bg-card p-4"><summary className="cursor-pointer font-medium">Detalhes técnicos da coleta e validação</summary><div className="mt-3 space-y-2 text-sm">{coverage.flatMap(f=>f.issues).map((i,n)=><p key={n}>{segmentLabel(i.segment)} · {i.month}: {i.reason} ({format(i.count)} ocorrências).</p>)}{report.collection.filter(s=>!s.complete).map(s=><p key={s.key}>{s.key}: {s.failure}</p>)}</div></details>
  </div>;
 }

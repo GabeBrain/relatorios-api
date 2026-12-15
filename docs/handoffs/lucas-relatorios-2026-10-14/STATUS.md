@@ -1,3 +1,8 @@
+## 15/12/2026 — Rio / outubro: números e projetos com erro
+
+- Base `7a15fe6a`, main limpa/0–0 após fetch. [Revisão do diagnóstico de outubro](../../features/relatorios-institucionais/rio/PARCIAIS_2026-12-15.md): dois projetos excluídos repetem avisos em16slides; código anulava meses inteiros e ignorava classificação horizontal existente. Corrigidos série parcial, números em linha única, pares de rótulos e nomes/IDs/tipologias/campos/competências dos registros problemáticos.
+- 59 testes/5arquivos, tipos/lint/build; Edge desktop/celular sintético comPPTX/JSON e16quadros do JSON real sem cortes/sobreposições. Sem nova coleta autenticada. Nomes não constam do diagnóstico antigo, exigem nova geração; exclusões reais não foram declaradas saneadas. Autorização de publicação desta rodada pendente; sem escrita Monday.
+
 ## 15/12/2026 — Rio / tabelas comparativas e divisórias
 
 - Base `e764ef41` após push INCC, main limpa/0–0 por fetch, origin único. [Revisão visual](../../features/relatorios-institucionais/rio/VISUAL_TABELAS_BLOCOS_2026-12-15.md): tabelas nativas com barras e participações, seis divisórias originais com texto editável, aba Destaques por segmento. Fotos extraídas do PPTX de referência no Desktop somente leitura, hashes registrados.

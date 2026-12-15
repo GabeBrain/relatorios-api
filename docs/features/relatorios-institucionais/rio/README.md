@@ -92,9 +92,14 @@ cancelável; mudança de período, token ou escopo invalida geração anterior. 
 
 Insights explica coleta versus cobertura e lista causas por segmento/mês/campo/motivo/contagem.
 JSON contém seleção, referência, estados, coleta/paginação, meses/categorias observadas, cobertura,
-resultados, operandos e critérios. Não serializa fontes brutas, token, endereço, identificação ou
-históricos individuais. A exceção de identificação autorizada para o Modelo 03 não foi estendida
-ao Rio. Preço indisponível não apaga as quantidades válidas.
+resultados, operandos e critérios. Por pedido expresso de Lucas em15/12, identifica somente
+empreendimentos com problema: nome/ID, tipologia, campo, motivo, competência e impacto em
+`projectIssues`, também visíveis nos Insights. Não serializa fontes brutas, token, endereço,
+contatos ou históricos individuais. Preço indisponível não apaga as quantidades válidas.
+
+**Correção dos parciais/legibilidade:** [diagnóstico de outubro, causas e limites](PARCIAIS_2026-12-15.md).
+Séries conservam o preço calculável dos registros válidos quando só parte dos empreendimentos
+foi excluída; pontos parciais são identificados. Nenhuma interpolação ou uso de cadastro atual.
 
 PPTX contém textos, tabelas DrawingML e curvas vetoriais editáveis, com diagnóstico em notas e
 `customXml/sinduscon-rio-audit.xml`. As artes/fotos são imagens substituíveis; não há captura de

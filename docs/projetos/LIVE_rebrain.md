@@ -862,6 +862,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Rio: legibilidade e identificação dos dois projetos excluídos — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Rio. Base `7a15fe6a`, main limpa/0–0 após fetch. Lucas enviou diagnóstico outubro e autorizou identificar os projetos com erro. [Causas, correções e evidências](../features/relatorios-institucionais/rio/PARCIAIS_2026-12-15.md).
+- **Entrega:** números em linha única/ajustados às células e pares de percentuais separados; classificação horizontal lê campos/padrões/dormitórios da convenção existente. Série mantém preços calculáveis dos registros válidos, com meses parciais marcados, em vez de apagar janeiro–outubro por uma exclusão. `projectIssues` identifica nome/ID/tipologia/campo/mês/impacto nos Insights e JSON; somente projetos problemáticos, sem endereços ou fontes brutas.
+- **Evidência/limites:** diagnóstico real confirma1exclusão vertical+1horizontal, repetidas em16slides; não armazena seus nomes. Nova geração exigida para identificar/reclassificar dados reais.59testes/5arquivos, Edge sintético desktop/celular comPPTX/JSON e releitura visual de16quadros reais, tipos/lint/build aprovados. Sem nova coleta autenticada/homologação numérica. O primitive comum mantém comportamento anterior salvo opção Rio de não quebrar números.
+- **Etapas/pendências:** correção local concluída; autorização de publicação e nova geração real pendentes. Os dois cadastros inconsistentes continuam sujeitos à conferência da origem, sem completar dados artificialmente.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
 ### 2026-12-15 — Rio: tabelas visuais, blocos01–06 e aba Destaques — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / Panorama Rio, base `e764ef41`, main limpa e0/0 após fetch. [Matriz visual e evidências](../features/relatorios-institucionais/rio/VISUAL_TABELAS_BLOCOS_2026-12-15.md).
@@ -3009,6 +3017,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **15/12 — Rio / outubro e parciais:** legibilidade, classificação horizontal, curva parcial útil e identificação dos projetos problemáticos implementadas/verificadas localmente. Regerar após publicação para obter nomes/IDs ausentes no JSON antigo.
+
 - **15/12 — Rio / revisão visual:** tabelas com barras/participações, divisórias originais e aba Destaques concluídas e verificadas localmente. Publicação específica desta rodada pendente.
 
 - **15/12 — INCC nos relatórios:** SP/Fortaleza/Maceió/Modelos01/02/03 usam carregador e snapshot comuns, incluindo recuperação de VGV/exclusões. Implementação e regressões locais concluídas; publicação/homologação real pendentes. Rio permanece nominal.
@@ -3319,6 +3329,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **15/12 — Rio / exclusões:** publicar com autorização e regerar outubro; conferir `projectIssues` e os dois cadastros com fotografia incompleta na origem. Identificação antiga não é recuperável pelo JSON agregado; novas séries não significam mercado integral nem correção cadastral automática.
 
 - **15/12 — Rio / tabelas e blocos:** autorizar envio desta rodada e conferir nova geração real após deploy, incluindo percentuais, divisórias01–06 e aba Destaques. Ensaios sintéticos não homologam os números imobiliários.
 

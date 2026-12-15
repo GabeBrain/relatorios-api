@@ -1,6 +1,7 @@
 import {period, shift, norm, type Selection} from '../modelo-03/model';
 import type {Source, Segment, Table} from '../modelo-03/types';
 import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
+import type {ProjectDataIssue} from '../modelo-03/types';
 
 export {period, shift, norm};
 export type {Selection, Source, Segment, Table};
@@ -17,8 +18,8 @@ export const PRICE_CRITERIA='Contrato Geobrain geobrain-market-v1. Plantas Padr√
 export type PriceAudit=ReturnType<typeof geobrainPriceContributions>;
 export interface Issue {segment:Segment;month:string;field:string;reason:string;impact:'project-excluded'|'value-unavailable'|'source-unavailable';count:number}
 export interface Plant {project:string;typology:string;standard:string;beds:string;product:string;year:string;kind:string|null;status:string|null;stock:number;quantity:number|null;price:number|null;area:number|null}
-export interface Frame {segment:Segment;month:string;plants:Plant[];complete:boolean;received:number;included:number;excluded:number;publicationMonth?:string|null;unavailableReason?:string;issues:Issue[]}
-export interface RioSlide {id:string;sourcePage:number|null;title:string;kind:'cover'|'institutional'|'section'|'table'|'prices'|'shares'|'line'|'highlights'|'closing';segment?:Segment;status:'available'|'partial'|'waiting-source'|'editorial';table?:Table;notes:string[];issues:Issue[];priceAudits?:{group:string;calculation:PriceAudit}[]}
+export interface Frame {segment:Segment;month:string;plants:Plant[];complete:boolean;received:number;included:number;excluded:number;publicationMonth?:string|null;unavailableReason?:string;issues:Issue[];projectIssues?:ProjectDataIssue[]}
+export interface RioSlide {id:string;sourcePage:number|null;title:string;kind:'cover'|'institutional'|'section'|'table'|'prices'|'shares'|'line'|'highlights'|'closing';segment?:Segment;status:'available'|'partial'|'waiting-source'|'editorial';table?:Table;notes:string[];issues:Issue[];projectIssues?:ProjectDataIssue[];priceAudits?:{group:string;calculation:PriceAudit}[]}
 export interface RioReport {schema:'sinduscon-rio-report-v2';selection:Selection;reference:typeof REFERENCE;startedAt:string;finishedAt:string;origin:'Geobrain API';homologated:false;slides:RioSlide[];collection:ReturnType<typeof sourceAudit>[];coverage:Omit<Frame,'plants'>[];criteria:string[]}
 export const rioSelection=(year:number,position:number):Selection=>({uf:'RJ',city:'Rio de Janeiro',entity:'Sinduscon-RJ',periodicity:'monthly',year,position,includeRm:false,rmCities:[]});
 export function sourceAudit(s:Source){return {key:`${s.uf}/${s.city}/${s.segment}/${s.metric}/${s.group}`,endpoint:s.endpoint,complete:s.complete,empty:s.complete&&s.rows.length===0,requests:s.requests,httpStatus:s.httpStatus,failure:s.failure,finishedAt:s.finishedAt,pagination:s.pagination,requestWindow:s.requestWindow,records:s.rows.length,observedMonths:[...new Set(s.rows.map(r=>typeof r.period==='string'?r.period.slice(0,7):null).filter((m):m is string=>m!==null))].sort(),groups:[...new Set(s.rows.map(r=>typeof r.group==='string'?r.group:null).filter((g):g is string=>g!==null))].sort()};}
