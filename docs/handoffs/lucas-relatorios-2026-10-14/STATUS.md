@@ -1,3 +1,7 @@
+## 15/12/2026 — Complemento Imprensa: teto de três mapas
+
+- Lucas revisou o mapa único: agora 1–3 páginas por capital, alvo de 180 pins por página e recortes geográficos balanceados, sem descarte ou duplicação. Base `4decffdd`, main limpa, origin atualizado por fetch, 0 atrás/1 à frente desde 15/12/2026 09:12. Evidências dirigidas em `.local-inputs/imprensa-three-pages-2026-12-15/`; sem nova coleta imobiliária autenticada ou publicação.
+
 ## 15/12/2026 — Institucionais Imprensa: pins e consultoria
 
 - Windows deste checkout, `main`, origin único; fetch confirmado, base `c62a010f` limpa e 0/0 na abertura. Retorno dos pins em uma página por capital e consultoria comum 3T2026 com retratos separados e textos editáveis.

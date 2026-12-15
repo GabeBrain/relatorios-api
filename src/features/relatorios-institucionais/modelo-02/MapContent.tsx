@@ -30,7 +30,7 @@ export function MapContent({data}:{data:MapData}){
   {bands.map((band,i)=>{const y=544-(bands.length-5)*32+i*32;return <g key={band.label}><rect x="1038" y={y-8} width="16" height="16" fill={band.color}/><text x="1064" y={y+4} fontSize="15" fill="#262626">{band.label}</text></g>;})}
   <rect x="20" y="590" width="930" height="58" rx="8" fill="white" opacity=".94"/>
   <text x="30" y="612" fontSize="13" fill="#333">Pins por empreendimento · preço Geobrain: Σ(qty × preço) ÷ Σ(qty × área).</text>
-  <text x="30" y="634" fontSize="13" fill="#333">Pin cinza: sem preço válido. Todos os empreendimentos localizados estão neste mapa; pins podem se sobrepor.</text>
+  <text x="30" y="634" fontSize="13" fill="#333">Pin cinza: sem preço válido. {data.parts>1?`Recorte geográfico ${data.part}/${data.parts} da capital, sem repetir empreendimentos;`:'Todos os empreendimentos localizados neste mapa;'} pins podem se sobrepor.</text>
   <text x="1250" y="706" textAnchor="end" fontSize="11" fill="#555">{data.points.length} neste slide · localizados {data.locatedProjects}/{data.totalProjects} · sem coordenadas {data.missingCoordinates} · excluídos {data.excludedProjects}</text>
   <text x="30" y="706" fontSize="12" fill="#555">{!token?'Base cartográfica indisponível; posições preservadas na grade geográfica.':failed.size?'Base cartográfica parcialmente indisponível. © Mapbox · © OpenStreetMap contributors.':'© Mapbox · © OpenStreetMap contributors.'}</text>
   {loading&&<foreignObject x="50" y="103" width="450" height="70"><div className="rounded-md border bg-background p-2"><BrainLoadingState variant="field" title="Carregando base cartográfica" startedAt={startedAt}/></div></foreignObject>}

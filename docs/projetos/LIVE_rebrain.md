@@ -862,6 +862,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Imprensa: até três mapas por capital — Lucas com Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Institucionais Imprensa — mapas das capitais.
+- **O quê:** após revisão de Lucas, substituído o mapa único obrigatório por 1–3 páginas. Alvo de 180 pins por página; até 180 gera uma, 181–360 gera duas, acima de 360 gera três. Teto de páginas não limita empreendimentos: acima de 540, distribui todos nas três páginas. Divisão balanceada pelo eixo de maior extensão geográfica, preservando coordenadas, sem duplicação/descarte. Cada página usa seu próprio enquadramento e identifica parte/total na prévia, PPTX e auditoria.
+- **Validação:** testes de limites 0/180/181/360/361/1.000 e integração de 531 empreendimentos em três páginas de 177. Tipos/lint e ensaio Edge/PPTX aprovados; prévias inspecionadas, 531 pins vetoriais nas três páginas. Suíte: 159/160 na primeira rodada (timeout do caso de 531 pontos durante concorrência); arquivo afetado repetido isoladamente, 8/8 aprovados, com timeout proporcional de 15s para essa integração. Não houve nova coleta imobiliária autenticada ou homologação de relatório real.
+- **Arquivos:** `modelo-02/calculate.ts`, `MapContent.tsx`, `diagnostic.ts` e testes de pins/relatório.
+- **Commits:** commit isolado desta entrega sobre `4decffdd`.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+- **Impacto em Etapas/Pendências:** substitui a regra de uma página da entrega anterior; aceite visual da próxima geração real e publicação seguem pendentes. Pins coincidentes ainda podem se sobrepor. Nenhum push ou escrita Monday.
+
 ### 2026-12-15 — Institucionais Imprensa: pins compactos e consultoria editável — Lucas com Codex
 
 - **Ambiente/funcionalidade:** Rebrain / Institucionais Imprensa, mapas das capitais e consultoria comum 3T2026.

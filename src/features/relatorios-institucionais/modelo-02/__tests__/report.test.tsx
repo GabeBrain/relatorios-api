@@ -23,11 +23,11 @@ describe('Modelo 02 regional',()=>{
   expect(report.slides.filter(s=>s.map).some(s=>s.map?.city.city==='Pinhais')).toBe(false);
   expect(report.slides.find(s=>s.id==='highlights-Residencial vertical')!.tables[0].rows[0].values[2]).toBe(320);
  });
- it('mantém capital grande em um mapa sem descartar, repetir ou deslocar empreendimentos',()=>{
+ it('divide capital grande em dois mapas sem descartar, repetir ou deslocar empreendimentos',()=>{
   const catalog=catalogFor(),sources=fixture(),src=sources.find(s=>s.city==='Curitiba'&&s.metric==='details')!,original=src.rows[0];
   src.rows=Array.from({length:MAX_MAP_POINTS+5},(_,i)=>({...structuredClone(original),building_id:`project-${i}`,name:`Projeto ${i}`,latitude:-25+i*.001,longitude:-49+i*.001}));
   const report=calculateReport(selection,citiesFor(selection,catalog),[],sources,started),maps=report.slides.flatMap(s=>s.map?.city.city==='Curitiba'?[s.map]:[]),points=maps.flatMap(m=>m.points);
-  expect(maps).toHaveLength(1);expect(points).toHaveLength(MAX_MAP_POINTS+5);expect(new Set(points.map(p=>p.id)).size).toBe(MAX_MAP_POINTS+5);expect(points[0].latitude).toBe(-25);expect(maps[0].parts).toBe(1);
+  expect(maps).toHaveLength(2);expect(points).toHaveLength(MAX_MAP_POINTS+5);expect(new Set(points.map(p=>p.id)).size).toBe(MAX_MAP_POINTS+5);expect(points[0].latitude).toBe(-25);expect(maps[0].parts).toBe(2);
  });
  it('expõe coordenadas inválidas e não substitui capital sem acesso por município da RM',()=>{
   const catalog={PR:['Pinhais'],SC:['Florianópolis'],RS:['Porto Alegre']},sources=fixture(selection,catalog),src=sources.find(s=>s.city==='Florianópolis'&&s.metric==='details')!;src.rows[0].latitude=0;src.rows[0].longitude=0;
