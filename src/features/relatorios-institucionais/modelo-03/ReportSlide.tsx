@@ -1,6 +1,6 @@
 import {lineLayout,lineLabelLayout} from '../shared/line-layout';
 import {period,studyLabel,type Selection} from './model';
-import {chartable,fmt,dimension,isTotal,availabilityColor,smoothPaths,type PresentationPage} from './presentation';
+import {chartable,fmt,dimension,isTotal,availabilityColor,AVAILABILITY_BANDS,smoothPaths,type PresentationPage} from './presentation';
 import type {Table} from './types';
 import {location} from './model';
 import {REPORT_LOGO as logo,REPORT_FONT,SECTION_TITLE_SIZE} from '../shared/report-visuals';
@@ -47,8 +47,9 @@ function Chart({table}:{table:Table}){
 }
 function DataTable({table}:{table:Table}){
  const labelWidth=300,cellWidth=852/table.columns.length,headerY=238,headerH=62,rowH=40,bodyFont=56/3;
- const headers=[dimension(table),...table.columns];
- return <g data-modelo03-table="true"><TextLines text={table.unit} x={64} y={204} width={1152} font={16}/><rect x="64" y={headerY} width="1152" height={headerH} fill={GREEN}/>
+ const headers=[dimension(table),...table.columns],availability=table.columns.some(c=>/disponibilidade/i.test(c));
+ return <g data-modelo03-table="true"><TextLines text={availability?`${table.unit} · Disponibilidade = oferta final ÷ oferta lançada × 100`:table.unit} x={64} y={204} width={1152} font={availability?14:16}/><rect x="64" y={headerY} width="1152" height={headerH} fill={GREEN}/>
+  {availability&&<g data-availability-legend="true" aria-label="Legenda de disponibilidade sobre a oferta">{AVAILABILITY_BANDS.map((band,i)=><g key={band.color}><rect x={64+i*288} y={215} width={14} height={14} fill={band.color}/><text x={86+i*288} y={226} fontSize={13} fill="#333333">{band.label}</text></g>)}</g>}
   {headers.map((col,j)=><TextLines key={j} text={col} x={j?64+labelWidth+(j-.5)*cellWidth:78} y={headerY+24} width={j?cellWidth-12:labelWidth-24} font={16} fill="#ffffff" center={j>0} bold/>)}
   {table.rows.map((r,i)=>{const y=headerY+headerH+i*rowH,total=isTotal(r.label);return <g key={i}><rect x="64" y={y} width="1152" height={rowH} fill={total?'#d4d4d4':i%2?'#e3e8da':'#edf0e5'}/><TextLines text={r.label} x={78} y={y+(wrap(r.label,labelWidth-24,bodyFont).length>1?16:27)} width={labelWidth-24} font={bodyFont} bold={total}/>{r.values.map((v,j)=>{const availability=/disponibilidade/i.test(table.columns[j]),fill=availability&&!total&&typeof v==='number'?availabilityColor(v):null;return <g key={j}>{fill&&<rect x={64+labelWidth+j*cellWidth} y={y} width={cellWidth} height={rowH} fill={fill}/>}<text x={64+labelWidth+(j+.5)*cellWidth} y={y+25} textAnchor="middle" fontSize={bodyFont} fontWeight={total?700:400} fill={fill&&typeof v==='number'&&(v<=15||v>50)?'#ffffff':'#333333'}>{fmt(v,table.formats[j])}</text></g>;})}</g>;})}
   {table.emptyMessage&&<TextLines text={table.emptyMessage} x={64} y={400} width={1152} font={22}/>}
@@ -66,6 +67,7 @@ export function ReportSlide({page,selection}:{page:PresentationPage;selection:Se
   {cover&&selection.city==='Curitiba'&&selection.entity==='ADEMI-PR'?<image href={curitibaCover} x="0" y="0" width="1280" height="720"/>:dark&&<><path d="M0 640 L1280 80 L1280 720 L0 720Z" fill="#44632c" opacity=".35"/><path d="M800 0 L1280 0 L1280 450Z" fill="#6b873e" opacity=".2"/></>}
   {cover&&selection.city==='Curitiba'&&selection.entity==='ADEMI-PR'&&<rect x="60" y="42" width="80" height="40" fill={DARK}/>}
   {!cover&&<text x="64" y="68" fontSize={Math.min(18,640/(Math.max(1,selection.entity.length)*.6))} fill={dark?'#ffffff':GREEN}>{selection.entity}</text>}
+  {page.section==='appendix'&&<text x="1216" y="68" textAnchor="end" fontSize="18" fontWeight="700" fill={GREEN}>APÊNDICE · Detalhamento de vendas</text>}
   {cover?<>{coverLines.map((line,i)=><TextLines key={i} text={line} x={640} y={260+i*64} width={1100} font={Math.min(48,1100/(Math.max(1,line.length)*.55))} fill="#ffffff" center bold/>)}<text x="640" y="434" textAnchor="middle" fontSize="38" fontWeight="700" fill={YELLOW}>{p.label}</text>{selection.city!=='Curitiba'&&<text x="640" y="495" textAnchor="middle" fontSize="22" fill="#ffffff">{selection.entity}</text>}</>:editorial&&dark?<><TextLines text={title.toLocaleUpperCase('pt-BR')} x={64.8} y={400} width={1140} font={SECTION_TITLE_SIZE} fill={foreground} bold/><text x="64" y={400+wrap(title.toLocaleUpperCase('pt-BR'),1140,64,true).length*74} fontSize="25" fill={foreground}>{p.label}</text></>:<TextLines text={title} x={64} y={126} width={1152} font={Math.min(34,1152/(Math.max(1,title.length)*.53))} fill={foreground} bold/>}
   {!dark&&<rect x="64" y="151" width="84" height="8" rx="4" fill={GREEN}/>}
   {!dark&&partialText&&<TextLines text={partialText} x={64} y={181} width={1152} font={11} fill="#765323"/>}

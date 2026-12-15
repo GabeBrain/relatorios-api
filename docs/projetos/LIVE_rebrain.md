@@ -862,6 +862,19 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Modelo 03: apêndice, legenda e causas por empreendimento — Lucas com Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Modelo 03 e instruções gerais de desenvolvimento dos relatórios.
+- **Conciliação:** [arquivo recebido, apontamentos e evidências](../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-15.md). PPTX de 10/12 anterior às correções de 11/12: curvas, identificação Vertical e contrato Geobrain já estavam corrigidos. Reapresentação dos três gráficos com os valores reais não encontrou interseções de caixas dos rótulos com as curvas; sem recalcular preços reais sem matéria-prima granular.
+- **Entrega:** intervalo físico 37–47 completo no apêndice, por referências estáveis 66/67/68, antes da contracapa; 101 páginas e todas as 11 movidas preservadas. Legenda da disponibilidade em cada quadro aplicável, com fórmula e as quatro faixas compartilhadas com as células. Navegação/JSON/Insights refletem a nova posição.
+- **Base parcial:** novas gerações registram ID/nome do empreendimento problemático, tipologia, município/UF/segmento, período, campo, motivo, impacto e estoque observado, com links de páginas em Insights e `dataIssues` no JSON/CSV/notas do PPTX. Somente registros causadores de exclusão/indisponibilidade, sem endereço/contatos/segredos/histórico bruto. Pedido explícito de Lucas documentado na regra de minimização. Cache preserva causas; nulo/ausente/zero continuam distintos.
+- **Causa no arquivo antigo:** um empreendimento de Almirante Tamandaré sem fotografia completa de tipologias em 09/2026. O diagnóstico antigo não guardou identificação dessa exclusão; descobrir nome/ID exige regerar, sem inferir pelos totais. Estoque observado excluído zero não quantifica unidades ausentes.
+- **Padrão geral:** `AGENTS.md` e `PADRAO_COMPARTILHADO.md` passam a exigir o contrato Geobrain por padrão para qualquer relatório, com helper compartilhado, fórmulas, universo e exceções expressamente documentadas. Não declara migração automática de outros motores.
+- **Validação:** tipos/lint/build aprovados; 251 testes dos Modelos 01/02 aprovados. Amostra de oito slides aberta no PowerPoint, cinco renderizados e legenda editada/salva em cópia. Insights verificados em desktop/celular escuro. 163 testes do Modelo 03 aprovados em 11 arquivos. Componentes de relatório, shell/ReportSlideControls, cards/primitives existentes reutilizados; carregamento e configuração geográfica preservados.
+- **Commits:** commit isolado desta entrega sobre `97ea0d63`, main limpa e origin 0/0 após fetch na abertura.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+- **Impacto em Etapas/Pendências:** ajustes desta auditoria implementados; próxima geração autenticada deve conferir preços e empreendimento excluído com o diagnóstico novo. Publicação e homologação continuam pendentes; sem push, deploy observado ou escrita Monday.
+
 ### 2026-12-15 — Maceió: apontamentos de outubro recebidos em 15/12 — Lucas com Codex
 
 - **Ambiente/funcionalidade:** Rebrain / Panorama Maceió, mensal e equivalentes trimestrais.

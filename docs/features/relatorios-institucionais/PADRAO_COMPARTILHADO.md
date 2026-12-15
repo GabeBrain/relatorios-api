@@ -4,6 +4,17 @@ Decisão de Lucas,24/11/2026. Obrigatória para SP institucional, Fortaleza, Mac
 
 ## Interface da ferramenta
 
+### Preços — padrão de desenvolvimento para qualquer relatório
+
+Determinação de Lucas em 15/12/2026, registrada também no `AGENTS.md`: usar por padrão o contrato
+Geobrain `geobrain-market-v1` e o helper `shared/geobrain-price-contributions.ts`. Plantas Padrão
+com estoque histórico positivo e não Futuro; ticket da oferta = Σ(qty×preço)/Σqty; R$/m² =
+Σ(qty×preço)/Σ(qty×área privativa). Sem média de razões, ponderação pelo estoque restante ou
+substituição por cadastro atual. Lacunas permanecem explícitas; quantidades conservam seu próprio
+universo. Exceções metodológicas precisam de decisão expressa, documentação e testes; o ticket de
+vendas confirmado para o Modelo 01 permanece uma exceção de indicador. A regra vale para todos
+os relatórios, sem declarar os motores antigos automaticamente migrados ou homologados.
+
 Referência de carregamento confirmada em 24/11: o painel efetivo de geração do SP foi extraído para `shared/ReportGenerationPanel.tsx`. Usar esse painel (diretamente ou via `ReportLoading`): banner Brain compacto e cartões em duas colunas no desktop, tempo real, progresso e cancelamento. Não copiar lista própria nem o antigo logo grande. O adaptador SP também consome a mesma implementação. [Evidências e insights Modelo 03](modelo-03/INSIGHTS_2026-11-24.md).
 
 O conteúdo de cada relatório mantém sua referência, marca, gráficos e recorte. Os controles da ferramenta são comuns, pois todos pertencem ao mesmo sistema/menu.

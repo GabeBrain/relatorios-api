@@ -16,6 +16,15 @@ Definido com Lucas em17/11/2026 a partir do caso Maceió: o primeiro JSON identi
 
 Usar campos permitidos explicitamente; nunca serializar a store ou o estado inteiro da geração. Excluir token, cabeçalhos privados, senha, chave de sessão, corpos de erros externos, nomes/endereços/IDs de empreendimentos e históricos individuais. Categorias, contagens e somas municipais por competência geralmente bastam para diagnóstico. Não usar anonimização por simples troca de IDs quando o histórico bruto não é necessário.
 
+**Exceção explícita solicitada por Lucas em 15/12/2026 — Modelo 03:** identificar somente os
+empreendimentos que causaram exclusão ou indisponibilidade de um cálculo, com ID/nome, tipologia,
+município/UF, segmento, competência, campo, motivo e impacto. A lista deve apontar os slides afetados
+em Insights e constar em `dataIssues` no JSON/CSV. Não inclui endereço, contato, credenciais ou
+históricos individuais completos. Campo ausente, nulo, zero observado e valor inválido devem ser
+distintos. A identificação depende do registro da geração; arquivos antigos sem esse vínculo não
+permitem inferir o empreendimento nem a causa cadastral na origem. A exceção não autoriza exportar
+cadastros de registros válidos ou ampliar a coleta automaticamente.
+
 ## Comportamento do produto
 
 Preparar a partir da geração já carregada, sem nova consulta de API. Processamento pesado fora da thread principal, BrainLoadingState com tempo real, cancelar/retry e descarte de resultado antigo ao trocar geração/escopo. Download somente do arquivo pronto. Não persistir o diagnóstico no backend por padrão. Na interface, manter resumo legível e ação de baixar; detalhes técnicos ficam no JSON, evitando poluir o fluxo do relatório.

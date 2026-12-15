@@ -238,6 +238,27 @@ Use uma nova seção de versão no documento live quando regras forem adicionada
 
 ## Relatórios institucionais — contrato comum de interface e padrões (Lucas, 24/11/2026)
 
+### Contrato de preços obrigatório por padrão — Lucas, 15/12/2026
+
+Todo relatório desenvolvido ou alterado neste repositório deve usar, por padrão, o contrato de
+preços do Geobrain, consumindo `src/features/relatorios-institucionais/shared/geobrain-price-contributions.ts`
+(`geobrain-market-v1`) para os indicadores a que esse contrato se aplica. Não criar outra fórmula
+local ou presumir que o relatório usa média simples ou ponderação pela oferta restante.
+
+- Universo de preços: plantas **Padrão**, com estoque histórico positivo, excluindo **Futuro**.
+- Ticket da oferta: `Σ(qty × price) ÷ Σqty`.
+- Preço por m²: `Σ(qty × price) ÷ Σ(qty × private_area)` — razão das somas, sem média de razões.
+- Usar os operandos históricos da competência; sem preço/área cadastral atual, zero presumido ou
+  preenchimento silencioso quando faltam tipo de planta, quantidade, preço ou área.
+- Preservar quantidades do universo próprio de estoque/vendas/lançamentos: filtro de preço não é
+  autorização para excluir unidades desses indicadores. Registrar fórmula, universo e lacunas no diagnóstico.
+- Exceção metodológica exige decisão explícita do responsável, registrada na documentação e nos
+  testes. Regras já confirmadas para outro indicador, como ticket de vendas = VGV vendido ÷ unidades
+  vendidas no Modelo 01, continuam sendo exceções explícitas; não reinterpretá-las como ticket da oferta.
+
+Esta é uma instrução de desenvolvimento para todos os relatórios, inclusive novos modelos.
+A inclusão desta regra não comprova migração ou homologação dos motores existentes.
+
 SP institucional, Fortaleza, Maceió e Modelo 03 pertencem à mesma ferramenta. Modelos 01/02 e próximos relatórios devem reutilizar os componentes de `src/features/relatorios-institucionais/shared/`:
 
 - `ReportSlideControls.tsx`: navegação numérica como Maceió, Anterior/Próximo, slide ativo, título e ampliação comum. Títulos completos ficam no tooltip; numeração física acompanha prévia/exportação, sem renumerar o material de origem internamente.

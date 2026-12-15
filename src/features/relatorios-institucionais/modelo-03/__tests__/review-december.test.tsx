@@ -99,7 +99,7 @@ describe('Revisão Modelo 03 · dezembro/2026',()=>{
   expect(rentalQuery('Curitiba','PR','collected-in-period','2026-07','2026-09',1)).toMatchObject({coletado_em_gt:'2026-06-30',coletado_em_lt:'2026-10-01'});
   const source=fixture(s).find(x=>x.metric==='rentals')!,row=source.rows[0];row.coletado_em='2026-02-30';expect(rentalOffer(row,'Curitiba','PR').collectedAt).toBeNull();expect(rentalSample(source,'2026-07','2026-09').excluded).toEqual({'invalid-collection-date':1});
   const report:Report={schema:'modelo-03-report-v1',selection:s,key:selectionKey(s),startedAt:'2026-12-03',finishedAt:'2026-12-03',sources:fixture(s),slides:calculateSlides(s,fixture(s)),errors:[],origin:'Geobrain API',homologated:false};
-  const audit=diagnostic(report);expect(audit.processingVersion).toBe('2026-12-11-price-coverage-v2');expect(audit.sources.find(x=>x.metric==='rentals')?.rentalAudit?.filters).toMatchObject({cidade:'Curitiba'});expect(JSON.stringify(audit)).not.toContain('synthetic');
+  const audit=diagnostic(report);expect(audit.processingVersion).toBe('2026-12-15-project-causes-appendix-v3');expect(audit.sources.find(x=>x.metric==='rentals')?.rentalAudit?.filters).toMatchObject({cidade:'Curitiba'});expect(JSON.stringify(audit)).not.toContain('synthetic');
  });
  it('audita exclusões de escopo, tipo, ID e data sem incorporar esses anúncios à amostra',()=>{
   const source=fixture(s).find(x=>x.metric==='rentals')!,row=source.rows[0];

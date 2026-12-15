@@ -1,3 +1,8 @@
+## 15/12/2026 — Modelo 03: apêndice e causas da base parcial
+
+- Windows deste checkout, main limpa, origin único e atualizado por fetch, base `97ea0d63` em 0/0. [Conciliação do PPTX de 10/12 com o código atual](../../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-15.md): três correções já feitas em 11/12 preservadas; intervalo completo 37–47 no apêndice, legenda da disponibilidade e causas identificadas por empreendimento/campo implementados. Contrato Geobrain registrado no AGENTS como padrão de todos os relatórios.
+- O diagnóstico antigo comprova fotografia incompleta de um empreendimento em Almirante Tamandaré/09-2026, mas não armazena seu ID/nome. Nova identificação exige regerar com a versão atual; sem nova coleta autenticada nesta sessão. Edge/PPTX/PowerPoint dirigidos verificados; tipos/lint/build e regressões Modelos 01/02 aprovados. Publicação/homologação pendentes, sem escrita Monday.
+
 ## 15/12/2026 — Maceió: auditoria de outubro recebida em 15/12
 
 - Windows deste checkout, main limpa/0–0 após fetch, origin único, base `c7213eb9`. PPTX de outubro na pasta Auditorias lido e renderizado somente leitura; implementados os pedidos dos slides 43, 45/46, 50–54, 61 e 77 e seus equivalentes trimestrais. [Matriz e evidência](../../features/relatorios-institucionais/maceio/REVISAO_2026-12-15.md).
