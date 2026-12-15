@@ -22,6 +22,7 @@ export type Database = {
           id: string
           ip: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -42,7 +43,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
-          findings: Json
+          findings: NonNullable<Json>
           id: string
           reason: string
           report: Json | null
@@ -51,10 +52,11 @@ export type Database = {
           study_id: string
           version_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
-          findings: Json
+          findings: NonNullable<Json>
           id?: string
           reason: string
           report?: Json | null
@@ -66,7 +68,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string
-          findings?: Json
+          findings?: NonNullable<Json>
           id?: string
           reason?: string
           report?: Json | null
@@ -110,6 +112,7 @@ export type Database = {
           response: Json | null
           state: string
         }
+        ComputedFields: never
         Insert: {
           batch_hash: string
           cost_usd?: number | null
@@ -143,7 +146,7 @@ export type Database = {
       corretor_executions: {
         Row: {
           budget_usd: number
-          confirmed_context: Json
+          confirmed_context: NonNullable<Json>
           context_hash: string
           created_at: string
           document_sha1: string
@@ -160,9 +163,10 @@ export type Database = {
           validation_budget_id: string | null
           version_n: number
         }
+        ComputedFields: never
         Insert: {
           budget_usd: number
-          confirmed_context?: Json
+          confirmed_context?: NonNullable<Json>
           context_hash: string
           created_at?: string
           document_sha1: string
@@ -181,7 +185,7 @@ export type Database = {
         }
         Update: {
           budget_usd?: number
-          confirmed_context?: Json
+          confirmed_context?: NonNullable<Json>
           context_hash?: string
           created_at?: string
           document_sha1?: string
@@ -230,6 +234,7 @@ export type Database = {
           study_id: string
           version_id: string
         }
+        ComputedFields: never
         Insert: {
           bytes: number
           created_at?: string
@@ -287,6 +292,7 @@ export type Database = {
           sha256: string
           version_id: string
         }
+        ComputedFields: never
         Insert: {
           bytes: number
           created_at?: string
@@ -332,6 +338,7 @@ export type Database = {
           project_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           owner_id: string
           project_id: string
@@ -377,6 +384,7 @@ export type Database = {
           uf: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           analyst?: string
           city?: string
@@ -428,7 +436,7 @@ export type Database = {
           completed_at: string | null
           config_version: string | null
           content: string | null
-          coverage: Json
+          coverage: NonNullable<Json>
           created_at: string
           document_sha1: string
           endpoint: string | null
@@ -460,13 +468,14 @@ export type Database = {
           version_id: string
           version_n: number
         }
+        ComputedFields: never
         Insert: {
           budget_usd: number
           cached_tokens?: number
           completed_at?: string | null
           config_version?: string | null
           content?: string | null
-          coverage: Json
+          coverage: NonNullable<Json>
           created_at?: string
           document_sha1: string
           endpoint?: string | null
@@ -504,7 +513,7 @@ export type Database = {
           completed_at?: string | null
           config_version?: string | null
           content?: string | null
-          coverage?: Json
+          coverage?: NonNullable<Json>
           created_at?: string
           document_sha1?: string
           endpoint?: string | null
@@ -566,6 +575,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           budget_usd: number
           created_at?: string
@@ -584,6 +594,7 @@ export type Database = {
           owner_hash: string
           study_id: string
         }
+        ComputedFields: never
         Insert: {
           budget_id: string
           owner_hash: string
@@ -618,17 +629,18 @@ export type Database = {
           file_ids: string[]
           fingerprint: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           study_id: string
           version_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
           file_ids: string[]
           fingerprint: string
           id?: string
-          payload: Json
+          payload: NonNullable<Json>
           study_id: string
           version_id: string
         }
@@ -638,7 +650,7 @@ export type Database = {
           file_ids?: string[]
           fingerprint?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           study_id?: string
           version_id?: string
         }
@@ -666,6 +678,7 @@ export type Database = {
           study_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           shared_by?: string
@@ -712,6 +725,7 @@ export type Database = {
           simples_lido_em: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           bytes_processados?: number | null
           competencia: string
@@ -770,6 +784,7 @@ export type Database = {
           quantidade: number
           regime_simples: string
         }
+        ComputedFields: never
         Insert: {
           cnae_secao: string
           id_municipio: string
@@ -808,6 +823,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           competencia: string
           created_at?: string
@@ -847,6 +863,7 @@ export type Database = {
           verdict: string | null
           verdict_revisado: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detalhe?: string
@@ -925,6 +942,7 @@ export type Database = {
           tipo: string
           usage_origin: string | null
         }
+        ComputedFields: never
         Insert: {
           batch_hash?: string | null
           cached_tokens?: number
@@ -1024,6 +1042,7 @@ export type Database = {
           total_output_tokens: number
           total_slides: number
         }
+        ComputedFields: never
         Insert: {
           city_name: string
           id?: string
@@ -1072,6 +1091,7 @@ export type Database = {
           snapshot_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           active_employees: number
           created_at?: string
@@ -1116,6 +1136,7 @@ export type Database = {
           status: string
           uf: string
         }
+        ComputedFields: never
         Insert: {
           application_version?: string
           bigquery_job_ids?: string[]
@@ -1185,6 +1206,7 @@ export type Database = {
           uf: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           bytes_processed?: number | null
@@ -1241,6 +1263,7 @@ export type Database = {
           percentage: number
           snapshot_id: string
         }
+        ComputedFields: never
         Insert: {
           average_salary?: number | null
           code: string
@@ -1298,6 +1321,7 @@ export type Database = {
           uf: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           application_version?: string
           bigquery_job_ids?: string[]
@@ -1360,6 +1384,7 @@ export type Database = {
           percentage: number
           snapshot_id: string
         }
+        ComputedFields: never
         Insert: {
           average_salary?: number | null
           code: string
@@ -1417,6 +1442,7 @@ export type Database = {
           updated_at: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           attempt_count?: number
           average_salary?: number | null
@@ -1477,6 +1503,7 @@ export type Database = {
           type: string
           verdict: string | null
         }
+        ComputedFields: never
         Insert: {
           description: string
           id?: string
@@ -1516,6 +1543,7 @@ export type Database = {
           origem: string
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           bytes: number
           created_at?: string
@@ -1553,6 +1581,7 @@ export type Database = {
           request_hash: string
           result: Json | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -1572,6 +1601,7 @@ export type Database = {
           created_at: string
           nonce: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           nonce: string
@@ -1596,6 +1626,7 @@ export type Database = {
           status: string
           tarefa_nome: string | null
         }
+        ComputedFields: never
         Insert: {
           colaborador_email: string
           criada_em?: string
@@ -1649,6 +1680,7 @@ export type Database = {
           updated_at: string
           versao_atual: number
         }
+        ComputedFields: never
         Insert: {
           arquivos_expurgados_em?: string | null
           colaborador_email: string
@@ -1686,15 +1718,16 @@ export type Database = {
       slide_maker_mensagens: {
         Row: {
           autor: string
-          conteudo: Json
+          conteudo: NonNullable<Json>
           created_at: string
           id: string
           job_id: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           autor: string
-          conteudo: Json
+          conteudo: NonNullable<Json>
           created_at?: string
           id?: string
           job_id: string
@@ -1702,7 +1735,7 @@ export type Database = {
         }
         Update: {
           autor?: string
-          conteudo?: Json
+          conteudo?: NonNullable<Json>
           created_at?: string
           id?: string
           job_id?: string
@@ -1726,6 +1759,7 @@ export type Database = {
           markdown: string
           versao: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           fontes?: Json | null
@@ -1761,6 +1795,7 @@ export type Database = {
           storage_path: string
           versao: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deck_spec?: Json | null
@@ -1804,6 +1839,7 @@ export type Database = {
           status: string
           summary: string
         }
+        ComputedFields: never
         Insert: {
           cost?: number
           has_data?: boolean
@@ -1856,6 +1892,7 @@ export type Database = {
           status: string
           uf: string | null
         }
+        ComputedFields: never
         Insert: {
           ata?: Json | null
           ata_confirmada?: boolean
@@ -1895,19 +1932,20 @@ export type Database = {
       study_sources_v3: {
         Row: {
           filename: string
-          payload: Json
+          payload: NonNullable<Json>
           study_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           filename: string
-          payload: Json
+          payload: NonNullable<Json>
           study_id: string
           updated_at?: string
         }
         Update: {
           filename?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           study_id?: string
           updated_at?: string
         }
@@ -1931,6 +1969,7 @@ export type Database = {
           sha1: string | null
           study_id: string
         }
+        ComputedFields: never
         Insert: {
           arquivo?: string | null
           created_at?: string
@@ -1972,6 +2011,7 @@ export type Database = {
           rule: string
           typology_id: string
         }
+        ComputedFields: never
         Insert: {
           approval_key: string
           approved_at?: string
@@ -2004,16 +2044,17 @@ export type Database = {
           input_tokens: number
           model: string | null
           output_tokens: number
-          payload: Json
+          payload: NonNullable<Json>
           schema_version: number
           sha1: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           input_tokens?: number
           model?: string | null
           output_tokens?: number
-          payload: Json
+          payload: NonNullable<Json>
           schema_version?: number
           sha1: string
         }
@@ -2022,7 +2063,7 @@ export type Database = {
           input_tokens?: number
           model?: string | null
           output_tokens?: number
-          payload?: Json
+          payload?: NonNullable<Json>
           schema_version?: number
           sha1?: string
         }
@@ -2047,6 +2088,7 @@ export type Database = {
           regime_simples: string | null
           simples_lido_em: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "empresas_estab_municipio_manifesto_id_fkey"
@@ -2070,8 +2112,11 @@ export type Database = {
         }
         Returns: string
       }
-      corretor_access_enabled: { Args: never; Returns: boolean }
-      corretor_ai_usage: { Args: never; Returns: Json }
+      corretor_access_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      corretor_ai_usage: { Args: Record<PropertyKey, never>; Returns: Json }
       corretor_claim_batch: {
         Args: {
           p_execution: string
@@ -2120,12 +2165,18 @@ export type Database = {
         }
         Returns: Json
       }
-      corretor_recommendation_profile_schema: { Args: never; Returns: number }
+      corretor_recommendation_profile_schema: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       corretor_recommendation_usage: {
         Args: { p_since?: string; p_until?: string }
         Returns: Json
       }
-      corretor_review_profile_schema: { Args: never; Returns: number }
+      corretor_review_profile_schema: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       corretor_trash_study: { Args: { p_study_id: string }; Returns: boolean }
       rais_claim_history_snapshot: {
         Args: {
