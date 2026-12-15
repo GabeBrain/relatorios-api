@@ -1,3 +1,4 @@
+import { paidAIGate } from '../_shared/corporate-paid-ai.ts';
 import {
   reviewProfile,
   executionReviewProfile,
@@ -32,7 +33,7 @@ const canonical = (value: unknown): string =>
   );
 const safeError =
   "Não foi possível confirmar a execução. Nenhum lote com retorno desconhecido será repetido automaticamente.";
-Deno.serve(async (req) => {
+Deno.serve(paidAIGate(async (req) => {
   const origin = req.headers.get("origin") ?? "";
   const origins = [
     "http://localhost:5173",
@@ -552,4 +553,4 @@ Deno.serve(async (req) => {
       503,
     );
   }
-});
+}));

@@ -1,4 +1,4 @@
-project_id = "mxinpvcqzbfbzjodhgtz"
+project_id = "cdyetanswsovwgmclgry"
 
 [functions.slide-maker-bridge]
 # Autenticação HMAC servidor-servidor verificada pelo handler, com nonce no banco.
@@ -9,7 +9,8 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.analyze-slide]
-verify_jwt = false
+# Corporate: requires real authenticated user; paid generation disabled by default.
+verify_jwt = true
 
 [functions.socio-proxy]
 # A autenticação é o Bearer token da API Geobrain, validado pelo serviço upstream.
@@ -37,11 +38,11 @@ verify_jwt = false
 
 [functions.empresas-materialize-request]
 # Solicitação pública: sem Supabase Auth e sem login; protegida por limites por IP (hash) e globais.
-verify_jwt = false
+verify_jwt = true
 
 [functions.corretor-material-preview]
 # Biblioteca pública, só derivados PDF/PNG registrados. Originais exigem identidade via Storage/RLS.
-verify_jwt = false
+verify_jwt = true
 
 [functions.corretor-execution]
 # Entrada pública com orçamento confirmado e lotes registrados no servidor.

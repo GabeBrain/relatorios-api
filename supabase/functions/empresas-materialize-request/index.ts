@@ -1,3 +1,4 @@
+import { requireCorporateUser } from '../_shared/corporate-user.ts';
 // Solicitação pública de materialização de Empresas.
 // Sem Supabase Auth e sem login: qualquer visitante pode pedir a atualização de UM município.
 // A secret EMPRESAS_MATERIALIZER_SECRET nunca sai daqui — o navegador não a recebe nem a envia.
@@ -104,7 +105,7 @@ function minutesAgo(minutes: number): string {
   return new Date(Date.now() - minutes * 60_000).toISOString();
 }
 
-Deno.serve(async (req) => {
+Deno.serve(requireCorporateUser(async (req) => {
   const headers = cors(req);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (req.method !== 'POST') return json({ error: 'Método não permitido.', code: 'METHOD_NOT_ALLOWED' }, 405, headers);
@@ -279,4 +280,4 @@ Deno.serve(async (req) => {
     console.error(`empresas-materialize-request: ${safe.code}`);
     return json({ status: 'error', error: safe.message, code: safe.code }, safe.status, headers);
   }
-});
+}));

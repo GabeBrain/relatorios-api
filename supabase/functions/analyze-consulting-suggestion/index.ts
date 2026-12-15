@@ -1,6 +1,7 @@
+import { paidAIGate } from '../_shared/corporate-paid-ai.ts';
 import { prepareRequest, recommendationProfile, LEGACY_RECOMMENDATION_PROFILE } from '../_shared/recommendation.ts';
 const DEV_ORIGINS = ['http://localhost:8080','http://localhost:5173'];
-Deno.serve(async req => {
+Deno.serve(paidAIGate(async req => {
  const origin=req.headers.get('origin')??'', allowed=[...DEV_ORIGINS,...(Deno.env.get('ALLOWED_ORIGINS')??'').split(',').map(s=>s.trim())];
  const headers={'Access-Control-Allow-Origin':allowed.includes(origin)?origin:DEV_ORIGINS[0],'Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Content-Type':'application/json',Vary:'Origin'};
  const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
@@ -31,4 +32,4 @@ Deno.serve(async req => {
     pricingSnapshot:{currency:'USD',per_tokens:1000000,price_version:profile.priceVersion,...profile.prices},
     endpoint:profile.endpoint,providerUsage:usage,requestId:data.id??null,latencyMs:Date.now()-started,finishReason:data.choices?.[0]?.finish_reason??null});
  } catch {return json({error:'O retorno da recomendação não pôde ser confirmado.'},502);}
-});
+}));

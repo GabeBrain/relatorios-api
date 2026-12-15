@@ -201,6 +201,32 @@ Deno.serve(async (req) => {
     return json({ error: 'Método não permitido.' }, 405);
   }
 
+  // Corporate candidate: authenticate a real user before any paid provider call.
+  const authorization = req.headers.get('Authorization') ?? '';
+  if (!authorization.startsWith('Bearer ')) {
+    return json({ error: 'Login obrigatorio.' }, 401);
+  }
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!supabaseUrl || !anonKey) return json({ error: 'Autenticacao indisponivel.' }, 503);
+  try {
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { Authorization: authorization, apikey: anonKey },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!authResponse.ok) return json({ error: 'Sessao invalida.' }, 401);
+    const user = await authResponse.json();
+    if (!user.id || user.is_anonymous === true || user.role !== 'authenticated') {
+      return json({ error: 'Acesso nao autorizado.' }, 403);
+    }
+  } catch {
+    return json({ error: 'Autenticacao indisponivel.' }, 503);
+  }
+  // Enabling this requires a separate operational decision; default never spends.
+  if (Deno.env.get('RELATORIOS_PAID_AI_ENABLED') !== 'true') {
+    return json({ error: 'Geracao por IA ainda nao habilitada neste ambiente.' }, 503);
+  }
+
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
   if (rateLimited(ip)) {
     return json({ error: 'Limite de requisições excedido. Tente novamente em instantes.' }, 429);
