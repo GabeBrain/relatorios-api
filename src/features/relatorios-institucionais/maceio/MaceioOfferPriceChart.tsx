@@ -14,15 +14,16 @@ export default function MaceioOfferPriceChart({model}:{model:OfferPriceSlide}) {
   if(model.emptyOffer)return <g data-maceio-chart data-maceio-empty><text x={640} y={360} textAnchor="middle" fontSize={25} fill="#425428">Sem oferta nos registros válidos dos fechamentos exibidos</text><text x={640} y={403} textAnchor="middle" fontSize={19} fill="#777">Este número de dormitórios não tem preço calculável na base coberta.</text></g>;
   if(model.kind==='shares'){
     const colors=['#425428','#829667','#FFC000','#B9CBA8'];
-    // Every positive segment keeps its percentage (audit ago/2026, slides 42/43). A segment too thin
-    // for its text gets the label outside, to the right of the bar, lifted only to avoid overlap.
+    // Paint labels after every segment: a later rectangle must never cover a small value.
+    // Thin segments use a leader to the right, so their labels stay tied to the actual segment.
     return <g data-maceio-chart>{model.series.map((series,s)=>{
       const x=340+s*420;let outsideFloor=Infinity;
       return <g key={series.label}>
-      {series.values.map((value,i)=>{const height=(value??0)*3.5,before=series.values.slice(0,i).reduce<number>((sum,v)=>sum+(v??0),0)*3.5,middle=530-before-height/2,inside=height>=28;
-        // Keep all small-segment labels centered on their bar, with a leader to the segment.
-        const labelY=inside?middle+7:Math.min(530-before-height-10,outsideFloor-26);if(!inside&&(value??0)>0)outsideFloor=labelY;
-        return <g key={i}><rect x={x} y={530-before-height} width={170} height={height} fill={colors[i]}/>{(value??0)>0&&(inside?<text data-maceio-share-label="inside" x={x+85} y={labelY} textAnchor="middle" fontSize={23} fill={i<2?'white':'#262626'}>{format(value,'percent')}</text>:<g data-maceio-share-label="outside"><line x1={x+85} x2={x+85} y1={middle} y2={labelY+3} stroke="#777"/><text x={x+85} y={labelY} textAnchor="middle" fontSize={23} fontWeight={700} fill="#262626">{format(value,'percent')}</text></g>)}</g>})}
+      {series.values.map((value,i)=>{const height=(value??0)*3.5,before=series.values.slice(0,i).reduce<number>((sum,v)=>sum+(v??0),0)*3.5;return <rect key={i} x={x} y={530-before-height} width={170} height={height} fill={colors[i]}/>;})}
+      {series.values.map((value,i)=>{if((value??0)<=0)return null;const height=value!*3.5,before=series.values.slice(0,i).reduce<number>((sum,v)=>sum+(v??0),0)*3.5,middle=530-before-height/2,inside=height>=28;
+        const labelY=inside?middle+7:Math.min(middle+7,outsideFloor-26);if(!inside)outsideFloor=labelY;
+        return inside?<text key={i} data-maceio-share-label="inside" x={x+85} y={labelY} textAnchor="middle" fontSize={23} fill={i<2?'white':'#262626'}>{format(value,'percent')}</text>:<g key={i} data-maceio-share-label="outside"><line x1={x+170} x2={x+192} y1={middle} y2={labelY-7} stroke="#777"/><text x={x+200} y={labelY} fontSize={23} fontWeight={700} fill="#262626">{format(value,'percent')}</text></g>;
+      })}
       <text x={x+85} y={570} textAnchor="middle" fontSize={24}>{series.label}</text>
     </g>;})}{model.groups.map((group,i)=><g key={group} transform={`translate(${160+i*270} 610)`}><rect y={-15} width={18} height={18} fill={colors[i]}/><text x={25} fontSize={18}>{group}</text></g>)}</g>;
   }
@@ -75,7 +76,7 @@ export default function MaceioOfferPriceChart({model}:{model:OfferPriceSlide}) {
       {series.values.map((v,i)=>{const x=left+step*(i+.5)+(s-(seriesCount-1)/2)*bar,highlight=highlighted[i]&&v!==null,baseline=line&&!model.price?(linePositions[s][i]??bottom-8):valueY(v),labelWidth=Math.max(60,format(v,model.unit).length*valueSize*.8+8);return <g key={i} data-maceio-period-highlight={highlight?model.groups[i]:undefined} data-maceio-ivv-label={line&&!model.price?model.groups[i]:undefined}>{line&&!model.price&&v!==null&&<line x1={x} x2={x} y1={y(v)} y2={baseline+(highlight?8:3)} stroke={palette[s%2]} strokeWidth={1}/>} {highlight&&<rect x={x-labelWidth/2} y={baseline-19} width={labelWidth} height={27} fill={palette[s%2]}/>}<text x={x} y={baseline} textAnchor="middle" fontSize={valueSize} fill={highlight?'white':'#425428'} fontWeight={700}>{format(v,model.unit)}</text></g>;})}
     </g>)}
     {variation.length>0&&<g data-maceio-price-variation>
-      {variation.map((v,i)=>v===null?null:<text key={i} data-maceio-variation-label x={left+step*i} y={top-50} textAnchor="middle" fontSize={14} fontWeight={700} fill="#262626">{format(v,'percent')}</text>)}
+      {variation.map((v,i)=>v===null?null:<text key={i} data-maceio-variation-label x={left+step*i} y={top-50} textAnchor="middle" fontSize={14} fontWeight={700} fill={v<=-.05?'#c00000':'#262626'}>{format(v,'percent')}</text>)}
     </g>}
     {model.groups.map((group,i)=><text key={group} x={left+step*(i+.5)} y={555} textAnchor={line?'end':'middle'} transform={line?`rotate(-45 ${left+step*(i+.5)} 555)`:undefined} fontSize={line?15:17}>{group}</text>)}
     <g transform="translate(210 610)" fontSize={18}>{model.series.map((series,s)=><g key={series.label} transform={`translate(${s*380} 0)`}><rect y={-15} width={20} height={18} fill={palette[s%2]}/><text x={30}>{series.label}</text></g>)}{variation.length>0&&<text x={430}>Variação (%)</text>}</g>

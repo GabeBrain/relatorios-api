@@ -1,3 +1,8 @@
+## 15/12/2026 — Maceió: auditoria de outubro recebida em 15/12
+
+- Windows deste checkout, main limpa/0–0 após fetch, origin único, base `c7213eb9`. PPTX de outubro na pasta Auditorias lido e renderizado somente leitura; implementados os pedidos dos slides 43, 45/46, 50–54, 61 e 77 e seus equivalentes trimestrais. [Matriz e evidência](../../features/relatorios-institucionais/maceio/REVISAO_2026-12-15.md).
+- Agregados do diagnóstico recebido reproduzem os 25 IVVs reais, sem nova consulta API. Tipos/lint/build e ensaio Edge/PPTX concluídos; amostra aberta/renderizada no PowerPoint e rótulo editado em cópia. Publicação depende de autorização desta entrega, sem escrita Monday.
+
 ## 15/12/2026 — Complemento Imprensa: teto de três mapas
 
 - Lucas revisou o mapa único: agora 1–3 páginas por capital, alvo de 180 pins por página e recortes geográficos balanceados, sem descarte ou duplicação. Base `4decffdd`, main limpa, origin atualizado por fetch, 0 atrás/1 à frente desde 15/12/2026 09:12. Evidências dirigidas em `.local-inputs/imprensa-three-pages-2026-12-15/`; sem nova coleta imobiliária autenticada ou publicação.

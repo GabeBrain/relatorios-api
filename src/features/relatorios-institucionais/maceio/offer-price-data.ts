@@ -211,9 +211,11 @@ export function buildOfferPriceSlide(page: number, selection: MaceioSelection, d
           let engine: number | null = null, engineIssue: string | undefined;
           if (shiftMonth(month,-1) < data.start) engineIssue = `fora da janela coletada (início ${data.start})`;
           else try { engine = ivv(data,month); } catch(error) { engineIssue = error instanceof Error?error.message:'IVV indisponível'; }
-          if (reference !== null) { origins.push({month,origin:'referência',value:reference,reference,engine,...(engineIssue?{engineIssue}:{})}); return reference; }
+          // The 25-month chart is authoritative for its matching calendar cells (analyst, 15/12).
+          // Preserve the approved historical reference outside that displayed window.
+          if (reference !== null && month < shiftMonth(end,-24)) { origins.push({month,origin:'referência',value:reference,reference,engine,...(engineIssue?{engineIssue}:{})}); return reference; }
           if (engineIssue && shiftMonth(month,-1) >= data.start) result.warnings.push(`${month}: ${engineIssue}`);
-          origins.push({month,origin:engine===null?'sem valor':'motor',value:engine,reference:null,engine,...(engineIssue?{engineIssue}:{})});
+          origins.push({month,origin:engine===null?'sem valor':'motor',value:engine,reference,engine,...(engineIssue?{engineIssue}:{})});
           return engine;
         })}));
         result.ivvOrigins = origins.sort((a,b)=>a.month.localeCompare(b.month));
@@ -221,11 +223,11 @@ export function buildOfferPriceSlide(page: number, selection: MaceioSelection, d
         if (compared.length) {
           const largest = compared.reduce((a,b)=>Math.abs(b.gap)>Math.abs(a.gap)?b:a), mean = compared.reduce((sum,cell)=>sum+Math.abs(cell.gap),0)/compared.length;
           const fmt = (value:number)=>value.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
-          result.warnings.push(`IVV referência × motor: ${compared.length} competência(s) com os dois valores; diferença absoluta média ${fmt(mean)} p.p., maior ${fmt(largest.gap)} p.p. em ${largest.month}. Exibido o valor da referência; o motor não foi ajustado. Pode indicar diferença de critério (líquido × bruto, base de oferta). Detalhe por célula em ivvOrigins.`);
+          result.warnings.push(`IVV referência × motor: ${compared.length} competência(s) com os dois valores; diferença absoluta média ${fmt(mean)} p.p., maior ${fmt(largest.gap)} p.p. em ${largest.month}. Nos 25 meses do gráfico de IVV, exibido o mesmo cálculo reconciliado; antes dessa janela, preservada a referência histórica disponível. Detalhe por célula em ivvOrigins.`);
         }
         if(result.rows.every(row=>row.values.every(value=>value===null)))throw new Error('Nenhuma competência histórica com IVV válido.');
         result.rows.push({label:'Média do ano',values:years.map((_,i)=>{const values=result.rows.map(row=>row.values[i]).filter((v):v is number=>v!==null);return values.length?total(values)/values.length:null;})});
-        result.warnings.push(`A partir de ${MACEIO_IVV_DISPLAY_FROM}: valores oficiais da tabela de referência do analista (${ivvReference.coverage.start} a ${ivvReference.coverage.end}, assets/ivv-liquido-referencia.json); meses posteriores calculados pelo motor. — indica competência futura ou sem balanço reconciliado; a coleta atual começa em ${data.start}. Médias anuais usam somente os meses exibidos. Origem de cada célula em ivvOrigins.`);
+        result.warnings.push(`Histórico desde ${MACEIO_IVV_DISPLAY_FROM}: nos 25 meses do gráfico (${shiftMonth(end,-24)} a ${end}), tabela e gráfico usam o mesmo IVV reconciliado. Antes dessa janela, preservada a referência histórica disponível (${ivvReference.coverage.start} a ${ivvReference.coverage.end}, assets/ivv-liquido-referencia.json); sem referência, usa-se o motor. — indica competência futura ou sem balanço reconciliado; sem substituição pela referência quando o cálculo do gráfico falha. A coleta atual começa em ${data.start}. Médias anuais usam somente os meses exibidos. Origem de cada célula em ivvOrigins.`);
       }
     } else if (logical === 47 || logical === 48) {
       const months = Array.from({length:logical===48?12:1},(_,i)=>shiftMonth(end,i-(logical===48?11:0))), opening = shiftMonth(months[0],-1);

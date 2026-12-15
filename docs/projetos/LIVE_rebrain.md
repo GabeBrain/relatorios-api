@@ -862,6 +862,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Maceió: apontamentos de outubro recebidos em 15/12 — Lucas com Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Maceió, mensal e equivalentes trimestrais.
+- **Entrega:** rótulo 7,7% do 43 deixa de ser encoberto pela parcela seguinte; pequenos segmentos com fio-guia à direita. IVV 46 usa o mesmo motor do gráfico 45 nas 25 competências em comum; referência histórica preservada antes dessa janela, falhas atuais sem fallback e origens auditadas (diagnóstico v3). Quedas de preço 50–54 em vermelho, seção 61 centralizada dentro do cartão e preços horizontais da RM 77 sem média geral, incluindo equivalentes trimestrais.
+- **Evidência:** [apontamentos, causas, recortes e limites](../features/relatorios-institucionais/maceio/REVISAO_2026-12-15.md). PPTX recebido, original preservado; agregados embutidos reproduzem os 25 valores reais do gráfico com diferença zero e conciliam as células da tabela corrigida (out/24 = 9,4%, referência anterior 10,5% auditada). Sem nova coleta autenticada.
+- **Validação:** tipos/lint dirigidos e build aprovados. Dez páginas reapresentadas no Edge com Montserrat e amostra PPTX nativa gerada; aberta no PowerPoint, cinco páginas renderizadas, negativo vermelho verificado e 7,7% editado/salvo em cópia. Renderizadores MaceioReportSlide/MaceioOfferPriceChart/MaceioRemainingChart e native-pptx reutilizados. Sem alterações nos carregamentos/escopo/autenticação; sucesso, lacunas e erros cobertos pela suíte existente. 361 testes em 37 arquivos aprovados, incluindo regressões mensais/trimestrais.
+- **Commits:** commit isolado desta entrega sobre `c7213eb9`; main limpa/0–0 após fetch na abertura.
+- **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+- **Impacto em Etapas/Pendências:** correções desta auditoria implementadas; próxima geração autenticada e publicação permanecem pendentes. Demais pendências cadastrais/numéricas anteriores não foram declaradas resolvidas. Nenhum push, deploy observado ou escrita Monday.
+
 ### 2026-12-15 — Imprensa: até três mapas por capital — Lucas com Codex
 
 - **Ambiente/funcionalidade:** Rebrain / Institucionais Imprensa — mapas das capitais.

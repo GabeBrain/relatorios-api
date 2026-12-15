@@ -67,12 +67,12 @@ describe('Maceió: classificações confirmadas e fontes independentes', () => {
       expect(buildRemainingSlide(page,selection,data)).toEqual(before);
     });
     it(`mantém meses válidos de IVV e sinaliza balanço divergente · ${periodicity}`, () => {
-      // Since 03/12/2026 the calendar shows 2024+; months after the analyst reference (ago/2026) come from the engine.
+      // Review 15/12/2026: the calendar uses the same engine as the 25-month chart.
       const closing={...selection,year:2026,position:periodicity==='monthly'?12:4},calendar=offerPriceFixture(closing),page=periodicity==='monthly'?46:45;
       calendar.sources.find(s=>s.city==='Maceió'&&s.metric==='stock')!.rows.find(r=>String(r.period).startsWith('2026-10'))!.stock=1;
       const model=buildOfferPriceSlide(page,closing,calendar),column=model.columns.indexOf('2026');
       expect(model.issue).toBeNull();expect(model.rows[9].values[column]).toBeNull();
-      expect(model.rows[8].values[column]).not.toBeNull();expect(model.rows[0].values[column]).toBe(10.2);
+      expect(model.rows[8].values[column]).not.toBeNull();expect(model.rows[0].values[column]).toBeCloseTo(10/1010*100);
       expect(model.warnings.some(w=>w.includes('2026-10')&&w.includes('Balanço'))).toBe(true);
       const data=offerPriceFixture(selection);
       // The monthly series also retains valid months and marks only the bad rate.

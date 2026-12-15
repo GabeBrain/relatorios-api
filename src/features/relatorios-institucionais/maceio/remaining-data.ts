@@ -180,7 +180,8 @@ export function buildRemainingSlide(page:number,selection:MaceioSelection,data:M
       const group=(row:Detail)=>match(commercial?row.standard:row.type,groups);rows.forEach(group);
       if(role.includes('prices')){
         const values=(part:Detail[]):Cell[]=>[calculateWeighted(part,'price'),calculateWeighted(part,'area'),calculateWeighted(part,'meter')];
-        result.tables=[{totalRow:role!=='horizontal-prices-capital',columns:['Preço médio','Área privativa média','R$/m² privativo'],formats:['money','decimal','money'],rows:[...groups.map((label,i)=>({label,values:values(rows.filter(row=>group(row)===i))})),...(role==='horizontal-prices-capital'?[]:[{label:'Média geral',values:values(rows)}])]}];
+        const horizontal=role.startsWith('horizontal-');
+        result.tables=[{totalRow:!horizontal,columns:['Preço médio','Área privativa média','R$/m² privativo'],formats:['money','decimal','money'],rows:[...groups.map((label,i)=>({label,values:values(rows.filter(row=>group(row)===i))})),...(horizontal?[]:[{label:'Média geral',values:values(rows)}])]}];
       }else result.tables=[capacityTable(groups,rows,group,true)];
       result.warnings.push(commercial?'Padrão comercial declarado no empreendimento pela API, seguindo o critério dos quadros mensais. Preços das tipologias não reclassificam o empreendimento. Faixas do modelo são referência visual e não comprovam o enquadramento cadastral.':'Horizontal: tipos explícitos prevalecem; sem tipo, padrão de preço reconhecido identifica casas/sobrados conforme confirmação do gestor GeoBrain, ou quartos históricos positivos conforme autorização anterior. Loteamentos sem identificação aberto/fechado continuam para conferência.');
     }

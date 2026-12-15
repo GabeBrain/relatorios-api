@@ -38,9 +38,9 @@ describe('Maceió41–60 · oferta, IVV e preços',()=>{
     const model=buildOfferPriceSlide(45,selection,data);expect(model.issue).toBeNull();expect(model.series[0].values.at(-1)).toBeNull();expect(model.warnings.join(' ')).toContain('Balanço');
   });
   it('tabela histórica preserva competências sem cobertura como ausentes',()=>{
-    // Reading B (dev, 03/12/2026): 2024+ only; reference months before the selected period end, engine afterwards.
+    // Review 15/12/2026: preserve older reference; chart months use the reconciled engine.
     const model=buildOfferPriceSlide(46,selection,offerPriceFixture(selection));expect(model.columns).toEqual(Array.from({length:13},(_,i)=>String(2014+i)));
-    expect(model.rows[0].values.slice(-3)).toEqual([6.9,11,10.2]);expect(model.rows[5].values.at(-1)).toBeNull();
+    expect(model.rows[0].values.at(-3)).toBe(6.9);for(const value of model.rows[0].values.slice(-2))expect(value).toBeCloseTo(10/1010*100);expect(model.rows[5].values.at(-1)).toBeNull();
     const closing={...selection,position:12},late=buildOfferPriceSlide(46,closing,offerPriceFixture(closing));
     expect(late.rows[8].values.at(-1)).not.toBeNull();expect(late.ivvOrigins!.find(cell=>cell.month==='2026-09')!.origin).toBe('motor');
   });

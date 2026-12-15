@@ -101,15 +101,15 @@ describe('C5 · IVV líquido (slide 46) a partir de 2014 com a referência do an
   for(const [c,year] of model.columns.entries())for(let m=0;m<12;m++){
    const month=`${year}-${String(m+1).padStart(2,'0')}`,value=model.rows[m].values[c];
    if(month>'2026-08')expect(value).toBeNull();
-   else{expect(value).toBe(maceioIvvReference(month));expect(value).toBe((reference.values as Record<string,(number|null)[]>)[year][m]);
+   else if(month<'2024-08'){expect(value).toBe(maceioIvvReference(month));expect(value).toBe((reference.values as Record<string,(number|null)[]>)[year][m]);
     expect(model.ivvOrigins!.find(cell=>cell.month===month)).toMatchObject({origin:'referência',reference:value});}
+   else {const cell=model.ivvOrigins!.find(cell=>cell.month===month)!;expect(cell.origin).toBe('motor');expect(value).toBe(cell.engine);expect(cell.reference).toBe(maceioIvvReference(month));}
   }
-  const averages=model.rows.at(-1)!.values.slice(-3).map(value=>Number(value!.toFixed(1)));
-  expect(averages).toEqual([reference.annualAverages['2024'],reference.annualAverages['2025'],reference.annualAverages['2026']]);
+  for(const [i] of model.columns.entries()){const values=model.rows.slice(0,12).map(row=>row.values[i]).filter((v):v is number=>v!==null);expect(model.rows.at(-1)!.values[i]).toBeCloseTo(values.reduce((a,b)=>a+b,0)/values.length);}
   expect(model.warnings.join(' ')).toMatch(/IVV referência × motor: \d+ competência/);
   const closing={...august,position:12},late=buildOfferPriceSlide(46,closing,offerPriceFixture(closing));
   expect(late.ivvOrigins!.filter(cell=>cell.month>'2026-08').every(cell=>cell.origin==='motor'&&cell.reference===null)).toBe(true);
-  expect(svg(renderToStaticMarkup(<MaceioOfferPriceChart model={model}/>)).documentElement.textContent).toContain('11,0%');
+  expect(svg(renderToStaticMarkup(<MaceioOfferPriceChart model={model}/>)).documentElement.textContent).toContain('2,8%');
  });
  it('origem por célula chega ao diagnóstico exportado',()=>{
   const diagnostic=buildMaceioDiagnostic(august,{phase:'done',startedAt:0,finishedAt:'2026-12-03T12:00:00Z',blueprint:null,report:null,intro:{...introFixture(august),slides:offerPriceFixture(august)}});
