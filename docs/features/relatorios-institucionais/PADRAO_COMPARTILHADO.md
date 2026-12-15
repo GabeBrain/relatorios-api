@@ -4,6 +4,20 @@ Decisão de Lucas,24/11/2026. Obrigatória para SP institucional, Fortaleza, Mac
 
 ## Interface da ferramenta
 
+### INCC-DI — carregador comum
+
+SP e Fortaleza usam `shared/incc-loader.ts`, com a série oficial já embarcada no SP e
+atualização pela função `incc-di` quando falta a competência-base. Guardar a série e sua
+proveniência no resultado da geração; prévia, diagnóstico e exportação reutilizam o mesmo
+resultado. Falha ou mês ainda não publicado deve explicar o bloqueio dos quadros dependentes,
+sem adotar o índice anterior silenciosamente. O helper compartilha transporte e validação;
+cada relatório mantém sua política de correção monetária. Caminho SP antigo é adaptador.
+Os demais motores ainda exigem auditoria/migração própria, adiada por Lucas até concluir
+a [correção de Fortaleza de 15/12](fortaleza/REVISAO_2026-12-15.md).
+
+A série utilizada é o INCC-DI nacional da FGV; o Sinduscon-PR é fonte de consulta, sem
+regionalizar a série por UF. Não selecionar índices municipais pelo estado do relatório.
+
 ### Preços — padrão de desenvolvimento para qualquer relatório
 
 Determinação de Lucas em 15/12/2026, registrada também no `AGENTS.md`: usar por padrão o contrato

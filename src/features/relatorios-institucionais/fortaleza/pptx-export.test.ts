@@ -3,6 +3,10 @@ import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
 import { unzipSync,strFromU8 } from 'fflate';
 import { PDFDocument,PDFName,PDFDict,PDFArray,PDFHexString } from 'pdf-lib';
 import { buildFortalezaMonthlyExport,fortalezaNativeTexts,FORTALEZA_PPTX_AUDIT_PART } from './pptx-export';
+import { fortalezaPages } from './presentation';
+import { novemberIntro,novemberSelection } from './__tests__/november-fixture';
+import { buildIntroView } from './intro-view';
+import { FORTALEZA_CITIES } from './model';
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aO3sAAAAASUVORK5CYII=';
 const jpg='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wgARCAABAAEDAREAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACP/EABQBAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhADEAAAAX8f/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABBQJ//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAwEBPwF//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAgEBPwF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQAGPwJ//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPyF//9oADAMBAAIAAwAAABAf/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAwEBPxB//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAgEBPxB//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxB//9k=';
 const capture=vi.hoisted(()=>vi.fn());
@@ -16,6 +20,19 @@ beforeEach(()=>{
 afterEach(()=>{holder.remove();vi.restoreAllMocks();vi.unstubAllGlobals();});
 const options=()=>({period:'2026-07',mode:'faithful' as const,signal:new AbortController().signal,onProgress:vi.fn(),audit:{schema:'fortaleza-pptx-review-v1',homologated:false,value:'<&> teste'}});
 describe('Fortaleza exportação mensal offline',()=>{
+  it.each(['monthly','quarterly'] as const)('exporta a continuação no PPTX e PDF %s com referência preservada',async periodicity=>{
+    const selection={...novemberSelection,periodicity,position:periodicity==='monthly'?11:4};
+    const manifest=fortalezaPages(selection,buildIntroView(selection,[...FORTALEZA_CITIES],novemberIntro()));
+    for(let index=slides.length;index<manifest.length;index++){const slide=document.createElement('div');slide.dataset.fortalezaExportSlide=String(index+1);holder.append(slide);slides.push(slide);}
+    const settings={...options(),periodicity,manifest};
+    const blob=await buildFortalezaMonthlyExport(slides,settings),files=unzipSync(new Uint8Array(await blob.arrayBuffer()));
+    expect(Object.keys(files).filter(name=>/^ppt\/slides\/slide\d+\.xml$/.test(name))).toHaveLength(manifest.length);
+    expect(strFromU8(files['ppt/notesSlides/notesSlide5.xml'])).toContain('4');
+    const pdf=await PDFDocument.load(Buffer.from(await(await buildFortalezaMonthlyExport(slides,{...settings,format:'pdf'})).arrayBuffer()).toString('base64'));
+    expect(pdf.getPageCount()).toBe(manifest.length);
+    const invalid=manifest.map(p=>({...p}));invalid[4].launchOffset=0;
+    await expect(buildFortalezaMonthlyExport(slides,{...settings,manifest:invalid})).rejects.toThrow();
+  });
   it('exporta o trimestral com89posições em PPTX e PDF e rejeita manifesto incompleto',async()=>{
     for(let index=60;index<89;index++){const slide=document.createElement('div');slide.dataset.fortalezaExportSlide=String(index+1);holder.append(slide);slides.push(slide);}
     const settings={...options(),periodicity:'quarterly' as const};

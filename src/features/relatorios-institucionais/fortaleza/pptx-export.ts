@@ -1,6 +1,7 @@
 import {addNativePptxSlide,patchNativePptx,type NativePatch} from '../shared/native-pptx';
 import type PptxGenJS from 'pptxgenjs';
 import { embedReportPptxAudit } from '../shared/pptx-audit';
+import {validFortalezaManifest,type FortalezaPage} from './presentation';
 
 export const FORTALEZA_PPTX_AUDIT_PART='customXml/fortaleza-audit.xml';
 export type FortalezaPptxMode='faithful'|'editable';
@@ -51,10 +52,11 @@ async function waitArtwork(root:HTMLElement,signal:AbortSignal){
     });
   }
 }
-/** No market requests. Exact60 positions; visible SVG/foreignObject composition. */
-export async function buildFortalezaMonthlyExport(slides:HTMLElement[],options:{period:string;periodicity?:'monthly'|'quarterly';mode:FortalezaPptxMode;format?:'pptx'|'pdf';signal:AbortSignal;onProgress:(current:number,total:number)=>void;audit:unknown}){
+/** No market requests. Reference pages plus explicit launch continuations match preview. */
+export async function buildFortalezaMonthlyExport(slides:HTMLElement[],options:{period:string;periodicity?:'monthly'|'quarterly';manifest?:FortalezaPage[];mode:FortalezaPptxMode;format?:'pptx'|'pdf';signal:AbortSignal;onProgress:(current:number,total:number)=>void;audit:unknown}){
   const {signal}=options;check(signal);
-  const count=options.periodicity==='quarterly'?89:60,kind=options.periodicity==='quarterly'?'Trimestral':'Mensal';
+  const baseCount=options.periodicity==='quarterly'?89:60,count=options.manifest?.length??baseCount,kind=options.periodicity==='quarterly'?'Trimestral':'Mensal';
+  if(options.manifest&&!validFortalezaManifest(options.manifest,baseCount))throw new Error('Manifesto de páginas e continuações inválido.');
   if(slides.length!==count||slides.some((slide,i)=>Number(slide.dataset.fortalezaExportSlide)!==i+1))throw new Error(`A exportação exige as ${count} páginas na ordem original.`);
   const [{default:Pptx},{toJpeg,getFontEmbedCSS}]=await Promise.all([import('pptxgenjs'),import('html-to-image')]);
   const pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.author='Brain Inteligência Estratégica';pptx.title=`Fortaleza e RM · ${kind} · ${options.period}`;
@@ -67,7 +69,8 @@ export async function buildFortalezaMonthlyExport(slides:HTMLElement[],options:{
     await waitArtwork(original,signal);check(signal);
     if(!pdf){
       const slide=await addNativePptxSlide(pptx,original,signal,patches);
-      slide.addNotes(`Fortaleza / SINDUSCON-CE · ${options.period}; posição ${i+1}/${count}. Objetos nativos editáveis; sem homologação automática.`);
+      const entry=options.manifest?.[i];
+      slide.addNotes(`Fortaleza / SINDUSCON-CE · ${options.period}; posição ${i+1}/${count}; referência ${entry?.reference??i+1}${entry?.continuation?` · continuação ${entry.continuation}`:''}. Objetos nativos editáveis; sem homologação automática.`);
       options.onProgress(i+1,count);continue;
     }
     const clone=original.cloneNode(true) as HTMLElement;original.parentElement!.append(clone);

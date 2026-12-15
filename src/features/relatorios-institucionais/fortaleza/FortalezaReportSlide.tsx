@@ -15,15 +15,17 @@ import FortalezaMonthlyAnalysisSlide from './FortalezaMonthlyAnalysisSlide';
 import FortalezaMonthlyMarketSlide from './FortalezaMonthlyMarketSlide';
 import FortalezaMonthlyLaunchSlide from './FortalezaMonthlyLaunchSlide';
 import FortalezaQuarterlyReportSlide from './FortalezaQuarterlyReportSlide';
+import type {FortalezaPage} from './presentation';
 
 export interface FortalezaSlideProps {
   selection:FortalezaSelection; cities:string[]; data:IntroData|null;
   monthlyLaunches:MonthlyLaunchData|null; editorial:FortalezaEditorial;
+  launchPage?:FortalezaPage;
 }
 /** Preview and exports share exactly the same slide, including edited people. */
 export default function FortalezaReportSlide({page,...props}:FortalezaSlideProps&{page:number}) {
-  const {selection,cities,data,monthlyLaunches,editorial}=props;
-  if(selection.periodicity!=='monthly')return page>=11?<FortalezaQuarterlyReportSlide page={page} {...props}/>:<FortalezaIntroSlide model="junho" page={page} view={buildIntroView(selection,cities.length?cities:[...FORTALEZA_CITIES],data)}/>;
+  const {selection,cities,data,monthlyLaunches,editorial,launchPage}=props;
+  if(selection.periodicity!=='monthly')return page>=11?<FortalezaQuarterlyReportSlide page={page} {...props}/>:<FortalezaIntroSlide model="junho" page={page} launchPage={launchPage} view={buildIntroView(selection,cities.length?cities:[...FORTALEZA_CITIES],data)}/>;
   if(page>=56)return <FortalezaClosingSlide page={page} selection={selection} editorial={editorial}/>;
   if(page>=47)return <FortalezaMonthlyTableSlide page={page} selection={selection} data={buildOfferTable(Math.min(page,52),monthlyLaunches?.market??null,monthlyLaunches?.prices??null,selection,cities)}/>;
   if(page>=36){
@@ -32,5 +34,5 @@ export default function FortalezaReportSlide({page,...props}:FortalezaSlideProps
   }
   if(page===12||page===14||page>=16)return <FortalezaMonthlyMarketSlide page={page} selection={selection} cities={cities} data={[18,21,29,32].includes(page)?null:buildMonthlySlide(page,monthlyLaunches?.market??null,selection,cities)}/>;
   if(page===11||page===13||page===15)return <FortalezaMonthlyLaunchSlide page={page} selection={selection} series={page===11?monthlyProjectLaunches(data,selection,cities):monthlyUnitLaunches(monthlyLaunches,selection,cities,page===13?'capital':'rm')}/>;
-  return <FortalezaIntroSlide model="julho" page={page} view={buildIntroView(selection,cities.length?cities:[...FORTALEZA_CITIES],data)}/>;
+  return <FortalezaIntroSlide model="julho" page={page} launchPage={launchPage} view={buildIntroView(selection,cities.length?cities:[...FORTALEZA_CITIES],data)}/>;
 }

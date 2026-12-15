@@ -862,6 +862,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Fortaleza: INCC automático e continuação dos lançamentos — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Sinduscon Fortaleza, mensal e trimestral. Base `ebaf30ff`, main limpa e origin atualizado na abertura. [Diagnóstico, correções e limites](../features/relatorios-institucionais/fortaleza/REVISAO_2026-12-15.md).
+- **Entrega:** carregador de INCC do SP extraído para compartilhado e integrado à geração Fortaleza, com origem/hash no diagnóstico e mesma série na prévia/exportação. Continuações automáticas de até24registros preservam todos os lançamentos; cenário52capital/67RM gera61páginas mensais e90trimestrais, mantendo referências60/89. Navegação/edição/exportação usam páginas físicas.
+- **Validação:**346testes/30arquivos, tipos, lint e build de produção aprovados. Ensaio Edge/PPTX com dados sintéticos e contagens do diagnóstico; arquivos PPTX/PDF61/90 lidos em regressão. Sem nova coleta autenticada ou homologação de dados reais; avisos de saldo do diagnóstico preservados.
+- **Etapas/pendências:** correção concluída para publicação, push autorizado por Lucas nesta sessão. Auditoria dos outros relatórios para o índice comum fica na próxima entrega por orientação expressa; não declarar migração global. Reutilizados controles/editor/carregamento e layout original das tabelas.
+- **Monday:** [Estudo Fortaleza](https://brain381753.monday.com/boards/18398638577/pulses/13149406420) — `13149406420`. Sem escrita.
+
 ### 2026-12-15 — Rio / fechamento da revisão autorizado por Lucas — Codex/Lucas
 
 - **Entrega/publicação:** Lucas autorizou o push da revisão de novembro do Rio. Revisão automática novamente disponível; fetch concluído, main/origin em0/0 na base `3fc6048a`, build padrão de produção (tsc + Vite/esbuild), diff e documentos vivos aprovados. Correções e evidências na [matriz](../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md).
@@ -2985,6 +2993,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **15/12 — Fortaleza / novembro:** INCC compartilhado com SP e continuações automáticas implementados e validados; publicação autorizada. Prévia/JSON/PPTX/PDF seguem a mesma sequência física. Homologação real após deploy pendente.
+
 - **15/12 — Rio / revisão de novembro:** cobertura de competência/fechamento, Insights úteis, institucionais e quadros corrigidos localmente; contrato Geobrain preservado. Regerar após publicação autorizada para confirmar cobertura real, sem chamar a hipótese de fechamento de confirmação da origem.
 
 - **15/12 — Panorama Rio de Janeiro / Sinduscon-RJ:** primeira versão analítica por rota, contrato Geobrain nos três segmentos, prévia/PPTX editável/JSON e testes locais. Ensaio real e homologação pendentes; sem item no menu. [Matriz](../features/relatorios-institucionais/rio/README.md).
@@ -3289,6 +3299,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **15/12 — Fortaleza / novembro:** após publicação, regerar o relatório real para conferir continuação e seis quadros monetários; divergências de saldo permanecem sob conciliação própria. Auditoria/migração dos demais relatórios ao INCC compartilhado é a próxima entrega, por orientação de Lucas.
 
 - **15/12 — Rio / revisão de novembro:** regularizar indisponibilidade da revisão automática para registrar/publicar as alterações, atualizar refs Git e depois gerar competência com dados consolidados. Comparar fonte de outubro/novembro e quantificar efeitos do corte temporal corrigido; não inferir preços ausentes do PPTX antigo. [Auditoria](../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md).
 

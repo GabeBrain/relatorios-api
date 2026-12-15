@@ -4,6 +4,7 @@ import type { IntroLayout } from './intro-layout';
 import { introMonth, titleCase, type IntroView } from './intro-view';
 import type { IntroBin, IntroProject } from './intro-data';
 import './intro-slides.css';
+import type {FortalezaPage} from './presentation';
 
 type Shape = IntroLayout['shapes'][number];
 type Line = NonNullable<Shape['lines']>[number];
@@ -61,7 +62,7 @@ function Plot({ shape, bins, monthly, legend = false }: { shape: Shape; bins: In
     {legend && <g fontSize={15} fontWeight={700} fill="black"><rect x={121} y={596} width={8} height={8} fill="#1B4059" /><text x={133} y={605}>Empreendimentos - Fortaleza</text><rect x={399} y={596} width={8} height={8} fill="#42CCA2" /><text x={411} y={605}>Empreendimentos - Região Metropolitana</text><circle cx={774} cy={600} r={4.5} fill="#AA4EBF" /><text x={783} y={605}>Total</text></g>}
   </g>;
 }
-export default function FortalezaIntroSlide({ model, page, view }: { model: 'junho' | 'julho'; page: number; view: IntroView }) {
+export default function FortalezaIntroSlide({ model, page, view,launchPage }: { model: 'junho' | 'julho'; page: number; view: IntroView;launchPage?:FortalezaPage }) {
   const layout = INTRO_LAYOUTS[model][page - 1];
   let chartIndex = 0;
   return <svg className="fortaleza-intro-slide block aspect-video h-auto w-full" viewBox="0 0 1280 720" role="img" aria-label={`Fortaleza · slide ${page}`}>
@@ -69,7 +70,7 @@ export default function FortalezaIntroSlide({ model, page, view }: { model: 'jun
     {layout.shapes.map((shape, shapeIndex) => {
       if (shape.slot === 'chart') { const first = chartIndex++ === 0; return <Plot key={shapeIndex} shape={shape} bins={first ? view.history : view.accumulated} monthly={view.monthly} legend={first} />; }
       if (shape.slot === 'table') {
-        const projects = page < 5 ? view.capital : view.rm,plan=introTablePlan(model,page,projects?.length??0),offset=plan.offset;
+        const projects = page < 5 ? view.capital : view.rm,basePlan=introTablePlan(model,page,projects?.length??0),plan=launchPage?{...basePlan,rows:launchPage.launchRows??basePlan.rows,offset:launchPage.launchOffset??basePlan.offset,expanded:basePlan.expanded||!!launchPage.continuation}:basePlan,offset=plan.offset;
         const header=shape.cells.filter(cell=>cell.row===0),headerHeight=Math.max(...header.map(cell=>cell.height));
         const nativeRow=shape.cells.find(cell=>cell.row===1)!.height;
         const tableHeight=Math.min(480,headerHeight+nativeRow*plan.rows),tableTop=Math.max(130,Math.min(610-tableHeight,shape.y+shape.height/2-tableHeight/2)),rowHeight=(tableHeight-headerHeight)/plan.rows;
@@ -88,5 +89,6 @@ export default function FortalezaIntroSlide({ model, page, view }: { model: 'jun
     })}
     {page===2&&view.sampleMethod==='registry'&&<g fill="white" fontSize={14}><text x={67} y={530}>Contagem do cadastro consultado; não representa</text><text x={67} y={551}>a amostra histórica da pesquisa.</text><text x={67} y={575}>Empresas: nomes informados, sem estimar ausências.</text></g>}
     {page===10&&view.history?.some(bin=>bin.unknownCapital||bin.unknownRm)&&<text x={555} y={655} fontSize={10} fill="#1B4059">Faixa mínima–máxima: horizontais sem produto confirmado; comparações dessas faixas não são calculadas.</text>}
+    {launchPage?.continuation&&<text x={67} y={630} fontSize={14} fill="white">Continuação · registros {(launchPage.launchOffset??0)+1}–{(launchPage.launchOffset??0)+(launchPage.launchRows??0)} de {(page<5?view.capital:view.rm)?.length??0}</text>}
   </svg>;
 }

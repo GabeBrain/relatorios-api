@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { collectFortalezaMarket, type FortalezaCollection } from './api';
 import type { FortalezaMarketReport } from './market';
-import { prepareFortalezaBlueprint, type FortalezaBlueprint, type FortalezaSelection } from './model';
+import { prepareFortalezaBlueprint, fortalezaPeriod, type FortalezaBlueprint, type FortalezaSelection } from './model';
+import {loadReportIncc} from '../shared/incc-loader';
 import { fetchFortalezaIntro, type IntroData } from './intro-data';
 import { fetchMonthlyLaunches } from './monthly-launch-api';
 import { fetchMonthlyMarket } from './monthly-market-api';
@@ -70,6 +71,9 @@ export function useFortalezaMarket(selection: FortalezaSelection, authorizedCiti
       const intro: IntroData = preservedIntro?.status === 'ready' ? preservedIntro : await fetchFortalezaIntro(selection, authorizedCities, { token, signal: controller.signal, onProgress: message => { if (!controller.signal.aborted) setState(current => current?.key === key ? { ...current, message } : current); } });
       if (controller.signal.aborted) return;
       introCache.current = intro;
+      setState(current=>current?.key===key?{...current,message:'Conferindo INCC-DI da competência de fechamento'}:current);
+      const monetaryIndex=await loadReportIncc(fortalezaPeriod(selection).end.slice(0,7),{signal:controller.signal});
+      if(controller.signal.aborted)return;
       const monthlyLaunches = selection.periodicity === 'monthly' ? await fetchMonthlyLaunches(selection, authorizedCities, {
         token, signal: controller.signal, includeMonthlyReport: true,
         onProgress: message => { if (!controller.signal.aborted) setState(current => current?.key === key ? { ...current, message } : current); },
@@ -79,6 +83,8 @@ export function useFortalezaMarket(selection: FortalezaSelection, authorizedCiti
         return {scopeKey:collected.scopeKey,market:collected,prices,issues:[...collected.issues,...prices.issues],sources:collected.sources.filter(source=>source.segment==='Vertical'&&source.metric==='releases').map(source=>({...source}))};
       })();
       if (controller.signal.aborted) return;
+      if(monthlyLaunches.market)monthlyLaunches.market={...monthlyLaunches.market,incc:monetaryIndex};
+      if(monetaryIndex.issue)monthlyLaunches.issues=[...new Set([...monthlyLaunches.issues,monetaryIndex.issue])];
       monthlyCache.current = monthlyLaunches;
       activate('reconciliation');
       activate('structure');

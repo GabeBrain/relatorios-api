@@ -1,3 +1,8 @@
+## 15/12/2026 — Fortaleza / novembro: INCC compartilhado e continuações
+
+- Windows deste checkout, main, origin único atualizado por fetch na abertura, base `ebaf30ff` limpa após publicação Rio. Diagnóstico recebido mostrou quatro lançamentos excedentes e seis quadros sem INCC de novembro; [correção e validação](../../features/relatorios-institucionais/fortaleza/REVISAO_2026-12-15.md).
+- Carregador SP extraído para compartilhado e integrado ao Fortaleza, sem mudar metodologia; continuação automática na prévia, JSON, PPTX e PDF.346testes, lint, tipos/build e ensaio sintético Edge/PPTX. Sem nova coleta autenticada; divergências de saldo mantidas. Push autorizado por Lucas ao concluir; auditoria dos demais relatórios adiada para a próxima entrega.
+
 ## 15/12/2026 — Rio / revisão de novembro: cobertura e leitura do analista
 
 - Base `3fc6048a`/main, recorte automático e meses implementados por Claude Code/Diego preservados. Origin transferido para `inovacaogrupobrain-stack/relatorios-api`. Fetch tentado e bloqueado no sandbox; referência local0/0 não comprova remoto atualizado. Revisão automática indisponível por créditos, sem contornar commit/push.
