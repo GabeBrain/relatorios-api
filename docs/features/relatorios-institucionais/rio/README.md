@@ -13,8 +13,10 @@ quadros dizem **junho/2026**. SHA256 e proveniência das artes em
 
 Recorte confirmado pelo material: município do Rio de Janeiro/RJ, mensal, segmentos Vertical,
 Horizontal e Comercial separados. Outro município, UF, periodicidade ou RM não é aceito pelo motor.
-O catálogo autorizado vem exclusivamente do GeoApiScopeEngine, incluindo paginação. O atalho Rio/RJ
-só é habilitado quando a cidade existe no catálogo do token; não há catálogo IBGE de contingência.
+O catálogo autorizado vem exclusivamente do GeoApiScopeEngine, incluindo paginação. Desde 15/12/2026
+não há seletor de UF/município: Rio de Janeiro/RJ é definido automaticamente quando a cidade existe no
+catálogo do token. Sem ela, ou em falha do catálogo, a geração fica bloqueada com aviso; não há
+catálogo IBGE de contingência.
 
 ## Matriz da primeira versão
 
@@ -71,7 +73,7 @@ de categorias nem exclusão de linhas para caber.
 
 ## Interface, auditoria e exportação
 
-Reutiliza `ReportLoading`/`ReportGenerationPanel`, BrainLoadingState, GeoApiScopeSelector,
+Reutiliza `ReportLoading`/`ReportGenerationPanel`, BrainLoadingState, `useGeoApiScope` (sem seletor),
 ReportSlideControls, tabela SVG nativa e exportador DrawingML compartilhados. Cálculo em worker
 cancelável; mudança de período, token ou escopo invalida geração anterior. Sem alteração do menu.
 

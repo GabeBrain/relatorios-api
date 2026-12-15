@@ -862,6 +862,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Panorama Rio de Janeiro: recorte automático e lista de meses — Claude Code/Diego
+
+- **Ambiente/funcionalidade:** Rebrain / `/rebrain/relatorios-institucionais/rio-de-janeiro`, configuração do relatório.
+- **Problema:** a lista de competência passava da altura da janela e escondia Janeiro; meses em minúscula; UF/município precisavam ser escolhidos num modelo exclusivo do Rio.
+- **Entrega:** lista limitada à altura disponível e com itens mais compactos, para os 12 meses caberem; meses com inicial maiúscula na lista, no resumo e na ampliação; seletor e atalho de UF/município removidos, com Rio de Janeiro/RJ definido automaticamente. O recorte continua validado no catálogo autorizado (`useGeoApiScope`), com aviso e bloqueio para falta de token, falha ou cidade ausente. `select.tsx`, Modelo 03, cálculos e slides não foram alterados.
+- **Validação:** 26 testes do Rio, tipos e lint; `rio-visual.mjs` nos 8 cenários (Edge headless, dados sintéticos), agora conferindo os 12 meses visíveis em 1440×1000, 1440×720 e 390×1000. A primeira execução estourou 30 s ao abrir a página; a repetição passou inteira.
+- **Etapas/Pendências:** sem verificação com token real; publicação no Lovable e homologação numérica pendentes.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Referência documental, sem escrita no Monday.
+
 ### 2026-12-15 — Panorama Rio de Janeiro / Sinduscon-RJ: primeira implantação por rota — Lucas com Codex
 
 - **Ambiente/funcionalidade:** Rebrain / Relatórios institucionais. [Contrato, referência e evidências](../features/relatorios-institucionais/rio/README.md). Base `b39810e8`, main limpa, origin único e 0/0 após fetch na abertura.

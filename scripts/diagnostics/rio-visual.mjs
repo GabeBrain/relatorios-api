@@ -12,8 +12,8 @@ const months=Array.from({length:13},(_,i)=>new Date(Date.UTC(2025,5+i,1)).toISOS
 const building=segment=>({building_id:`private-${segment}`,name:'Private project should not escape',city:'Rio de Janeiro',state:'RJ',building_type:segment,release_date:'2024-01-01',building_subtype:segment==='Horizontal'?'Condomínio de Casas':'Edifício',typologies_history:months.flatMap((period,i)=>[0,1].map(j=>({period,typology_id:`plant-${j}`,qty:j?20:100,typology_stock:j?9:2,price:j?2000000+i*15000:500000+i*5000,private_area:j?100:50,type_of_typology:'Padrão',building_status:'Em construção',number_bedroom:j?3:2,pattern:j?'Médio-Alto':'Standard'})))});
 try{
  let ready=false;for(let i=0;i<80&&!ready;i++){try{ready=(await fetch(base)).ok;}catch{}if(!ready)await new Promise(r=>setTimeout(r,250));}assert.ok(ready);browser=await chromium.launch({channel:'msedge',headless:true});
- for(const scenario of [{state:'success',width:1440,dark:false,exports:true},{state:'success',width:390,dark:true},{state:'stress',width:1440,dark:false},{state:'empty',width:390,dark:false},{state:'error',width:1440,dark:true},{state:'no-token',width:390,dark:true},{state:'429',width:1440,dark:false},{state:'source-failure',width:1440,dark:false}].filter(s=>!process.argv.includes('--stress-only')||s.state==='stress')){
-  const context=await browser.newContext({viewport:{width:scenario.width,height:1000},acceptDownloads:true});let heavy=0,catalogPages=0,rateLimited=false;const errors=[];
+ for(const scenario of [{state:'success',width:1440,dark:false,exports:true},{state:'success',width:390,dark:true},{state:'stress',width:1440,height:720,dark:false},{state:'empty',width:390,dark:false},{state:'error',width:1440,dark:true},{state:'no-token',width:390,dark:true},{state:'429',width:1440,dark:false},{state:'source-failure',width:1440,dark:false}].filter(s=>!process.argv.includes('--stress-only')||s.state==='stress')){
+  const context=await browser.newContext({viewport:{width:scenario.width,height:scenario.height??1000},acceptDownloads:true});let heavy=0,catalogPages=0,rateLimited=false;const errors=[];
   if(scenario.state!=='no-token')await context.addInitScript(()=>localStorage.setItem('brain-auth',JSON.stringify({state:{token:'synthetic-only',email:'fixture@example.invalid',issuedAt:Date.now(),expiresAt:Date.now()+3600000},version:0})));
   await context.addInitScript(dark=>localStorage.setItem('vite-ui-theme',dark?'dark':'light'),scenario.dark);
   await context.route('**/*',async route=>{
@@ -38,8 +38,11 @@ try{
   if(['empty','error','no-token'].includes(scenario.state)){
    await page.waitForTimeout(1400);assert.equal(await generate.isDisabled(),true);assert.equal(heavy,0);await page.screenshot({path:resolve(folder,`${scenario.state}.png`),fullPage:true});
   }else{
-   const preset=page.getByRole('button',{name:'Usar Rio de Janeiro / RJ'});await preset.waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Usar Rio de Janeiro / RJ'&&!b.disabled));assert.equal(heavy,0);assert.ok(catalogPages>=2);await preset.click();
-   await page.locator('#rio-month').click();await page.getByRole('option',{name:'junho',exact:true}).click();
+   await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Gerar relatório'&&!b.disabled));assert.equal(heavy,0);assert.ok(catalogPages>=2);assert.equal(await page.getByText('Município',{exact:true}).count(),0);
+   await page.locator('#rio-month').click();await page.getByRole('option',{name:'Janeiro',exact:true}).waitFor();await page.waitForTimeout(300);
+   const months=await page.getByRole('option').evaluateAll(options=>options.map(o=>{const r=o.getBoundingClientRect(),l=o.closest('[role=listbox]').getBoundingClientRect();return {name:o.textContent,visible:r.top>=Math.max(0,l.top)&&r.bottom<=Math.min(innerHeight,l.bottom)};}));
+   assert.equal(months.length,12);assert.deepEqual(months.filter(m=>!m.visible||!/^[A-Z]/.test(m.name)),[]);await page.screenshot({path:resolve(folder,`months-${scenario.width}.png`)});
+   await page.getByRole('option',{name:'Junho',exact:true}).click();
    await generate.click();await page.getByRole('button',{name:'Cancelar consulta',exact:true}).waitFor();await page.screenshot({path:resolve(folder,`loading-${scenario.width}.png`),fullPage:true});
    if(scenario.state==='429'){
     await page.waitForFunction(()=>document.body.textContent.includes('limite de requisições'));await page.getByRole('button',{name:'Cancelar consulta',exact:true}).click();await page.getByText('Consulta cancelada. Você pode gerar novamente.').waitFor();
