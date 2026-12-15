@@ -862,6 +862,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Rio: tabelas visuais, blocos01–06 e aba Destaques — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Rio, base `e764ef41`, main limpa e0/0 após fetch. [Matriz visual e evidências](../features/relatorios-institucionais/rio/VISUAL_TABELAS_BLOCOS_2026-12-15.md).
+- **Entrega:** resumo com participações por indicador, barras proporcionais nas células percentuais (verde participação/azul vendas/vermelho disponibilidade), totais e legenda; variações com centro zero. Divisórias originais01–06 com fotos da referência e texto editável. Aba Destaques com indicadores dos três segmentos e acesso ao slide correspondente. Sem mudar preços, escopo ou número de páginas do cenário regular.
+- **Validação:**40testes, tipos/lint/build e roteiro Edge em9cenários; PPTX sintético36páginas lido com tabela, barras e texto nativos. SharedNativeTable, Tabs/Button/Badge e controles/carregamento existentes reutilizados; fonte indisponível/base parcial preservadas. Sem nova coleta autenticada, homologação numérica ou edição PowerPoint desktop nesta rodada.
+- **Etapas/pendências:** revisão implementada localmente; publicação autorizável após conferência. Regerar dados reais e revisar com analista após deploy; autorização anterior cobriu o INCC já enviado.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
 ### 2026-12-15 — Relatórios: INCC único em Maceió e Modelos01/02/03 — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / relatórios institucionais. Continuação autorizada após Fortaleza `199515db`; main limpa/0–0 após fetch. [Inventário, contrato e evidências](../features/relatorios-institucionais/INCC_COMPARTILHADO_2026-12-15.md).
@@ -3001,6 +3009,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **15/12 — Rio / revisão visual:** tabelas com barras/participações, divisórias originais e aba Destaques concluídas e verificadas localmente. Publicação específica desta rodada pendente.
+
 - **15/12 — INCC nos relatórios:** SP/Fortaleza/Maceió/Modelos01/02/03 usam carregador e snapshot comuns, incluindo recuperação de VGV/exclusões. Implementação e regressões locais concluídas; publicação/homologação real pendentes. Rio permanece nominal.
 
 - **15/12 — Fortaleza / novembro:** INCC compartilhado com SP e continuações automáticas implementados e validados; publicação autorizada. Prévia/JSON/PPTX/PDF seguem a mesma sequência física. Homologação real após deploy pendente.
@@ -3309,6 +3319,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **15/12 — Rio / tabelas e blocos:** autorizar envio desta rodada e conferir nova geração real após deploy, incluindo percentuais, divisórias01–06 e aba Destaques. Ensaios sintéticos não homologam os números imobiliários.
 
 - **15/12 — INCC compartilhado / demais modelos:** autorizar publicação desta entrega e regerar Maceió/01/02/03 com JSON/PPTX pareados; conferir base/origem/hash e quadros monetários. Dependência de publicação da fonte/função oficial permanece explícita. Atualizador VGV não faz parte desta migração.
 

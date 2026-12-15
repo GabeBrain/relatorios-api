@@ -1,3 +1,8 @@
+## 15/12/2026 — Rio / tabelas comparativas e divisórias
+
+- Base `e764ef41` após push INCC, main limpa/0–0 por fetch, origin único. [Revisão visual](../../features/relatorios-institucionais/rio/VISUAL_TABELAS_BLOCOS_2026-12-15.md): tabelas nativas com barras e participações, seis divisórias originais com texto editável, aba Destaques por segmento. Fotos extraídas do PPTX de referência no Desktop somente leitura, hashes registrados.
+- 40testes, tipos/lint/build e9cenários Edge, incluindo PPTX/JSON36páginas sintéticas e estados de falha/base parcial. Sem nova coleta autenticada ou edição no PowerPoint desktop. Publicação desta rodada ainda depende de autorização; sem escrita Monday.
+
 ## 15/12/2026 — INCC único / continuação autorizada por Lucas
 
 - Base `199515db`, main limpa, origin único e fetch confirmado em0/0. [Matriz da migração](../../features/relatorios-institucionais/INCC_COMPARTILHADO_2026-12-15.md): Maceió/01/02/03 integrados ao carregador comum; recuperação e exclusões02 recebem a mesma série. Snapshot único shared; adaptador SP preservado e cópias antigas removidas sem diferença histórica.

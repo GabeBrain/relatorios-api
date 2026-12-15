@@ -52,6 +52,15 @@ try{
     await page.getByRole('button',{name:'Baixar PPTX editável'}).waitFor({timeout:30000});
     const nav=page.getByRole('navigation',{name:'Navegação dos slides'});await nav.locator('button[title*="Tabela resumo"]').click();await page.screenshot({path:resolve(folder,`summary-${scenario.width}.png`),fullPage:true});await page.locator('[data-rio-slide]').screenshot({path:resolve(folder,`summary-slide-${scenario.width}-${scenario.state}.png`)});
     const titles=await nav.locator('button[title]').evaluateAll(buttons=>buttons.map(b=>({number:b.textContent,title:b.title})));
+    if(['success','stress'].includes(scenario.state))assert.equal(await page.locator('[data-rio-cell-bar]').count(),15);
+    for(const [index,name] of ['Análise geral do mercado por mês','Mercado residencial vertical','Comparativo do mercado','Mercado residencial horizontal','Mercado comercial vertical','Destaques do mercado'].entries()){
+     const title=titles.find(t=>t.title.includes(name));assert.ok(title,name);await nav.getByRole('button',{name:title.number,exact:true}).click();
+     assert.equal(await page.locator('[data-rio-section]').getAttribute('data-rio-section'),String(index+1).padStart(2,'0'));
+     if(index===5)await page.locator('[data-rio-slide]').screenshot({path:resolve(folder,`section-destaques-${scenario.width}.png`)});
+    }
+    await page.getByRole('tab',{name:'Destaques',exact:true}).click();assert.equal(await page.getByRole('region',{name:'Destaques do relatório'}).getByRole('article').count(),3);
+    await page.screenshot({path:resolve(folder,`highlights-${scenario.width}-${scenario.state}.png`),fullPage:true});
+    await page.getByRole('button',{name:'Ver slide do segmento'}).first().click();assert.equal(await page.getByRole('tab',{name:'Slides',exact:true}).getAttribute('data-state'),'active');
     for(const title of titles.filter(t=>t.title.includes('Evolução do preço por m²')||t.title.includes('Preço médio por padrão vertical')||t.title.includes('Grupo Brain')||t.title.includes('Sobre a Brain')||t.title.endsWith('Geobrain')||t.title.includes('por ano de lançamento')||t.title.includes('Oferta lançada e final por padrão'))){
      await nav.getByRole('button',{name:title.number,exact:true}).click();
      const violations=await page.locator('[data-rio-slide]').evaluateAll(slides=>slides.flatMap(svg=>[...svg.querySelectorAll('text')].flatMap(t=>{const b=t.getBBox();return b.width&&(b.x<0||b.y<0||b.x+b.width>1280.5||b.y+b.height>720.5)?[t.textContent]:[]})));
@@ -71,6 +80,7 @@ try{
     if(scenario.exports){
      const jsonDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Baixar diagnóstico JSON'}).click();const json=await jsonDownload;const jsonPath=resolve(folder,json.suggestedFilename());await json.saveAs(jsonPath);const text=await readFile(jsonPath,'utf8'),audit=JSON.parse(text);assert.ok(!text.includes('Private project'));assert.equal(audit.schema,'sinduscon-rio-report-v2');assert.equal(audit.slides.filter(s=>s.status==='partial'||s.status==='waiting-source').length,0);
      const pptDownload=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Baixar PPTX editável'}).click();const ppt=await pptDownload,pptPath=resolve(folder,ppt.suggestedFilename());await ppt.saveAs(pptPath);const zip=unzipSync(new Uint8Array(await readFile(pptPath))),slides=Object.keys(zip).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k));assert.equal(slides.length,audit.summary.pages);assert.ok(slides.some(k=>strFromU8(zip[k]).includes('<a:tbl>')));assert.ok(slides.some(k=>strFromU8(zip[k]).includes('custGeom')));assert.ok(zip['customXml/sinduscon-rio-audit.xml']);
+     const summaryNumber=audit.slides.findIndex(s=>s.sourcePage===7)+1,summaryXml=strFromU8(zip[`ppt/slides/slide${summaryNumber}.xml`]);assert.ok(summaryXml.includes('<a:tbl>'));assert.ok(summaryXml.includes('<a:gradFill'));assert.match(summaryXml,/548ac4/i);assert.match(summaryXml,/ff6672/i);assert.ok(slides.some(k=>strFromU8(zip[k]).includes('DESTAQUES')));
     }
    }
   }

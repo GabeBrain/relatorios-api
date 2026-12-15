@@ -8,6 +8,10 @@ O shell móvel reutiliza o menu recolhido dos demais relatórios. Não é homolo
 Insights distingue cobertura incompleta/possível fechamento pendente, erro de coleta e falta de campo.
 Fonte de competência anterior não permite apresentar um pequeno saldo como mercado integral.
 
+**Revisão visual de 15/12:** [tabelas com barras, divisórias originais01–06 e aba Destaques](VISUAL_TABELAS_BLOCOS_2026-12-15.md).
+Resumo inclui participações de empreendimentos/oferta lançada/oferta final; barras percentuais e
+legenda reutilizam a tabela nativa editável. Destaques abre os slides dos três segmentos.
+
 ## Referência e escopo
 
 [PowerPoint de referência](https://docs.google.com/presentation/d/14iKSCbQtaX8b2g1l7Mim6CO6BKLFc7lG/edit),
