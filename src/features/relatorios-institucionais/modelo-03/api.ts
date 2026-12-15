@@ -8,14 +8,15 @@ class SourceError extends Error {}
 export type Request=(o:RequestOptions)=>Promise<HttpResponse<Envelope>>;
 export const sleep=backgroundDelay;
 export const check=(signal:AbortSignal)=>{if(signal.aborted)throw new DOMException('Operação cancelada.','AbortError');};
-export async function collect(s:Selection,catalog:Record<string,string[]>|null,options:{token:string;signal:AbortSignal;onProgress:(p:Progress)=>void;request?:Request;wait?:typeof sleep}):Promise<Source[]> {
+export async function collect(s:Selection,catalog:Record<string,string[]>|null,options:{token:string;signal:AbortSignal;onProgress:(p:Progress)=>void;request?:Request;wait?:typeof sleep;temporalSegments?:Source['segment'][]}):Promise<Source[]> {
  const controller=new AbortController(),signal=controller.signal,abort=()=>controller.abort();
  let cooling=0;
  const onProgress=(p:Progress)=>options.onProgress(cooling&&p.stage==='sources'?{...p,waiting:true,message:'Aguardando resposta da API · limite de requisições; retomada automática'}:p);
  if(options.signal.aborted)controller.abort();else options.signal.addEventListener('abort',abort,{once:true});
  const issue=scopeIssue(s,catalog)??periodIssue(s);if(issue||!options.token){options.signal.removeEventListener('abort',abort);throw new SourceError(issue??'Faça login no Geobrain.');}
  const request=options.request??(o=>httpRequest<Envelope>(o)),wait=options.wait??sleep,p=period(s),sources:Source[]=[];
- const tasks=selectedCities(s).flatMap(value=>{const {city,uf}=location(value,s.uf);return [...(['releases','sales','stock'] as const).flatMap(metric=>(['Padrão','Tipologia'] as const).map(group=>({city,uf,metric,group,segment:'Vertical' as const}))),...(['Vertical','Horizontal','Comercial'] as const).map(segment=>({city,uf,metric:'details' as const,group:'Empreendimento' as const,segment})),...s.includeRentals?[{city,uf,metric:'rentals' as const,group:'Empreendimento' as const,segment:'Vertical' as const}]:[]];});
+ const temporalSegments=[...new Set(options.temporalSegments??['Vertical' as const])];
+ const tasks=selectedCities(s).flatMap(value=>{const {city,uf}=location(value,s.uf);return [...temporalSegments.flatMap(segment=>(['releases','sales','stock'] as const).flatMap(metric=>(['Padrão','Tipologia'] as const).map(group=>({city,uf,metric,group,segment})))),...(['Vertical','Horizontal','Comercial'] as const).map(segment=>({city,uf,metric:'details' as const,group:'Empreendimento' as const,segment})),...s.includeRentals?[{city,uf,metric:'rentals' as const,group:'Empreendimento' as const,segment:'Vertical' as const}]:[]];});
  onProgress({stage:'scope',completed:1,total:1,message:'Municípios e competência confirmados',waiting:false});
  let lastStart=0,completed=0,nextTask=0;
  let gate=Promise.resolve(),pause=Promise.resolve();

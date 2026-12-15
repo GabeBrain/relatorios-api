@@ -1,3 +1,9 @@
+## 15/12/2026 — Panorama Rio de Janeiro / Sinduscon-RJ: primeira versão por rota
+
+- Windows deste checkout, `main` limpa na abertura, origin único e fetch confirmado; base `b39810e8` em 0/0. Material original de 37 páginas lido em XML e renderizado no PowerPoint somente leitura; conteúdo junho/2026 apesar do nome maio. [Escopo, matriz e evidências](../../features/relatorios-institucionais/rio/README.md).
+- Implementação local sem item em menu/busca/início: núcleo mensal dos três segmentos, contrato Geobrain por qty, curvas suavizadas com preços acima das linhas, Insights/JSON e PPTX nativo editável. Reutiliza catálogo/controles/carregamento/coletor; cálculo em worker. O coletor mantém o padrão anterior e amplia segmentos somente por opção do Rio.
+- 56 testes dirigidos aprovados, tipos/lint/build e Edge headless em sete cenários mais estresse de rótulos. Arquivos sintéticos de 33 páginas pareados e lidos. Falha preexistente de teste Modelo01 (espera26, recebe23) registrada; sem alteração desse domínio. Sem coleta imobiliária autenticada, publicação ou escrita Monday; homologação e composição institucional/equipe pendentes.
+
 ## 15/12/2026 — Modelo 03: apêndice e causas da base parcial
 
 - Windows deste checkout, main limpa, origin único e atualizado por fetch, base `97ea0d63` em 0/0. [Conciliação do PPTX de 10/12 com o código atual](../../features/relatorios-institucionais/modelo-03/REVISAO_2026-12-15.md): três correções já feitas em 11/12 preservadas; intervalo completo 37–47 no apêndice, legenda da disponibilidade e causas identificadas por empreendimento/campo implementados. Contrato Geobrain registrado no AGENTS como padrão de todos os relatórios.

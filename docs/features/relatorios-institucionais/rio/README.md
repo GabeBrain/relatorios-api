@@ -1,0 +1,114 @@
+# Panorama Rio de Janeiro — Sinduscon-RJ
+
+Primeira implantação por Lucas com Codex, 15/12/2026. Acesso exclusivamente pela rota
+`/rebrain/relatorios-institucionais/rio-de-janeiro`, lazy e sem entrada no menu, busca ou início.
+O shell móvel reutiliza o menu recolhido dos demais relatórios. Não é homologação metodológica.
+
+## Referência e escopo
+
+[PowerPoint de referência](https://docs.google.com/presentation/d/14iKSCbQtaX8b2g1l7Mim6CO6BKLFc7lG/edit),
+`Indicadores_Sinduscon_Rio de Janeiro_Maio-26.pptx`, 37 páginas. O nome diz maio, mas a capa e os
+quadros dizem **junho/2026**. SHA256 e proveniência das artes em
+`src/features/relatorios-institucionais/rio/assets/source.json`; original mantido fora do Git.
+
+Recorte confirmado pelo material: município do Rio de Janeiro/RJ, mensal, segmentos Vertical,
+Horizontal e Comercial separados. Outro município, UF, periodicidade ou RM não é aceito pelo motor.
+O catálogo autorizado vem exclusivamente do GeoApiScopeEngine, incluindo paginação. O atalho Rio/RJ
+só é habilitado quando a cidade existe no catálogo do token; não há catálogo IBGE de contingência.
+
+## Matriz da primeira versão
+
+| Referência física | Implementação e fonte |
+|---|---|
+| 1, 6, 8, 16, 19, 25, 30, 37 | Capa/divisórias/contracapa, fotografia da referência e textos editáveis |
+| 7 | Resumo dos três segmentos, a partir das fotografias detalhadas do fechamento |
+| 9–13 | Capacidade, oferta final, vendas acumuladas e disponibilidade por padrão bruto, dormitórios e ano; participações em barras nos 10/12 |
+| 14–15 | Ticket, área e R$/m² por dormitórios e padrão, pelo contrato Geobrain |
+| 17 | Estoque, lançamentos e vendas líquidas verticais: competência anterior e mesmo mês do ano anterior, com variações |
+| 18 | Oferta histórica, lançamentos do mês, vendas líquidas e oferta final por padrão vertical; subtotais vertical/horizontal/comercial e total |
+| 20–24 | Horizontal por tipo, condomínios de casas por padrão, ano e preços; o 23 agrupa por tipo, conforme a tabela efetiva do original |
+| 26–29 | Comercial por padrão/ano, participações e preços |
+| 31–33 | Destaques quantitativos dos três segmentos, derivados da geração, sem texto interpretativo fixo |
+| Adicionais | 13 fotografias mensais de R$/m² para cada segmento; curvas suavizadas, preços acima das curvas e lacunas explícitas |
+| 2–5 e 34–36 | Institucional/equipe/sumário original não reproduzidos nesta etapa; aguardam composição editorial editável |
+
+Fixture regular: 33 páginas. Paginação física pode aumentar para conservar todas as categorias,
+com a mesma sequência na prévia, ampliação, diagnóstico e PowerPoint. Não há limite arbitrário
+de categorias nem exclusão de linhas para caber.
+
+## Contratos de dados e cálculo
+
+- Coletor paginado/cancelável/429 do Modelo 03 reutilizado com opção `temporalSegments`. O padrão
+  existente continua apenas Vertical. Rio solicita os três segmentos: 18 fontes temporais
+  (3 indicadores × 2 agrupamentos × 3 segmentos) e 3 fontes de histórico detalhado.
+- Preços **nos três segmentos** usam `shared/geobrain-price-contributions.ts`, método
+  `geobrain-market-v1`: plantas Padrão, estoque histórico positivo e não Futuro. Ticket =
+  Σ(qty × preço) / Σqty; R$/m² = Σ(qty × preço) / Σ(qty × área privativa).
+- Área média usa área total e quantidade do universo elegível de R$/m². Preço/área/qty ausentes
+  permanecem indisponíveis; não se usa preço cadastral ou média de razões. Sem INCC nos preços
+  nominais de fechamento desta versão. Operandos e exclusões permanecem nos `priceAudits`.
+- Oferta lançada histórica é a capacidade das tipologias dos empreendimentos com oferta no
+  fechamento, inclusive suas plantas zeradas; não é lançamento do mês. Contagens mantêm universo
+  próprio, independente do universo de preços. Vendas acumuladas = capacidade − estoque.
+- Capacidade ausente ou menor que o estoque, mesmo em só uma planta, impede a capacidade e as
+  razões derivadas; não elimina o estoque válido. Disponibilidade = estoque / capacidade × 100.
+- Resumo/quadros preservam padrões brutos e categorias desconhecidas. Faixas monetárias do original
+  não foram inferidas ou congeladas como regra para outros meses. Studios/0 dormitórios e
+  dormitórios ausentes são categorias distintas.
+- Condomínios de casas exigem subtipo explícito. Tipo horizontal desconhecido é mantido no quadro
+  geral e sinaliza cobertura incompleta do recorte de casas; não é convertido em ausência de casas.
+- Uma fotografia exige todas as tipologias estabelecidas até o mês e estoque inteiro não negativo.
+  Projeto incompleto ou duplicado conflitante é excluído inteiro. Cópia idêntica é deduplicada.
+  Não se carrega estoque cadastral atual para substituir mês ausente.
+- Fluxos municipais por Padrão conservam vendas negativas. Sem observação de mês/grupo, valor é
+  `null`; zero só é aceito quando observado. Variação com base zero não é calculada. A reconciliação
+  vertical de oferta inicial + lançamentos − vendas versus oferta final registra o delta, sem ajuste.
+- Série de preço com exclusão de projeto fica interrompida naquele mês; o valor de um subconjunto
+  não aparece conectado como observação integral. Curvas monotônicas e posicionamento de rótulos
+  reutilizam `report-visuals.ts` / `line-layout.ts`, com espaço superior e sem preencher lacunas.
+- Legenda de disponibilidade explica fórmula e quatro faixas: até 15%, >15–30%, >30–50%, >50%.
+  A mesma regra colore as células. Cores acompanhadas de valores e texto.
+
+## Interface, auditoria e exportação
+
+Reutiliza `ReportLoading`/`ReportGenerationPanel`, BrainLoadingState, GeoApiScopeSelector,
+ReportSlideControls, tabela SVG nativa e exportador DrawingML compartilhados. Cálculo em worker
+cancelável; mudança de período, token ou escopo invalida geração anterior. Sem alteração do menu.
+
+Insights explica coleta versus cobertura e lista causas por segmento/mês/campo/motivo/contagem.
+JSON contém seleção, referência, estados, coleta/paginação, meses/categorias observadas, cobertura,
+resultados, operandos e critérios. Não serializa fontes brutas, token, endereço, identificação ou
+históricos individuais. A exceção de identificação autorizada para o Modelo 03 não foi estendida
+ao Rio. Preço indisponível não apaga as quantidades válidas.
+
+PPTX contém textos, tabelas DrawingML e curvas vetoriais editáveis, com diagnóstico em notas e
+`customXml/sinduscon-rio-audit.xml`. As artes/fotos são imagens substituíveis; não há captura de
+tabela ou de lâmina como saída analítica. Curvas são vetores editáveis, sem planilha de gráfico
+vinculada. A primeira versão não inclui PDF/CSV nem editor manual dentro da prévia.
+
+## Validação da sessão
+
+- 56 testes dirigidos aprovados: 26 Rio, 17 coletor, 13 contratos compartilhados de preço,
+  carregamento/navegação, curvas e exportação nativa. Coletor padrão continua com 9 fontes;
+  opção dos três segmentos retorna 21. Tipos, lint e build de produção conferidos.
+- Ensaio Edge headless: desktop claro/celular escuro, catálogo paginado/lento, geração, modal,
+  vazio, falha de catálogo, sem token, cancelamento em 429, fontes recusadas. Nenhuma chamada
+  pesada antes do catálogo/recorte válido ou nos cenários sem acesso. JSON/PPTX baixados e lidos;
+  33 páginas pareadas, tabelas nativas, curvas e auditoria presentes. Capturas dos slides inspecionadas.
+- Ensaio adicional de rótulos com valores altos, patamares, pico e queda abrupta; texto inteiro
+  dentro do slide e acima dos pontos, usando o mesmo posicionamento de curvas da ferramenta.
+- PPTX sintético aberto no PowerPoint desktop somente leitura: 33 slides, resumo como tabela
+  nativa; célula editada e restaurada em memória. Slides 3/11/26 exportados para imagens e
+  inspecionados. Arquivo original preservado; sem confundir esta prova com homologação dos dados.
+- Evidências locais ignoradas: `.local-inputs/relatorios-lucas/rio/visual-2026-12-15/`;
+  roteiro reproduzível `scripts/diagnostics/rio-visual.mjs`.
+- A suíte ampliada de shared encontrou falha preexistente em `diagnostic-review.test.ts`, teste
+  Modelo 01 que espera 26 páginas e recebe 23. Nenhuma alteração no Modelo 01 ou nesse diagnóstico;
+  esta incompatibilidade não foi corrigida para mascarar a verificação do Rio.
+
+Não houve geração autenticada do Geobrain nem conciliação numérica real contra junho/2026.
+Fixtures validam regras/interface/exportação, não cobertura ou aceite da origem. Próxima etapa:
+ensaio real delimitado e homologação do analista, depois composição institucional/equipe.
+
+**Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+Referência ao card geral; nenhuma escrita no Monday ou associação inferida a um subitem do Rio.

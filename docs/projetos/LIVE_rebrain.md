@@ -862,6 +862,17 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-15 — Panorama Rio de Janeiro / Sinduscon-RJ: primeira implantação por rota — Lucas com Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Relatórios institucionais. [Contrato, referência e evidências](../features/relatorios-institucionais/rio/README.md). Base `b39810e8`, main limpa, origin único e 0/0 após fetch na abertura.
+- **Entrega:** rota lazy `/rebrain/relatorios-institucionais/rio-de-janeiro`, sem menu/busca/início. Catálogo autorizado paginado, competência mensal e recorte exclusivo Rio/RJ. Resumo, capacidade/disponibilidade, padrões brutos, dormitórios, horizontal/comercial, participações, comparativos, fluxos e destaques. Três séries adicionais de 13 meses, curvas suavizadas e preços acima das linhas, com lacunas explícitas e posicionamento compartilhado.
+- **Contrato Geobrain desde o início:** `geobrain-market-v1` nos três segmentos pelo helper compartilhado; ponderação qty, plantas Padrão, estoque histórico positivo, não Futuro. Quantidades conservam universo próprio. Duplicidades conflitantes/fotografias incompletas excluem o projeto inteiro; nulos não viram zero. Insights/JSON registram cobertura/campo/motivo/contagem sem históricos ou cadastros individuais.
+- **Padrões reutilizados:** GeoApiScopeEngine, ReportLoading/ReportGenerationPanel, ReportSlideControls, tabela SVG nativa e exportação DrawingML. Coletor Modelo 03 aceita opção dos três segmentos (21 fontes no Rio), preservando o padrão de 9 fontes dos consumidores existentes. Worker cancelável e invalidação por token/recorte/período. Rota incluída somente na política móvel de recolhimento do shell.
+- **Validação:** 56 testes dirigidos aprovados; tipos/lint/build; Edge headless em desktop claro/celular escuro, catálogo lento/paginado, sucesso/vazio/erro/sem token, cancelamento429 e fontes recusadas. JSON e PPTX sintéticos pareados de 33 páginas, tabelas nativas/curvas/auditoria lidos; capturas e rótulos com extremos conferidos. Suíte ampliada encontrou teste preexistente Modelo01 (`diagnostic-review`: espera26, recebe23), fora dos arquivos alterados.
+- **Etapa/limites:** núcleo analítico implementado localmente, em implantação; sem coleta autenticada, homologação numérica, publicação ou deploy. Bloco institucional/equipe 2–5/34–36 do original, PDF/CSV e edição manual na prévia pendentes; PPTX editável e JSON disponíveis. O nome da referência menciona maio, mas os 37 slides apresentam junho/2026. Nenhum número do original congelado como fonte de novas gerações.
+- **PowerPoint desktop:** arquivo sintético de 33 slides aberto; tabela do resumo identificada nativa, célula editada/restaurada em memória, páginas 3/11/26 renderizadas e inspecionadas. Não altera o arquivo nem homologa dados de origem.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Referência documental, sem escrita no Monday.
+
 ### 2026-12-15 — Modelo 03: apêndice, legenda e causas por empreendimento — Lucas com Codex
 
 - **Ambiente/funcionalidade:** Rebrain / Modelo 03 e instruções gerais de desenvolvimento dos relatórios.
@@ -2950,6 +2961,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **15/12 — Panorama Rio de Janeiro / Sinduscon-RJ:** primeira versão analítica por rota, contrato Geobrain nos três segmentos, prévia/PPTX editável/JSON e testes locais. Ensaio real e homologação pendentes; sem item no menu. [Matriz](../features/relatorios-institucionais/rio/README.md).
+
 - **14/12 — Institucionais Imprensa:** revisão das cinco regiões implementada/validada localmente; nova geração produtiva e aceite pendentes. [Matriz](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).
 
 - 🟡 **11/12 — Revisão de gráficos e preços dos relatórios:** correções locais 01/03 e regressão 02; fórmula do 03 alinhada ao SP. Homologação real Curitiba + RM e varredura visual dos demais relatórios pendentes.
@@ -3250,6 +3263,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **15/12 — Sinduscon-RJ:** publicar somente com autorização; gerar competência real delimitada e conciliar oferta/capacidade/fluxos/preços e classificação horizontal com a referência, sem usar fixtures como homologação. Completar composição institucional/equipe editável. Não liberar menu antes de pedido explícito. Falha preexistente de contagem do Modelo01 em `shared/diagnostic-review.test.ts` registrada na matriz.
 
 - **14/12 — Preços Imprensa:** contrato Geobrain alinhado ao SP/Modelo 03; após publicação autorizada, gerar novamente para medir os preços reais e conferir `priceAudit`, quantidade/valor/área e critérios de elegibilidade. O JSON anterior não permite recomputar as plantas. Estoques −946/+310 seguem em conciliação separada.
 

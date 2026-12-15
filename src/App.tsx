@@ -43,6 +43,8 @@ const FortalezaInstitutionalPage = lazy(() => import('./features/relatorios-inst
 // Maceió: acesso somente por rota nesta fase da implantação; sem item em menu, busca ou início.
 const MaceioInstitutionalPage = lazy(() => import('./features/relatorios-institucionais/maceio/MaceioInstitutionalPage'));
 const Modelo03Page = lazy(() => import('./features/relatorios-institucionais/modelo-03/Modelo03Page'));
+// Sinduscon-RJ: implantação somente por rota; sem menu, busca ou card no início.
+const RioInstitutionalPage = lazy(() => import('./features/relatorios-institucionais/rio/RioInstitutionalPage'));
 const Modelo02Page = lazy(() => import('./features/relatorios-institucionais/modelo-02/Modelo02Page'));
 const Modelo01Page = lazy(() => import('./features/relatorios-institucionais/modelo-01/Modelo01Page'));
 const EmpresasEmpregadosPage = lazy(() => import('./features/empresas-empregados/pages/EmpresasEmpregadosPage.tsx'));
@@ -103,6 +105,7 @@ const App = () => (
                 <Route path="/rebrain/relatorios-institucionais/fortaleza" element={<FortalezaInstitutionalPage />} />
                 <Route path="/rebrain/relatorios-institucionais/maceio" element={<MaceioInstitutionalPage />} />
                 <Route path="/rebrain/relatorios-institucionais/modelo-03" element={<Modelo03Page />} />
+                <Route path="/rebrain/relatorios-institucionais/rio-de-janeiro" element={<RioInstitutionalPage />} />
                 <Route path="/rebrain/relatorios-institucionais/modelo-02" element={<Navigate to="/rebrain/relatorios-institucionais/institucionais-imprensa" replace />} />
                 <Route path="/rebrain/relatorios-institucionais/institucionais-imprensa" element={<Modelo02Page />} />
                 <Route path="/rebrain/relatorios-institucionais/modelo-01" element={<Modelo01Page />} />
