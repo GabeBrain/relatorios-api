@@ -1,3 +1,4 @@
+import {reportHorizontalProduct} from '@/features/shared/horizontal-product';
 import { FORTALEZA_CITIES,fortalezaPeriod,type FortalezaSelection } from './model';
 import { marketMonth,normalizeMarketText } from './market';
 import { readMonthlyNumber } from './monthly-market';
@@ -16,19 +17,17 @@ export function priceMonths(selection:FortalezaSelection) {
   const length=selection.periodicity==='monthly'?13:27;
   return Array.from({ length },(_,index) => new Date(Date.UTC(selection.year,closing-length+index,1)).toISOString().slice(0,7));
 }
-export function productOf(building:Record<string,unknown>):PriceProduct|null {
+export function productOf(building:Record<string,unknown>,month?:string):PriceProduct|null {
   if (normalizeMarketText(building.building_type) === 'vertical') return 'vertical';
-  const labels = [building.building_subtype,building.subtype,building.product_type,building.horizontal_type,building.standard].map(normalizeMarketText);
-  if (labels.includes('loteamento fechado')) return 'closed-lots';
-  if (labels.includes('loteamento aberto')) return 'open-lots';
-  if (labels.some(label => ['condominio de casas/sobrados','condominio de casas e sobrados','condominio de casas','casas em condominio fechado','casas em condominio','economico','compacto','standard','medio','medio-alto','alto','luxo'].includes(label))) return 'houses';
-  return null;
+  const patterns=month&&Array.isArray(building.typologies_history)?building.typologies_history.filter(row=>row&&typeof row==='object'&&marketMonth(row.period)===month).map(row=>row.pattern):[];
+  const product=reportHorizontalProduct(building,{segment:building.building_type??'Horizontal',labels:patterns}).kind;
+  return product==='houses'||product==='closed-lots'||product==='open-lots'?product:null;
 }
 /** Historical unit prices only. Root prices/stock never fill a missing historical snapshot. */
 export function normalizePriceFrames(source:PriceSource,months:string[]):Record<string,PriceFrame> {
   const frames = Object.fromEntries(months.map(month => [month,{ rows:[],issues:[],productIssues:{} } as PriceFrame]));
   const allIssue = (issue:string) => months.forEach(month => frames[month].issues.push(issue));
-  const productIssue = (month:string,product:PriceProduct,issue:string) => { (frames[month].productIssues[product] ??= []).push(issue); };
+  const productIssue = (month:string,product:PriceProduct|null,issue:string) => { if(product)(frames[month].productIssues[product] ??= []).push(issue);else frames[month].issues.push(issue); };
   const projects = new Map<string,string>();
   for (const building of source.records) {
     const id = String(building.building_id ?? building.id ?? '').trim(), release = marketMonth(building.release_date);
@@ -37,10 +36,10 @@ export function normalizePriceFrames(source:PriceSource,months:string[]):Record<
     if (projects.has(id)) { if (projects.get(id) !== fingerprint) allIssue(`Empreendimento ${id}: cadastro duplicado conflitante.`); continue; }
     projects.set(id,fingerprint);
     if (release > months.at(-1)!) continue;
-    if ([building.building_subtype,building.subtype,building.product_type,building.standard].map(normalizeMarketText).some(label => ['condominio de chacaras','terreno','loteamento comercial'].includes(label))) continue;
-    const product = productOf(building);
-    if (!product) { allIssue(`Empreendimento ${id}: produto não identificado para preços.`); continue; }
-    if (!Array.isArray(building.typologies_history)) { months.filter(month => month >= release).forEach(month => productIssue(month,product,`Empreendimento ${id}: histórico por tipologia ausente.`)); continue; }
+    if (['chacaras','land','commercial-lots'].includes(reportHorizontalProduct(building,{segment:source.segment}).kind??'')) continue;
+    const products=Object.fromEntries(months.map(month=>[month,productOf(building,month)]));
+    if (!Object.values(products).some(Boolean)) { allIssue(`Empreendimento ${id}: produto não identificado para preços.`); continue; }
+    if (!Array.isArray(building.typologies_history)) { months.filter(month => month >= release).forEach(month => productIssue(month,products[month],`Empreendimento ${id}: histórico por tipologia ausente.`)); continue; }
     const metadata = new Map<string,string|null>();
     for (const raw of Array.isArray(building.typologies) ? building.typologies : []) {
       if (raw && typeof raw === 'object') { const value = raw as Record<string,unknown>; metadata.set(String(value.id ?? value.typology_id ?? ''),typeof value.type_of_typology === 'string' ? value.type_of_typology : null); }
@@ -48,13 +47,15 @@ export function normalizePriceFrames(source:PriceSource,months:string[]):Record<
     const seen = new Map<string,string>(), observed = new Set<string>();
     const firstObserved = new Map<string,string>();
     for (const raw of building.typologies_history) {
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { months.forEach(month => productIssue(month,product,`Empreendimento ${id}: linha histórica inválida.`)); continue; }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { months.forEach(month => productIssue(month,products[month],`Empreendimento ${id}: linha histórica inválida.`)); continue; }
       const row = raw as Record<string,unknown>, month = marketMonth(row.period);
-      if (!month) { months.forEach(month => productIssue(month,product,`Empreendimento ${id}: competência inválida.`)); continue; }
+      if (!month) { months.forEach(month => productIssue(month,products[month],`Empreendimento ${id}: competência inválida.`)); continue; }
       const typology = String(row.typology_id ?? '').trim(), identity = `${month}/${typology}`, signature = historyFingerprint(row);
       if (month < release || month > months.at(-1)!) continue;
       if (typology && (!firstObserved.has(typology) || month < firstObserved.get(typology)!)) firstObserved.set(typology,month);
       if (!frames[month]) continue;
+      const product=products[month];
+      if(!product){frames[month].issues.push(`Empreendimento ${id}: produto não identificado para preços.`);continue;}
       observed.add(month);
       if (!typology) { productIssue(month,product,`Empreendimento ${id}: tipologia sem ID.`); continue; }
       if (seen.has(identity)) { if (seen.get(identity) !== signature) productIssue(month,product,`Empreendimento ${id}: tipologia/mês conflitante.`); continue; }
@@ -66,9 +67,9 @@ export function normalizePriceFrames(source:PriceSource,months:string[]):Record<
       if (units === null) { productIssue(month,product,`Empreendimento ${id}: estoque histórico ausente ou inválido.`); continue; }
       frames[month].rows.push({ project:id,typology,product,units,meter:meter !== null && meter > 0 ? meter : null,category });
     }
-    for (const month of months) if (month >= release && !observed.has(month)) productIssue(month,product,`Empreendimento ${id}: fotografia ${month} ausente. Não usamos o cadastro atual como substituto.`);
+    for (const month of months) if (month >= release && !observed.has(month)) productIssue(month,products[month],`Empreendimento ${id}: fotografia ${month} ausente. Não usamos o cadastro atual como substituto.`);
     for (const month of months) for (const [typology,first] of firstObserved) {
-      if (month >= first && !seen.has(`${month}/${typology}`)) productIssue(month,product,`Empreendimento ${id}: fotografia ${month} incompleta por tipologia. Ausência não representa estoque zero.`);
+      if (month >= first && !seen.has(`${month}/${typology}`)) productIssue(month,products[month],`Empreendimento ${id}: fotografia ${month} incompleta por tipologia. Ausência não representa estoque zero.`);
     }
   }
   return frames;

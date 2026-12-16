@@ -18,9 +18,10 @@ Destaques permanecem auxiliares. Pendências individuais incluem nome/ID, tipolo
 disponíveis, motivo e páginas físicas afetadas. Arquivos antigos sem identidade exigem regeração.
 
 **Conferência do novo JSON de outubro:** [tipo explícito no campo misto work](WORK_HORIZONTAL_2026-12-16.md).
-`work` pode informar produto ou padrão de preço: aceitar apenas rótulos explícitos de produto;
-Alto/Médio/Luxo/Standard e “Fechado” isolado não classificam casas ou loteamentos. Quadros de
-casas com subconjunto confirmado continuam parciais enquanto houver horizontais sem tipo.
+`work` pode informar produto ou padrão de preço. Após essa conferência, Lucas determinou a
+[regra global](../REGRA_HORIZONTAL_GLOBAL_2026-12-16.md): horizontal com padrão de preço é
+condomínio de casas. Tipos explícitos prevalecem; “Fechado” isolado continua indefinido.
+Os26casos identificados passam a15loteamentos e11condomínios de casas, sem alterar os dados brutos.
 
 ## Referência e escopo
 
@@ -80,7 +81,7 @@ de categorias nem exclusão de linhas para caber.
 - Sete padrões na ordem da referência, mesmo sem observação: Compacto, Econômico, Standard,
   Médio, Médio-Alto, Alto e Luxo; categorias adicionais permanecem. Ano de lançamento agrupa
   anteriores a ano−5 em Até ano−6, mostra os seis anos seguintes e subtotal a partir de ano−2.
-- Condomínios de casas exigem subtipo explícito. Tipo horizontal desconhecido é mantido no quadro
+- Condomínios de casas aceitam produto explícito ou padrão de preço pela regra global. Tipo horizontal desconhecido é mantido no quadro
   geral e sinaliza cobertura incompleta do recorte de casas; não é convertido em ausência de casas.
 - Uma fotografia exige todas as tipologias estabelecidas até o mês e estoque inteiro não negativo.
   Projeto incompleto ou duplicado conflitante é excluído inteiro. Cópia idêntica é deduplicada.

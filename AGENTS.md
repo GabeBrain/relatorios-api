@@ -238,6 +238,17 @@ Use uma nova seção de versão no documento live quando regras forem adicionada
 
 ## Relatórios institucionais — contrato comum de interface e padrões (Lucas, 24/11/2026)
 
+### Produto horizontal — regra global de Lucas, 16/12/2026
+
+Empreendimento **horizontal com padrão de preço reconhecido é Condomínio de Casas/Sobrados**.
+Usar `src/features/shared/horizontal-product.ts` em todos os motores que classificam horizontais.
+Produtos explícitos (loteamentos, chácaras, terreno etc.) prevalecem sobre o padrão de preço de
+outro campo. Preservar os campos brutos, as políticas de universo por entidade e as validações
+da fotografia histórica; não transformar segmento Horizontal sozinho ou categoria desconhecida
+em casas. Quando o padrão vem do histórico, passar a fotografia selecionada pelo motor, sem
+buscar outro mês silenciosamente. Regra e evidências permanecem no diagnóstico/Insights.
+[Escopo e validação](docs/features/relatorios-institucionais/REGRA_HORIZONTAL_GLOBAL_2026-12-16.md).
+
 ### Contrato de preços obrigatório por padrão — Lucas, 15/12/2026
 
 Todo relatório desenvolvido ou alterado neste repositório deve usar, por padrão, o contrato de

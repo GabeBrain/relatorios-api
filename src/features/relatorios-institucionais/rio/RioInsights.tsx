@@ -2,6 +2,7 @@ import {Button} from '@/components/ui/button';
 import {period,segmentLabel,format,STANDARDS,type RioReport} from './model';
 import {rioPages} from './presentation';
 import {RioProjectIssues} from './RioProjectIssues';
+import {HORIZONTAL_PRODUCT_RULE} from '@/features/shared/horizontal-product';
 
 /** Explain the consequence and next action before exposing transport/schema details. */
 export function RioInsights({report,onPage,onUseMonth}:{report:RioReport;onPage:(number:number)=>void;onUseMonth:(month:string)=>void}){
@@ -29,6 +30,7 @@ export function RioInsights({report,onPage,onUseMonth}:{report:RioReport;onPage:
   </section>;
  })}</div>
  <section className="space-y-3 rounded-xl border bg-card p-4"><h3 className="font-semibold">Pendências que afetam a análise</h3>{!selectedIssues.length?<p className="text-sm">Nenhuma falta de campo ou fotografia registrada para esta competência.</p>:<ul className="list-disc space-y-2 pl-5 text-sm">{[...new Set(selectedIssues.map(i=>`${segmentLabel(i.segment)}: ${i.field==='competence'?'competência da fonte incompatível':i.field==='typologies_history.period'?'empreendimentos sem fotografia no mês':i.field==='typologies_history'?'fotografias incompletas por tipologia':i.field==='qty'?'capacidade não confirmada':i.field==='price'?'preço não confirmado':i.field==='private_area'?'área privativa não confirmada':i.reason}`))].map(t=><li key={t}>{t}</li>)}</ul>}<p className="text-sm text-muted-foreground">Padrão sem registro em uma base incompleta aparece sem valor; não significa que esse padrão não exista no Rio. As categorias permanecem na ordem da referência.</p></section>
+ <section className="rounded-xl border bg-card p-4 text-sm">{HORIZONTAL_PRODUCT_RULE}</section>
  <RioProjectIssues report={report} onPage={onPage}/>
  <details className="rounded-xl border bg-card p-4"><summary className="cursor-pointer font-medium">Detalhes técnicos da coleta e validação</summary><div className="mt-3 space-y-2 text-sm">{coverage.flatMap(f=>f.issues).map((i,n)=><p key={n}>{segmentLabel(i.segment)} · {i.month}: {i.reason} ({format(i.count)} ocorrências).</p>)}{report.collection.filter(s=>!s.complete).map(s=><p key={s.key}>{s.key}: {s.failure}</p>)}</div></details>
  </div>;

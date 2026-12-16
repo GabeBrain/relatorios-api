@@ -1,3 +1,8 @@
+## 16/12/2026 — Regra global de produto horizontal
+
+- Windows deste checkout, main, origin único; sessão iniciada sobre `abbcb774` local e origin `0d8afe9c`, após fetch. Lucas decidiu que horizontal com padrão de preço é condomínio de casas e autorizou push ao concluir. [Contrato e consumidores](../../features/relatorios-institucionais/REGRA_HORIZONTAL_GLOBAL_2026-12-16.md): Rio/Maceió/Fortaleza/Modelo03/Secovi/FIERGS integrados ao helper comum, preservando produtos explícitos e políticas históricas.
+- No subconjunto real26casos,15loteamentos+11casas; decisão posterior resolve os10padrões do registro abaixo. Duas fotografias incompletas permanecem pendentes. Validação headless e browser com fixtures; nova geração autenticada deoutubro ainda necessária. Sem escrita Monday.
+
 ## 16/12/2026 — Rio: novo JSON revela tipos no campo work
 
 - Base `0d8afe9c`, main limpa/origin0–0 após fetch, Windows deste checkout. [Conferência](../../features/relatorios-institucionais/rio/WORK_HORIZONTAL_2026-12-16.md):26horizontais dividem-se em16tipos explícitos emwork e10padrões de preço. Leitura do campo misto corrigida sem inferir casas de padrão ou quartos. Dois excluídos por fotografia continuam pendentes; o novoJSONjá identifica os casos e fecha37páginas/estados.

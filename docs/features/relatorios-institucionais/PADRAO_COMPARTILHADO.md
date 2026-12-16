@@ -4,6 +4,16 @@ Decisão de Lucas,24/11/2026. Obrigatória para SP institucional, Fortaleza, Mac
 
 ## Interface da ferramenta
 
+### Produto horizontal — regra global de 16/12/2026
+
+Lucas confirmou: **se um empreendimento horizontal tem padrão de preço, é condomínio de casas**.
+O helper comum `src/features/shared/horizontal-product.ts` reconhece Compacto, Econômico,
+Standard, Médio, Médio-Alto, Alto, Luxo, Super Luxo e equivalências já adotadas. Produto explícito
+prevalece sobre padrão em outro campo; Horizontal sozinho, Fechado isolado e categorias
+desconhecidas continuam pendentes. Dados brutos, recortes das entidades e validações históricas
+permanecem próprios de cada motor. A regra consta nos critérios do diagnóstico e nos Insights
+do Rio. [Inventário dos motores e evidências](REGRA_HORIZONTAL_GLOBAL_2026-12-16.md).
+
 ### INCC-DI — carregador comum
 
 SP, Fortaleza, Maceió e Modelos 01/02/03 usam `shared/incc-loader.ts`, com a série oficial em

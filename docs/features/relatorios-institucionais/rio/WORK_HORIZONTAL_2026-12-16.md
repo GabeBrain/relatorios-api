@@ -1,5 +1,10 @@
 # Rio — tipo horizontal no campo work — 16/12/2026
 
+> **Decisão posterior no mesmo dia:** Lucas autorizou a regra global “se tem padrão de preço,
+> é condomínio de casa”. O registro abaixo preserva a conferência anterior à decisão. Os10casos
+> com padrão passam a casas: resultado15loteamentos e11condomínios, sem pendência de tipo entre
+> esses26. Os dois problemas de fotografia permanecem. [Implementação global](../REGRA_HORIZONTAL_GLOBAL_2026-12-16.md).
+
 Lucas enviou `sinduscon-rio-mensal-2026-10-diagnostico (1).json` após a publicação de
 `0d8afe9c`. Base desta sessão: main limpa, origin único, fetch confirmado e0/0 em `0d8afe9c`.
 Arquivo recebido somente lido; registros individuais não foram copiados para o Git.

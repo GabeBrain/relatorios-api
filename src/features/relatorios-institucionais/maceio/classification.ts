@@ -1,4 +1,5 @@
 import {reportStandardFamily} from '../shared/standard-families';
+import {reportHorizontalProduct,isHorizontalPriceStandard} from '@/features/shared/horizontal-product';
 import { marketMonth, normalizeMarketText, type MarketRow } from './market';
 
 /** Explicit bedroom counts; four or more share the report's final bucket. */
@@ -48,13 +49,8 @@ export function maceioExcludedHorizontal(building: Record<string, unknown>): boo
 export function maceioHorizontalProduct(building: Record<string, unknown>,month?:string): string {
   if (maceioExcludedHorizontal(building)) return 'Condomínio de Chácaras';
   const values = MACEIO_PRODUCT_FIELDS.map(field => building[field]);
-  for (const value of values) {
-    const name = normalizeMarketText(value);
-    const product = ({ 'condominio de casas': 'Condomínio de Casas', 'condominio de casas/sobrados': 'Condomínio de Casas',
-      'loteamento fechado': 'Loteamento Fechado', 'loteamento aberto': 'Loteamento Aberto',
-      'condominio de chacaras': 'Condomínio de Chácaras' } as Record<string, string>)[name];
-    if (product) return product;
-  }
+  const explicit=reportHorizontalProduct(building,{allowPriceStandard:false});
+  if(explicit.label)return explicit.kind==='houses'?'Condomínio de Casas':explicit.label;
   const city=MACEIO_CONFIRMED_CLOSED_HOUSES[String(building.building_id??building.id??'').trim()];
   if(city&&normalizeMarketText(building.building_type)==='horizontal'&&normalizeMarketText(building.state??building.uf)==='al'
     &&normalizeMarketText(building.city)===normalizeMarketText(city)&&values.some(value=>normalizeMarketText(value)==='fechado'))return 'Condomínio de Casas';
@@ -66,8 +62,8 @@ export function maceioHorizontalProduct(building: Record<string, unknown>,month?
 export function maceioHorizontalPatternInference(building:Record<string,unknown>,month?:string):boolean {
   if(!month||normalizeMarketText(building.building_type)!=='horizontal'||normalizeMarketText(building.state??building.uf)!=='al')return false;
   const release=marketMonth(building.release_date);if(!release||release>month)return false;
-  const standards=['compacto','compactos','economico','standard','medio','medio-alto','medio alto','alto','luxo','super luxo'];
-  return [building.standard,building.work].some(value=>standards.includes(normalizeMarketText(value)));
+  const patterns=(Array.isArray(building.typologies_history)?building.typologies_history as MarketRow[]:[]).filter(row=>row&&marketMonth(row.period)===month).map(row=>row.pattern);
+  return [building.standard,building.work,...patterns].some(isHorizontalPriceStandard);
 }
 
 /** Lucas authorized on 19/11/2026. Only the selected historical photograph;
