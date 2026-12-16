@@ -12,6 +12,11 @@ Fonte de competência anterior não permite apresentar um pequeno saldo como mer
 Resumo inclui participações de empreendimentos/oferta lançada/oferta final; barras percentuais e
 legenda reutilizam a tabela nativa editável. Destaques abre os slides dos três segmentos.
 
+**Revisão de 16/12:** [causas identificadas em Insights/JSON e redação dos três segmentos](INSIGHTS_REDACAO_2026-12-16.md).
+Os slides 31–33 da referência voltam a parágrafos calculados; os cartões numéricos da aba
+Destaques permanecem auxiliares. Pendências individuais incluem nome/ID, tipologia, dados
+disponíveis, motivo e páginas físicas afetadas. Arquivos antigos sem identidade exigem regeração.
+
 ## Referência e escopo
 
 [PowerPoint de referência](https://docs.google.com/presentation/d/14iKSCbQtaX8b2g1l7Mim6CO6BKLFc7lG/edit),
@@ -92,9 +97,11 @@ cancelável; mudança de período, token ou escopo invalida geração anterior. 
 
 Insights explica coleta versus cobertura e lista causas por segmento/mês/campo/motivo/contagem.
 JSON contém seleção, referência, estados, coleta/paginação, meses/categorias observadas, cobertura,
-resultados, operandos e critérios. Não serializa fontes brutas, token, endereço, identificação ou
-históricos individuais. A exceção de identificação autorizada para o Modelo 03 não foi estendida
-ao Rio. Preço indisponível não apaga as quantidades válidas.
+resultados, operandos e critérios. Por pedido explícito de Lucas em16/12, identifica somente os
+registros problemáticos e seus campos disponíveis em `dataIssues`, também acessíveis nos Insights.
+Não serializa fontes brutas, token, endereço, contatos ou históricos individuais completos.
+Preço indisponível não apaga as quantidades válidas. O resumo de estados conta páginas físicas,
+incluindo continuações, e fecha com a prévia/PPTX; `presentation` mantém o vínculo com o original.
 
 PPTX contém textos, tabelas DrawingML e curvas vetoriais editáveis, com diagnóstico em notas e
 `customXml/sinduscon-rio-audit.xml`. As artes/fotos são imagens substituíveis; não há captura de

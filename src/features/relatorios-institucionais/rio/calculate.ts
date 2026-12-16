@@ -2,6 +2,8 @@ import {historyFingerprint} from '@/features/panorama-secovi-fiergs/domain/build
 import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
 import {REFERENCE,SEGMENTS,STANDARDS,PRICE_CRITERIA,period,shift,norm,segmentLabel,type Selection,type Source,type Segment,type Frame,type Plant,type Issue,type Table,type RioSlide,type RioReport,sourceAudit} from './model';
 import type {Row} from '../modelo-03/types';
+import {rioProjectIssue,rioEvidence,plantIssue,uniqueProjectIssues,valueReason,evidenceReason} from './project-issues';
+import {buildRioNarrative} from './narrative';
 
 const number=(v:unknown,integer=false):number|null=>{
  if(typeof v!=='number'&&(typeof v!=='string'||!v.trim()))return null;
@@ -16,7 +18,7 @@ const sum=(values:(number|null)[])=>{if(values.some(v=>v===null))return null;con
 const label=(v:unknown,fallback:string)=>typeof v==='string'&&v.trim()?v.trim().replace(/\s+/g,' '):fallback;
 const standard=(v:unknown)=>{const known=['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo','Super Luxo'];return known.find(x=>norm(x)===norm(v))??label(v,'Padrão não informado');};
 const bed=(v:unknown)=>{const n=number(v,true);return n===null||n<0?'Dormitórios não informados':n===0?'Studio / loft':n>=4?'4 ou mais dormitórios':`${n} ${n===1?'dormitório':'dormitórios'}`;};
-const product=(b:Row)=>label(b.building_subtype??b.subtype??b.product_type??b.horizontal_type,'Tipo não informado');
+const product=(b:Row)=>[b.building_subtype,b.subtype,b.product_type,b.horizontal_type].map(value=>label(value,'')).find(Boolean)??'Tipo não informado';
 const issuesFor=(issues:Issue[])=>{
  const groups=new Map<string,Issue>();for(const i of issues){const key=`${i.segment}/${i.month}/${i.field}/${i.reason}/${i.impact}`;const current=groups.get(key);if(current)current.count+=i.count;else groups.set(key,{...i});}return [...groups.values()];
 };
@@ -24,8 +26,12 @@ const issuesFor=(issues:Issue[])=>{
 /** Exact historical snapshots. Invalid projects cannot contribute half their typologies. */
 export function readFrame(selection:Selection,sources:Source[],segment:Segment,m:string):Frame {
  const matches=sources.filter(s=>s.city===selection.city&&s.uf===selection.uf&&s.segment===segment&&s.metric==='details'&&s.group==='Empreendimento');
- const frame:Frame={segment,month:m,plants:[],complete:matches.length===1&&matches[0].complete,received:0,included:0,excluded:0,issues:[]};
- const issue=(field:string,why:string,impact:Issue['impact']='project-excluded')=>frame.issues.push({segment,month:m,field,reason:why,impact,count:1});
+ const frame:Frame={city:selection.city,uf:selection.uf,segment,month:m,plants:[],complete:matches.length===1&&matches[0].complete,received:0,included:0,excluded:0,issues:[],dataIssues:[]};
+ let currentBuilding:Row|null=null,currentRow:Row|undefined;
+ const issue=(field:string,why:string,impact:Issue['impact']='project-excluded',typologyId?:string)=>{
+  frame.issues.push({segment,month:m,field,reason:why,impact,count:1});
+  if(currentBuilding)frame.dataIssues!.push(rioProjectIssue(selection,segment,m,currentBuilding,field,why,{row:currentRow,typologyId,reason:field==='typology_stock'?valueReason(currentRow?.typology_stock):why}));
+ };
  if(!frame.complete){issue('details','Fonte histórica não concluída.','source-unavailable');return frame;}
  const rows=matches[0].rows;frame.received=rows.length;
  const published=rows.map(r=>month(r.period)).filter((m):m is string=>m!==null).sort();frame.publicationMonth=published.at(-1)??null;
@@ -37,6 +43,7 @@ export function readFrame(selection:Selection,sources:Source[],segment:Segment,m
  for(const b of rows){const id=label(b.building_id!=null?String(b.building_id):b.id!=null?String(b.id):'','');if(!id)continue;const fp=historyFingerprint(b);if(fingerprints.has(id)&&fingerprints.get(id)!==fp)conflicts.add(id);fingerprints.set(id,fp);}
  const seen=new Set<string>();
  for(const b of rows){
+  currentBuilding=b;currentRow=undefined;
   const id=label(b.building_id!=null?String(b.building_id):b.id!=null?String(b.id):'',''),release=month(b.release_date);
   if(id&&seen.has(id))continue;if(id)seen.add(id);
   if(!id||!release){frame.excluded++;issue(!id?'building_id':'release_date',!id?'ID ausente':'Data de lançamento ausente ou inválida');continue;}
@@ -49,17 +56,20 @@ export function readFrame(selection:Selection,sources:Source[],segment:Segment,m
   let invalid=false;
   if(!snapshot.length){issue('typologies_history.period',`Fotografia histórica ausente em ${m}`);invalid=true;}
   for(const r of snapshot){
+   currentRow=r;
    const tid=String(r.typology_id??'');if(!tid){issue('typology_id','ID de tipologia ausente');invalid=true;continue;}
    const fp=historyFingerprint(r);if(unique.has(tid)){if(unique.get(tid)!==fp){issue('typology_id','Duplicidade conflitante');invalid=true;}continue;}unique.set(tid,fp);
    const stock=number(r.typology_stock,true);if(stock===null||stock<0){issue('typology_stock',reason(r.typology_stock));invalid=true;continue;}
    const quantity=number(r.qty,true);
-   plants.push({project:id,typology:tid,standard:standard(r.pattern??b.standard),beds:bed(r.number_bedroom),product:product(b),year:release.slice(0,4),kind:typeof r.type_of_typology==='string'?r.type_of_typology:null,status:typeof r.building_status==='string'?r.building_status:null,stock,quantity:quantity!==null&&quantity>0?quantity:null,price:positive(r.price),area:positive(r.private_area)});
+   plants.push({project:id,typology:tid,standard:standard(r.pattern??b.standard),beds:bed(r.number_bedroom),product:product(b),year:release.slice(0,4),kind:typeof r.type_of_typology==='string'?r.type_of_typology:null,status:typeof r.building_status==='string'?r.building_status:null,stock,quantity:quantity!==null&&quantity>0?quantity:null,price:positive(r.price),area:positive(r.private_area),buildingName:label(b.building_name??b.name,'')||null,evidence:rioEvidence(b,r)});
   }
-  if(snapshot.length&&[...established].some(id=>!id||!unique.has(id))){issue('typologies_history','Fotografia incompleta: tipologia anterior sem observação no mês');invalid=true;}
+  currentRow=undefined;
+  const missing=[...established].filter(id=>!id||!unique.has(id));
+  if(snapshot.length&&missing.length){for(const tid of missing)issue('typologies_history','Fotografia incompleta: tipologia anterior sem observação no mês','project-excluded',tid);invalid=true;}
   if(invalid){frame.excluded++;continue;}
   frame.included++;frame.plants.push(...plants);
  }
- frame.issues=issuesFor(frame.issues);return frame;
+ frame.issues=issuesFor(frame.issues);frame.dataIssues=uniqueProjectIssues(frame.dataIssues!);return frame;
 }
 function activePlants(frame:Frame){const ids=new Set(frame.plants.filter(r=>r.stock>0).map(r=>r.project));return frame.plants.filter(r=>ids.has(r.project));}
 function measures(rows:Plant[]){
@@ -71,16 +81,23 @@ function priceIssues(calculation:ReturnType<typeof prices>,segment:Segment,m:str
  const fields:Record<string,string>={kind:'type_of_typology',stock:'typology_stock',quantity:'qty',price:'price',area:'private_area'};
  return [...Object.entries(calculation.population.missing).filter(([,count])=>count>0).map(([field,count])=>({segment,month:m,field:fields[field],reason:`${group}: dado histórico necessário ao preço ausente ou inválido`,impact:'value-unavailable' as const,count})),...calculation.unsafe?[{segment,month:m,field:'price/qty/private_area',reason:'Operandos excedem a precisão numérica segura.',impact:'value-unavailable' as const,count:1}]:[]];
 }
+function priceDataIssues(frame:Frame,rows:Plant[]){
+ const fields:Record<string,string>={kind:'type_of_typology',stock:'typology_stock',quantity:'qty',price:'price',area:'private_area'};
+ return rows.flatMap(plant=>{
+  const audit=prices([plant]);
+  return [...Object.entries(audit.population.missing).filter(([,count])=>count>0).map(([field])=>plantIssue(frame,frame.segment,frame.month,plant,fields[field],'Dado histórico necessário ao preço ausente ou inválido.',evidenceReason(plant.evidence,fields[field]))),...audit.unsafe?[plantIssue(frame,frame.segment,frame.month,plant,'price/qty/private_area','Operandos excedem a precisão numérica segura.','limite de precisão numérica')]:[]];
+ });
+}
 const frameStatus=(frames:Frame[]):RioSlide['status']=>frames.some(f=>!f.complete||f.unavailableReason||f.excluded>0&&!f.included)?'waiting-source':frames.some(f=>f.excluded)?'partial':'available';
 const table=(columns:string[],rows:Table['rows'],formats:Table['formats'],dimension:string):Table=>({columns,rows,formats,unit:'',dimension});
 type Group='standard'|'beds'|'product'|'year';
 const dimension=(group:Group)=>({standard:'Padrão',beds:'Tipologia',product:'Tipo',year:'Ano de lançamento'})[group];
-const basic=(id:string,sourcePage:number|null,title:string,kind:RioSlide['kind'],frames:Frame[]=[]):RioSlide=>({id,sourcePage,title,kind,status:frames.length?frameStatus(frames):'editorial',notes:[],issues:issuesFor(frames.flatMap(f=>f.issues))});
+const basic=(id:string,sourcePage:number|null,title:string,kind:RioSlide['kind'],frames:Frame[]=[]):RioSlide=>({id,sourcePage,title,kind,status:frames.length?frameStatus(frames):'editorial',notes:[],issues:issuesFor(frames.flatMap(f=>f.issues)),dataIssues:uniqueProjectIssues(frames.flatMap(f=>f.dataIssues??[]))});
 const groups=(rows:Plant[],group:Group)=>{const observed=[...new Set(rows.map(r=>r[group]))];return group==='standard'?[...STANDARDS,...observed.filter(s=>!STANDARDS.includes(s)).sort((a,b)=>a.localeCompare(b,'pt-BR'))]:observed.sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true}));};
 function selectedPlants(frame:Frame,slide:RioSlide,condos:boolean){
  const rows=activePlants(frame);if(!condos)return rows;
  const unknown=rows.filter(r=>r.product==='Tipo não informado'),known=rows.filter(r=>/condominio.*(casa|sobrado)|casa.*condominio/.test(norm(r.product)));
- if(unknown.length){slide.status=known.length?'partial':'waiting-source';slide.issues.push({segment:frame.segment,month:frame.month,field:'building_subtype',reason:'Tipo horizontal não informado: não é possível confirmar quais unidades são condomínios de casas.',impact:'value-unavailable',count:new Set(unknown.map(r=>r.project)).size});}
+ if(unknown.length){slide.status=known.length?'partial':'waiting-source';slide.issues.push({segment:frame.segment,month:frame.month,field:'building_subtype',reason:'Tipo horizontal não informado: não é possível confirmar quais unidades são condomínios de casas.',impact:'value-unavailable',count:new Set(unknown.map(r=>r.project)).size});slide.dataIssues=uniqueProjectIssues([...(slide.dataIssues??[]),...unknown.map(plant=>plantIssue(frame,frame.segment,frame.month,plant,'building_subtype','Tipo horizontal não informado: este registro não pode ser confirmado como condomínio de casas.','classificação horizontal ausente'))]);}
  return known;
 }
 function capacitySlide(frame:Frame,sourcePage:number,title:string,group:Group,condos=false):RioSlide {
@@ -92,7 +109,7 @@ function capacitySlide(frame:Frame,sourcePage:number,title:string,group:Group,co
  const labels=group==='year'?[`Até ${cutoff}`,...Array.from({length:6},(_,i)=>String(cutoff+i+1))]:groups(rows,group);
  const values=(rs:Plant[],emptyUnknown=false)=>{const a=measures(rs);return emptyUnknown?Array.from({length:8},()=>null):[a.projects,ratio(a.projects,total.projects),a.quantity,ratio(a.quantity,total.quantity),a.stock,ratio(a.stock,total.stock),ratio(a.sold,a.quantity),a.availability];};
  slide.table=table(['Nº empreend.','Em (%)','Oferta lançada','Em (%)','Oferta final','Em (%)','Vendidas (%)','Disp. / O.L. (%)'],[...labels.map(g=>{const selected=rows.filter(r=>key(r)===g);return {label:g,values:values(selected,!selected.length&&slide.status!=='available')};}),...group==='year'?[{label:`A partir de ${year-2}`,values:values(rows.filter(r=>Number(r.year)>=year-2))}]:[],{label:'Total',values:values(rows)}],['count','percent','count','percent','count','percent','percent','percent'],dimension(group));
- if(total.quantity===null){slide.status=slide.status==='waiting-source'?'waiting-source':'partial';slide.issues.push({segment:frame.segment,month:frame.month,field:'qty',reason:'Capacidade histórica ausente, inválida ou menor que o estoque; quantidades de estoque preservadas.',impact:'value-unavailable',count:rows.filter(r=>r.quantity===null||r.quantity<r.stock).length||1});}
+ if(total.quantity===null){slide.status=slide.status==='waiting-source'?'waiting-source':'partial';slide.issues.push({segment:frame.segment,month:frame.month,field:'qty',reason:'Capacidade histórica ausente, inválida ou menor que o estoque; quantidades de estoque preservadas.',impact:'value-unavailable',count:rows.filter(r=>r.quantity===null||r.quantity<r.stock).length||1});slide.dataIssues=uniqueProjectIssues([...(slide.dataIssues??[]),...rows.filter(r=>r.quantity===null||r.quantity<r.stock).map(plant=>plantIssue(frame,frame.segment,frame.month,plant,'qty','Capacidade histórica ausente, inválida ou menor que o estoque; estoque válido preservado.',plant.quantity!==null?'capacidade menor que estoque':evidenceReason(plant.evidence,'qty')))]);}
  slide.notes=['Oferta lançada = capacidade histórica dos empreendimentos com oferta no fechamento; não são lançamentos do mês.','Vendas acumuladas = capacidade histórica − oferta final; disponibilidade = oferta final / capacidade histórica.',...condos?['Condomínios de casas identificados pelo subtipo explícito. Tipos desconhecidos permanecem no quadro geral.']:[]];
  return slide;
 }
@@ -103,6 +120,7 @@ function priceSlide(frame:Frame,sourcePage:number,title:string,group:Group,condo
  const values=(rs:Plant[],group:string)=>{const calculation=prices(rs);slide.priceAudits!.push({group,calculation});const a=calculation.contributions;const area=calculation.meter!==null&&a.meterQuantity>0?a.privateArea/a.meterQuantity:null;return[calculation.ticket,area,calculation.meter];};
  slide.table=table(['Ticket médio (R$)','Área priv. média (m²)','Preço médio (R$/m²)'],[...groups(rows,group).map(g=>({label:g,values:values(rows.filter(r=>r[group]===g),g)})),{label:'Média geral',values:values(rows,'Média geral')}],['money','decimal','money'],dimension(group));
  for(const a of slide.priceAudits)if(a.group!=='Média geral')slide.issues.push(...priceIssues(a.calculation,frame.segment,frame.month,a.group));
+ slide.dataIssues=uniqueProjectIssues([...(slide.dataIssues??[]),...priceDataIssues(frame,rows)]);
  if(slide.issues.length&&slide.status==='available')slide.status='partial';
  slide.notes=[PRICE_CRITERIA,'Área média = Σ(qty × área privativa) / Σqty do universo válido de R$/m². As contagens de oferta mantêm seu próprio universo.'];return slide;
 }
@@ -155,6 +173,7 @@ export function calculateRio(s:Selection,sources:Source[],startedAt=new Date().t
   const slide=basic(`price-history-${segment}`,null,`Evolução do preço por m² · ${segmentLabel(segment).toLowerCase()}`,'line',history);slide.segment=segment;slide.priceAudits=history.map(f=>({group:f.month,calculation:prices(activePlants(f))}));
   slide.table=table(['Preço médio (R$/m²)'],history.map((f,i)=>({label:f.month,values:[!f.complete||f.unavailableReason||f.excluded?null:slide.priceAudits![i].calculation.meter]})),['money'],'Mês');
   slide.issues.push(...slide.priceAudits.flatMap(a=>priceIssues(a.calculation,segment,a.group,'Série mensal')));
+  slide.dataIssues=uniqueProjectIssues([...(slide.dataIssues??[]),...history.flatMap(f=>priceDataIssues(f,activePlants(f)))]);
   if(!slide.table.rows.some(r=>typeof r.values[0]==='number'))slide.status='waiting-source';else if(slide.table.rows.some(r=>r.values[0]===null))slide.status='partial';
   slide.notes=[PRICE_CRITERIA,'Série adicional ao original: 13 fotografias mensais; lacunas interrompem a curva. Competências com exclusão de projetos não são conectadas como série completa.'];slides.push(slide);
  }
@@ -162,7 +181,16 @@ export function calculateRio(s:Selection,sources:Source[],startedAt=new Date().t
  for(const [i,frame] of current.entries()){
   const slide=basic(`reference-${31+i}`,31+i,`Análise e observações · ${segmentLabel(frame.segment).toLowerCase()}`,'highlights',[frame]),m=measures(activePlants(frame)),price=prices(activePlants(frame));slide.segment=frame.segment;
   slide.table=table(['Resultado'],[{label:'Empreendimentos com oferta',values:[m.projects]},{label:'Oferta lançada histórica',values:[m.quantity]},{label:'Oferta final',values:[m.stock]},{label:'Disponibilidade (%)',values:[m.availability]},{label:'Ticket médio (R$)',values:[price.ticket]},{label:'Preço médio (R$/m²)',values:[price.meter]}],['decimal'],'Indicador');
-  slide.notes=['Observações quantitativas calculadas desta geração. Interpretações de mercado dependem da revisão do analista.'];slide.priceAudits=[{group:'Total',calculation:price}];slide.issues.push(...priceIssues(price,frame.segment,frame.month,'Destaques'));if((slide.issues.length||m.quantity===null)&&slide.status==='available')slide.status='partial';slides.push(slide);
+  slide.notes=['Redação factual gerada dos indicadores desta competência; base parcial permanece explícita. Juízos de estoque baixo/alto exigem revisão do analista.'];slide.priceAudits=[{group:'Total',calculation:price}];slide.issues.push(...priceIssues(price,frame.segment,frame.month,'Destaques'));
+  slide.dataIssues=uniqueProjectIssues([...(slide.dataIssues??[]),...priceDataIssues(frame,activePlants(frame)),...(frame.segment==='Horizontal'?slides.find(s=>s.sourcePage===24)?.dataIssues??[]:[]),...(m.quantity===null?capacitySlide(frame,31+i,'Conferência da capacidade','standard').dataIssues??[]:[])]);
+  if((slide.issues.length||slide.dataIssues.length||m.quantity===null)&&slide.status==='available')slide.status='partial';
+  const houses=frame.segment==='Horizontal'?activePlants(frame).filter(r=>/condominio.*(casa|sobrado)|casa.*condominio/.test(norm(r.product))):activePlants(frame);
+  const narrativePrice=prices(houses),unknownHouses=frame.segment==='Horizontal'&&activePlants(frame).some(r=>r.product==='Tipo não informado');
+  const detailed=sources.find(src=>src.segment===frame.segment&&src.metric==='details'&&src.city===s.city&&src.uf===s.uf);
+  const launchProjects=detailed?.complete&&detailed.rows.every(row=>label(String(row.building_id??row.id??''),'')&&month(row.release_date))?new Set(detailed.rows.filter(row=>month(row.release_date)===p.end).map(row=>String(row.building_id??row.id))).size:null;
+  const marketRows=current.flatMap(f=>activePlants(f)),marketMetrics=measures(marketRows);
+  slide.narrative=buildRioNarrative({selection:s,segment:frame.segment,metrics:m,ticket:narrativePrice.ticket,meter:narrativePrice.meter,area:narrativePrice.meter!==null&&narrativePrice.contributions.meterQuantity>0?narrativePrice.contributions.privateArea/narrativePrice.contributions.meterQuantity:null,partial:slide.status==='partial',unavailable:frameStatus([frame])==='waiting-source',market:current.some(f=>frameStatus([f])==='waiting-source')?null:marketMetrics,launchProjects,launchUnits:flow(s,sources,'releases',p.end,frame.segment),housesUnknown:unknownHouses});
+  slides.push(slide);
  }
  slides.push(basic('closing',37,'Brain · Sinduscon-RJ','closing'));
  // A failed source must not render the zeros of an empty accumulator as observations.

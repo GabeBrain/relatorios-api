@@ -862,6 +862,16 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-16 — Rio: empreendimentos identificados nos Insights/JSON e análise em parágrafos — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Rio. Base `0643e964`, main limpa/0–0 após fetch, origin único. [Diagnóstico de outubro, implementação e evidências](../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md).
+- **Evidência:** arquivo real registra um vertical e um horizontal excluídos por fotografia incompleta;26horizontais sem tipo impedem os quadros exclusivos de casas. O JSON antigo não preservou nomes/IDs. Esta sessão não os inferiu nem realizou nova coleta autenticada.
+- **Entrega:** causas individuais com nome/ID, tipologia, competência, campo/motivo/impacto, dados disponíveis e páginas físicas afetadas preservadas em Insights e JSON por pedido explícito de Lucas. Busca/lista expansível; classificação desconhecida diferenciada das exclusões. Campo explícito alternativo não é ocultado por subtipo vazio; nenhuma inferência de casas por padrão/quartos. Estados do diagnóstico fecham com páginas exportadas.
+- **Redação:** análises vertical/horizontal/comercial usam parágrafos factuais da geração, com cobertura parcial, capacidade/estoque/preços e lançamentos. Sem números históricos fixos ou juízo automático de estoque baixo. Parágrafos nativos na prévia/PPTX; indicadores permanecem auxiliares na aba Destaques.
+- **Validação:**68testes Rio/coletor aprovados; build/tipos/lint dirigidos conferidos. Roteiro novo de causas emdesktop/celular com os26casos sintéticos, busca/evidências, JSON e PPTX lidos; limites e verificações finais na matriz. Reutilizados primitives Brain, contrato ProjectDataIssue do Modelo03, carregamento/controles e exportador existentes.
+- **Etapas/pendências:** implementação local; enviar somente após autorização e regerar outubro para obter os nomes/IDs e campos reais. Não declarar identificados os26reais a partir das fixtures. Institucionais/editor de prévia permanecem pendência separada. Sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-16 — Maceió trimestral: revisão do analista e equipe editável — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / Maceió trimestral, qualquer trimestre. Base `7a15fe6a`, main limpa, origin único e 0/0 após fetch. [Apontamentos, decisões e evidências](../features/relatorios-institucionais/maceio/REVISAO_TRIMESTRAL_2026-12-16.md).
@@ -3018,6 +3028,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **16/12 — Rio / causas e redação:** identificação individual e evidências em Insights/JSON, análises em parágrafos e resumo físico reconciliado implementados e validados localmente; publicação e conferência real de outubro pendentes.
+
 - **16/12 — Maceió trimestral:** revisão generalizada para todos os trimestres e equipe técnica editável implementadas; sete municípios incluindo Coqueiro Seco. Validação local/Edge/PPTX realizada; geração real e homologação após publicação pendentes.
 
 - **15/12 — Rio / revisão visual:** tabelas com barras/participações, divisórias originais e aba Destaques concluídas e verificadas localmente. Publicação específica desta rodada pendente.
@@ -3330,6 +3342,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **16/12 — Rio / outubro identificado:** autorizar envio, confirmar deploy e regerar o JSON/PPTX para localizar os dois excluídos e os26horizontais reais sem tipo, com os demais campos preservados nos Insights. Arquivo anterior não permite recuperar os IDs. Conferir redação dinâmica/base parcial; não classificar casas por suposição. Institucionais/editor seguem separados.
 
 - **16/12 — Maceió trimestral:** autorizar envio, confirmar deploy e gerar novamente o trimestre real para conferir contribuição de Coqueiro Seco, destaques, variações pequenas e equipe editada no PPTX; obter aceite do analista. Contrato Geobrain preservado, sem presumir homologação dos novos totais da RM.
 

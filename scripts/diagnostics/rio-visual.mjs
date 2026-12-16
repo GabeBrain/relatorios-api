@@ -12,7 +12,7 @@ const months=Array.from({length:13},(_,i)=>new Date(Date.UTC(2025,5+i,1)).toISOS
 const building=segment=>({building_id:`private-${segment}`,name:'Private project should not escape',city:'Rio de Janeiro',state:'RJ',building_type:segment,release_date:'2024-01-01',building_subtype:segment==='Horizontal'?'Condomínio de Casas':'Edifício',typologies_history:months.flatMap((period,i)=>[0,1].map(j=>({period,typology_id:`plant-${j}`,qty:j?20:100,typology_stock:j?9:2,price:j?2000000+i*15000:500000+i*5000,private_area:j?100:50,type_of_typology:'Padrão',building_status:'Em construção',number_bedroom:j?3:2,pattern:j?'Médio-Alto':'Standard'})))});
 try{
  let ready=false;for(let i=0;i<80&&!ready;i++){try{ready=(await fetch(base)).ok;}catch{}if(!ready)await new Promise(r=>setTimeout(r,250));}assert.ok(ready);browser=await chromium.launch({channel:'msedge',headless:true});
- for(const scenario of [{state:'success',width:1440,dark:false,exports:true},{state:'success',width:390,dark:true},{state:'stress',width:1440,height:720,dark:false},{state:'empty',width:390,dark:false},{state:'error',width:1440,dark:true},{state:'no-token',width:390,dark:true},{state:'429',width:1440,dark:false},{state:'source-failure',width:1440,dark:false},{state:'competence-gap',width:1440,dark:false}].filter(s=>(!process.argv.includes('--stress-only')||s.state==='stress')&&(!process.argv.includes('--competence-only')||s.state==='competence-gap')&&(!process.argv.includes('--export-only')||s.exports))){
+ for(const scenario of [{state:'success',width:1440,dark:false,exports:true},{state:'success',width:390,dark:true},{state:'identified-causes',width:1440,dark:false,exports:true},{state:'identified-causes',width:390,dark:true},{state:'stress',width:1440,height:720,dark:false},{state:'empty',width:390,dark:false},{state:'error',width:1440,dark:true},{state:'no-token',width:390,dark:true},{state:'429',width:1440,dark:false},{state:'source-failure',width:1440,dark:false},{state:'competence-gap',width:1440,dark:false}].filter(s=>(!process.argv.includes('--stress-only')||s.state==='stress')&&(!process.argv.includes('--competence-only')||s.state==='competence-gap')&&(!process.argv.includes('--export-only')||s.exports)&&(!process.argv.includes('--causes-only')||s.state==='identified-causes'))){
   const context=await browser.newContext({viewport:{width:scenario.width,height:scenario.height??1000},acceptDownloads:true});let heavy=0,catalogPages=0,rateLimited=false;const errors=[];
   if(scenario.state!=='no-token')await context.addInitScript(()=>localStorage.setItem('brain-auth',JSON.stringify({state:{token:'synthetic-only',email:'fixture@example.invalid',issuedAt:Date.now(),expiresAt:Date.now()+3600000},version:0})));
   await context.addInitScript(dark=>localStorage.setItem('vite-ui-theme',dark?'dark':'light'),scenario.dark);
@@ -29,7 +29,11 @@ try{
    const metric=u.pathname.split('/').at(-1),segment=u.searchParams.get('type')??u.searchParams.get('type[]')??'Vertical';
    const detail=building(segment);if(scenario.state==='stress')detail.typologies_history.forEach(row=>{const i=months.indexOf(row.period);row.price=i<4?7777777:i<8?7777778:i===8?1000000000:i===9?1:9999999;});
    if(scenario.state==='competence-gap')detail.period='2026-10';
-   const details=[0,1].map(j=>({...detail,building_id:`${detail.building_id}-${j}`,typologies_history:detail.typologies_history.filter(r=>r.typology_id===`plant-${j}`)}));
+   let details=[0,1].map(j=>({...detail,building_id:`${detail.building_id}-${j}`,typologies_history:detail.typologies_history.filter(r=>r.typology_id===`plant-${j}`)}));
+   if(scenario.state==='identified-causes'){
+    if(segment==='Horizontal')details=Array.from({length:26},(_,i)=>({...detail,building_id:`identified-horizontal-${i}`,name:`Horizontal sintético ${i}`,building_subtype:''}));
+    if(segment!=='Comercial'){const bad={...detail,building_id:`identified-excluded-${segment}`,name:`Excluído sintético ${segment}`,typologies_history:[...detail.typologies_history,{...detail.typologies_history[0],period:'2026-05',typology_id:'missing-in-june'}]};details.push(bad);}
+   }
    const data=metric==='building-with-history-internal'?details:months.flatMap(period=>['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo'].map(group=>({city:'Rio de Janeiro',state:'RJ',building_type:segment,period,group,stock:group==='Standard'?2:group==='Médio-Alto'?9:0,releases_in_period:group==='Standard'?3:0,liquid_sales:group==='Standard'?3:0,vgv_stock:5000000,vgv_release:1500000,vgv_liquid_sales:1500000})));
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data,meta:{current_page:1,last_page:1,total:data.length},links:{next:null}})});
   });
@@ -61,7 +65,7 @@ try{
     await page.getByRole('tab',{name:'Destaques',exact:true}).click();assert.equal(await page.getByRole('region',{name:'Destaques do relatório'}).getByRole('article').count(),3);
     await page.screenshot({path:resolve(folder,`highlights-${scenario.width}-${scenario.state}.png`),fullPage:true});
     await page.getByRole('button',{name:'Ver slide do segmento'}).first().click();assert.equal(await page.getByRole('tab',{name:'Slides',exact:true}).getAttribute('data-state'),'active');
-    for(const title of titles.filter(t=>t.title.includes('Evolução do preço por m²')||t.title.includes('Preço médio por padrão vertical')||t.title.includes('Grupo Brain')||t.title.includes('Sobre a Brain')||t.title.endsWith('Geobrain')||t.title.includes('por ano de lançamento')||t.title.includes('Oferta lançada e final por padrão'))){
+    for(const title of titles.filter(t=>t.title.includes('Análise e observações')||t.title.includes('Evolução do preço por m²')||t.title.includes('Preço médio por padrão vertical')||t.title.includes('Grupo Brain')||t.title.includes('Sobre a Brain')||t.title.endsWith('Geobrain')||t.title.includes('por ano de lançamento')||t.title.includes('Oferta lançada e final por padrão'))){
      await nav.getByRole('button',{name:title.number,exact:true}).click();
      const violations=await page.locator('[data-rio-slide]').evaluateAll(slides=>slides.flatMap(svg=>[...svg.querySelectorAll('text')].flatMap(t=>{const b=t.getBBox();return b.width&&(b.x<0||b.y<0||b.x+b.width>1280.5||b.y+b.height>720.5)?[t.textContent]:[]})));
      assert.deepEqual(violations,[]);
@@ -77,14 +81,23 @@ try{
     if(scenario.state==='competence-gap'){
      assert.equal(await page.getByRole('button',{name:'Baixar PPTX editável'}).isDisabled(),true);await page.getByRole('heading',{name:'Novembro ainda não tem cobertura completa'}).waitFor();await page.getByRole('button',{name:'Selecionar 2026-10 para nova geração'}).click();assert.equal(await page.getByRole('button',{name:'Baixar PPTX editável'}).count(),0);
     }else await page.getByRole('tab',{name:'Slides',exact:true}).click();
+    if(scenario.state==='identified-causes'){
+     await page.getByRole('tab',{name:'Insights do analista'}).click();
+     await page.getByLabel('Buscar empreendimento por nome, ID ou segmento').fill('identified-horizontal-25');
+     await page.getByText('Horizontal sintético 25 · ID identified-horizontal-25',{exact:true}).waitFor();
+     await page.getByText('Outras informações disponíveis deste registro',{exact:true}).first().click();
+     await page.getByText('Quantidade histórica',{exact:true}).first().waitFor();
+     await page.screenshot({path:resolve(folder,`identified-causes-${scenario.width}.png`),fullPage:true});
+     await page.getByRole('tab',{name:'Slides',exact:true}).click();
+    }
     if(scenario.exports){
-     const jsonDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Baixar diagnóstico JSON'}).click();const json=await jsonDownload;const jsonPath=resolve(folder,json.suggestedFilename());await json.saveAs(jsonPath);const text=await readFile(jsonPath,'utf8'),audit=JSON.parse(text);assert.ok(!text.includes('Private project'));assert.equal(audit.schema,'sinduscon-rio-report-v2');assert.equal(audit.slides.filter(s=>s.status==='partial'||s.status==='waiting-source').length,0);
+     const jsonDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Baixar diagnóstico JSON'}).click();const json=await jsonDownload;const jsonPath=resolve(folder,json.suggestedFilename());await json.saveAs(jsonPath);const text=await readFile(jsonPath,'utf8'),audit=JSON.parse(text);if(scenario.state!=='identified-causes')assert.ok(!text.includes('Private project'));assert.equal(audit.schema,'sinduscon-rio-report-v2');if(scenario.state!=='identified-causes')assert.equal(audit.slides.filter(s=>s.status==='partial'||s.status==='waiting-source').length,0);else{const cases=audit.dataIssues.filter(e=>e.issue.field==='building_subtype'&&e.issue.month==='2026-06');assert.equal(new Set(cases.map(e=>e.issue.buildingId)).size,26);assert.equal(Object.values(audit.summary.states).reduce((a,b)=>a+b,0),audit.summary.pages);assert.ok(cases.every(e=>e.issue.evidence.qty!==null));}
      const pptDownload=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Baixar PPTX editável'}).click();const ppt=await pptDownload,pptPath=resolve(folder,ppt.suggestedFilename());await ppt.saveAs(pptPath);const zip=unzipSync(new Uint8Array(await readFile(pptPath))),slides=Object.keys(zip).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k));assert.equal(slides.length,audit.summary.pages);assert.ok(slides.some(k=>strFromU8(zip[k]).includes('<a:tbl>')));assert.ok(slides.some(k=>strFromU8(zip[k]).includes('custGeom')));assert.ok(zip['customXml/sinduscon-rio-audit.xml']);
-     const summaryNumber=audit.slides.findIndex(s=>s.sourcePage===7)+1,summaryXml=strFromU8(zip[`ppt/slides/slide${summaryNumber}.xml`]);assert.ok(summaryXml.includes('<a:tbl>'));assert.ok(summaryXml.includes('<a:gradFill'));assert.match(summaryXml,/548ac4/i);assert.match(summaryXml,/ff6672/i);assert.ok(slides.some(k=>strFromU8(zip[k]).includes('DESTAQUES')));
+     const summaryNumber=audit.slides.findIndex(s=>s.sourcePage===7)+1,summaryXml=strFromU8(zip[`ppt/slides/slide${summaryNumber}.xml`]);assert.ok(summaryXml.includes('<a:tbl>'));assert.ok(summaryXml.includes('<a:gradFill'));assert.match(summaryXml,/548ac4/i);assert.match(summaryXml,/ff6672/i);assert.ok(slides.some(k=>strFromU8(zip[k]).includes('DESTAQUES')));assert.ok(slides.some(k=>strFromU8(zip[k]).includes('foram identificados')));if(scenario.state==='identified-causes')assert.ok(strFromU8(zip['customXml/sinduscon-rio-audit.xml']).includes('identified-horizontal-25'));
     }
    }
   }
   assert.deepEqual(errors,[]);results.push({...scenario,heavy,catalogPages,errors});await context.close();
  }
- await writeFile(resolve(folder,process.argv.includes('--stress-only')?'results-stress.json':process.argv.includes('--competence-only')?'results-competence.json':process.argv.includes('--export-only')?'results-export.json':'results.json'),JSON.stringify(results,null,2));process.stdout.write(JSON.stringify(results,null,2));
+ await writeFile(resolve(folder,process.argv.includes('--causes-only')?'results-causes.json':process.argv.includes('--stress-only')?'results-stress.json':process.argv.includes('--competence-only')?'results-competence.json':process.argv.includes('--export-only')?'results-export.json':'results.json'),JSON.stringify(results,null,2));process.stdout.write(JSON.stringify(results,null,2));
 }finally{await browser?.close();server.kill();}

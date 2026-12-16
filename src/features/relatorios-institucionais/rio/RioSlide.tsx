@@ -8,6 +8,7 @@ import {RioInstitutional} from './RioInstitutional';
 import {useId} from 'react';
 import cover from './assets/reference-4.png';
 import sinduscon from './assets/reference-6.png';
+import {narrativeLines} from './narrative';
 
 const green='#557638',yellow='#f3d000';
 export function RioLineChart({table}:{table:Table}){
@@ -30,7 +31,10 @@ function ShareBars({table}:{table:Table}){
  return <g aria-label="Participação por categoria na oferta lançada e final"><line x1="85" x2="1195" y1="535" y2="535" stroke="#ddd"/>{table.rows.map((row,i)=>{const x=85+step*(i+.5);return <g key={i}>{row.values.map((value,j)=>{const h=typeof value==='number'?value/max*290:0,bx=x+(j===0?-w/2-3:w/2+3);return typeof value==='number'?<g key={j}><rect x={bx-w/2} y={535-h} width={w} height={h} fill={j===0?green:'#f5bd00'}/><text x={bx} y={523-h} textAnchor="middle" fontSize="16" fill="#222" fontWeight="bold">{format(value,'percent')}</text></g>:null;})}<text x={x} y="565" textAnchor="middle" fontSize="16" fill="#333">{row.label.split(' ').map((word,j)=><tspan key={j} x={x} dy={j?18:0}>{word}</tspan>)}</text></g>;})}<rect x="440" y="642" width="14" height="14" fill={green}/><text x="465" y="655" fontSize="17" fill="#333">Oferta lançada</text><rect x="700" y="642" width="14" height="14" fill="#f5bd00"/><text x="725" y="655" fontSize="17" fill="#333">Oferta final</text></g>;
 }
 function Highlights({slide}:{slide:Slide}){
- return <g>{slide.table?.rows.map((row,i)=><g key={i}><text x="85" y={235+i*57} fontSize="23" fill="#333">{row.label}</text><text x="1185" y={235+i*57} textAnchor="end" fontSize="27" fontWeight="bold" fill={green}>{format(row.values[0],row.label.includes('%')?'percent':row.label.includes('R$')?'money':'count')}</text></g>)}</g>;
+ const paragraphs=(slide.narrative??['Gere novamente o relatório para obter a redação desta competência.']).map(text=>narrativeLines(text));
+ const count=paragraphs.reduce((sum,lines)=>sum+lines.length,0),size=Math.min(24,420/(count*1.42+paragraphs.length)),lineHeight=size*1.42;
+ let y=218;
+ return <g data-rio-narrative>{paragraphs.map((lines,i)=>{const top=y;y+=lines.length*lineHeight+size;return <g key={i}><circle cx={72} cy={top-size*.3} r={2.5} fill="#385723"/><text data-rio-narrative-paragraph x={90} y={top} fontSize={size} fill="#385723">{lines.map((line,j)=><tspan key={j} x={90} dy={j?lineHeight:0}>{line}</tspan>)}</text></g>;})}</g>;
 }
 export function RioSlide({page,selection}:{page:RioPage;selection:Selection}){
  const {slide,part,parts}=page,p=period(selection),editorial=['cover','section','closing'].includes(slide.kind),isCover=slide.kind==='cover',isClosing=slide.kind==='closing';
@@ -43,6 +47,7 @@ export function RioSlide({page,selection}:{page:RioPage;selection:Selection}){
    <image href={brain} x="955" y="30" width="110" height="34.3"/><image href={sinduscon} x="1080" y="4" width="160" height="84"/>
    <text x="1190" y="165" textAnchor="end" fontSize="18" fill="#555">{p.end.slice(5)}/{p.end.slice(0,4)}</text>
    {slide.status!=='available'&&<text x="75" y="166" fontSize="18" fontWeight="bold" fill="#995b14">{slide.issues.some(i=>i.field==='competence')?'Competência sem cobertura completa · confira Insights do analista':slide.status==='waiting-source'?'Dados indisponíveis · confira Insights do analista':slide.status==='partial'?'Base parcial · confira Insights do analista':''}</text>}
+   {slide.issues.some(i=>i.field==='building_subtype')&&<text x={75} y={187} fontSize={15} fill="#995b14">{slide.issues.find(i=>i.field==='building_subtype')!.count} empreendimentos sem tipo horizontal confirmado · nomes, IDs e dados disponíveis nos Insights.</text>}
    {slide.table&&slide.kind==='line'?<RioLineChart table={slide.table}/>:slide.table&&slide.kind==='shares'?<ShareBars table={slide.table}/>:slide.table&&slide.kind==='highlights'?<Highlights slide={slide}/>:slide.table&&<><RioTable table={slide.table} prices={slide.kind==='prices'}/>{slide.kind==='prices'&&<PriceBars table={slide.table}/>}</>}
    {slide.table&&slide.kind==='table'&&<RioTableLegend table={slide.table}/>}
    <text x="75" y="697" fontSize="12" fill="#666">Fonte: Geobrain · {selection.city}/{selection.uf}{slide.kind==='prices'||slide.kind==='line'?' · Contrato de preços Geobrain':''}</text><text x="1200" y="697" textAnchor="end" fontSize="12" fill="#666">{page.number}</text>

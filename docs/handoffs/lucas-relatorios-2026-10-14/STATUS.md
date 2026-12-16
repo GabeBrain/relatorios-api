@@ -1,3 +1,8 @@
+## 16/12/2026 — Rio: causas identificadas e redação
+
+- Windows deste checkout, base `0643e964`, main limpa/0–0 após fetch, origin único. [Matriz](../../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md): diagnóstico real de outubro confirma dois excluídos por fotografia e26horizontais sem tipo. Identificação e evidências dos casos autorizadas por Lucas em Insights e JSON; análises dos três segmentos restauradas em parágrafos dinâmicos, sem números de junho ou classificação arbitrária de casas.
+- 68testes Rio/coletor, tipos/lint/build aprovados; ensaio dirigido com26horizontais sintéticos emdesktop/celular, JSON/PPTX lidos. Validação final/limites na matriz. Sem nova API autenticada: o arquivo recebido não contém nomes/IDs e não permite recuperar os26reais. Após envio autorizado, regerar outubro e conferir os registros na origem; institucionais/editor permanecem pendência separada. Sem escrita Monday.
+
 ## 16/12/2026 — Maceió trimestral e equipe editável
 
 - Windows deste checkout, main limpa na abertura, origin único, fetch confirmado e 0/0 na base `7a15fe6a`. PPTX de Auditorias lido somente leitura; [matriz da revisão](../../features/relatorios-institucionais/maceio/REVISAO_TRIMESTRAL_2026-12-16.md). Sete municípios no trimestral incluindo Coqueiro Seco; sumário/destaques/zero/precisão de variações e equipe técnica editável para qualquer trimestre. Contrato Geobrain e INCC comum preservados.

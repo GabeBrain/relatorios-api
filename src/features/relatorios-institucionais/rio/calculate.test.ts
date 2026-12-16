@@ -64,7 +64,8 @@ describe('Sinduscon-RJ: contrato e cobertura histórica',()=>{
   expect(slide.table?.rows).toHaveLength(13);expect(slide.table?.rows.find(r=>r.label==='2026-02')?.values[0]).toBeNull();expect(slide.table?.rows[0].values[0]).toBe(10000);expect(slide.table?.rows.at(-1)?.values[0]).toBe(12400);
  });
  it('diagnóstico contém agregados e critérios, sem cadastros ou históricos individuais',()=>{
-  const report=calculateRio(s,sources()),json=JSON.stringify(report);expect(json).not.toContain('Privado');expect(json).not.toContain('Endereço');expect(json).not.toContain('typologies_history":[');expect(json).not.toContain('project":');expect(report.criteria.join(' ')).toContain('Σ(qty');expect(report.reference.contentPeriod).toBe('2026-06');
+  const complete=sources().map(src=>({...src,rows:[project(1,Array.from({length:13},(_,i)=>plant({period:shift('2026-06',i-12)})))]}));
+  const report=calculateRio(s,complete),json=JSON.stringify(report);expect(json).not.toContain('Privado');expect(json).not.toContain('Endereço');expect(json).not.toContain('typologies_history":[');expect(json).not.toContain('project":');expect(report.criteria.join(' ')).toContain('Σ(qty');expect(report.reference.contentPeriod).toBe('2026-06');
  });
  it('pagina todas as categorias sem perda, com numeração física comum',()=>{
   const report=calculateRio(s,[source('Vertical',Array.from({length:22},(_,i)=>project(i+1,[plant({pattern:`Categoria ${i}`})]))),source('Horizontal'),source('Comercial')]),pages=rioPages(report.slides),pricePages=pages.filter(p=>p.slide.sourcePage===15);
