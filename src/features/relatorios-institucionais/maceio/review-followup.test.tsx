@@ -58,7 +58,7 @@ it('caixas vizinhas ficam separadas e acima da curva, inclusive em picos',()=>{
 it('variações ficam pretas entre meses, acima das barras, sem −0%',()=>{
  const model=buildOfferPriceSlide(50,selection,offerPriceFixture(selection),'geobrain-market-v1');model.series[0].values=[100,99.99,102];model.groups=['ago/26','set/26','out/26'];
  const html=renderToStaticMarkup(<MaceioOfferPriceChart model={model}/>);
- expect(html).not.toContain('<polyline');expect(html).toContain('>0%</text>');expect(html).not.toContain('>-0%');expect(html).toContain('Variação (%)');
+ expect(html).not.toContain('<polyline');expect(html).toContain('>-0,01%</text>');expect(html).not.toContain('>-0%');expect(html).toContain('Variação (%)');
 });
 it('percentual pequeno em Planta fica associado ao segmento por fio-guia à esquerda',()=>{
  const model=buildRemainingSlide(67,selection,remainingFixture(selection));model.stages[0].values[3]=[3,60.2,36.8];

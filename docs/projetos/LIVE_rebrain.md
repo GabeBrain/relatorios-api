@@ -862,6 +862,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-16 — Maceió trimestral: revisão do analista e equipe editável — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Maceió trimestral, qualquer trimestre. Base `7a15fe6a`, main limpa, origin único e 0/0 após fetch. [Apontamentos, decisões e evidências](../features/relatorios-institucionais/maceio/REVISAO_TRIMESTRAL_2026-12-16.md).
+- **Entrega:** sumário inclui horizontal/comercial; Coqueiro Seco integra o recorte trimestral de sete cidades, da autorização/coleta ao diagnóstico/mapa. Séries destacam o trimestre selecionado em todos os anos; zero acumulado sem barra artificial. Variações pequenas de preço usam duas casas quando uma esconderia o valor. Equipe técnica com nome/cargo/foto/visibilidade/restauração na prévia e PPTX, fotos individuais inclusive para integrante antes embutido no raster.
+- **Contrato:** `geobrain-market-v1` e INCC comum preservados. O recorte adicional pode alterar os totais da RM; nenhum ajuste numérico para coincidir com a referência. Fotos somente em memória desta página.
+- **Validação:** suíte Maceió 377 testes/39 arquivos e regressão final de 26 testes aprovados; tipos/lint/build aprovados. Edge headless 22 cenários, upload com espera real/Brain e erro, edição/navegação/restauração; PPTX sintético de 87 páginas lido com cinco retratos individuais e textos alterados nativos. Primitives Brain, leitura de fotos/quebra de linhas Fortaleza e conversor DrawingML reutilizados.
+- **Limites/Etapas:** implementação local; publicação depende de autorização, seguida de nova geração real e aceite dos sete municípios. PowerPoint COM falhou com `0x80080005`; equivalente por Edge/XML não comprova edição no desktop. Sem coleta imobiliária autenticada, inspeção de deploy ou escrita Monday nesta sessão.
+- **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+
 ### 2026-12-15 — Rio: tabelas visuais, blocos01–06 e aba Destaques — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / Panorama Rio, base `e764ef41`, main limpa e0/0 após fetch. [Matriz visual e evidências](../features/relatorios-institucionais/rio/VISUAL_TABELAS_BLOCOS_2026-12-15.md).
@@ -3009,6 +3018,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **16/12 — Maceió trimestral:** revisão generalizada para todos os trimestres e equipe técnica editável implementadas; sete municípios incluindo Coqueiro Seco. Validação local/Edge/PPTX realizada; geração real e homologação após publicação pendentes.
+
 - **15/12 — Rio / revisão visual:** tabelas com barras/participações, divisórias originais e aba Destaques concluídas e verificadas localmente. Publicação específica desta rodada pendente.
 
 - **15/12 — INCC nos relatórios:** SP/Fortaleza/Maceió/Modelos01/02/03 usam carregador e snapshot comuns, incluindo recuperação de VGV/exclusões. Implementação e regressões locais concluídas; publicação/homologação real pendentes. Rio permanece nominal.
@@ -3319,6 +3330,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **16/12 — Maceió trimestral:** autorizar envio, confirmar deploy e gerar novamente o trimestre real para conferir contribuição de Coqueiro Seco, destaques, variações pequenas e equipe editada no PPTX; obter aceite do analista. Contrato Geobrain preservado, sem presumir homologação dos novos totais da RM.
 
 - **15/12 — Rio / tabelas e blocos:** autorizar envio desta rodada e conferir nova geração real após deploy, incluindo percentuais, divisórias01–06 e aba Destaques. Ensaios sintéticos não homologam os números imobiliários.
 

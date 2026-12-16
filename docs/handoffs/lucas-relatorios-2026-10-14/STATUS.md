@@ -1,3 +1,8 @@
+## 16/12/2026 — Maceió trimestral e equipe editável
+
+- Windows deste checkout, main limpa na abertura, origin único, fetch confirmado e 0/0 na base `7a15fe6a`. PPTX de Auditorias lido somente leitura; [matriz da revisão](../../features/relatorios-institucionais/maceio/REVISAO_TRIMESTRAL_2026-12-16.md). Sete municípios no trimestral incluindo Coqueiro Seco; sumário/destaques/zero/precisão de variações e equipe técnica editável para qualquer trimestre. Contrato Geobrain e INCC comum preservados.
+- Suíte Maceió 377 testes/39 arquivos e regressão final de 26 testes aprovados, tipos/lint/build e Edge headless 22 cenários; fotos, cargos e nomes editados refletem no PPTX sintético de 87 páginas com objetos separados. PowerPoint COM indisponível (`0x80080005`), equivalente por prévia/XML executado. Sem coleta autenticada, publicação, homologação ou escrita Monday; após envio autorizado, nova geração real com sete municípios.
+
 ## 15/12/2026 — Rio / tabelas comparativas e divisórias
 
 - Base `e764ef41` após push INCC, main limpa/0–0 por fetch, origin único. [Revisão visual](../../features/relatorios-institucionais/rio/VISUAL_TABELAS_BLOCOS_2026-12-15.md): tabelas nativas com barras e participações, seis divisórias originais com texto editável, aba Destaques por segmento. Fotos extraídas do PPTX de referência no Desktop somente leitura, hashes registrados.

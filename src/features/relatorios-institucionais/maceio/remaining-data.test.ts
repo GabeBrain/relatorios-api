@@ -20,7 +20,8 @@ describe('Maceió · todos os slides restantes',()=>{
   });
   it('mantém recortes capital/RM separados nas tabelas trimestrais',()=>{
     const data=remainingFixture(quarterly),capital=buildRemainingSlide(64,quarterly,data),rm=buildRemainingSlide(65,quarterly,data);
-    expect(capital.tables[0].rows.at(-1)!.values[2]).toBe(1000);expect(rm.tables[0].rows.at(-1)!.values[2]).toBe(20000);
+    // RM agora inclui Coqueiro Seco: a fixture contribui mais 7.000 (20.000 + 7.000).
+    expect(capital.tables[0].rows.at(-1)!.values[2]).toBe(1000);expect(rm.tables[0].rows.at(-1)!.values[2]).toBe(27000);
   });
   it('capacidade de oferta não é o fluxo do trimestre',()=>{
     const data=remainingFixture(quarterly),table=buildRemainingSlide(64,quarterly,data).tables[0];expect(table.rows.at(-1)!.values).toEqual([2000,100,1000,100,50]);

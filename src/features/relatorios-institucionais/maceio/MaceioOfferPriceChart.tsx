@@ -1,5 +1,6 @@
 import type { OfferPriceSlide } from './offer-price-data';
 import {monotonePath,labelsAboveCurve} from './line-geometry';
+import {maceioPriceVariation} from './price-variation';
 
 const palette = ['#5B7537', '#FFC000'];
 const format = (value: number | null, unit: OfferPriceSlide['unit']) => value === null ? '—' : (unit==='percent'&&Math.abs(value)<.05?0:value).toLocaleString('pt-BR', {maximumFractionDigits:unit==='count'||unit==='money'?0:1}) + (unit==='percent'?'%':'');
@@ -76,7 +77,7 @@ export default function MaceioOfferPriceChart({model}:{model:OfferPriceSlide}) {
       {series.values.map((v,i)=>{const x=left+step*(i+.5)+(s-(seriesCount-1)/2)*bar,highlight=highlighted[i]&&v!==null,baseline=line&&!model.price?(linePositions[s][i]??bottom-8):valueY(v),labelWidth=Math.max(60,format(v,model.unit).length*valueSize*.8+8);return <g key={i} data-maceio-period-highlight={highlight?model.groups[i]:undefined} data-maceio-ivv-label={line&&!model.price?model.groups[i]:undefined}>{line&&!model.price&&v!==null&&<line x1={x} x2={x} y1={y(v)} y2={baseline+(highlight?8:3)} stroke={palette[s%2]} strokeWidth={1}/>} {highlight&&<rect x={x-labelWidth/2} y={baseline-19} width={labelWidth} height={27} fill={palette[s%2]}/>}<text x={x} y={baseline} textAnchor="middle" fontSize={valueSize} fill={highlight?'white':'#425428'} fontWeight={700}>{format(v,model.unit)}</text></g>;})}
     </g>)}
     {variation.length>0&&<g data-maceio-price-variation>
-      {variation.map((v,i)=>v===null?null:<text key={i} data-maceio-variation-label x={left+step*i} y={top-50} textAnchor="middle" fontSize={14} fontWeight={700} fill={v<=-.05?'#c00000':'#262626'}>{format(v,'percent')}</text>)}
+      {variation.map((v,i)=>v===null?null:<text key={i} data-maceio-variation-label x={left+step*i} y={top-50} textAnchor="middle" fontSize={14} fontWeight={700} fill={Number(v.toFixed(2))<0?'#c00000':'#262626'}>{maceioPriceVariation(v)}</text>)}
     </g>}
     {model.groups.map((group,i)=><text key={group} x={left+step*(i+.5)} y={555} textAnchor={line?'end':'middle'} transform={line?`rotate(-45 ${left+step*(i+.5)} 555)`:undefined} fontSize={line?15:17}>{group}</text>)}
     <g transform="translate(210 610)" fontSize={18}>{model.series.map((series,s)=><g key={series.label} transform={`translate(${s*380} 0)`}><rect y={-15} width={20} height={18} fill={palette[s%2]}/><text x={30}>{series.label}</text></g>)}{variation.length>0&&<text x={430}>Variação (%)</text>}</g>
