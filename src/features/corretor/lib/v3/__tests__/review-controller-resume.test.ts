@@ -33,7 +33,7 @@ async function harness(replies:unknown[],rpcReplies:unknown[]=[]){
  let handler!:(r:Request)=>Promise<Response>;
  const values:Record<string,string>={SUPABASE_URL:'https://backend.invalid',SUPABASE_SERVICE_ROLE_KEY:'fake-service',ALLOWED_ORIGINS:''};
  const deno={env:{get:(key:string)=>values[key]},serve:(h:typeof handler)=>{handler=h;}};
- const require=(name:string)=>name.includes('esm.sh')?{createClient:()=>db}:name.endsWith('/reviewer.ts')?reviewer:{};
+ const require=(name:string)=>name.includes('esm.sh')?{createClient:()=>db}:name.endsWith('/reviewer.ts')?reviewer:name.endsWith('/corporate-paid-ai.ts')?{paidAIGate:(handler:unknown)=>handler}:{};
  new Function('require','exports','Deno','fetch','crypto','AbortSignal',compiled)(require,{},deno,fetcher,webcrypto,{timeout:()=>new AbortController().signal});
  return {writes,queries,db,fetcher,call:(body:object)=>handler(new Request('https://backend.invalid/functions/v1/corretor-execution',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner:secret,...body})}))};
 }
