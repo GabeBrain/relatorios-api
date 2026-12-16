@@ -84,7 +84,9 @@ describe('OP-4 · cubo granular', () => {
     expect(recovered.projects[0]?.horizontalSubtype).toBe('condominio_casas');
     const explicit = cubeOf([{ ...base, standard: 'Loteamento Aberto' }], { city: 'Alvorada', uf: 'RS', entity: 'fiergs-rs', endQuarter: '2T2026' });
     expect(explicit.projects[0]?.horizontalSubtype).toBe('loteamento_aberto');
-    const unknown = cubeOf([{ ...base, building_id: 'not-reviewed' }], { city: 'Alvorada', uf: 'RS', entity: 'fiergs-rs', endQuarter: '2T2026' });
+    const classifiedByStandard = cubeOf([{ ...base, building_id: 'not-reviewed' }], { city: 'Alvorada', uf: 'RS', entity: 'fiergs-rs', endQuarter: '2T2026' });
+    expect(classifiedByStandard.projects[0]?.horizontalSubtype).toBe('condominio_casas');
+    const unknown = cubeOf([{ ...base, building_id: 'not-reviewed', standard:'Sem padrão' }], { city: 'Alvorada', uf: 'RS', entity: 'fiergs-rs', endQuarter: '2T2026' });
     expect(unknown.rejections).toEqual(expect.arrayContaining([
       expect.objectContaining({ buildingId: 'not-reviewed', reason: 'subtipo_horizontal_indefinido' }),
     ]));
@@ -201,8 +203,8 @@ describe('OP-4 · cubo granular', () => {
       building(),
       building({ building_id: 'B2', building_type: 'Horizontal', building_subtype: 'Condomínio de Casas', name: 'Vila Bela' }),
       building({ building_id: 'B3', building_type: 'Horizontal', building_subtype: 'Loteamento', name: 'Loteamento Sol' }),
-      // Sem subtipo e sem nome informativo: a API não permite afirmar que é condomínio de casas.
-      building({ building_id: 'B4', building_type: 'Horizontal', name: 'Horizontal' }),
+      // Sem produto nem padrão de preço: continua indefinido pela regra global.
+      building({ building_id: 'B4', building_type: 'Horizontal', name: 'Horizontal', standard:'Sem padrão' }),
     ]);
     expect(cube.projects.map((project) => project.buildingId).sort()).toEqual(['B1', 'B2']);
     const reasons = cube.rejections.map((row) => row.reason).sort();

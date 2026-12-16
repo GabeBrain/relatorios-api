@@ -1,3 +1,4 @@
+import {reportHorizontalProduct} from '@/features/shared/horizontal-product';
 import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
 import {projectDataIssue,invalidFieldReason,dataIssueKey,diagnosticIdentifier} from './data-issues';
 import {standardPriceBands,priceBandLegend} from './standard-price-bands';
@@ -38,16 +39,12 @@ const ratio=(n:number,d:number)=>d>0?n/d*100:null;
 const pctChange=(now:number|null,before:number|null)=>now!==null&&before!==null&&before>0?(now-before)/before*100:null;
 interface Detail {id:string;city:string;buildingId:string;buildingName:string|null;typologyId:string;fieldReasons:Record<string,string|null>;release:string;standard:string;beds:string;area:number|null;price:number|null;meter:number|null;stock:number;qty:number|null;sales:number|null;launches:number|null;product:string;stage:string;mcmv:boolean|null;raw:Row;month:string;segment:Source['segment'];kind:string|null;marketStatus:string|null}
 const table=(columns:string[],rows:Table['rows'],formats:Table['formats'],unit='unidades'):Table=>({columns,rows,formats,unit});
-const rawStandards=['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo','Super Luxo'];
 const standards=[...Object.keys(STANDARD_GROUPS),'Super Luxo'];
 const bedroom=(v:unknown)=>{const n=num(v);return n!==null&&Number.isInteger(n)&&n>=1?`${Math.min(4,n)}${n>=4?' ou mais':''} dormitórios`:'Sem dormitórios informados';};
 const areaBand=(area:number|null)=>area===null?'Área não informada':area<=34?'Até 34 m²':area<40?'35–39 m²':area<45?'40–44 m²':area<50?'45–49 m²':area<=70?'50–70 m²':area<=99?'71–99 m²':area<=150?'100–150 m²':area<=200?'151–200 m²':area<=250?'201–250 m²':'Acima de 250 m²';
 function horizontal(b:Row,r:Row):string {
- const values=[b.building_subtype,b.subtype,b.product_type,b.horizontal_type,b.standard].map(norm);
- if(values.includes('loteamento aberto'))return 'Loteamento Aberto';if(values.includes('loteamento fechado'))return 'Loteamento Fechado';if(values.includes('condominio de chacaras'))return 'Condomínio de Chácaras';
- if(values.some(v=>['condominio de casas/sobrados','condominio de casas','condominio de casas e sobrados','casas em condominio','casas em condominio fechado'].includes(v)))return 'Condomínio de Casas/Sobrados';
- if(values.some(v=>rawStandards.some(s=>norm(s)===v))||(num(r.number_bedroom)??0)>0)return 'Condomínio de Casas/Sobrados';
- return 'Sem classificação';
+ const product=reportHorizontalProduct(b,{segment:'Horizontal',pattern:r.pattern});
+ return product.label??((num(r.number_bedroom)??0)>0?'Condomínio de Casas/Sobrados':'Sem classificação');
 }
 export function createCalculator(s:Selection,sources:Source[],indices:Readonly<Record<string,number>>=indicesFile.indices){
  const p=period(s),cache=new Map<string,Detail[]>(),snapshotWarnings=new Map<string,string[]>(),warnings=new Set<string>();

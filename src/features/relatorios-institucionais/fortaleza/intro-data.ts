@@ -1,8 +1,8 @@
+import {reportHorizontalProduct} from '@/features/shared/horizontal-product';
 import { httpRequest, type HttpResponse, type RequestOptions } from '@/lib/http-client';
 import { requestWithRetry } from '@/features/panorama-secovi-fiergs/lib/request-with-retry';
 import { insertBuilding, readBuildingPage } from '@/features/panorama-secovi-fiergs/domain/building-source';
 import { fortalezaPeriod, fortalezaScope, type FortalezaSelection } from './model';
-import { monthlyProduct } from './classifications';
 import { marketMonth, normalizeMarketText } from './market';
 
 export interface IntroProject { id: string; name: string; date: string; developer: string; city: string; neighborhood: string; type: string; standard: string; chartEligible: boolean | null }
@@ -10,9 +10,9 @@ export interface IntroData { status: 'ready' | 'blocked'; projects: IntroProject
 export interface IntroBin { label: string; capital: number; rm: number; total: number; unknownCapital?:number;unknownRm?:number }
 export function buildIntroProject(raw: Record<string, unknown>): IntroProject {
   const type = String(raw.building_type ?? '');
-  const subtype = [raw.rawSubtype, raw.rawType, raw.building_subtype, raw.standard, raw.product_type].map(normalizeMarketText).join(' ');
   const horizontal = normalizeMarketText(type) === 'horizontal';
-  const chartEligible = !horizontal ? true : /loteamento|chacara/.test(subtype) ? false : /condominio (de )?(casas|sobrados)|casas em condominio/.test(subtype)||monthlyProduct('Horizontal',raw.standard)==='houses' ? true : null;
+  const product=reportHorizontalProduct(raw,{segment:type}).kind;
+  const chartEligible = !horizontal?true:product==='houses'?true:product!==null?false:null;
   const incorporators = Array.isArray(raw.incorporators) ? raw.incorporators.map(value => value && typeof value === 'object' ? String((value as Record<string, unknown>).name ?? '') : '').filter(Boolean) : [];
   const date = String(raw.release_date ?? '').slice(0, 10);
   if (!marketMonth(date)) throw new Error('Há empreendimento sem data de lançamento válida.');

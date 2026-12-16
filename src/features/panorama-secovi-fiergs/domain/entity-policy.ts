@@ -1,4 +1,5 @@
 import { normalizeText } from './taxonomy';
+import {reportHorizontalProduct,isHorizontalPriceStandard} from '@/features/shared/horizontal-product';
 import type { Segment } from '../types';
 
 /**
@@ -74,14 +75,17 @@ const SEGMENT_ONLY = /^(horizontal|residencial horizontal|vertical|residencial v
  * registro em vez de assumir que é condomínio de casas.
  */
 export function classifyHorizontalSubtype(candidate: UniverseCandidate): HorizontalSubtype {
+  const shared=reportHorizontalProduct({rawSubtype:candidate.rawSubtype,rawWork:candidate.rawWork,rawType:candidate.rawType,standard:candidate.standard},{segment:candidate.segment,labels:candidate.historicalPatterns});
+  if(shared.via==='explicit-product')return shared.kind==='houses'?'condominio_casas':'loteamento';
   const fields = [candidate.rawSubtype, candidate.rawType, candidate.rawName]
     .map(normalizeText)
     .filter((field) => field && !SEGMENT_ONLY.test(field));
-  if (!fields.length) return 'indefinido';
   for (const field of fields) {
     if (LOT_PATTERN.test(field)) return 'loteamento';
     if (CONDO_PATTERN.test(field)) return 'condominio_casas';
   }
+  if(shared.kind==='houses')return 'condominio_casas';
+  if (!fields.length) return 'indefinido';
   // Há texto, mas nenhum termo reconhecido: é um horizontal de outra natureza, não um condomínio.
   return 'outro';
 }
@@ -137,7 +141,7 @@ export function classifyHorizontalLabel(label: unknown): HorizontalLabelAxis {
   if (!normalized) return 'desconhecido';
   if (V3_ACCEPTED_PRODUCTS.has(normalized)) return 'produto_aceito';
   if (V3_EXCLUDED_PRODUCTS.has(normalized)) return 'produto_excluido';
-  if (V3_SOCIOECONOMIC.has(normalized)) return 'socioeconomico';
+  if (V3_SOCIOECONOMIC.has(normalized)||isHorizontalPriceStandard(label)) return 'socioeconomico';
   return 'desconhecido';
 }
 
@@ -179,7 +183,7 @@ export function classifyFiergsTemporalRow(segment: Segment | null, group: unknow
   if (segment !== 'Horizontal') return 'unknown';
   const normalized = normalizeText(group);
   if (FIERGS_HORIZONTAL_PRODUCTS.get(normalized) === 'condominio_chacaras') return 'exclude';
-  if (FIERGS_HORIZONTAL_PRODUCTS.has(normalized) || V3_SOCIOECONOMIC.has(normalized)) return 'keep';
+  if (FIERGS_HORIZONTAL_PRODUCTS.has(normalized) || V3_SOCIOECONOMIC.has(normalized)||isHorizontalPriceStandard(group)) return 'keep';
   return 'unknown';
 }
 
@@ -206,6 +210,9 @@ export const SECOVI_SP_V3_POLICY: EntityPolicy = {
     const labels = [candidate.rawSubtype, candidate.rawWork, candidate.rawType, candidate.standard, ...(candidate.historicalPatterns ?? [])]
       .map(normalizeText).filter((label) => label && !SEGMENT_ONLY.test(label));
     if (!labels.length) return { accepted: false, segment: 'Horizontal', horizontalSubtype: 'indefinido', reason: 'subtipo_horizontal_indefinido' };
+    const shared=reportHorizontalProduct({rawSubtype:candidate.rawSubtype,rawWork:candidate.rawWork,rawType:candidate.rawType,standard:candidate.standard},{segment:'Horizontal',labels:candidate.historicalPatterns});
+    if(shared.kind&&shared.kind!=='houses')return {accepted:false,segment:'Horizontal',horizontalSubtype:'outro',reason:'horizontal_fora_da_politica'};
+    if(shared.kind==='houses')return {accepted:true,segment:'Horizontal',horizontalSubtype:'condominio_casas',reason:null};
     const axes = labels.map(classifyHorizontalLabel);
     // Produto explicitamente excluído vence qualquer padrão socioeconômico visto em outro período.
     if (axes.includes('produto_excluido')) return { accepted: false, segment: 'Horizontal', horizontalSubtype: 'outro', reason: 'horizontal_fora_da_politica' };
@@ -229,6 +236,10 @@ export const FIERGS_RS_POLICY: EntityPolicy = {
     if (candidate.segment !== 'Horizontal') return { accepted: false, segment: null, horizontalSubtype: null, reason: 'segmento_desconhecido' };
     const labels = [candidate.rawSubtype, candidate.rawWork, candidate.rawType, candidate.standard, ...(candidate.historicalPatterns ?? [])]
       .map(normalizeText).filter((label) => label && !SEGMENT_ONLY.test(label));
+    const shared=reportHorizontalProduct({rawSubtype:candidate.rawSubtype,rawWork:candidate.rawWork,rawType:candidate.rawType,standard:candidate.standard},{segment:'Horizontal',labels:candidate.historicalPatterns});
+    if(shared.kind==='chacaras')return {accepted:false,segment:'Horizontal',horizontalSubtype:'condominio_chacaras',reason:'horizontal_fora_da_politica'};
+    if(shared.kind==='commercial-lots'||shared.kind==='land')return {accepted:false,segment:'Horizontal',horizontalSubtype:'outro',reason:'horizontal_fora_da_politica'};
+    if(shared.kind)return {accepted:true,segment:'Horizontal',horizontalSubtype:shared.kind==='houses'?'condominio_casas':shared.kind==='open-lots'?'loteamento_aberto':'loteamento_fechado',reason:null};
     for (const label of labels) {
       const subtype = FIERGS_HORIZONTAL_PRODUCTS.get(label);
       if (subtype === 'condominio_chacaras') return { accepted: false, segment: 'Horizontal', horizontalSubtype: subtype, reason: 'horizontal_fora_da_politica' };

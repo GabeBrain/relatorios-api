@@ -862,6 +862,24 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-16 — Regra global: padrão horizontal identifica condomínio de casas — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / relatórios institucionais e Panorama Secovi/FIERGS. Base `abbcb774` (correção anterior de work), sobre origin `0d8afe9c`. [Contrato e inventário](../features/relatorios-institucionais/REGRA_HORIZONTAL_GLOBAL_2026-12-16.md).
+- **Decisão/entrega:** Lucas determinou aplicar a todos os relatórios: horizontal com padrão de preço é condomínio de casas. Helper compartilhado integrado em Rio, Maceió, Fortaleza, Modelo03 e Secovi/FIERGS, preservando políticas das entidades, produtos explícitos e fotografia histórica. Regra documentada no AGENTS, contrato comum e critérios JSON; Insights do Rio explicita o critério. Os26casos do arquivo passam a15loteamentos e11casas, sem modificar dados brutos ou quantidades.
+- **Etapas/Pendências:** implementação concluída; decisão posterior resolve os10produtos pendentes no registro anterior. Push das duas entregas autorizado por Lucas ao concluir. Regerar outubro com API autenticada para conferir o conjunto completo; duas exclusões por fotografia continuam pendentes. Institucionais/editor permanecem entrega separada; sem escrita Monday.
+- **Validação:**17testes compartilhados finais e485Secovi/FIERGS aprovados (59arquivos,2skip;2T2026/4T2025 preservados). Recorte final de40arquivos com502aprovados e um novo teste histórico corrigido/revalidado na suíte compartilhada. Build e lint aprovados; Edge desktop/celular com JSON/PPTX confirma15loteamentos+11casas e identificação das exclusões. Duas falhas de seleção FIERGS reproduzidas na base anterior e registradas separadamente. Sem nova coleta autenticada ou homologação por plausibilidade.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+**Fechamento da regra global:**13cenários Edge aprovados (2da regra e11de regressão), incluindo tipo realmente desconhecido, carregamento, vazio, erros,429 e competência incompatível. Mantidos cartões Brain, controles e exportação existentes; JSON/PPTX conferidos com fontes interceptadas.
+
+### 2026-12-16 — Rio: reconhecer os tipos explícitos de work — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Rio, classificação horizontal. Base `0d8afe9c`, main limpa/0–0 após fetch, origin único. [Novo JSON e correção](../features/relatorios-institucionais/rio/WORK_HORIZONTAL_2026-12-16.md).
+- **Evidência/entrega:** novo diagnóstico preserva os casos reais. Entre26horizontais antes sem tipo reconhecido, `work` explicita14loteamentos fechados,1aberto e1condomínio de casas/sobrados; os outros10 têm padrões de preço e continuam sem produto definido. Leitor aceita somente tipos explícitos dework como alternativa aos campos de produto; não infere casas de padrão/dormitórios/nome. Redação e quadros mostram o recorte conhecido com base parcial; JSON identifica a versão nova.
+- **Validação:**63testes Rio e23dirigidos finais, tipos/lint/build aprovados. Edge desktop/celular, JSON/PPTX e narrativa do recorte confirmado conferidos em fixtures14+1+1+10, sem perdas de estoque/quantidade. Sem nova coleta autenticada: conferir geração real após publicação. Os dois excluídos por fotografia permanecem pendentes; não confundir85causas com85empreendimentos.
+- **Etapas/Pendências:** correção local; autorização de envio e nova geração deoutubro necessárias. Resolver os10produtos ainda desconhecidos com evidência da origem. Institucionais/editor continuam separados; sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-16 — Rio: empreendimentos identificados nos Insights/JSON e análise em parágrafos — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / Panorama Rio. Base `0643e964`, main limpa/0–0 após fetch, origin único. [Diagnóstico de outubro, implementação e evidências](../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md).
@@ -3028,6 +3046,10 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **16/12 — Produto horizontal comum:** implementação concluída em todos os motores horizontais; padrão de preço identifica casas, produto explícito prevalece. Publicação autorizada; conferência autenticada de outubro ainda pendente.
+
+- **16/12 — Rio / work:** leitor corrigido para produtos explícitos no campo misto; reprodução dos16reconhecíveis e10pendentes validada. Sem alterar contrato de preços ou a exclusão de fotografias incompletas; conferir nova geração real após envio autorizado.
+
 - **16/12 — Rio / causas e redação:** identificação individual e evidências em Insights/JSON, análises em parágrafos e resumo físico reconciliado implementados e validados localmente; publicação e conferência real de outubro pendentes.
 
 - **16/12 — Maceió trimestral:** revisão generalizada para todos os trimestres e equipe técnica editável implementadas; sete municípios incluindo Coqueiro Seco. Validação local/Edge/PPTX realizada; geração real e homologação após publicação pendentes.
@@ -3342,6 +3364,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **16/12 — Rio / work e regra global:** envio autorizado; regeraroutubro e conferir15loteamentos+11casas entre os26casos antes desconhecidos. Nova decisão de Lucas resolve os10padrões como casas. Dois registros com fotografia incompleta continuam excluídos; não tratar como base integral. Ver contrato global e matriz do novo JSON.
 
 - **16/12 — Rio / outubro identificado:** autorizar envio, confirmar deploy e regerar o JSON/PPTX para localizar os dois excluídos e os26horizontais reais sem tipo, com os demais campos preservados nos Insights. Arquivo anterior não permite recuperar os IDs. Conferir redação dinâmica/base parcial; não classificar casas por suposição. Institucionais/editor seguem separados.
 

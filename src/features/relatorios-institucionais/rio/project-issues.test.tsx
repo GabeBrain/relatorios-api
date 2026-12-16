@@ -14,7 +14,8 @@ const months=Array.from({length:13},(_,i)=>shift('2026-10',i-12));
 function project(id:number,patch:Row={}):Row{return {building_id:id,building_name:`Empreendimento sintético ${id}`,address:'endereço não autorizado',token:'não exportar credencial',release_date:'2025-01-01',building_subtype:'Condomínio de Casas',standard:'Standard',work:'Horizontal',typologies_history:months.map(period=>({period,typology_id:1,qty:100,typology_stock:2,price:500000,private_area:50,type_of_typology:'Padrão',building_status:'Construção',pattern:'Standard',number_bedroom:2})),...patch};}
 function source(segment:Segment,rows:Row[]):Source{return {city:selection.city,uf:'RJ',segment,metric:'details',group:'Empreendimento',complete:true,rows,requests:1,httpStatus:200,failure:null,endpoint:'https://geobrain.com.br/public-api/v2/building-with-history-internal',finishedAt:'2026-12-16T12:00:00Z'};}
 function incomplete(id:number){const b=project(id);(b.typologies_history as Row[]).push({period:'2026-09',typology_id:2,typology_stock:3,qty:10});return b;}
-function fixture(){return [source('Vertical',[project(1),incomplete(100)]),source('Horizontal',[...Array.from({length:26},(_,i)=>project(1000+i,{building_subtype:''})),incomplete(600)]),source('Comercial',[project(3)])];}
+function unclassifiedProject(id:number){const b=project(id,{building_subtype:'',standard:'Sem padrão'});for(const row of b.typologies_history as Row[])row.pattern='Sem padrão';return b;}
+function fixture(){return [source('Vertical',[project(1),incomplete(100)]),source('Horizontal',[...Array.from({length:26},(_,i)=>unclassifiedProject(1000+i)),incomplete(600)]),source('Comercial',[project(3)])];}
 afterEach(cleanup);
 describe('Rio: causas identificadas e redação',()=>{
  it('identifica os dois excluídos, inclusive a tipologia anterior ausente no fechamento',()=>{
@@ -26,7 +27,7 @@ describe('Rio: causas identificadas e redação',()=>{
  it('preserva os 26 horizontais e seus campos disponíveis no JSON e nos Insights',()=>{
   const report=calculateRio(selection,fixture()),entries=rioDiagnostic(report).dataIssues.filter(e=>e.issue.field==='building_subtype'&&e.issue.month==='2026-10');
   expect(entries).toHaveLength(26);expect(new Set(entries.map(e=>e.issue.buildingId)).size).toBe(26);
-  expect(entries[0].issue.evidence).toMatchObject({building_subtype:'',standard:'Standard',work:'Horizontal',number_bedroom:2,private_area:50,qty:100,typology_stock:2,price:500000});
+  expect(entries[0].issue.evidence).toMatchObject({building_subtype:'',standard:'Sem padrão',work:'Horizontal',number_bedroom:2,private_area:50,qty:100,typology_stock:2,price:500000});
   expect(entries[0].referencePages).toEqual([21,24,32]);
   const onPage=vi.fn();render(<RioProjectIssues report={report} onPage={onPage}/>);
   fireEvent.change(screen.getByLabelText('Buscar empreendimento por nome, ID ou segmento'),{target:{value:'1025'}});

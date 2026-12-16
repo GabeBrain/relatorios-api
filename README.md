@@ -71,3 +71,6 @@ docs/                 Documentação — ver docs/README.md
 ```
 
 Documentação detalhada em [`docs/`](./docs/README.md).
+
+
+[Rotina corporativa e continuidade](ROTINA_CORPORATIVA_2026-12-16.md)

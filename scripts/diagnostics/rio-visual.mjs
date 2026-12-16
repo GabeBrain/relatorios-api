@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import {unzipSync,strFromU8} from 'fflate';
 
 const base='http://127.0.0.1:4225',folder=resolve('.local-inputs/relatorios-lucas/rio/visual-2026-12-15');await mkdir(folder,{recursive:true});
+const workProducts=process.argv.includes('--work-products')||process.argv.includes('--global-products');
+const globalProducts=workProducts;
 const server=spawn(process.execPath,[resolve(process.env.RIO_QA_SERVER??'scripts/diagnostics/modelo03-preview-server.mjs'),'4225'],{windowsHide:true,stdio:process.env.RIO_QA_SERVER?'inherit':'ignore'});
 let browser;const results=[];
 const months=Array.from({length:13},(_,i)=>new Date(Date.UTC(2025,5+i,1)).toISOString().slice(0,7));
@@ -31,7 +33,7 @@ try{
    if(scenario.state==='competence-gap')detail.period='2026-10';
    let details=[0,1].map(j=>({...detail,building_id:`${detail.building_id}-${j}`,typologies_history:detail.typologies_history.filter(r=>r.typology_id===`plant-${j}`)}));
    if(scenario.state==='identified-causes'){
-    if(segment==='Horizontal')details=Array.from({length:26},(_,i)=>({...detail,building_id:`identified-horizontal-${i}`,name:`Horizontal sintético ${i}`,building_subtype:''}));
+    if(segment==='Horizontal')details=Array.from({length:26},(_,i)=>({...detail,building_id:`identified-horizontal-${i}`,name:`Horizontal sintético ${i}`,building_subtype:'',...(!workProducts?{standard:'Sem padrão',typologies_history:detail.typologies_history.map(row=>({...row,pattern:'Sem padrão'}))}:{}),...(workProducts?{work:i<14?'Loteamento Fechado':i===14?'Loteamento Aberto':i===15?'Condomínio de Casas/Sobrados':'Standard'}:{})}));
     if(segment!=='Comercial'){const bad={...detail,building_id:`identified-excluded-${segment}`,name:`Excluído sintético ${segment}`,typologies_history:[...detail.typologies_history,{...detail.typologies_history[0],period:'2026-05',typology_id:'missing-in-june'}]};details.push(bad);}
    }
    const data=metric==='building-with-history-internal'?details:months.flatMap(period=>['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo'].map(group=>({city:'Rio de Janeiro',state:'RJ',building_type:segment,period,group,stock:group==='Standard'?2:group==='Médio-Alto'?9:0,releases_in_period:group==='Standard'?3:0,liquid_sales:group==='Standard'?3:0,vgv_stock:5000000,vgv_release:1500000,vgv_liquid_sales:1500000})));
@@ -83,21 +85,23 @@ try{
     }else await page.getByRole('tab',{name:'Slides',exact:true}).click();
     if(scenario.state==='identified-causes'){
      await page.getByRole('tab',{name:'Insights do analista'}).click();
-     await page.getByLabel('Buscar empreendimento por nome, ID ou segmento').fill('identified-horizontal-25');
-     await page.getByText('Horizontal sintético 25 · ID identified-horizontal-25',{exact:true}).waitFor();
+     await page.getByText(/Regra global de Lucas \(16\/12\/2026\)/).waitFor();
+     await page.getByLabel('Buscar empreendimento por nome, ID ou segmento').fill(globalProducts?'identified-excluded-Vertical':'identified-horizontal-25');
+     await page.getByText(globalProducts?'Excluído sintético Vertical · ID identified-excluded-Vertical':'Horizontal sintético 25 · ID identified-horizontal-25',{exact:true}).waitFor();
      await page.getByText('Outras informações disponíveis deste registro',{exact:true}).first().click();
      await page.getByText('Quantidade histórica',{exact:true}).first().waitFor();
      await page.screenshot({path:resolve(folder,`identified-causes-${scenario.width}.png`),fullPage:true});
      await page.getByRole('tab',{name:'Slides',exact:true}).click();
     }
     if(scenario.exports){
-     const jsonDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Baixar diagnóstico JSON'}).click();const json=await jsonDownload;const jsonPath=resolve(folder,json.suggestedFilename());await json.saveAs(jsonPath);const text=await readFile(jsonPath,'utf8'),audit=JSON.parse(text);if(scenario.state!=='identified-causes')assert.ok(!text.includes('Private project'));assert.equal(audit.schema,'sinduscon-rio-report-v2');if(scenario.state!=='identified-causes')assert.equal(audit.slides.filter(s=>s.status==='partial'||s.status==='waiting-source').length,0);else{const cases=audit.dataIssues.filter(e=>e.issue.field==='building_subtype'&&e.issue.month==='2026-06');assert.equal(new Set(cases.map(e=>e.issue.buildingId)).size,26);assert.equal(Object.values(audit.summary.states).reduce((a,b)=>a+b,0),audit.summary.pages);assert.ok(cases.every(e=>e.issue.evidence.qty!==null));}
+     const jsonDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Baixar diagnóstico JSON'}).click();const json=await jsonDownload;const jsonPath=resolve(folder,json.suggestedFilename());await json.saveAs(jsonPath);const text=await readFile(jsonPath,'utf8'),audit=JSON.parse(text);if(scenario.state!=='identified-causes')assert.ok(!text.includes('Private project'));assert.equal(audit.schema,'sinduscon-rio-report-v2');if(scenario.state!=='identified-causes')assert.equal(audit.slides.filter(s=>s.status==='partial'||s.status==='waiting-source').length,0);else{const cases=audit.dataIssues.filter(e=>e.issue.field==='building_subtype'&&e.issue.month==='2026-06');assert.equal(new Set(cases.map(e=>e.issue.buildingId)).size,globalProducts?0:workProducts?10:26);assert.equal(Object.values(audit.summary.states).reduce((a,b)=>a+b,0),audit.summary.pages);assert.ok(cases.every(e=>e.issue.evidence.qty!==null));}
+     if(globalProducts){assert.ok(audit.criteria.some(c=>c.includes('Regra global de Lucas')));const products=audit.slides.find(s=>s.sourcePage===20).table.rows;assert.equal(products.find(r=>r.label==='Condomínio de Casas/Sobrados').values[0],11);assert.equal(products.find(r=>r.label==='Loteamento Fechado').values[0],14);assert.equal(products.find(r=>r.label==='Loteamento Aberto').values[0],1);}
      const pptDownload=page.waitForEvent('download',{timeout:120000});await page.getByRole('button',{name:'Baixar PPTX editável'}).click();const ppt=await pptDownload,pptPath=resolve(folder,ppt.suggestedFilename());await ppt.saveAs(pptPath);const zip=unzipSync(new Uint8Array(await readFile(pptPath))),slides=Object.keys(zip).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k));assert.equal(slides.length,audit.summary.pages);assert.ok(slides.some(k=>strFromU8(zip[k]).includes('<a:tbl>')));assert.ok(slides.some(k=>strFromU8(zip[k]).includes('custGeom')));assert.ok(zip['customXml/sinduscon-rio-audit.xml']);
-     const summaryNumber=audit.slides.findIndex(s=>s.sourcePage===7)+1,summaryXml=strFromU8(zip[`ppt/slides/slide${summaryNumber}.xml`]);assert.ok(summaryXml.includes('<a:tbl>'));assert.ok(summaryXml.includes('<a:gradFill'));assert.match(summaryXml,/548ac4/i);assert.match(summaryXml,/ff6672/i);assert.ok(slides.some(k=>strFromU8(zip[k]).includes('DESTAQUES')));assert.ok(slides.some(k=>strFromU8(zip[k]).includes('foram identificados')));if(scenario.state==='identified-causes')assert.ok(strFromU8(zip['customXml/sinduscon-rio-audit.xml']).includes('identified-horizontal-25'));
+     const summaryNumber=audit.slides.findIndex(s=>s.sourcePage===7)+1,summaryXml=strFromU8(zip[`ppt/slides/slide${summaryNumber}.xml`]);assert.ok(summaryXml.includes('<a:tbl>'));assert.ok(summaryXml.includes('<a:gradFill'));assert.match(summaryXml,/548ac4/i);assert.match(summaryXml,/ff6672/i);assert.ok(slides.some(k=>strFromU8(zip[k]).includes('DESTAQUES')));assert.ok(slides.some(k=>strFromU8(zip[k]).includes('foram identificados')));if(scenario.state==='identified-causes')assert.ok(strFromU8(zip['customXml/sinduscon-rio-audit.xml']).includes(globalProducts?'identified-excluded-Vertical':'identified-horizontal-25'));
     }
    }
   }
   assert.deepEqual(errors,[]);results.push({...scenario,heavy,catalogPages,errors});await context.close();
  }
- await writeFile(resolve(folder,process.argv.includes('--causes-only')?'results-causes.json':process.argv.includes('--stress-only')?'results-stress.json':process.argv.includes('--competence-only')?'results-competence.json':process.argv.includes('--export-only')?'results-export.json':'results.json'),JSON.stringify(results,null,2));process.stdout.write(JSON.stringify(results,null,2));
+ await writeFile(resolve(folder,globalProducts?'results-global-products.json':workProducts?'results-work-products.json':process.argv.includes('--causes-only')?'results-causes.json':process.argv.includes('--stress-only')?'results-stress.json':process.argv.includes('--competence-only')?'results-competence.json':process.argv.includes('--export-only')?'results-export.json':'results.json'),JSON.stringify(results,null,2));process.stdout.write(JSON.stringify(results,null,2));
 }finally{await browser?.close();server.kill();}

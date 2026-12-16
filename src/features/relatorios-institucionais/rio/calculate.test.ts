@@ -87,7 +87,7 @@ describe('Sinduscon-RJ: contrato e cobertura histórica',()=>{
   const report=calculateRio(s,[source('Vertical',[{...project(1),release_date:'2026-07-01'}]),source('Horizontal',[]),source('Comercial',[])]),slide=report.slides.find(s=>s.sourcePage===9)!;expect(slide.status).toBe('available');expect(slide.table?.rows.at(-1)?.values.filter((_,i)=>[0,2,4].includes(i))).toEqual([0,0,0]);
  });
  it('tipo horizontal desconhecido não é confirmado como ausência de condomínios',()=>{
-  const report=calculateRio(s,[source(),source('Horizontal',[{...project(1),building_subtype:''}]),source('Comercial')]),slide=report.slides.find(s=>s.sourcePage===21)!;expect(slide.status).toBe('waiting-source');expect(slide.issues[0].field).toBe('building_subtype');expect(slide.table?.rows.flatMap(r=>r.values).every(v=>v===null)).toBe(true);
+  const report=calculateRio(s,[source(),source('Horizontal',[{...project(1,[plant({pattern:'Sem padrão'})]),building_subtype:''}]),source('Comercial')]),slide=report.slides.find(s=>s.sourcePage===21)!;expect(slide.status).toBe('waiting-source');expect(slide.issues[0].field).toBe('building_subtype');expect(slide.table?.rows.flatMap(r=>r.values).every(v=>v===null)).toBe(true);
  });
  it('participações de oferta e estoque usam denominadores próprios e conservam 100%',()=>{
   const report=calculateRio(s,[source('Vertical',[project(1,[plant(),plant({typology_id:2,qty:20,typology_stock:8,pattern:'Médio'})])]),source('Horizontal'),source('Comercial')]),slide=report.slides.find(s=>s.sourcePage===10)!;
