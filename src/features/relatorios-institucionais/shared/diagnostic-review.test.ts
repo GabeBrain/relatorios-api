@@ -4,6 +4,7 @@ import {calculateReport as calculate01,physicalPages as pages01} from '../modelo
 import {diagnostic as diagnostic01} from '../modelo-01/diagnostic';
 import {fixture as fixture01,selection as selection01,catalog as catalog01} from '../modelo-01/__tests__/fixture';
 import {citiesFor as cities01} from '../modelo-01/model';
+import {referenceSlides,omittedReferencePositions} from '../modelo-01/reference';
 import {calculateReport as calculate02} from '../modelo-02/calculate';
 import {diagnostic as diagnostic02} from '../modelo-02/diagnostic';
 import {fixture as fixture02,selection as selection02,catalogFor} from '../modelo-02/__tests__/fixture';
@@ -21,9 +22,13 @@ it('resume tentativas e recuperações sem copiar campos privados nem inferir ap
  expect(review.durationMs).toBeNull();expect(review.sources[0].investigations).toMatchObject({attempts:1,emptyCompleted:1,applied:0});expect(review.sources[0].monetaryRecovery.unresolvedMonths).toEqual(['2026-05']);
  expect(JSON.stringify(review)).not.toMatch(/PRIVATE_TOKEN|PRIVATE_ADDRESS/);
 });
-it('Modelo 01 exporta review com as 26 páginas MCMV e referências originais preservadas',()=>{
+it('Modelo 01 exporta as páginas MCMV previstas no contrato e registra as omissões',()=>{
  const s={...selection01,report:'mcmv-sp'},r=calculate01(s,cities01(s,catalog01),[],fixture01(s),'2026-12-01T12:00:00Z'),d=diagnostic01(r);
- expect(d.diagnosticFormatVersion).toBe('2.0.0');expect(d.review.slides).toHaveLength(26);expect(d.review.counts.pages).toBe(pages01(r.slides).length);
+ expect(d.diagnosticFormatVersion).toBe('2.0.0');
+ expect(d.review.slides.map(x=>x.referenceNumbers[0])).toEqual(referenceSlides(s).map(x=>x.number));
+ expect(d.review.slides.some(x=>x.referenceNumbers.includes(11))).toBe(false);
+ expect(omittedReferencePositions(s)).toContain(11);
+ expect(d.review.counts.pages).toBe(pages01(r.slides).length);
  expect(d.review.slides.find(x=>x.id==='price-series-24')!.referenceNumbers).toEqual([24]);expect(JSON.stringify(d)).not.toMatch(/PRIVATE_PROJECT|PRIVATE_ADDRESS|typologies_history/);
 });
 it('Modelo 02 liga ocorrência de fonte às páginas físicas sem alterar células',()=>{

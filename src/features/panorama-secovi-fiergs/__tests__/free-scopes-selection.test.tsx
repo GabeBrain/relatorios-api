@@ -52,6 +52,7 @@ describe('seleção FIERGS e invalidação de resultado', () => {
     expect(screen.queryByTestId('report-scope')).toBeNull();
     expect(mocks.session.mock.calls.length).toBeGreaterThan(sessions);
     fireEvent.click(screen.getByRole('button', { name: 'Gerar relatório' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar relatório com grupos' }));
     await waitFor(() => expect(screen.getByTestId('report-scope').textContent).toBe('Alvorada, Cachoeirinha/RS'));
     fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: 'secovi-sp' } });
     expect(screen.queryByTestId('report-scope')).toBeNull();
@@ -79,6 +80,8 @@ describe('seleção FIERGS e invalidação de resultado', () => {
     expect(screen.queryByText('Apresentação dos territórios')).toBeNull();
     expect(screen.queryByLabelText('Nome do território 1')).toBeNull();
     fireEvent.click(screen.getByRole('button',{name:'Gerar relatório'}));
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button',{name:'Gerar relatório com grupos'}));
     await waitFor(()=>expect(screen.getByTestId('report-scope')).toBeInTheDocument());
     expect(mocks.fetch.mock.calls[0][0].presentation.layout).toBe('integrated');
     expect(mocks.fetch.mock.calls[0][0].presentation.units.map(u=>u.cities.length)).toEqual([1,1]);
