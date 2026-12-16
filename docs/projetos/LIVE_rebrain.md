@@ -862,6 +862,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-16 — Rio: reconhecer os tipos explícitos de work — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Rio, classificação horizontal. Base `0d8afe9c`, main limpa/0–0 após fetch, origin único. [Novo JSON e correção](../features/relatorios-institucionais/rio/WORK_HORIZONTAL_2026-12-16.md).
+- **Evidência/entrega:** novo diagnóstico preserva os casos reais. Entre26horizontais antes sem tipo reconhecido, `work` explicita14loteamentos fechados,1aberto e1condomínio de casas/sobrados; os outros10 têm padrões de preço e continuam sem produto definido. Leitor aceita somente tipos explícitos dework como alternativa aos campos de produto; não infere casas de padrão/dormitórios/nome. Redação e quadros mostram o recorte conhecido com base parcial; JSON identifica a versão nova.
+- **Validação:**63testes Rio e23dirigidos finais, tipos/lint/build aprovados. Edge desktop/celular, JSON/PPTX e narrativa do recorte confirmado conferidos em fixtures14+1+1+10, sem perdas de estoque/quantidade. Sem nova coleta autenticada: conferir geração real após publicação. Os dois excluídos por fotografia permanecem pendentes; não confundir85causas com85empreendimentos.
+- **Etapas/Pendências:** correção local; autorização de envio e nova geração deoutubro necessárias. Resolver os10produtos ainda desconhecidos com evidência da origem. Institucionais/editor continuam separados; sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-16 — Rio: empreendimentos identificados nos Insights/JSON e análise em parágrafos — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / Panorama Rio. Base `0643e964`, main limpa/0–0 após fetch, origin único. [Diagnóstico de outubro, implementação e evidências](../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md).
@@ -3028,6 +3036,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **16/12 — Rio / work:** leitor corrigido para produtos explícitos no campo misto; reprodução dos16reconhecíveis e10pendentes validada. Sem alterar contrato de preços ou a exclusão de fotografias incompletas; conferir nova geração real após envio autorizado.
+
 - **16/12 — Rio / causas e redação:** identificação individual e evidências em Insights/JSON, análises em parágrafos e resumo físico reconciliado implementados e validados localmente; publicação e conferência real de outubro pendentes.
 
 - **16/12 — Maceió trimestral:** revisão generalizada para todos os trimestres e equipe técnica editável implementadas; sete municípios incluindo Coqueiro Seco. Validação local/Edge/PPTX realizada; geração real e homologação após publicação pendentes.
@@ -3342,6 +3352,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **16/12 — Rio / work:** enviar mediante autorização, regeraroutubro e conferir o agrupamento dos16tipos explícitos/recorte de casas. Os10padrões não viram produto por inferência; dois registros sem fotografia continuam excluídos. Ver matriz com evidência do novo JSON.
 
 - **16/12 — Rio / outubro identificado:** autorizar envio, confirmar deploy e regerar o JSON/PPTX para localizar os dois excluídos e os26horizontais reais sem tipo, com os demais campos preservados nos Insights. Arquivo anterior não permite recuperar os IDs. Conferir redação dinâmica/base parcial; não classificar casas por suposição. Institucionais/editor seguem separados.
 

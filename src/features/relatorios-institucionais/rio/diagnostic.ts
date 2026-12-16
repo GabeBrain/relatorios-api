@@ -13,5 +13,5 @@ export function rioIssueEntries(report:RioReport) {
 }
 export function rioDiagnostic(report:RioReport){
  const pages=rioPages(report.slides);
- return {...report,processingVersion:'2026-12-16-project-causes-narrative',dataIssues:rioIssueEntries(report),summary:{pages:pages.length,states:pages.reduce<Record<string,number>>((counts,page)=>({...counts,[page.slide.status]:(counts[page.slide.status]??0)+1}),{})},presentation:pages.map(page=>({page:page.number,slideId:page.slide.id,referencePage:page.slide.sourcePage,part:page.part,parts:page.parts}))};
+ return {...report,processingVersion:'2026-12-16-project-causes-narrative-work-v2',dataIssues:rioIssueEntries(report),summary:{pages:pages.length,states:pages.reduce<Record<string,number>>((counts,page)=>({...counts,[page.slide.status]:(counts[page.slide.status]??0)+1}),{})},presentation:pages.map(page=>({page:page.number,slideId:page.slide.id,referencePage:page.slide.sourcePage,part:page.part,parts:page.parts}))};
 }

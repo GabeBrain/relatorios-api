@@ -4,6 +4,7 @@ import {REFERENCE,SEGMENTS,STANDARDS,PRICE_CRITERIA,period,shift,norm,segmentLab
 import type {Row} from '../modelo-03/types';
 import {rioProjectIssue,rioEvidence,plantIssue,uniqueProjectIssues,valueReason,evidenceReason} from './project-issues';
 import {buildRioNarrative} from './narrative';
+import {rioHorizontalProduct} from './horizontal-product';
 
 const number=(v:unknown,integer=false):number|null=>{
  if(typeof v!=='number'&&(typeof v!=='string'||!v.trim()))return null;
@@ -18,7 +19,7 @@ const sum=(values:(number|null)[])=>{if(values.some(v=>v===null))return null;con
 const label=(v:unknown,fallback:string)=>typeof v==='string'&&v.trim()?v.trim().replace(/\s+/g,' '):fallback;
 const standard=(v:unknown)=>{const known=['Compacto','Econômico','Standard','Médio','Médio-Alto','Alto','Luxo','Super Luxo'];return known.find(x=>norm(x)===norm(v))??label(v,'Padrão não informado');};
 const bed=(v:unknown)=>{const n=number(v,true);return n===null||n<0?'Dormitórios não informados':n===0?'Studio / loft':n>=4?'4 ou mais dormitórios':`${n} ${n===1?'dormitório':'dormitórios'}`;};
-const product=(b:Row)=>[b.building_subtype,b.subtype,b.product_type,b.horizontal_type].map(value=>label(value,'')).find(Boolean)??'Tipo não informado';
+const product=rioHorizontalProduct;
 const issuesFor=(issues:Issue[])=>{
  const groups=new Map<string,Issue>();for(const i of issues){const key=`${i.segment}/${i.month}/${i.field}/${i.reason}/${i.impact}`;const current=groups.get(key);if(current)current.count+=i.count;else groups.set(key,{...i});}return [...groups.values()];
 };
@@ -110,7 +111,7 @@ function capacitySlide(frame:Frame,sourcePage:number,title:string,group:Group,co
  const values=(rs:Plant[],emptyUnknown=false)=>{const a=measures(rs);return emptyUnknown?Array.from({length:8},()=>null):[a.projects,ratio(a.projects,total.projects),a.quantity,ratio(a.quantity,total.quantity),a.stock,ratio(a.stock,total.stock),ratio(a.sold,a.quantity),a.availability];};
  slide.table=table(['Nº empreend.','Em (%)','Oferta lançada','Em (%)','Oferta final','Em (%)','Vendidas (%)','Disp. / O.L. (%)'],[...labels.map(g=>{const selected=rows.filter(r=>key(r)===g);return {label:g,values:values(selected,!selected.length&&slide.status!=='available')};}),...group==='year'?[{label:`A partir de ${year-2}`,values:values(rows.filter(r=>Number(r.year)>=year-2))}]:[],{label:'Total',values:values(rows)}],['count','percent','count','percent','count','percent','percent','percent'],dimension(group));
  if(total.quantity===null){slide.status=slide.status==='waiting-source'?'waiting-source':'partial';slide.issues.push({segment:frame.segment,month:frame.month,field:'qty',reason:'Capacidade histórica ausente, inválida ou menor que o estoque; quantidades de estoque preservadas.',impact:'value-unavailable',count:rows.filter(r=>r.quantity===null||r.quantity<r.stock).length||1});slide.dataIssues=uniqueProjectIssues([...(slide.dataIssues??[]),...rows.filter(r=>r.quantity===null||r.quantity<r.stock).map(plant=>plantIssue(frame,frame.segment,frame.month,plant,'qty','Capacidade histórica ausente, inválida ou menor que o estoque; estoque válido preservado.',plant.quantity!==null?'capacidade menor que estoque':evidenceReason(plant.evidence,'qty')))]);}
- slide.notes=['Oferta lançada = capacidade histórica dos empreendimentos com oferta no fechamento; não são lançamentos do mês.','Vendas acumuladas = capacidade histórica − oferta final; disponibilidade = oferta final / capacidade histórica.',...condos?['Condomínios de casas identificados pelo subtipo explícito. Tipos desconhecidos permanecem no quadro geral.']:[]];
+ slide.notes=['Oferta lançada = capacidade histórica dos empreendimentos com oferta no fechamento; não são lançamentos do mês.','Vendas acumuladas = capacidade histórica − oferta final; disponibilidade = oferta final / capacidade histórica.',...condos?['Condomínios de casas identificados pelo tipo explícito nos campos de produto ou em work. Work com padrão de preço não define o produto; tipos desconhecidos permanecem no quadro geral.']:[]];
  return slide;
 }
 function priceSlide(frame:Frame,sourcePage:number,title:string,group:Group,condos=false):RioSlide {

@@ -17,6 +17,11 @@ Os slides 31–33 da referência voltam a parágrafos calculados; os cartões nu
 Destaques permanecem auxiliares. Pendências individuais incluem nome/ID, tipologia, dados
 disponíveis, motivo e páginas físicas afetadas. Arquivos antigos sem identidade exigem regeração.
 
+**Conferência do novo JSON de outubro:** [tipo explícito no campo misto work](WORK_HORIZONTAL_2026-12-16.md).
+`work` pode informar produto ou padrão de preço: aceitar apenas rótulos explícitos de produto;
+Alto/Médio/Luxo/Standard e “Fechado” isolado não classificam casas ou loteamentos. Quadros de
+casas com subconjunto confirmado continuam parciais enquanto houver horizontais sem tipo.
+
 ## Referência e escopo
 
 [PowerPoint de referência](https://docs.google.com/presentation/d/14iKSCbQtaX8b2g1l7Mim6CO6BKLFc7lG/edit),

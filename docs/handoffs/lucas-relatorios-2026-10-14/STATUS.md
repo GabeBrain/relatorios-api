@@ -1,3 +1,8 @@
+## 16/12/2026 — Rio: novo JSON revela tipos no campo work
+
+- Base `0d8afe9c`, main limpa/origin0–0 após fetch, Windows deste checkout. [Conferência](../../features/relatorios-institucionais/rio/WORK_HORIZONTAL_2026-12-16.md):26horizontais dividem-se em16tipos explícitos emwork e10padrões de preço. Leitura do campo misto corrigida sem inferir casas de padrão ou quartos. Dois excluídos por fotografia continuam pendentes; o novoJSONjá identifica os casos e fecha37páginas/estados.
+-63testes,23dirigidos finais, tipos/lint/build e Edge desktop/celular com JSON/PPTX conferidos. Sem nova geração autenticada ou escritaMonday; publicação autorizada e conferência real do recorte são próximas etapas.
+
 ## 16/12/2026 — Rio: causas identificadas e redação
 
 - Windows deste checkout, base `0643e964`, main limpa/0–0 após fetch, origin único. [Matriz](../../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md): diagnóstico real de outubro confirma dois excluídos por fotografia e26horizontais sem tipo. Identificação e evidências dos casos autorizadas por Lucas em Insights e JSON; análises dos três segmentos restauradas em parágrafos dinâmicos, sem números de junho ou classificação arbitrária de casas.
