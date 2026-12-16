@@ -6,8 +6,25 @@
   "sourcePages": 37,
   "contentPeriod": "2026-06",
   "assets": {
+    "institutional-2-0.jpg": "cfa4b60b50feff8245d95f95be00ce292503628f9ca843189dd47a706d97102c",
+    "institutional-3-0.jpg": "5695d3f0709a1d2134f38173eb2fee42bdd37167ef689dd6260eb035782f54ed",
+    "institutional-4-0.jpg": "a13d01c93caff445bb7328a25ff50d72ea09f9da51bccc417dfb8e13d5f9af2e",
     "reference-1.png": "ced0222a65cca56a7f1a5e0adcb62a26a87ed80be486e3c2c8608324eb6dbb00",
     "reference-4.png": "ceb0f9dcf2c42efd8244cfedd8732a6a0b01c9665852872e995500b90c358b79",
-    "reference-6.png": "6fc9987c64c0c0f16c2fd1ce61f2dce5e07076abb70747133ef812653a345c66"
+    "reference-6.png": "6fc9987c64c0c0f16c2fd1ce61f2dce5e07076abb70747133ef812653a345c66",
+    "section-general.png": "b986b40bdce57483d57ad5238015c4e1b12947111dc9c4458f870dfd2aa9b5c8",
+    "section-vertical.png": "dd6d45a0e23000df79f66c8ced89080d64f22ce271f3298f3957f1e83931b3bb",
+    "section-horizontal.png": "d295e10f8429df61d5773df84201e934a9f2454bc03cfb6e01fe07fb4b8734e2",
+    "section-background.png": "17615ba610432b85f8ea4f2e42f5fee9a2a9005c715f35dd106468a0baf909de"
+  },
+  "reviewedAt": "2026-12-15",
+  "derivedBackground": "about-copy-background.json: horizontal colour samples at the body margins, for editable SVG text overlay.",
+  "sectionBackgrounds": {
+    "6": "section-general.png",
+    "8": "section-vertical.png",
+    "16": "section-background.png",
+    "19": "section-horizontal.png",
+    "25": "section-background.png",
+    "30": "section-background.png"
   }
 }

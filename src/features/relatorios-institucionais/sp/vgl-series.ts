@@ -1,4 +1,4 @@
-import incc from './incc-di.json';
+import {REPORT_INCC_SNAPSHOT as incc} from '../shared/incc-loader';
 import { isSpMunicipalPreview, monthOf, type SpPreview } from './model';
 import { buildSpLaunchSeries, buildSpSalesSeries, type SpLaunchSeries } from './launch-series';
 import { buildSpProjectTrends, buildSpTrendBreakdown } from './project-trends';

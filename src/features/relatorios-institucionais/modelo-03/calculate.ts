@@ -4,7 +4,7 @@ import {standardPriceBands,priceBandLegend} from './standard-price-bands';
 import {CoverageError,expectedObservations,surveyCadence} from './coverage';
 import {rentalSlide} from './rentals';
 import {standardFamily,STANDARD_GROUPS} from './classification';
-import indicesFile from '../fortaleza/incc-di.json';
+import {REPORT_INCC_SNAPSHOT as indicesFile} from '../shared/incc-loader';
 import {historyFingerprint} from '@/features/panorama-secovi-fiergs/domain/building-history';
 import {DEFINITIONS_FOR,type Definition} from './blueprint';
 import {norm,period,shift,location,isPairStudy,studyLabel,geographyMode,regionalPreset,regionalLabel,closingLabel,competence,type Selection} from './model';

@@ -862,6 +862,64 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-16 — Rio: empreendimentos identificados nos Insights/JSON e análise em parágrafos — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Rio. Base `0643e964`, main limpa/0–0 após fetch, origin único. [Diagnóstico de outubro, implementação e evidências](../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md).
+- **Evidência:** arquivo real registra um vertical e um horizontal excluídos por fotografia incompleta;26horizontais sem tipo impedem os quadros exclusivos de casas. O JSON antigo não preservou nomes/IDs. Esta sessão não os inferiu nem realizou nova coleta autenticada.
+- **Entrega:** causas individuais com nome/ID, tipologia, competência, campo/motivo/impacto, dados disponíveis e páginas físicas afetadas preservadas em Insights e JSON por pedido explícito de Lucas. Busca/lista expansível; classificação desconhecida diferenciada das exclusões. Campo explícito alternativo não é ocultado por subtipo vazio; nenhuma inferência de casas por padrão/quartos. Estados do diagnóstico fecham com páginas exportadas.
+- **Redação:** análises vertical/horizontal/comercial usam parágrafos factuais da geração, com cobertura parcial, capacidade/estoque/preços e lançamentos. Sem números históricos fixos ou juízo automático de estoque baixo. Parágrafos nativos na prévia/PPTX; indicadores permanecem auxiliares na aba Destaques.
+- **Validação:**68testes Rio/coletor aprovados; build/tipos/lint dirigidos conferidos. Roteiro novo de causas emdesktop/celular com os26casos sintéticos, busca/evidências, JSON e PPTX lidos; limites e verificações finais na matriz. Reutilizados primitives Brain, contrato ProjectDataIssue do Modelo03, carregamento/controles e exportador existentes.
+- **Etapas/pendências:** implementação local; enviar somente após autorização e regerar outubro para obter os nomes/IDs e campos reais. Não declarar identificados os26reais a partir das fixtures. Institucionais/editor de prévia permanecem pendência separada. Sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+### 2026-12-16 — Maceió trimestral: revisão do analista e equipe editável — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Maceió trimestral, qualquer trimestre. Base `7a15fe6a`, main limpa, origin único e 0/0 após fetch. [Apontamentos, decisões e evidências](../features/relatorios-institucionais/maceio/REVISAO_TRIMESTRAL_2026-12-16.md).
+- **Entrega:** sumário inclui horizontal/comercial; Coqueiro Seco integra o recorte trimestral de sete cidades, da autorização/coleta ao diagnóstico/mapa. Séries destacam o trimestre selecionado em todos os anos; zero acumulado sem barra artificial. Variações pequenas de preço usam duas casas quando uma esconderia o valor. Equipe técnica com nome/cargo/foto/visibilidade/restauração na prévia e PPTX, fotos individuais inclusive para integrante antes embutido no raster.
+- **Contrato:** `geobrain-market-v1` e INCC comum preservados. O recorte adicional pode alterar os totais da RM; nenhum ajuste numérico para coincidir com a referência. Fotos somente em memória desta página.
+- **Validação:** suíte Maceió 377 testes/39 arquivos e regressão final de 26 testes aprovados; tipos/lint/build aprovados. Edge headless 22 cenários, upload com espera real/Brain e erro, edição/navegação/restauração; PPTX sintético de 87 páginas lido com cinco retratos individuais e textos alterados nativos. Primitives Brain, leitura de fotos/quebra de linhas Fortaleza e conversor DrawingML reutilizados.
+- **Limites/Etapas:** implementação local; publicação depende de autorização, seguida de nova geração real e aceite dos sete municípios. PowerPoint COM falhou com `0x80080005`; equivalente por Edge/XML não comprova edição no desktop. Sem coleta imobiliária autenticada, inspeção de deploy ou escrita Monday nesta sessão.
+- **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+
+### 2026-12-15 — Rio: tabelas visuais, blocos01–06 e aba Destaques — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Rio, base `e764ef41`, main limpa e0/0 após fetch. [Matriz visual e evidências](../features/relatorios-institucionais/rio/VISUAL_TABELAS_BLOCOS_2026-12-15.md).
+- **Entrega:** resumo com participações por indicador, barras proporcionais nas células percentuais (verde participação/azul vendas/vermelho disponibilidade), totais e legenda; variações com centro zero. Divisórias originais01–06 com fotos da referência e texto editável. Aba Destaques com indicadores dos três segmentos e acesso ao slide correspondente. Sem mudar preços, escopo ou número de páginas do cenário regular.
+- **Validação:**40testes, tipos/lint/build e roteiro Edge em9cenários; PPTX sintético36páginas lido com tabela, barras e texto nativos. SharedNativeTable, Tabs/Button/Badge e controles/carregamento existentes reutilizados; fonte indisponível/base parcial preservadas. Sem nova coleta autenticada, homologação numérica ou edição PowerPoint desktop nesta rodada.
+- **Etapas/pendências:** revisão implementada localmente; publicação autorizável após conferência. Regerar dados reais e revisar com analista após deploy; autorização anterior cobriu o INCC já enviado.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
+### 2026-12-15 — Relatórios: INCC único em Maceió e Modelos01/02/03 — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / relatórios institucionais. Continuação autorizada após Fortaleza `199515db`; main limpa/0–0 após fetch. [Inventário, contrato e evidências](../features/relatorios-institucionais/INCC_COMPARTILHADO_2026-12-15.md).
+- **Entrega:** Maceió e workers01/02/03 carregam o INCC comum por geração e retêm a mesma série para cálculo/diagnóstico/exportação. Recuperações de VGV e exclusões02 recebem o índice injetado. Snapshot único em shared, removidas cópias SP/Fortaleza; adaptador SP mantido. Diagnósticos registram origem/base/hash reais. Rio nominal e motores sem consumidor INCC não receberam correção nova.
+- **Validação:**800testes/74arquivos;86regressões após centralizar snapshot; Edge/worker/JSON sintéticos, integração do hook Maceió, cancelamento, tipos/lint/build. Sem nova coleta imobiliária autenticada ou consulta real da função externa; regras de preços, períodos e exclusão preservadas.
+- **Etapas/pendências:** integração comum concluída localmente; regerar modelos reais após publicação e conferir índice/indicadores. Atualizador VGV segue ferramenta própria multissérie, fora deste escopo. Publicação desta nova entrega depende de autorização específica.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
+### 2026-12-15 — Fortaleza: INCC automático e continuação dos lançamentos — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Sinduscon Fortaleza, mensal e trimestral. Base `ebaf30ff`, main limpa e origin atualizado na abertura. [Diagnóstico, correções e limites](../features/relatorios-institucionais/fortaleza/REVISAO_2026-12-15.md).
+- **Entrega:** carregador de INCC do SP extraído para compartilhado e integrado à geração Fortaleza, com origem/hash no diagnóstico e mesma série na prévia/exportação. Continuações automáticas de até24registros preservam todos os lançamentos; cenário52capital/67RM gera61páginas mensais e90trimestrais, mantendo referências60/89. Navegação/edição/exportação usam páginas físicas.
+- **Validação:**346testes/30arquivos, tipos, lint e build de produção aprovados. Ensaio Edge/PPTX com dados sintéticos e contagens do diagnóstico; arquivos PPTX/PDF61/90 lidos em regressão. Sem nova coleta autenticada ou homologação de dados reais; avisos de saldo do diagnóstico preservados.
+- **Etapas/pendências:** correção concluída para publicação, push autorizado por Lucas nesta sessão. Auditoria dos outros relatórios para o índice comum fica na próxima entrega por orientação expressa; não declarar migração global. Reutilizados controles/editor/carregamento e layout original das tabelas.
+- **Monday:** [Estudo Fortaleza](https://brain381753.monday.com/boards/18398638577/pulses/13149406420) — `13149406420`. Sem escrita.
+
+### 2026-12-15 — Rio / fechamento da revisão autorizado por Lucas — Codex/Lucas
+
+- **Entrega/publicação:** Lucas autorizou o push da revisão de novembro do Rio. Revisão automática novamente disponível; fetch concluído, main/origin em0/0 na base `3fc6048a`, build padrão de produção (tsc + Vite/esbuild), diff e documentos vivos aprovados. Correções e evidências na [matriz](../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md).
+- **Etapas/pendências:** implementação pronta para publicação autorizada. Geração real com competência consolidada e homologação numérica continuam pendentes; a hipótese de fechamento não foi convertida em confirmação da origem. O novo apontamento de Fortaleza é investigação separada, sem incluí-lo no commit Rio.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
+### 2026-12-15 — Rio: cobertura do mês/fechamento, institucionais e quadros completos — Lucas com Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Rio. [Auditoria do PPTX de novembro e correções](../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md). Base `3fc6048a`, main limpa na abertura; novo origin após transferência. Fetch tentado, mas gravação de FETCH_HEAD bloqueada; 0/0 é referência local, sem presumir atualização remota.
+- **Causa observada:** fontes detalhadas do arquivo de novembro se identificam como outubro; o quadro mostrava somente sete empreendimentos ativos do saldo de fotografias aceitas e apagava classes não sobreviventes. Mensagens repetidas/dupla contagem de fotografia ausente não explicavam o impacto. Identificado também corte temporal no primeiro dia do mês e consultas Tipologia fora do segmento.
+- **Entrega:** institucionais2–4 repostos com artes originais e textos principais editáveis; sete padrões na ordem da referência, percentuais, faixa Até2020/anos recentes/subtotal A partir2024 dinâmicos. Rio coleta somente Padrão nos três segmentos até o último dia do mês (12fontes). Contrato Geobrain por qty preservado em todos os preços.
+- **Insights:** “Novembro ainda não tem cobertura completa”, hipótese de fechamento pendente separada da evidência da fonte, competência/impacto/ação por segmento e seleção explícita do mês anterior. Fonte de outro mês não gera saldo como mercado integral; PPTX bloqueado nesses casos, JSON disponível. Diagnóstico v2, sem duplicar a mesma ausência; recorte automático e meses de Claude Code/Diego preservados.
+- **Validação/limites:** testes dirigidos Rio/coletor e regressão Modelo03; timeout de varredura sob carga passou isolado21/21. Tipos/lint; build alternativo local sem esbuild e Edge com dados sintéticos, institucionais/padrões/anos/curvas e leitura de arquivos. Sem nova coleta autenticada ou confirmação de fechamento de novembro. Revisão automática sem créditos impede ações elevadas: alterações locais sem contornar commit/push.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Sem escrita.
+
 ### 2026-12-15 — Panorama Rio de Janeiro: recorte automático e lista de meses — Claude Code/Diego
 
 - **Ambiente/funcionalidade:** Rebrain / `/rebrain/relatorios-institucionais/rio-de-janeiro`, configuração do relatório.
@@ -2970,6 +3028,18 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **16/12 — Rio / causas e redação:** identificação individual e evidências em Insights/JSON, análises em parágrafos e resumo físico reconciliado implementados e validados localmente; publicação e conferência real de outubro pendentes.
+
+- **16/12 — Maceió trimestral:** revisão generalizada para todos os trimestres e equipe técnica editável implementadas; sete municípios incluindo Coqueiro Seco. Validação local/Edge/PPTX realizada; geração real e homologação após publicação pendentes.
+
+- **15/12 — Rio / revisão visual:** tabelas com barras/participações, divisórias originais e aba Destaques concluídas e verificadas localmente. Publicação específica desta rodada pendente.
+
+- **15/12 — INCC nos relatórios:** SP/Fortaleza/Maceió/Modelos01/02/03 usam carregador e snapshot comuns, incluindo recuperação de VGV/exclusões. Implementação e regressões locais concluídas; publicação/homologação real pendentes. Rio permanece nominal.
+
+- **15/12 — Fortaleza / novembro:** INCC compartilhado com SP e continuações automáticas implementados e validados; publicação autorizada. Prévia/JSON/PPTX/PDF seguem a mesma sequência física. Homologação real após deploy pendente.
+
+- **15/12 — Rio / revisão de novembro:** cobertura de competência/fechamento, Insights úteis, institucionais e quadros corrigidos localmente; contrato Geobrain preservado. Regerar após publicação autorizada para confirmar cobertura real, sem chamar a hipótese de fechamento de confirmação da origem.
+
 - **15/12 — Panorama Rio de Janeiro / Sinduscon-RJ:** primeira versão analítica por rota, contrato Geobrain nos três segmentos, prévia/PPTX editável/JSON e testes locais. Ensaio real e homologação pendentes; sem item no menu. [Matriz](../features/relatorios-institucionais/rio/README.md).
 
 - **14/12 — Institucionais Imprensa:** revisão das cinco regiões implementada/validada localmente; nova geração produtiva e aceite pendentes. [Matriz](../features/relatorios-institucionais/modelo-02/REVISAO_ANALISTA_2026-12-14.md).
@@ -3272,6 +3342,18 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **16/12 — Rio / outubro identificado:** autorizar envio, confirmar deploy e regerar o JSON/PPTX para localizar os dois excluídos e os26horizontais reais sem tipo, com os demais campos preservados nos Insights. Arquivo anterior não permite recuperar os IDs. Conferir redação dinâmica/base parcial; não classificar casas por suposição. Institucionais/editor seguem separados.
+
+- **16/12 — Maceió trimestral:** autorizar envio, confirmar deploy e gerar novamente o trimestre real para conferir contribuição de Coqueiro Seco, destaques, variações pequenas e equipe editada no PPTX; obter aceite do analista. Contrato Geobrain preservado, sem presumir homologação dos novos totais da RM.
+
+- **15/12 — Rio / tabelas e blocos:** autorizar envio desta rodada e conferir nova geração real após deploy, incluindo percentuais, divisórias01–06 e aba Destaques. Ensaios sintéticos não homologam os números imobiliários.
+
+- **15/12 — INCC compartilhado / demais modelos:** autorizar publicação desta entrega e regerar Maceió/01/02/03 com JSON/PPTX pareados; conferir base/origem/hash e quadros monetários. Dependência de publicação da fonte/função oficial permanece explícita. Atualizador VGV não faz parte desta migração.
+
+- **15/12 — Fortaleza / novembro:** após publicação, regerar o relatório real para conferir continuação e seis quadros monetários; divergências de saldo permanecem sob conciliação própria. Auditoria/migração dos demais relatórios ao INCC compartilhado é a próxima entrega, por orientação de Lucas.
+
+- **15/12 — Rio / revisão de novembro:** regularizar indisponibilidade da revisão automática para registrar/publicar as alterações, atualizar refs Git e depois gerar competência com dados consolidados. Comparar fonte de outubro/novembro e quantificar efeitos do corte temporal corrigido; não inferir preços ausentes do PPTX antigo. [Auditoria](../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md).
 
 - **15/12 — Sinduscon-RJ:** publicar somente com autorização; gerar competência real delimitada e conciliar oferta/capacidade/fluxos/preços e classificação horizontal com a referência, sem usar fixtures como homologação. Completar composição institucional/equipe editável. Não liberar menu antes de pedido explícito. Falha preexistente de contagem do Modelo01 em `shared/diagnostic-review.test.ts` registrada na matriz.
 

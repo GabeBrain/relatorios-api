@@ -4,7 +4,7 @@ import {marketSlidesFixture} from './__tests__/market-slides-fixture';
 import {introFixture} from './__tests__/intro-fixture';
 import {maceioCities,type MaceioSelection} from './model';
 import type {MaceioRequest} from './api';
-import incc from '../fortaleza/incc-di.json';
+import incc from '../shared/incc-di.json';
 const selection:MaceioSelection={uf:'AL',city:'Maceió',territory:'capital-rm',periodicity:'monthly',year:2026,position:5};
 describe('Maceió · contratos dos slides21–40',()=>{
  for(const periodicity of ['monthly','quarterly'] as const)it(`ranking ignora fotografias pré-lançamento sem transformar fluxo válido ausente em zero / ${periodicity}`,()=>{

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import incc from './incc-di.json';
+import incc from '../shared/incc-di.json';
 import { buildSpVglSeries } from './vgl-series';
 import { buildSpTemporalPreview } from './temporal';
 import { buildSpLaunchSeries } from './launch-series';

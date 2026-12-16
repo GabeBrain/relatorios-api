@@ -2,6 +2,14 @@
 
 Registro de fatos comprovados, hipóteses e decisões. Atualizado a cada entrega.
 
+## 16/12/2026 — Revisão trimestral e equipe técnica — Lucas / Codex
+
+- **Recorte atual (DET):** a revisão do analista recebida por Lucas inclui Coqueiro Seco e sete municípios no trimestral, para qualquer trimestre. Supera D2 no que limitava essa edição a seis; autorização, coleta, agregados, diagnóstico e mapa seguem o mesmo conjunto. Mensal já incluía a cidade. A evidência histórica dos originais permanece preservada abaixo.
+- **Apresentação (DET):** sumário inclui horizontal/comercial; séries destacam o trimestre selecionado em cada ano disponível; zero acumulado não ganha barra/etiqueta artificial. Variação pequena de preço ganha duas casas quando uma esconderia o valor; zero exato e demais percentuais mantêm sua semântica.
+- **Equipe (DET):** nomes, cargos, fotos e visibilidade dos cinco integrantes trimestrais editáveis na prévia e no PPTX, com restauração e fotos só em memória. Nenhuma publicação ou gravação externa automática.
+- **Preços:** `geobrain-market-v1` e INCC compartilhado preservados. Alteração de recorte pode mudar os totais da RM; sem homologação numérica por fixture.
+- **Evidências/limites:** [matriz da revisão](REVISAO_TRIMESTRAL_2026-12-16.md). Publicação e conferência real pendentes de autorização e nova geração.
+
 ## 09/12/2026 — Reabertura: histórico dos lançamentos e ativos sem estoque
 
 - **Classificação do 17:** fotografia do mês de lançamento prevalece sobre `standard` atual; Alto + Luxo pertencem a Luxo, conforme de-para já confirmado. Várias plantas da mesma família contam um projeto; famílias conflitantes não recebem escolha arbitrária. Falta de fotografia usa cadastro legado com auditoria. Unidades positivas no ano, sem projeto na mesma cidade/família, não podem aparecer como zero silencioso.

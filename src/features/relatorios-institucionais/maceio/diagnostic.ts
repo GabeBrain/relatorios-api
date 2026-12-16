@@ -1,3 +1,4 @@
+import {reportInccAudit} from '../shared/incc-loader';
 import { maceioUsesDetailedStock } from './stock-policy';
 import { maceioCities, maceioPeriod, maceioReference,maceioSlideTitle, type MaceioSelection } from './model';
 import type { MaceioGenerationState } from './useMaceioMarket';
@@ -91,6 +92,7 @@ export function buildMaceioDiagnostic(selection: MaceioSelection, state: Diagnos
     },
     capacityComparison:{vertical:auditMaceioCapacity(sources?.sources,maceioPeriod(selection).end.slice(0,7)),horizontal:auditMaceioCapacity(sources?.horizontal,maceioPeriod(selection).end.slice(0,7))},
     sources: {
+      monetaryIndex:reportInccAudit(sources?.incc,maceioPeriod(selection).end.slice(0,7)),
       vertical: metadata(sources?.sources), horizontal: metadata(sources?.horizontal, true), commercial: metadata(sources?.commercial, true),
       launches: intro?.cities.map(city => ({ city: city.city, unitsComplete: city.unitsComplete, buildingsComplete: city.buildingsComplete, issues: city.issues, failures: city.failures ?? [] })) ?? [],
       caged: intro?.caged ? { snapshotVersion: intro.caged.report?.snapshotVersion??null, publishedThrough: intro.caged.report?.publishedThrough??null, coverageStart: intro.caged.report?.coverageStart??null,referenceMonth:intro.caged.report?.end??null,requestedMonth:intro.caged.requestedEnd??maceioPeriod(selection).end.slice(0,7),

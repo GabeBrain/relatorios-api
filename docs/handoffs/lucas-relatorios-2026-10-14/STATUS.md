@@ -1,3 +1,34 @@
+## 16/12/2026 — Rio: causas identificadas e redação
+
+- Windows deste checkout, base `0643e964`, main limpa/0–0 após fetch, origin único. [Matriz](../../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md): diagnóstico real de outubro confirma dois excluídos por fotografia e26horizontais sem tipo. Identificação e evidências dos casos autorizadas por Lucas em Insights e JSON; análises dos três segmentos restauradas em parágrafos dinâmicos, sem números de junho ou classificação arbitrária de casas.
+- 68testes Rio/coletor, tipos/lint/build aprovados; ensaio dirigido com26horizontais sintéticos emdesktop/celular, JSON/PPTX lidos. Validação final/limites na matriz. Sem nova API autenticada: o arquivo recebido não contém nomes/IDs e não permite recuperar os26reais. Após envio autorizado, regerar outubro e conferir os registros na origem; institucionais/editor permanecem pendência separada. Sem escrita Monday.
+
+## 16/12/2026 — Maceió trimestral e equipe editável
+
+- Windows deste checkout, main limpa na abertura, origin único, fetch confirmado e 0/0 na base `7a15fe6a`. PPTX de Auditorias lido somente leitura; [matriz da revisão](../../features/relatorios-institucionais/maceio/REVISAO_TRIMESTRAL_2026-12-16.md). Sete municípios no trimestral incluindo Coqueiro Seco; sumário/destaques/zero/precisão de variações e equipe técnica editável para qualquer trimestre. Contrato Geobrain e INCC comum preservados.
+- Suíte Maceió 377 testes/39 arquivos e regressão final de 26 testes aprovados, tipos/lint/build e Edge headless 22 cenários; fotos, cargos e nomes editados refletem no PPTX sintético de 87 páginas com objetos separados. PowerPoint COM indisponível (`0x80080005`), equivalente por prévia/XML executado. Sem coleta autenticada, publicação, homologação ou escrita Monday; após envio autorizado, nova geração real com sete municípios.
+
+## 15/12/2026 — Rio / tabelas comparativas e divisórias
+
+- Base `e764ef41` após push INCC, main limpa/0–0 por fetch, origin único. [Revisão visual](../../features/relatorios-institucionais/rio/VISUAL_TABELAS_BLOCOS_2026-12-15.md): tabelas nativas com barras e participações, seis divisórias originais com texto editável, aba Destaques por segmento. Fotos extraídas do PPTX de referência no Desktop somente leitura, hashes registrados.
+- 40testes, tipos/lint/build e9cenários Edge, incluindo PPTX/JSON36páginas sintéticas e estados de falha/base parcial. Sem nova coleta autenticada ou edição no PowerPoint desktop. Publicação desta rodada ainda depende de autorização; sem escrita Monday.
+
+## 15/12/2026 — INCC único / continuação autorizada por Lucas
+
+- Base `199515db`, main limpa, origin único e fetch confirmado em0/0. [Matriz da migração](../../features/relatorios-institucionais/INCC_COMPARTILHADO_2026-12-15.md): Maceió/01/02/03 integrados ao carregador comum; recuperação e exclusões02 recebem a mesma série. Snapshot único shared; adaptador SP preservado e cópias antigas removidas sem diferença histórica.
+- 800testes/74arquivos e86regressões de importação, integração do hook Maceió/cancelamento e worker/JSON no Edge sintético. Tipos/lint/build; sem nova coleta autenticada ou consulta real da função de índice. Publicação específica desta entrega ainda não autorizada; homologação posterior pendente, sem escrita Monday.
+
+## 15/12/2026 — Fortaleza / novembro: INCC compartilhado e continuações
+
+- Windows deste checkout, main, origin único atualizado por fetch na abertura, base `ebaf30ff` limpa após publicação Rio. Diagnóstico recebido mostrou quatro lançamentos excedentes e seis quadros sem INCC de novembro; [correção e validação](../../features/relatorios-institucionais/fortaleza/REVISAO_2026-12-15.md).
+- Carregador SP extraído para compartilhado e integrado ao Fortaleza, sem mudar metodologia; continuação automática na prévia, JSON, PPTX e PDF.346testes, lint, tipos/build e ensaio sintético Edge/PPTX. Sem nova coleta autenticada; divergências de saldo mantidas. Push autorizado por Lucas ao concluir; auditoria dos demais relatórios adiada para a próxima entrega.
+
+## 15/12/2026 — Rio / revisão de novembro: cobertura e leitura do analista
+
+- Base `3fc6048a`/main, recorte automático e meses implementados por Claude Code/Diego preservados. Origin transferido para `inovacaogrupobrain-stack/relatorios-api`. Fetch tentado e bloqueado no sandbox; referência local0/0 não comprova remoto atualizado. Revisão automática indisponível por créditos, sem contornar commit/push.
+- [PPTX de novembro, evidências e correções](../../features/relatorios-institucionais/rio/REVISAO_2026-12-15.md): competência de outubro nas fontes detalhadas, saldo de sete ativos e Insights pouco úteis. Institucionais repostos, padrões/anos/percentuais corrigidos, corte temporal até último dia, 12fontes específicas do Rio e bloqueio de competência incompatível.
+- Lucas apontou possível fechamento de novembro ainda pendente. Insights apresenta essa hipótese com evidência, impacto e ações, sem declarar fechamento confirmado. Preços seguem contrato Geobrain, sem nova coleta autenticada ou substituição por cadastro atual. Validações locais e limites registrados na matriz; sem escrita Monday.
+
 ## 15/12/2026 — Panorama Rio de Janeiro / Sinduscon-RJ: primeira versão por rota
 
 - Windows deste checkout, `main` limpa na abertura, origin único e fetch confirmado; base `b39810e8` em 0/0. Material original de 37 páginas lido em XML e renderizado no PowerPoint somente leitura; conteúdo junho/2026 apesar do nome maio. [Escopo, matriz e evidências](../../features/relatorios-institucionais/rio/README.md).

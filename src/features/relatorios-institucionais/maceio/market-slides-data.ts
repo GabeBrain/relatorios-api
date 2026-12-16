@@ -9,7 +9,7 @@ import { marketMonth, normalizeMarketText, type MarketRow } from './market';
 import { maceioPeriod, maceioScope, type MaceioSelection } from './model';
 import { shiftMonth, type MaceioIntroData, type MaceioSeries } from './intro-data';
 import type { MaceioEnvelope, MaceioRequest } from './api';
-import incc from '../fortaleza/incc-di.json';
+import {REPORT_INCC_SNAPSHOT as incc,type ReportInccSource} from '../shared/incc-loader';
 import {partialNotice} from './partial-data';
 import {projectsForSnapshot} from './project-validation';
 
@@ -17,7 +17,7 @@ export type MonetaryPolicy='unconfirmed'|'INCC-DI';
 export type SlideMetric='releases'|'sales'|'stock'|'details';
 export type SlideGroup='Padrão'|'Tipologia'|'Empreendimento';
 export interface SlideSource {city:string;metric:SlideMetric;group:SlideGroup;rows:MarketRow[];complete:boolean;issue:string|null;requests:number;failure?:{code:string;httpStatus:number|null};endpoint?:string}
-export interface MaceioMarketSlidesData {start:string;end:string;sources:SlideSource[];finishedAt:string;horizontal?:SlideSource[];commercial?:SlideSource[]}
+export interface MaceioMarketSlidesData {start:string;end:string;sources:SlideSource[];finishedAt:string;horizontal?:SlideSource[];commercial?:SlideSource[];incc?:ReportInccSource}
 export interface MaceioChartData {kind:'line'|'area'|'comparison'|'ranking';series:MaceioSeries;groups:string[];values:number[][];years:string[];ranking:{label:string;value:number}[];cities:{label:string;value:number}[];issue:string|null;note:string;money:boolean;rankingVisibleBase?:boolean;warnings?:string[]}
 const patterns=['Luxo','Médio Padrão','MCMV','Compactos'];
 export const maceioSourceMonths=(selection:MaceioSelection)=>{
@@ -81,9 +81,9 @@ export function readCells(selection:MaceioSelection,data:MaceioMarketSlidesData,
  const scope=maceioScope(selection,[...new Set(data.sources.map(source=>source.city))]),months=maceioSourceMonths(selection),cells:Cell[]=[];
  if(!scope.valid||data.start!==months[0]||data.end!==months.at(-1))return {cells,issue:'O histórico não corresponde ao recorte/período selecionado.'};
  if(money&&policy!=='INCC-DI')return {cells,issue:'A série do INCC de Maceió ainda precisa ser definida pelo analista. Escolha o índice somente após confirmar o critério.'};
- const indices:Record<string,number>=incc.indices,base=indices[months.at(-1)!];
+ const indices:Record<string,number>=data.incc?.indices??incc.indices,base=indices[months.at(-1)!];
  const unavailableMonths=new Set<string>();
- if(money&&(!base||base<=0))return {cells,issue:'Falta INCC-DI para o fechamento selecionado; nenhuma base anterior é aplicada silenciosamente.'};
+ if(money&&(!base||base<=0))return {cells,issue:data.incc?.issue??'Falta INCC-DI para o fechamento selecionado; nenhuma base anterior é aplicada silenciosamente.'};
  for(const city of scope.cities){
   const source=data.sources.find(item=>item.city===city&&item.metric===metric&&item.group===group);
   if(!source?.complete)return {cells:[],issue:source?.issue??`${city}: fonte ${metric}/${group} ausente.`};

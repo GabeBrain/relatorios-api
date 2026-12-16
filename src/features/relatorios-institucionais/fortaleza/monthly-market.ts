@@ -2,13 +2,14 @@ import { FORTALEZA_CITIES, fortalezaPeriod, type FortalezaSelection } from './mo
 import { marketMonth, normalizeMarketText, type MarketRow } from './market';
 import { monthlyLaunchMonths } from './monthly-launches';
 import { introMonth } from './intro-view';
-import incc from './incc-di.json';
+import {REPORT_INCC_SNAPSHOT as incc} from '../shared/incc-loader';
+import type {ReportInccSource} from '../shared/incc-loader';
 import type { MonthlySourceCoverage } from './municipal-coverage';
 
 export type MonthlySegment = 'Vertical' | 'Horizontal' | 'Comercial';
 export type MonthlyMetric = 'releases' | 'sales' | 'stock';
 export interface MonthlyMarketSource { city: string; segment: MonthlySegment; metric: MonthlyMetric; complete: boolean; rows: MarketRow[]; issue: string | null; requests: number; startedAt: string; finishedAt: string; openingIncluded?:boolean; coverage?:MonthlySourceCoverage; emptyResult?:boolean }
-export interface MonthlyMarketData { scopeKey: string; months: string[]; sources: MonthlyMarketSource[]; issues: string[] }
+export interface MonthlyMarketData { scopeKey: string; months: string[]; sources: MonthlyMarketSource[]; issues: string[]; incc?:ReportInccSource }
 export interface MonthlyBin { month: string; label: string; first: number; second: number; total: number }
 export interface MonthlySlideData {
   status: 'ready' | 'blocked'; issue: string | null; warnings: string[];
@@ -59,7 +60,8 @@ const difference = (now: number, before: number) => before <= 0 ? null : (now - 
 export const monthlySourceKey = (source: Pick<MonthlyMarketSource, 'city' | 'segment' | 'metric'>) => `${source.city}/${source.segment}/${source.metric}`;
 
 /** Month-by-month aggregation first, then equal-window YTD. Monetary correction never applies to unit counts. */
-export function buildMonthlySlide(page: number, data: MonthlyMarketData | null, selection: FortalezaSelection, cities: string[], indices: Readonly<Record<string, number>> = incc.indices): MonthlySlideData {
+export function buildMonthlySlide(page: number, data: MonthlyMarketData | null, selection: FortalezaSelection, cities: string[], indices?: Readonly<Record<string, number>>): MonthlySlideData {
+  indices??=data?.incc?.indices??incc.indices;
   const pattern = [17,23,25,28,34,35].includes(page), rmOnly = [14,25,26,35].includes(page), lots = [19,20,30,31].includes(page), money = [16,17,20,27,28,31].includes(page);
   const stockPage = [33,34,35].includes(page), rollingPage = page === 24 || page === 26;
   const labels: [string, string] = pattern ? ['Padrão Econômico', 'Demais Padrões'] : page === 14 ? ['Residencial Vertical', 'Casas e Sobrados'] : ['Fortaleza', 'Região Metropolitana'];
@@ -72,7 +74,7 @@ export function buildMonthlySlide(page: number, data: MonthlyMarketData | null, 
   const metrics: MonthlyMetric[] = rollingPage ? ['releases','sales'] : stockPage ? ['stock'] : [22,23,25,27,28,30,31].includes(page) ? ['sales'] : ['releases'];
   const segments: MonthlySegment[] = pattern || rollingPage || page === 34 || page === 35 ? ['Vertical'] : lots ? ['Horizontal'] : page === 14 || page === 33 ? ['Vertical','Horizontal'] : ['Vertical','Horizontal','Comercial'];
   const baseMonth = fortalezaPeriod(selection).end.slice(0,7), warnings = new Set<string>(), sourceKeys: string[] = [];
-  if (money && (!Number.isFinite(indices[baseMonth]) || indices[baseMonth] <= 0)) return block(`Falta INCC-DI para ${baseMonth}. Atualize os índices; não usamos uma base anterior silenciosamente.`);
+  if (money && (!Number.isFinite(indices[baseMonth]) || indices[baseMonth] <= 0)) return block(data?.incc?.issue??`Falta INCC-DI para ${baseMonth}. Atualize os índices; não usamos uma base anterior silenciosamente.`);
   for (const city of required) for (const segment of segments) for (const metric of metrics) {
     const sources = data?.sources.filter(source => normalizeMarketText(source.city) === normalizeMarketText(city) && source.segment === segment && source.metric === metric) ?? [];
     if (sources.length !== 1) return block(`${city}/${segment}/${metric}: fonte não concluída.`);

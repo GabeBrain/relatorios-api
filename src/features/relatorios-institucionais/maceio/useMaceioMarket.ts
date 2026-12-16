@@ -8,6 +8,8 @@ import { collectMaceioIntro, type MaceioIntroData } from './intro-data';
 import { collectMaceioMarketSlides } from './market-slides-data';
 import {collectMaceioCaged} from './caged-api';
 import {cagedIssue} from './caged';
+import {loadReportIncc} from '../shared/incc-loader';
+import {maceioPeriod} from './model';
 
 export const MACEIO_GENERATION_STEPS = [
   { id: 'validation', title: 'Validar o recorte' },
@@ -72,10 +74,14 @@ export function useMaceioMarket(selection: MaceioSelection, authorizedCities: st
         if(!controller.signal.aborted)setState(current=>current?.key===key?{...current,message}:current);
       }});
       if(controller.signal.aborted)return;
+      setState(current=>current?.key===key?{...current,message:'Conferindo INCC-DI da competência de fechamento'}:current);
+      const monetaryIndex=await loadReportIncc(maceioPeriod(selection).end.slice(0,7),{signal:controller.signal});
+      if(controller.signal.aborted)return;
       intro.slides=await collectMaceioMarketSlides(selection,authorizedCities,intro,{token,signal:controller.signal,request:lane.request,onUnitsProgress:units(2),onProgress:message=>{
         if(!controller.signal.aborted)setState(current=>current?.key===key?{...current,message}:current);
       }});
       if(controller.signal.aborted)return;
+      intro.slides.incc=monetaryIndex;
       const extraOptions={token,signal:controller.signal,request:lane.request,closingOnly:true,onProgress:(message:string)=>{
         if(!controller.signal.aborted)setState(current=>current?.key===key?{...current,message}:current);
       }};

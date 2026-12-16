@@ -1,3 +1,5 @@
+import {loadReportIncc} from '../shared/incc-loader';
+import {period} from './model';
 import {collect} from './api';
 import {calculateReport} from './calculate';
 import {diagnostic,conferenceCsv} from './diagnostic';
@@ -11,7 +13,7 @@ type Response={id:number;type:'progress';progress:Progress}|{id:number;type:'rea
 export function previewReport(report:Report):Report {
  return {...report,sourceStorage:'worker',sources:report.sources.map(source=>({city:source.city,uf:source.uf,segment:source.segment,metric:source.metric,group:source.group,complete:source.complete,requests:source.requests,httpStatus:source.httpStatus,failure:source.failure,endpoint:source.endpoint,finishedAt:source.finishedAt,rows:[]}))};
 }
-export function createReportRuntime(send:(response:Response)=>void,dependencies={collect,calculateReport}){
+export function createReportRuntime(send:(response:Response)=>void,dependencies:{collect:typeof collect;calculateReport:typeof calculateReport;loadReportIncc?:typeof loadReportIncc}={collect,calculateReport}){
  let retained:Report|null=null;
  return async(message:SessionMessage)=>{
   const {id}=message;
@@ -20,8 +22,10 @@ export function createReportRuntime(send:(response:Response)=>void,dependencies=
     const {selection,catalog,startedAt}=message;
     const sources=await dependencies.collect(selection,catalog,{token:message.token,signal:new AbortController().signal,onProgress:progress=>send({id,type:'progress',progress})});
     message.token='';
+    send({id,type:'progress',progress:{stage:'calculations',completed:0,total:8,message:'Conferindo INCC-DI da competência de fechamento',waiting:false}});
+    const incc=await(dependencies.loadReportIncc??loadReportIncc)(period(selection).end,{signal:new AbortController().signal});
     send({id,type:'progress',progress:{stage:'calculations',completed:0,total:8,message:'Conferindo os indicadores e a cobertura das capitais',waiting:false}});
-    retained=dependencies.calculateReport(selection,citiesFor(selection,catalog),missingUfs(selection,catalog),sources,startedAt,(completed,total,text)=>send({id,type:'progress',progress:{stage:'calculations',completed,total,message:text,waiting:false}}));
+    retained=dependencies.calculateReport(selection,citiesFor(selection,catalog),missingUfs(selection,catalog),sources,startedAt,(completed,total,text)=>send({id,type:'progress',progress:{stage:'calculations',completed,total,message:text,waiting:false}}),incc);
     send({id,type:'ready',report:previewReport(retained)});
    }else{
     if(!retained)throw new Error('Relatório indisponível.');

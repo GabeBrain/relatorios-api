@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadSpIncc } from './incc-loader';
-import snapshot from './incc-di.json';
+import snapshot from '../shared/incc-di.json';
 
 const signal=()=>new AbortController().signal;
 const payload=(indices:Record<string,number>)=>({schema:'incc-di-v1',series:'INCC-DI',source:snapshot.source,retrievedAt:'2027-02-08T12:00:00Z',sha256:'a'.repeat(64),indices});

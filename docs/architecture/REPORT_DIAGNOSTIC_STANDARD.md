@@ -27,6 +27,16 @@ cadastros de registros válidos ou ampliar a coleta automaticamente.
 
 ## Comportamento do produto
 
+**Extensão explícita — Rio, Lucas em 16/12/2026:** preservar em Insights e JSON a identificação
+dos empreendimentos que causam base parcial, exclusão, classificação ou valor indisponível,
+com competência, tipologia, campo, motivo, impacto e páginas físicas afetadas. Para conferir
+os horizontais sem tipo, incluir somente os campos disponíveis de tipo/subtipo/produto/padrão,
+obra, lançamento, dormitórios, área privativa, capacidade, estoque, preço, tipo de planta e
+situação histórica do registro problemático. Ausente/nulo/zero/inválido permanecem distintos.
+Não exportar cadastros válidos, endereço, contatos, credenciais ou históricos brutos. O arquivo
+antigo sem identificação individual não permite reconstruí-la: é necessária nova geração.
+Esta autorização se aplica ao Rio; não amplia automaticamente os outros motores.
+
 Preparar a partir da geração já carregada, sem nova consulta de API. Processamento pesado fora da thread principal, BrainLoadingState com tempo real, cancelar/retry e descarte de resultado antigo ao trocar geração/escopo. Download somente do arquivo pronto. Não persistir o diagnóstico no backend por padrão. Na interface, manter resumo legível e ação de baixar; detalhes técnicos ficam no JSON, evitando poluir o fluxo do relatório.
 
 ## Evolução e validação

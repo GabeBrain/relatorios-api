@@ -4,7 +4,7 @@ import { SpGenerationPanel } from './SpGenerationPanel';
 import { createSpGeneration } from './generation';
 import { buildSpTemporalPreview } from './temporal';
 import { recordedInput } from './__tests__/recorded';
-import snapshot from './incc-di.json';
+import snapshot from '../shared/incc-di.json';
 
 afterEach(cleanup);
 describe('SP recovery of an unavailable INCC base',()=>{

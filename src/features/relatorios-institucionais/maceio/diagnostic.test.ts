@@ -43,7 +43,7 @@ describe('diagnóstico Maceió', () => {
     expect(diagnostic.criteria.patternGrouping.Standard).toBe('Médio Padrão');
     expect(diagnostic.criteria).toMatchObject({ prices: 'geobrain-market-v1', monetaryIndex: 'INCC-DI', monetaryBase: '2026-06' });
     expect(diagnostic.slides.filter(s => [26, 27, 28, 37, 38, 72, 73, 74, 76, 77, 78, 80, 81, 82].includes(s.number)).every(s => s.status === 'available')).toBe(true);
-    expect(diagnostic.cities).toHaveLength(6);
-    expect(diagnostic.cities).not.toContain('Coqueiro Seco');
+    expect(diagnostic.cities).toHaveLength(7);
+    expect(diagnostic.cities).toContain('Coqueiro Seco');
   });
 });

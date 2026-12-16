@@ -6,9 +6,10 @@ import { fortalezaPeriod,type FortalezaSelection } from './model';
 import { buildFortalezaDiagnostic } from './diagnostic';
 import type { FortalezaGenerationState } from './useFortalezaMarket';
 import type { FortalezaPptxMode } from './pptx-export';
+import {validFortalezaManifest,type FortalezaPage} from './presentation';
 
-interface Job {periodicity:'monthly'|'quarterly';count:number;format:'pptx'|'pdf';controller:AbortController;startedAt:number;mode:FortalezaPptxMode;period:string;audit:unknown;render:(page:number)=>ReactNode}
-export default function FortalezaPptxExport({selection,generation,renderSlide,overflow,revision,manualEdits}:{selection:FortalezaSelection;generation:FortalezaGenerationState|null;renderSlide:(page:number)=>ReactNode;overflow:number;revision:unknown;manualEdits?:unknown}){
+interface Job {periodicity:'monthly'|'quarterly';count:number;manifest?:FortalezaPage[];format:'pptx'|'pdf';controller:AbortController;startedAt:number;mode:FortalezaPptxMode;period:string;audit:unknown;render:(page:number)=>ReactNode}
+export default function FortalezaPptxExport({selection,generation,renderSlide,overflow,revision,manualEdits,pages}:{selection:FortalezaSelection;generation:FortalezaGenerationState|null;renderSlide:(page:number)=>ReactNode;overflow:number;revision:unknown;manualEdits?:unknown;pages?:FortalezaPage[]}){
   const mode:FortalezaPptxMode='editable';
   const [job,setJob]=useState<Job|null>(null),[progress,setProgress]=useState(0),[error,setError]=useState(''),[message,setMessage]=useState('');
   const current=useRef<Job|null>(null),started=useRef<AbortController|null>(null),deck=useRef<HTMLDivElement>(null);
@@ -20,7 +21,7 @@ export default function FortalezaPptxExport({selection,generation,renderSlide,ov
       try{
         const {buildFortalezaMonthlyExport}=await import('./pptx-export');
         const slides=[...(deck.current?.querySelectorAll<HTMLElement>('[data-fortaleza-export-slide]')??[])];
-        const blob=await buildFortalezaMonthlyExport(slides,{format:job.format,period:job.period,periodicity:job.periodicity,mode:job.mode,signal:job.controller.signal,onProgress:value=>{if(current.current===job&&!job.controller.signal.aborted)setProgress(value);},audit:job.audit});
+        const blob=await buildFortalezaMonthlyExport(slides,{format:job.format,period:job.period,periodicity:job.periodicity,manifest:job.manifest,mode:job.mode,signal:job.controller.signal,onProgress:value=>{if(current.current===job&&!job.controller.signal.aborted)setProgress(value);},audit:job.audit});
         if(current.current!==job)return;
         if(job.controller.signal.aborted){setMessage('Exportação cancelada. Inicie novamente para usar a prévia atual.');return;}
         const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=job.format==='pdf'?`fortaleza-${job.periodicity==='monthly'?'mensal':'trimestral'}-${job.period}-conferencia.pdf`:`fortaleza-${job.periodicity==='monthly'?'mensal':'trimestral'}-${job.period}-conferencia-${job.mode==='faithful'?'fiel':'editavel'}.pptx`;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
@@ -33,16 +34,16 @@ export default function FortalezaPptxExport({selection,generation,renderSlide,ov
     })();
   },[job]);
   const exportDeck=useMemo(()=>job?createPortal(<div ref={deck} aria-hidden="true" style={{position:'fixed',left:-3000,top:0,width:1280,pointerEvents:'none',zIndex:-1}}>{Array.from({length:job.count},(_,i)=><div key={i} data-fortaleza-export-slide={i+1} style={{width:1280,height:720,position:'relative',overflow:'hidden'}}>{job.render(i+1)}</div>)}</div>,document.body):null,[job]);
-  const count=selection.periodicity==='monthly'?60:89;
-  const ready=generation?.phase==='done'&&generation.blueprint?.period.end===fortalezaPeriod(selection).end&&generation.blueprint.reference.slideCount===count&&overflow===0;
+  const referenceCount=selection.periodicity==='monthly'?60:89,count=pages?.length??referenceCount;
+  const ready=generation?.phase==='done'&&generation.blueprint?.period.end===fortalezaPeriod(selection).end&&generation.blueprint.reference.slideCount===referenceCount&&overflow===0&&(!pages||validFortalezaManifest(pages,referenceCount));
   const start=(format:'pptx'|'pdf')=>{
     if(!ready||!generation)return;
     const period=fortalezaPeriod(selection).end.slice(0,7),exportMode:FortalezaPptxMode=format==='pdf'?'faithful':mode,audit={schema:'fortaleza-pptx-review-v1',exportedAt:new Date().toISOString(),format,mode:exportMode,manualEdits,report:buildFortalezaDiagnostic(selection,generation)};
-    const next={periodicity:selection.periodicity,count,format,controller:new AbortController(),startedAt:Date.now(),mode:exportMode,period,audit,render:renderSlide};current.current=next;setError('');setMessage('');setProgress(0);setJob(next);
+    const next={periodicity:selection.periodicity,count,manifest:pages,format,controller:new AbortController(),startedAt:Date.now(),mode:exportMode,period,audit,render:renderSlide};current.current=next;setError('');setMessage('');setProgress(0);setJob(next);
   };
   return <section className="space-y-3 rounded-lg border bg-card p-4" aria-label={`Exportar Fortaleza ${selection.periodicity==='monthly'?'mensal':'trimestral'}`}>
     <div className="flex flex-wrap items-end gap-3"><p className="font-medium">PowerPoint editável · objetos separados</p><Button disabled={!ready||!!job} onClick={()=>start('pptx')}>Baixar PPTX de conferência</Button><Button variant="outline" disabled={!ready||!!job} onClick={()=>start('pdf')}>Baixar PDF de conferência</Button></div>
-    <p className="text-sm text-muted-foreground">{count} páginas na ordem original, com os dados e a equipe da prévia. Não consulta novamente a Geobrain. Fontes pendentes e revisão metodológica permanecem na auditoria do arquivo.</p>
+    <p className="text-sm text-muted-foreground">{count} páginas na sequência da prévia{count>referenceCount?`, incluindo ${count-referenceCount} continuação(ões) de lançamentos`:''}, com os mesmos dados e equipe. Não consulta novamente o Geobrain. Fontes pendentes e revisão metodológica permanecem na auditoria do arquivo.</p>
     <p className="text-xs text-muted-foreground">Tabelas nativas, textos e elementos dos gráficos editáveis; fotos e artes substituíveis individualmente. Os gráficos usam formas vetoriais separadas. Requer Tahoma instalada.</p>
     {!ready&&!job&&<p className="text-sm text-muted-foreground">{overflow>0?`${overflow} lançamento(s) excedem as páginas iniciais. É necessário tratar a continuação antes de exportar.`:'Conclua uma geração para liberar o download.'}</p>}
     {job&&<><BrainLoadingState variant="operation" title={`Gerando ${job.format==='pdf'?'PDF':'PowerPoint'}: ${progress} de ${job.count} páginas`} startedAt={job.startedAt}/><Button variant="outline" onClick={()=>job.controller.abort()}>Cancelar exportação</Button></>}

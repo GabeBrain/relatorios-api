@@ -8,7 +8,7 @@ class SourceError extends Error {}
 export type Request=(o:RequestOptions)=>Promise<HttpResponse<Envelope>>;
 export const sleep=backgroundDelay;
 export const check=(signal:AbortSignal)=>{if(signal.aborted)throw new DOMException('Operação cancelada.','AbortError');};
-export async function collect(s:Selection,catalog:Record<string,string[]>|null,options:{token:string;signal:AbortSignal;onProgress:(p:Progress)=>void;request?:Request;wait?:typeof sleep;temporalSegments?:Source['segment'][]}):Promise<Source[]> {
+export async function collect(s:Selection,catalog:Record<string,string[]>|null,options:{token:string;signal:AbortSignal;onProgress:(p:Progress)=>void;request?:Request;wait?:typeof sleep;temporalSegments?:Source['segment'][];temporalGroups?:('Padrão'|'Tipologia')[];fullMonthEnd?:boolean}):Promise<Source[]> {
  const controller=new AbortController(),signal=controller.signal,abort=()=>controller.abort();
  let cooling=0;
  const onProgress=(p:Progress)=>options.onProgress(cooling&&p.stage==='sources'?{...p,waiting:true,message:'Aguardando resposta da API · limite de requisições; retomada automática'}:p);
@@ -16,7 +16,9 @@ export async function collect(s:Selection,catalog:Record<string,string[]>|null,o
  const issue=scopeIssue(s,catalog)??periodIssue(s);if(issue||!options.token){options.signal.removeEventListener('abort',abort);throw new SourceError(issue??'Faça login no Geobrain.');}
  const request=options.request??(o=>httpRequest<Envelope>(o)),wait=options.wait??sleep,p=period(s),sources:Source[]=[];
  const temporalSegments=[...new Set(options.temporalSegments??['Vertical' as const])];
- const tasks=selectedCities(s).flatMap(value=>{const {city,uf}=location(value,s.uf);return [...temporalSegments.flatMap(segment=>(['releases','sales','stock'] as const).flatMap(metric=>(['Padrão','Tipologia'] as const).map(group=>({city,uf,metric,group,segment})))),...(['Vertical','Horizontal','Comercial'] as const).map(segment=>({city,uf,metric:'details' as const,group:'Empreendimento' as const,segment})),...s.includeRentals?[{city,uf,metric:'rentals' as const,group:'Empreendimento' as const,segment:'Vertical' as const}]:[]];});
+ const temporalGroups=[...new Set(options.temporalGroups??['Padrão','Tipologia'] as const)];
+ const [endYear,endMonth]=p.end.split('-').map(Number),endPeriod=options.fullMonthEnd?new Date(Date.UTC(endYear,endMonth,0)).toISOString().slice(0,10):`${p.end}-01`;
+ const tasks=selectedCities(s).flatMap(value=>{const {city,uf}=location(value,s.uf);return [...temporalSegments.flatMap(segment=>(['releases','sales','stock'] as const).flatMap(metric=>temporalGroups.map(group=>({city,uf,metric,group,segment})))),...(['Vertical','Horizontal','Comercial'] as const).map(segment=>({city,uf,metric:'details' as const,group:'Empreendimento' as const,segment})),...s.includeRentals?[{city,uf,metric:'rentals' as const,group:'Empreendimento' as const,segment:'Vertical' as const}]:[]];});
  onProgress({stage:'scope',completed:1,total:1,message:'Municípios e competência confirmados',waiting:false});
  let lastStart=0,completed=0,nextTask=0;
  let gate=Promise.resolve(),pause=Promise.resolve();
@@ -30,6 +32,7 @@ export async function collect(s:Selection,catalog:Record<string,string[]>|null,o
  const runTask=async(task:typeof tasks[number],index:number)=>{
   check(signal);const endpoint=task.metric==='rentals'?RENTAL_ENDPOINT:task.metric==='details'?'https://app.geobrain.com.br/public-api/v2/building-with-history-internal':`https://geobrain.com.br/public-api/temporal-analysis-city/${task.metric}`;
   const source:Source={...task,endpoint,rows:[],complete:false,requests:0,httpStatus:null,failure:null,finishedAt:'',pagination:{expectedPages:null,obtainedPages:0,expectedTotal:null,receivedRecords:0}};
+  if(task.metric!=='details'&&task.metric!=='rentals')source.requestWindow={start:`${Math.max(2021,s.year-5)}-01-01`,end:endPeriod};
   try{
    let expected:number|undefined,last:number|undefined;
    for(let page=1;page<=500;page++){
@@ -37,7 +40,7 @@ export async function collect(s:Selection,catalog:Record<string,string[]>|null,o
     while(true){
      check(signal);await slot();
      onProgress({stage:'sources',completed:count(),total:tasks.length,message:`${task.city} · ${task.segment} · ${task.metric==='details'?'histórico detalhado':task.metric} · página ${page}`,waiting:false});source.requests++;
-     response=await request({url:endpoint,method:task.metric==='rentals'?RENTAL_METHOD:task.metric==='details'?'POST':'GET',query:task.metric==='rentals'?rentalQuery(task.city,task.uf,'collected-in-period',p.start,p.end,page):{city:task.city,uf:task.uf,...task.metric==='details'?{type:task.segment}:{'type[]':[task.segment],group_by:task.group,start_period:`${Math.max(2021,s.year-5)}-01-01`,end_period:`${p.end}-01`},page,per_page:100},headers:{Authorization:`Bearer ${options.token}`},includeAuth:false,signal,timeoutMs:60000,cache:'no-store'});check(signal);source.httpStatus=response.status;
+     response=await request({url:endpoint,method:task.metric==='rentals'?RENTAL_METHOD:task.metric==='details'?'POST':'GET',query:task.metric==='rentals'?rentalQuery(task.city,task.uf,'collected-in-period',p.start,p.end,page):{city:task.city,uf:task.uf,...task.metric==='details'?{type:task.segment}:{'type[]':[task.segment],group_by:task.group,start_period:source.requestWindow!.start,end_period:endPeriod},page,per_page:100},headers:{Authorization:`Bearer ${options.token}`},includeAuth:false,signal,timeoutMs:60000,cache:'no-store'});check(signal);source.httpStatus=response.status;
      if(response.status===401||response.status===403){controller.abort();throw new SourceError('Acesso ao Geobrain não autorizado. Refaça o login e confira as permissões.');}
      if(response.status===429){onProgress({stage:'sources',completed:count(),total:tasks.length,message:'Aguardando resposta da API · limite de requisições; retomada automática',waiting:true});cooling++;pause=Promise.all([pause,wait(Math.max(1000,response.retryAfterMs??60000),signal).finally(()=>{cooling--;})]).then(()=>{});await pause;continue;}
      if(response.ok)break;

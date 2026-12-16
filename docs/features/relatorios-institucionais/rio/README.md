@@ -4,6 +4,19 @@ Primeira implantação por Lucas com Codex, 15/12/2026. Acesso exclusivamente pe
 `/rebrain/relatorios-institucionais/rio-de-janeiro`, lazy e sem entrada no menu, busca ou início.
 O shell móvel reutiliza o menu recolhido dos demais relatórios. Não é homologação metodológica.
 
+**Revisão de novembro:** [apontamentos, causas, correções e validação de 15/12](REVISAO_2026-12-15.md).
+Insights distingue cobertura incompleta/possível fechamento pendente, erro de coleta e falta de campo.
+Fonte de competência anterior não permite apresentar um pequeno saldo como mercado integral.
+
+**Revisão visual de 15/12:** [tabelas com barras, divisórias originais01–06 e aba Destaques](VISUAL_TABELAS_BLOCOS_2026-12-15.md).
+Resumo inclui participações de empreendimentos/oferta lançada/oferta final; barras percentuais e
+legenda reutilizam a tabela nativa editável. Destaques abre os slides dos três segmentos.
+
+**Revisão de 16/12:** [causas identificadas em Insights/JSON e redação dos três segmentos](INSIGHTS_REDACAO_2026-12-16.md).
+Os slides 31–33 da referência voltam a parágrafos calculados; os cartões numéricos da aba
+Destaques permanecem auxiliares. Pendências individuais incluem nome/ID, tipologia, dados
+disponíveis, motivo e páginas físicas afetadas. Arquivos antigos sem identidade exigem regeração.
+
 ## Referência e escopo
 
 [PowerPoint de referência](https://docs.google.com/presentation/d/14iKSCbQtaX8b2g1l7Mim6CO6BKLFc7lG/edit),
@@ -23,6 +36,7 @@ catálogo IBGE de contingência.
 | Referência física | Implementação e fonte |
 |---|---|
 | 1, 6, 8, 16, 19, 25, 30, 37 | Capa/divisórias/contracapa, fotografia da referência e textos editáveis |
+| 2–4 | Grupo Brain, Sobre a Brain e Geobrain, artes originais e textos principais editáveis |
 | 7 | Resumo dos três segmentos, a partir das fotografias detalhadas do fechamento |
 | 9–13 | Capacidade, oferta final, vendas acumuladas e disponibilidade por padrão bruto, dormitórios e ano; participações em barras nos 10/12 |
 | 14–15 | Ticket, área e R$/m² por dormitórios e padrão, pelo contrato Geobrain |
@@ -32,17 +46,18 @@ catálogo IBGE de contingência.
 | 26–29 | Comercial por padrão/ano, participações e preços |
 | 31–33 | Destaques quantitativos dos três segmentos, derivados da geração, sem texto interpretativo fixo |
 | Adicionais | 13 fotografias mensais de R$/m² para cada segmento; curvas suavizadas, preços acima das curvas e lacunas explícitas |
-| 2–5 e 34–36 | Institucional/equipe/sumário original não reproduzidos nesta etapa; aguardam composição editorial editável |
+| 5 e 34–36 | Sumário/equipe original ainda aguardam composição editorial editável |
 
-Fixture regular: 33 páginas. Paginação física pode aumentar para conservar todas as categorias,
+Fixture regular após a revisão: 36 páginas. Paginação física pode aumentar para conservar todas as categorias,
 com a mesma sequência na prévia, ampliação, diagnóstico e PowerPoint. Não há limite arbitrário
 de categorias nem exclusão de linhas para caber.
 
 ## Contratos de dados e cálculo
 
-- Coletor paginado/cancelável/429 do Modelo 03 reutilizado com opção `temporalSegments`. O padrão
-  existente continua apenas Vertical. Rio solicita os três segmentos: 18 fontes temporais
-  (3 indicadores × 2 agrupamentos × 3 segmentos) e 3 fontes de histórico detalhado.
+- Coletor paginado/cancelável/429 do Modelo 03 reutilizado com opções explícitas. O padrão existente
+  continua apenas Vertical. Rio solicita os três segmentos somente por Padrão, até o último dia
+  real do mês: 9 fontes temporais (3 indicadores × 3 segmentos) e 3 fontes de histórico detalhado.
+  `requestWindow` registra o intervalo. Tipologia não é consultada para preencher estes quadros.
 - Preços **nos três segmentos** usam `shared/geobrain-price-contributions.ts`, método
   `geobrain-market-v1`: plantas Padrão, estoque histórico positivo e não Futuro. Ticket =
   Σ(qty × preço) / Σqty; R$/m² = Σ(qty × preço) / Σ(qty × área privativa).
@@ -57,6 +72,9 @@ de categorias nem exclusão de linhas para caber.
 - Resumo/quadros preservam padrões brutos e categorias desconhecidas. Faixas monetárias do original
   não foram inferidas ou congeladas como regra para outros meses. Studios/0 dormitórios e
   dormitórios ausentes são categorias distintas.
+- Sete padrões na ordem da referência, mesmo sem observação: Compacto, Econômico, Standard,
+  Médio, Médio-Alto, Alto e Luxo; categorias adicionais permanecem. Ano de lançamento agrupa
+  anteriores a ano−5 em Até ano−6, mostra os seis anos seguintes e subtotal a partir de ano−2.
 - Condomínios de casas exigem subtipo explícito. Tipo horizontal desconhecido é mantido no quadro
   geral e sinaliza cobertura incompleta do recorte de casas; não é convertido em ausência de casas.
 - Uma fotografia exige todas as tipologias estabelecidas até o mês e estoque inteiro não negativo.
@@ -79,16 +97,20 @@ cancelável; mudança de período, token ou escopo invalida geração anterior. 
 
 Insights explica coleta versus cobertura e lista causas por segmento/mês/campo/motivo/contagem.
 JSON contém seleção, referência, estados, coleta/paginação, meses/categorias observadas, cobertura,
-resultados, operandos e critérios. Não serializa fontes brutas, token, endereço, identificação ou
-históricos individuais. A exceção de identificação autorizada para o Modelo 03 não foi estendida
-ao Rio. Preço indisponível não apaga as quantidades válidas.
+resultados, operandos e critérios. Por pedido explícito de Lucas em16/12, identifica somente os
+registros problemáticos e seus campos disponíveis em `dataIssues`, também acessíveis nos Insights.
+Não serializa fontes brutas, token, endereço, contatos ou históricos individuais completos.
+Preço indisponível não apaga as quantidades válidas. O resumo de estados conta páginas físicas,
+incluindo continuações, e fecha com a prévia/PPTX; `presentation` mantém o vínculo com o original.
 
 PPTX contém textos, tabelas DrawingML e curvas vetoriais editáveis, com diagnóstico em notas e
 `customXml/sinduscon-rio-audit.xml`. As artes/fotos são imagens substituíveis; não há captura de
 tabela ou de lâmina como saída analítica. Curvas são vetores editáveis, sem planilha de gráfico
 vinculada. A primeira versão não inclui PDF/CSV nem editor manual dentro da prévia.
+Na revisão, fonte detalhada de competência anterior bloqueia o PPTX; JSON continua disponível.
+Diagnóstico atual: `sinduscon-rio-report-v2`.
 
-## Validação da sessão
+## Validação da primeira implantação (histórico)
 
 - 56 testes dirigidos aprovados: 26 Rio, 17 coletor, 13 contratos compartilhados de preço,
   carregamento/navegação, curvas e exportação nativa. Coletor padrão continua com 9 fontes;

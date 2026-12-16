@@ -7,7 +7,7 @@ import { syntheticGranularBuildings } from './__tests__/granular-buildings';
 import { syntheticTypologyInput,syntheticPreviousTypology } from './__tests__/typology';
 import { buildSpProjects } from './projects';
 import { buildSpGranularDetailsAsync } from './granular-details';
-import inccSnapshot from './incc-di.json';
+import inccSnapshot from '../shared/incc-di.json';
 import {recoverSpMonthlySales} from './monthly-sales-recovery';
 import type {HttpResponse} from '@/lib/http-client';
 
