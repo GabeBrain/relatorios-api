@@ -45,3 +45,10 @@ Scripts reais da árvore preparada
 ## Repasse em clone novo
 
 Consultar package.json do aplicativo e lockfile. Agenda executa comandos dentro de app. Referências externas históricas são opcionais e não substituem documentação do clone. Configurar somente credenciais necessárias via cofre ou operador. Os testes de tipos e build não comprovam login real ou integração paga. Configurações Vercel e valores devem ser conferidos no projeto autorizado antes de publicar.
+
+
+## Destinos Supabase durante a transição
+
+O config.toml preserva o projeto legado mxinpvcqzbfbzjodhgtz, compatível com a sincronização Lovable e os scripts existentes. O destino corporativo é cdyetanswsovwgmclgry. Publicar frontend na Vercel não executa migrações Supabase. Para funções corporativas, usar explicitamente supabase functions deploy NOME --project-ref cdyetanswsovwgmclgry, após aprovação do pacote da função. Não executar db push nem reutilizar migrations históricas como atualização incremental corporativa. As migrações existentes preservam contratos da origem. O destino corporativo recebe somente SQL específico revisado, considerando as cargas e escritas já existentes.
+
+A leitura dos workflows versionados não identificou comando de deploy Supabase. O comportamento interno do Lovable ao sincronizar main permanece sem evidência suficiente. Preservar o backend legado e não autorizar aplicação automática de migrações por inferência.

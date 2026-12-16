@@ -1,4 +1,4 @@
-project_id = "cdyetanswsovwgmclgry"
+project_id = "mxinpvcqzbfbzjodhgtz"
 
 [functions.slide-maker-bridge]
 # Autenticação HMAC servidor-servidor verificada pelo handler, com nonce no banco.
