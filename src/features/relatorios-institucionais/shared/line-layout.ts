@@ -1,4 +1,4 @@
-interface ChartPanel {table:{columns:string[];formats?:string[];rows:{values:(number|string|null)[]}[]};box:{x:number;y:number;w:number;h:number}};
+interface ChartPanel {table:{columns:string[];formats?:string[];rows:{values:(number|string|null)[]}[]};box:{x:number;y:number;w:number;h:number};labelMetrics?:{charWidth:number;gap:number};labelFormatter?:(value:number,series:number)=>string};
 import {smoothPaths,lineLabelYs} from './report-visuals';
 /** Reserve label space above the plot without changing the observed values or scale bounds. */
 export function lineLayout(chart:ChartPanel){
@@ -8,7 +8,7 @@ export function lineLayout(chart:ChartPanel){
  // shrinking every five-series chart by 99px (and every percentage chart to 100%).
  let top=box.y+28;
  const px=(i:number)=>box.x+(i+.5)*box.w/Math.max(1,table.rows.length);
- const format=(v:number,j:number)=>v.toLocaleString('pt-BR',{minimumFractionDigits:table.formats?.[j]==='percent'?1:0,maximumFractionDigits:table.formats?.[j]==='percent'?1:0})+(table.formats?.[j]==='percent'?'%':'');
+ const format=chart.labelFormatter??((v:number,j:number)=>v.toLocaleString('pt-BR',{minimumFractionDigits:table.formats?.[j]==='percent'?1:0,maximumFractionDigits:table.formats?.[j]==='percent'?1:0})+(table.formats?.[j]==='percent'?'%':''));
  for(let attempt=0;attempt<16;attempt++){
   const py=(v:number)=>bottom-(v-min)/(max-min||1)*(bottom-top);
   const highest=Math.min(...placeLabels(chart,format,{px,py}).flatMap(r=>r.filter((v):v is NonNullable<typeof v>=>v!==null).map(v=>v.y)));
@@ -46,23 +46,23 @@ function placeLabels(chart:ChartPanel,format:(v:number,j:number)=>string,{px,py}
  const {rows,columns}=chart.table;
  const paths=columns.map((_,j)=>smoothPaths(rows.map((r,i)=>typeof r.values[j]==='number'?{x:px(i),y:py(Number(r.values[j]))}:null)));
  const result=rows.map((r,i)=>{
-  const seed=lineLabelYs(r.values,py);
+  const seed=lineLabelYs(r.values,py,chart.labelMetrics?.gap??19);
   const labels=r.values.map((v,j)=>{
    if(typeof v!=='number')return null;
-   const text=format(v,j),width=Math.max(22,text.length*7.8+8);
+   const text=format(v,j),width=Math.max(22,text.length*(chart.labelMetrics?.charWidth??7.8)+8);
    let y=seed[j]!,changed=true;
    const ranges=paths.flat().map(path=>({top:curveTop([path],px(i)-width/2,px(i)+width/2),bottom:-curveTop([path],px(i)-width/2,px(i)+width/2,-1)}));
    while(changed){changed=false;for(const range of ranges)if(range.top<=y+5&&range.bottom>=y-14){const next=range.top-12;if(next<y){y=next;changed=true;}}}
    return {text,width,y,ranges};
   });
   let previous=Infinity;
-  labels.filter((label):label is NonNullable<typeof label>=>label!==null).sort((a,b)=>b.y-a.y).forEach(label=>{label.y=Math.min(label.y,previous-19);previous=label.y;});
+  labels.filter((label):label is NonNullable<typeof label>=>label!==null).sort((a,b)=>b.y-a.y).forEach(label=>{label.y=Math.min(label.y,previous-(chart.labelMetrics?.gap??19));previous=label.y;});
   return labels;
  });
  const placed:{x:number;y:number;width:number}[]=[];
  result.forEach((labels,i)=>labels.filter((label):label is NonNullable<typeof label>=>label!==null).sort((a,b)=>b.y-a.y).forEach(label=>{
   let collision=true;
-  while(collision){collision=false;for(const range of label.ranges)if(range.top<=label.y+5&&range.bottom>=label.y-14&&range.top-12<label.y){label.y=range.top-12;collision=true;}for(const prior of placed)if(Math.abs(px(i)-prior.x)<(label.width+prior.width)/2+4&&Math.abs(label.y-prior.y)<19){label.y=prior.y-19;collision=true;}}
+  while(collision){collision=false;for(const range of label.ranges)if(range.top<=label.y+5&&range.bottom>=label.y-14&&range.top-12<label.y){label.y=range.top-12;collision=true;}for(const prior of placed)if(Math.abs(px(i)-prior.x)<(label.width+prior.width)/2+4&&Math.abs(label.y-prior.y)<(chart.labelMetrics?.gap??19)){label.y=prior.y-(chart.labelMetrics?.gap??19);collision=true;}}
   placed.push({x:px(i),y:label.y,width:label.width});
  }));
  return result.map(row=>row.map(label=>label?{text:label.text,width:label.width,y:label.y}:null));

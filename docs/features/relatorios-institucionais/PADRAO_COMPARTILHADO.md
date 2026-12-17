@@ -4,6 +4,38 @@ Decisão de Lucas,24/11/2026. Obrigatória para SP institucional, Fortaleza, Mac
 
 ## Interface da ferramenta
 
+### Padrão consolidado de conteúdo e revisão — Lucas, 17/12/2026
+
+As correções de Lucas constituem o padrão dos relatórios da ferramenta; não ficam restritas
+ao mensal/trimestral ou à cidade em que foram apontadas. Antes de criar/alterar uma apresentação,
+conferir as soluções já aplicadas em SP institucional, Fortaleza, Maceió e Rio e reutilizar a
+implementação existente quando aplicável. Identidade da entidade e metodologia específica
+permanecem próprias; isso não autoriza criar outra convenção de gráfico/controle/exportação.
+
+- **Séries temporais completas no slide.** Não dividir automaticamente uma série de 25 meses,
+  17 trimestres ou 49 fechamentos móveis em partes de 13 observações. Ajustar o espaço/eixo e
+  o posicionamento de rótulos preservando a leitura conjunta do histórico e das comparações.
+  Paginação de tabelas extensas é um caso distinto e deve preservar totais e referências.
+- **Destaque da competência no valor.** Aplicar a caixa da série com valor legível, como nos
+  gráficos existentes de Maceió e na referência Manaus: texto branco em caixa verde para a
+  série principal, no mês/trimestre selecionado e em seus equivalentes nos anos anteriores.
+  Não substituir esse destaque por valor vermelho ou faixas verticais de fundo. Cor de uma
+  série adicional segue a legenda e a convenção consolidada do quadro.
+- **Curvas/valores/eixos:** linhas monotônicas, sem extrapolar extremos nem atravessar lacunas;
+  valores acima dos próprios pontos, sem sobreposição/corte. Rótulos densos podem inclinar o
+  eixo; meses abreviados em português e trimestre identificado. Usar os helpers geométricos
+  existentes e verificar também as caixas dos destaques, não apenas texto simples.
+- **Variações:** reutilizar o quadro cinza/verde existente do SP, agora exposto em
+  `shared/ReportComparisonTable.tsx`, com comparação do mesmo período nos anos relevantes.
+  Base ausente/zero não vira variação zero; valores indisponíveis permanecem identificados.
+- **Revisão do conjunto:** conferir títulos completos, legenda/unidade/escala, ordem das
+  categorias, referência versus página física, tabelas/totais, institucionais/equipe editáveis,
+  estados e prévia/exportação pareadas. Loading/navegação/diagnóstico, preços Geobrain e regra
+  horizontal continuam nos contratos compartilhados abaixo. Não basta corrigir um slide isolado.
+- **Evidência:** testar com os períodos e volumes que motivaram a correção, além de casos
+  sintéticos; a revisão de Manaus incluiu todas as séries agregadas do JSON real de outubro.
+  As novas regras de revisão não comprovam migração ou homologação de cada motor existente.
+
 ### Produto horizontal — regra global de 16/12/2026
 
 Lucas confirmou: **se um empreendimento horizontal tem padrão de preço, é condomínio de casas**.

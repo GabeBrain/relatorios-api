@@ -17,6 +17,8 @@ describe('Manaus trimestral',()=>{
   expect(report.slides).toHaveLength(95);expect(new Set(QUARTERLY_DEFINITIONS.map(d=>d.sourcePage)).size).toBe(95);
   expect(report.slides.filter(s=>s.definition.kind==='data'&&s.status!=='available').map(s=>[s.definition.sourcePage,s.issues])).toEqual([]);
   expect(report.slides.at(-1)!.definition.sourcePage).toBe(104);
+  expect(manausPages(report.slides).filter(p=>p.table?.chart==='line').every(p=>p.parts===1)).toBe(true);
+  expect(manausPages(report.slides).find(p=>p.slide.definition.sourcePage===70)!.table!.rows).toHaveLength(49);
   expect(filename(selection)).toBe('ademi-manaus-trimestral-2026-3T');
  });
  it('soma três meses de fluxos e usa somente estoque de fechamento',()=>{
@@ -98,6 +100,7 @@ describe('Manaus trimestral',()=>{
   const markup=renderToStaticMarkup(<ManausLineChart table={table} end="2026-09"/>);
   for(const year of [2024,2025,2026])expect(markup).toContain(`data-manaus-highlight="${year}-09"`);
   expect(markup).toContain('3T/26');expect(markup).toContain('Comercial');expect(markup).toContain(' C ');
+  expect(markup).toContain('data-manaus-value-highlight');expect(markup).not.toContain('Faixa amarela');
   expect(slide(report,70).tables[0].rows.at(-1)!.values).toEqual([84,84]);
  });
  it('diagnóstico trimestral preserva privacidade, INCC e numeração física',()=>{

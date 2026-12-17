@@ -1,3 +1,16 @@
+## 17/12/2026 — Relatórios: reutilizar o padrão consolidado de séries e variações
+
+Lucas reforçou que as correções estabelecem um padrão da ferramenta, abrangendo novos relatórios,
+não apenas o mensal/trimestral da cidade corrigida. Manaus remove divisão automática de séries e
+faixas de fundo; competência destacada no valor como no Maceió/referência. O quadro de variações
+existente no SP foi extraído sem mudar geometria/formatação default para
+`shared/ReportComparisonTable.tsx`; SP e Manaus usam a mesma implementação. A extração não cria
+outra identidade de interface. `line-layout.ts` aceita métricas/formatador opcionais para reservar
+as caixas dos destaques; defaults dos demais consumidores preservados.
+
+Revisão exige conjunto de slides e paridade prévia/PPTX, usando também dados do caso real.
+[Contrato e referências consolidadas](../features/relatorios-institucionais/PADRAO_COMPARTILHADO.md).
+
 ## 10/12/2026 — Relatórios: agendamento sem depender de frames da aba
 
 `b3d2660e`: MessageChannel para yields e worker compartilhado para esperas positivas na janela; timers nativos dentro dos workers de relatório. Preservar pacing/Retry-After/cancelamento e progresso real. Relógio Brain sincroniza ao retornar; watchdog do Modelo 01 observa enquanto visível. ReportLoading/ReportGenerationPanel/BrainLoadingState mantidos, sem fluxo visual novo.

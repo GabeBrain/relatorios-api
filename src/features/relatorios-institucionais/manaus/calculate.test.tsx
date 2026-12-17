@@ -18,6 +18,8 @@ describe('Manaus mensal: contrato e referência',()=>{
   expect(pages.map(p=>p.number)).toEqual(Array.from({length:pages.length},(_,i)=>i+1));
   expect(slide(report,9).tables[0].rows).toHaveLength(25);
   expect(pages.filter(p=>p.slide.definition.sourcePage===9).flatMap(p=>p.table!.rows)).toEqual(slide(report,9).tables[0].rows);
+  expect(pages.filter(p=>p.slide.definition.sourcePage===9)).toHaveLength(1);
+  expect(pages.filter(p=>p.table?.chart==='line').every(p=>p.parts===1)).toBe(true);
   expect(report.slides.filter(s=>s.definition.kind==='data'&&s.status!=='available').map(s=>[s.definition.sourcePage,s.issues])).toEqual([]);
  });
  it('usa razão das somas por qty em todos os segmentos, independente do estoque restante',()=>{
@@ -123,6 +125,11 @@ describe('Manaus mensal: contrato e referência',()=>{
  it('destaca nov/24, nov/25 e nov/26, suaviza sem atravessar lacunas e mantém números em linha única',()=>{
   const report=calculateManaus(selection,manausFixture()),chart=slide(report,24).tables[0],markup=renderToStaticMarkup(<ManausLineChart table={chart} end="2026-11"/>);
   for(const year of [2024,2025,2026])expect(markup).toContain(`data-manaus-highlight="${year}-11"`);
+  const document=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`,'image/svg+xml');
+  const highlights=[...document.querySelectorAll('[data-manaus-highlight]')];expect(highlights).toHaveLength(3);
+  for(const node of highlights){expect(node.querySelector('[data-manaus-value-highlight]')!.getAttribute('fill')).toBe('#557638');expect(node.querySelector('[data-manaus-value]')!.getAttribute('fill')).toBe('#ffffff');}
+  expect(document.querySelectorAll('rect[fill-opacity]')).toHaveLength(0);
+  expect(markup).not.toContain('Faixa amarela');
   expect(markup).toContain(' C ');
   const broken={...chart,rows:chart.rows.map((r,i)=>i===12?{...r,values:[null]}:r)},rendered=renderToStaticMarkup(<ManausLineChart table={broken} end="2026-11"/>);expect((rendered.match(/data-manaus-curve/g)??[])).toHaveLength(2);
   const page=manausPages(report.slides).find(p=>p.slide.definition.sourcePage===69)!;

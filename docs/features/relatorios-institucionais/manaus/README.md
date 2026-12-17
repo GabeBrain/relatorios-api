@@ -6,6 +6,32 @@ Mensal publicado em `1a9947e5`/`cfaa51f6`, com correção de VGV/equipe em `a96a
 Trimestral implementado localmente em 17/12/2026 por solicitação de Lucas; geração autenticada e
 homologação numérica continuam pendentes. Publicação não comprova comportamento no Lovable.
 
+## Correção do padrão consolidado — 17/12/2026
+
+Lucas apontou a divisão indevida da série mensal em duas páginas e o destaque de competência
+fora da convenção já usada nos outros relatórios. A orientação vale para o padrão da ferramenta,
+não apenas para Manaus mensal/trimestral. [Contrato transversal](../PADRAO_COMPARTILHADO.md).
+
+- Séries temporais completas em um slide: 25 meses, 17 trimestres e até 49 observações móveis.
+  Nenhum dado é retirado para caber. Somente tabelas extensas continuam paginadas.
+- Destaque no **valor**, branco sobre caixa verde, nas competências equivalentes de cada ano.
+  Sem faixas de fundo; curva monotônica, eixo com abreviações em português, rótulos acima dos
+  pontos e conectores quando deslocados. Um único `ManausLineChart` serve ambos os modelos.
+- Variações no quadro cinza/verde extraído do SP institucional (`ReportComparisonTable`),
+  com geometrias e formatação padrão SP preservadas. Comparações/percentuais estruturados
+  também no JSON; nulo/zero de base não produzem crescimento artificial.
+- `line-layout` recebeu métricas opcionais para reservar espaço dos destaques de 16 px;
+  consumidores existentes preservam seus defaults. Sem mudança de preços, moeda ou universos.
+- Verificação direta de **52 gráficos completos**, incluindo todos os gráficos temporais
+  agregados do diagnóstico real de outubro e os trimestrais sintéticos: nenhum corte,
+  sobreposição de valores/eixo/quadro de variações; caixas verdes e texto branco conferidos.
+  Evidências ignoradas em `.local-inputs/manaus-standard-review/`.
+  A referência 9 de outubro está inteira, com os 25 meses no mesmo slide.
+- Fechamento desta correção: 61 regressões dirigidas, lint e build aprovados. Prévia editável
+  e PPTX/JSON novamente conferidos nos dois modelos, todas as páginas sem cortes/colisões;
+  fixtures finais com 87 páginas mensais e 95 trimestrais. Evidências ignoradas em
+  `.local-inputs/relatorios-lucas/manaus/standard-2026-12-17-monthly/` e `...-quarterly/`.
+
 ## Trimestral — implementação de 17/12/2026
 
 - Mesma rota e componentes do mensal; seletor Mensal/Trimestral, somente períodos encerrados.
@@ -52,7 +78,8 @@ Testes cobrem soma/fechamento, INCC por mês, índice ausente, política nominal
 Geobrain, fotografias e meses ausentes, comparativos, IVV, escopos, famílias, diagnóstico e curvas.
 Ensaio local `node scripts/diagnostics/manaus-monthly-visual.mjs --desktop-only --quarterly`:
 fontes sintéticas interceptadas, todas as páginas sem cortes/colisões, edições e exportação de
-JSON/PPTX de 131 páginas físicas sintéticas inspecionados em OOXML. Celular 390 px/escuro também
+JSON/PPTX inspecionados em OOXML (95 páginas físicas sintéticas após a correção do padrão;
+primeira rodada com séries divididas tinha 131, superada). Celular 390 px/escuro também
 verificado; mensal novamente conferido em desktop com exportação editável. Evidências ignoradas
 em `.local-inputs/relatorios-lucas/manaus/quarterly-2026-12-17/`.
 Os cinco estados trimestrais de catálogo vazio, erro de catálogo, sem token, cancelamento após
@@ -132,8 +159,9 @@ Nenhum motor de relatório existente é parametrizado para retornar números de 
 - Carregamento efetivo SP por `ReportLoading`/`ReportGenerationPanel`, logo Brain, progresso real, tempo e cancelamento.
 - `ReportSlideControls`, `SlidePreviewEditor` e `NativeTable` compartilhados. Numeração física para prévia/exportação;
   referência original preservada em `sourcePage`, notas do PPTX e diagnóstico. Continuações não perdem categorias/linhas.
-- Curvas monotônicas de `shared/report-visuals.ts` com `line-layout.ts`; lacunas interrompem a curva. Faixa amarela no
-  mês escolhido em cada ano disponível (ex.: nov/24, nov/25, nov/26). Séries longas são divididas em continuações.
+- Curvas monotônicas de `shared/report-visuals.ts` com `line-layout.ts`; lacunas interrompem a curva. Valor branco
+  em caixa verde no mês escolhido de cada ano (ex.: nov/24, nov/25, nov/26). Série completa em um slide;
+  eixos/rótulos ajustados à densidade, sem divisão automática. Continuações aplicam-se às tabelas extensas.
 - Institucionais 3/4/5, imprensa e encerramento reutilizam `SpInstitutionalText` e as artes atuais do SP.
   A promoção de conteúdo da referência86 usa a apresentação Geobrain atual, em lugar do aplicativo antigo.
   Dados institucionais são editoriais do SP, não calculados pela API de Manaus.

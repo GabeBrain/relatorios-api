@@ -1,12 +1,12 @@
 import { spSmoothPath, spCurveLabelY } from './chart-path';
 import { spSlidePeriod, type SpPreview } from './model';
-import type { SpAnnualSegments, SpProjectComparison } from './project-trends';
+import type { SpAnnualSegments } from './project-trends';
+import {ReportComparisonTable as ComparisonTable} from '../shared/ReportComparisonTable';
 
 const colors: Record<string, string> = { Compactos: '#4f6529', MCMV: '#ffcf00', 'Médio Padrão': '#1d6288', Luxo: '#dce9c8' };
 const fmt = (value: number) => value.toLocaleString('pt-BR');
 const month = (value: string) => `${new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' }).format(new Date(`${value}-01T12:00:00Z`)).replace('.', '')}/${value.slice(2, 4)}`;
 const monthYear = (value: string) => `${new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'UTC' }).format(new Date(`${value}-01T12:00:00Z`))}/${value.slice(2, 4)}`;
-const percentage = (value: number | null) => value === null ? '—' : `${value > 0 ? '+' : ''}${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 
 export function SpTrendSlide({ report, number }: { report: SpPreview; number: number }) {
   const monthly=report.edition==='monthly';
@@ -49,15 +49,6 @@ export function SpTrendSlide({ report, number }: { report: SpPreview; number: nu
     </>}
     {monetary&&<text x="62" y="606" fontSize="12">Valores corrigidos pelo INCC-DI para {report.throughMonth}. Fonte do índice: FGV.</text>}
   </svg>;
-}
-
-function ComparisonTable({ rows }: { rows: SpProjectComparison[] }) {
-  const columns=Math.max(1,rows.length);
-  return <g><rect x="640" y="176" width="560" height="80" fill="#b8b8b8"/><rect x="640" y="214" width="560" height="42" fill="#5b7638"/>{rows.map((row, i) => <g key={row.label}>
-    <line x1={640 + i * 560 / columns} x2={640 + i * 560 / columns} y1="176" y2="256" stroke="#fff" />
-    <text x={640 + (i + .5) * 560 / columns} y="201" textAnchor="middle" fontSize={columns===2?16:12}>{row.label}</text>
-    <text x={640 + (i + .5) * 560 / columns} y="242" textAnchor="middle" fontSize="23" fontWeight="bold" fill={row.variation!==null&&row.variation<0?'#ffcf00':'#fff'}>{percentage(row.variation)}</text>
-  </g>)}</g>;
 }
 
 function AnnualChart({ rows, throughMonth, format = fmt, showLaunchAccumulated=false }: { rows: SpAnnualSegments[]; throughMonth: string; format?: (value: number) => string; showLaunchAccumulated?: boolean }) {

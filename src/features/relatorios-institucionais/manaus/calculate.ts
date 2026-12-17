@@ -7,7 +7,7 @@ import {DEFINITIONS} from './blueprint';
 import {QUARTERLY_DEFINITIONS} from './quarterly-blueprint';
 import {reportStandardFamily,REPORT_STANDARD_FAMILIES} from '../shared/standard-families';
 import {bundledReportIncc,type ReportInccSource} from '../shared/incc-loader';
-import {CITIES,SEGMENTS,PRICE_CRITERIA,period,shift,norm,type Definition,type Frame,type Group,type ManausReport,type ManausSlide,type Row,type Selection,type Source,type SourceAudit,type Segment,type Table} from './model';
+import {CITIES,SEGMENTS,PRICE_CRITERIA,period,shift,norm,manausComparisons,type Definition,type Frame,type Group,type ManausReport,type ManausSlide,type Row,type Selection,type Source,type SourceAudit,type Segment,type Table} from './model';
 
 export const numeric=(value:unknown,signed=false):number|null=>{
  if(typeof value!=='number'&&(typeof value!=='string'||!value.trim()))return null;
@@ -233,7 +233,10 @@ export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date(
    if(d.role==='vgv')slide.notes.push('VGV do universo ativo ao preço histórico do fechamento. Vendido acumulado = capacidade − estoque; não representa vendas do mês.');
    if(d.role==='age')slide.notes.push('Idade desde o lançamento, ponderada por qty para oferta lançada e por estoque para oferta final; não é prazo de escoamento.');
   }catch(error){slide.status='waiting-source';slide.tables=[];slide.blockingIssue=error instanceof Error?error.message:'Não foi possível calcular este indicador.';slide.issues.unshift(slide.blockingIssue);}
-  finally{slide.issues=[...new Set(slide.issues)];slide.notes=[...new Set(slide.notes)];slide.dataIssues=uniqueProjectIssues(slide.dataIssues);if(quarterly&&slide.status==='available'&&slide.issues.length)slide.status=slide.tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number')))?'partial':'waiting-source';onProgress?.(index+1,definitions.length);}
+  finally{
+   const table=slide.tables.find(t=>t.chart==='line'&&t.columns.length===1);
+   if(table)slide.comparisons=manausComparisons(table,end);
+   slide.issues=[...new Set(slide.issues)];slide.notes=[...new Set(slide.notes)];slide.dataIssues=uniqueProjectIssues(slide.dataIssues);if(quarterly&&slide.status==='available'&&slide.issues.length)slide.status=slide.tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number')))?'partial':'waiting-source';onProgress?.(index+1,definitions.length);}
   return slide;
  });
  return {schema:quarterly?'ademi-manaus-quarterly-v1':'ademi-manaus-monthly-v1',selection:s,startedAt,finishedAt:new Date().toISOString(),slides,sources:sources.map(sourceAudit),coverage:[...frames.values()].map(f=>({...f,plants:[],dataIssues:undefined})),monetaryPolicy:quarterly?'historical-flows-incc-di':'nominal',...quarterly?{inccSource:incc}:{},criteria:[PRICE_CRITERIA,quarterly?`Séries históricas de VGV de fluxos corrigidas mensalmente por INCC-DI nacional, base ${end}, antes da soma. Preços da oferta e VGV da fotografia/rankings mensais permanecem nominais.`:'VGV nominal, confirmado por Lucas em17/12/2026; sem INCC neste mensal.',...quarterly?['Fluxos trimestrais somam três meses; estoque e preços usam somente o fechamento. Ano corrente parcial até o trimestre selecionado.','Vendas brutas e ranking por incorporadora referem-se ao mês de fechamento, identificado assim na referência trimestral.','Páginas promocionais antigas 93–101 substituídas pelo bloco institucional SP atualizado e editável das referências 3–5; demais referências originais preservadas.']:[],'Capital Manaus nos blocos locais; Iranduba exclusivamente no bloco horizontal e nos quadros combinados identificados.','Fluxos municipais observados. Ausência não equivale a zero. Sem vendas deduzidas de diferença de estoques.','IVV = vendas líquidas ÷ (oferta inicial + lançamentos), por competência/janela; ajustes de base preservados.',HORIZONTAL_PRODUCT_RULE,'Fotos, nomes e cargos editáveis com referência institucional do SP; Daniel Diniz omitido por orientação de Lucas.'],homologated:false};
@@ -242,7 +245,7 @@ export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date(
 export function manausPages(slides:ManausSlide[]){
  const pages:import('./model').ManausPage[]=[];
  for(const slide of slides){const chunks:Table[]=[];
-  for(const t of slide.tables){const size=t.chart==='line'?13:12;for(let i=0;i<t.rows.length;i+=size)chunks.push({...t,rows:t.rows.slice(i,i+size)});if(!t.rows.length)chunks.push(t);}
+  for(const t of slide.tables){const size=t.chart==='line'?Math.max(1,t.rows.length):12;for(let i=0;i<t.rows.length;i+=size)chunks.push({...t,rows:t.rows.slice(i,i+size)});if(!t.rows.length)chunks.push(t);}
   if(!chunks.length)pages.push({number:pages.length+1,slide,part:1,parts:1});
   else chunks.forEach((table,i)=>pages.push({number:pages.length+1,slide,table,part:i+1,parts:chunks.length}));
  }

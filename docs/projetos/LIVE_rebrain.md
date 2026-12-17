@@ -881,6 +881,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-17 — Relatórios: reaplicar o padrão consolidado em Manaus — Lucas / Codex
+
+- **Correção de Lucas:** padrão corresponde ao construído em todos os relatórios, não apenas mensal/trimestral de Manaus. Mensal com série de 25 meses dividida e faixas de destaque foi rejeitado; novas correções precisam ser aplicadas ao conjunto e registradas no [contrato transversal](../features/relatorios-institucionais/PADRAO_COMPARTILHADO.md).
+- **Entrega:** séries inteiras por slide (25 meses/17 trimestres/49 observações móveis), competência destacada no valor branco/caixa verde, eixo com abreviações em português, curvas monotônicas/rótulos acima/conectores e sem faixas de fundo. Variações usam o mesmo quadro cinza/verde do SP, extraído para `shared/ReportComparisonTable.tsx` sem mudar seus defaults. Métricas opcionais do posicionamento reservam espaço das caixas; contratos Geobrain, horizontal, moeda, escopo e demais consumidores preservados. Tabelas extensas conservam sua paginação.
+- **Validação:** 61 regressões em seis arquivos, lint e build aprovados. Revisão geométrica/visual de 52 gráficos completos, incluindo todas as séries agregadas reais do JSON outubro/2026 de Lucas e séries trimestrais sintéticas, sem cortes/sobreposição de valores/eixo/comparações. Prévia editável/PPTX/JSON completos revalidados nos dois modelos: 87 páginas mensais/95 trimestrais em fixture, com dados integrais e objetos editáveis. Evidências ignoradas em `.local-inputs/manaus-standard-review/` e `.local-inputs/relatorios-lucas/manaus/standard-2026-12-17-*/`.
+- **Etapas/Pendências:** correção incluída antes do envio já autorizado da integração Manaus/Excel. Sem nova consulta autenticada; nova geração no Lovable e homologação numérica ainda pendentes. Regras registradas no contrato compartilhado e decisão de frontend; nenhuma migração global dos motores é presumida pela documentação. Sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-17 — Integração autorizada: Manaus trimestral e área do estoque Excel — Lucas / Codex
 
 - **Ambiente/funcionalidade:** Rebrain / Panorama Manaus e Relatório API Excel. Lucas autorizou integrar e enviar `a73285e9` (Manaus trimestral, Codex) com `448a7824` (área do estoque, Edgar). Merge preserva os dois históricos, sem rebase/reset ou substituição de código entre as frentes.

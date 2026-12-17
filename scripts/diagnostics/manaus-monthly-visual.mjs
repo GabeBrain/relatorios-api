@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import {unzipSync,strFromU8} from 'fflate';
 const rankingCheck=process.argv.includes('--ranking-check');
 const quarterly=process.argv.includes('--quarterly');
-const folder=resolve(`.local-inputs/relatorios-lucas/manaus/${quarterly?'quarterly-2026-12-17':rankingCheck?'ranking-fix-2026-12-17':'visual-2026-12-17'}`);await mkdir(folder,{recursive:true});
+const standardReview=process.argv.includes('--standard-review');
+const folder=resolve(`.local-inputs/relatorios-lucas/manaus/${standardReview?`standard-2026-12-17-${quarterly?'quarterly':'monthly'}`:quarterly?'quarterly-2026-12-17':rankingCheck?'ranking-fix-2026-12-17':'visual-2026-12-17'}`);await mkdir(folder,{recursive:true});
 const server=await createServer({server:{host:'127.0.0.1',port:4253,strictPort:true,hmr:false,watch:{ignored:['**/.local-inputs/**']}}});
 let browser;const results=[];
 try{
@@ -66,7 +67,11 @@ try{
       }));assert.deepEqual(clipping,[],`Clipping on physical page ${number}`);
       const overlaps=await page.locator('[data-manaus-value]').evaluateAll(labels=>labels.flatMap((a,i)=>labels.slice(i+1).flatMap(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.right&&x.right>y.left&&x.top<y.bottom&&x.bottom>y.top?[[a.textContent,b.textContent]]:[];})));assert.deepEqual(overlaps,[],`Overlapping line values on page ${number}`);
       const root=page.locator('[data-manaus-slide]'),reference=Number(await root.getAttribute('data-manaus-slide'));
-      if([12,44,59,66,67,69,81,82].includes(reference))await root.screenshot({path:resolve(folder,`reference-${reference}-${scenario.width}.png`)});
+      if([9,12,44,59,66,67,69,81,82].includes(reference))await root.screenshot({path:resolve(folder,`reference-${reference}-${scenario.width}.png`)});
+      if(standardReview){
+       assert.ok(!(await root.getAttribute('aria-label')).match(/ · [12]\/2$/),'No split time series');
+       const style=await root.evaluate(root=>({bands:root.querySelectorAll('rect[fill-opacity]').length,highlights:[...root.querySelectorAll('[data-manaus-value-highlight]')].every(n=>n.getAttribute('fill')==='#557638'&&n.parentElement.querySelector('[data-manaus-value]').getAttribute('fill')==='#ffffff')}));assert.equal(style.bands,0);assert.equal(style.highlights,true);
+      }
       if(quarterly&&[9,39,43,64,65,69,70,74,75,89,90].includes(reference))await root.screenshot({path:resolve(folder,`reference-${reference}-${scenario.width}.png`)});
       if(rankingCheck&&[66,67].includes(reference))assert.equal(await root.getAttribute('data-status'),'available');
       if(rankingCheck&&reference===81){

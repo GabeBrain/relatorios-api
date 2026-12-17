@@ -1,3 +1,8 @@
+## 17/12/2026 — Manaus / correção do padrão antes do envio
+
+- Lucas rejeitou divisão da série mensal e destaque por faixas, reforçando que as correções são o padrão consolidado da ferramenta. [Contrato transversal](../../features/relatorios-institucionais/PADRAO_COMPARTILHADO.md) passa a explicitar histórico inteiro, caixas nos valores, curvas/rótulos, quadro de variações existente e revisão do conjunto.
+- Manaus mensal/trimestral corrigidos; quadro SP extraído sem mudança de defaults. 61 regressões, lint/build aprovados; 52 séries agregadas reais/sintéticas verificadas geometricamente e prévia/PPTX/JSON completos revalidados (87 páginas mensais/95 trimestrais em fixture). Correção segue no envio autorizado da integração, preservando o commit Excel de Edgar. Sem nova API autenticada/homologação numérica/deploy verificado.
+
 ## 17/12/2026 — Manaus trimestral / integração e envio autorizados
 
 - Lucas autorizou o push de `a73285e9`; fetch encontrou divergência 1/1 com `448a7824`, de Edgar (área do estoque Excel). Após autorização explícita adicional, merge somativo preservou os dois históricos e todas as linhas do documento vivo, comprovadas pela identidade de três pontos.
