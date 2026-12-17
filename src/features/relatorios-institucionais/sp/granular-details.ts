@@ -31,7 +31,7 @@ export interface SpGranularDetails {
   warnings?: string[];
   status: 'ready' | 'blocked'; issues: string[];
   prices: { method?:'geobrain-market-v1'; series: Record<number, SpPricePoint[]>; annualChanges: Record<number, number | null>; standards: (SpPriceValue & { group: string })[]; overall: SpPriceValue };
-  area: { status: 'ready' | 'blocked'; issues: string[]; rows: SpAreaRow[]; total: SpAreaRow | null; coverage?:SpFlowCoverage };
+  area: { status: 'ready' | 'blocked'; issues: string[]; rows: SpAreaRow[]; total: SpAreaRow | null; coverage?:SpFlowCoverage; balanceRecovered?:{projects:string[];launches:number;stock:number} };
   market?: SpMarketDetails;
 }
 export const blockedSpGranularDetails = (message: string): SpGranularDetails => ({ status: 'blocked', issues: [message], prices: { series: {}, annualChanges: {}, standards: [], overall: { units: 0, ticket: null, meter: null, issues: [message] } }, area: { status: 'blocked', issues: [message], rows: [], total: null } });
@@ -227,10 +227,31 @@ class DetailBuilder {
     });
     return { status: 'ready', issues: [], warnings, diagnostics, priceSourceAudit, priceMethodComparison, prices: { method:'geobrain-market-v1',series, annualChanges, standards: SP_PRICE_STANDARDS.map(group => ({ group, ...this.price(closing, row => row.standard === group,[group]) })), overall: this.price(closing) }, area: this.area(), market };
   }
+  /** Missing monthly sales proven zero by the typology balance (opening + launches = closing); never estimates a sale. */
+  private provenZeroFlowProjects(): string[] {
+    const months = this.report.monthly!.map(row => row.month);
+    const rowAt = (month: string, row: Observation) => this.frames.get(month)?.rows.find(item => item.project === row.project && item.typology === row.typology);
+    return (this.report.flowExclusions?.projects ?? []).filter(project => {
+      const missing = months.flatMap(month => this.frames.get(month)!.rows.filter(row => row.project === project && row.sales === null));
+      return missing.length > 0 && missing.every(row => {
+        const launched = row.release === row.month, opening = launched ? 0 : rowAt(priorMonth(row.month), row)?.stock ?? null, launches = launched ? row.qty : 0;
+        return row.stock !== null && opening !== null && launches !== null && opening + launches === row.stock;
+      });
+    });
+  }
   area(): SpGranularDetails['area'] {
+    const recovered = this.provenZeroFlowProjects();
+    if (recovered.length) {
+      // Municipal reconciliation stays mandatory; otherwise keep the authorized exclusion.
+      const complete = this.areaFor(new Set(recovered));
+      if (complete.status === 'ready') return complete;
+    }
+    return this.areaFor(new Set());
+  }
+  private areaFor(recovered: Set<string>): SpGranularDetails['area'] {
     const blocked = (message: string): SpGranularDetails['area'] => ({ status: 'blocked', issues: [message], rows: [], total: null });
     const opening = priorMonth(this.report.monthly![0].month), closing = this.report.throughMonth!;
-    const excluded=new Set(this.report.flowExclusions?.projects??[]),excludedProjects=[...excluded];
+    const excluded=new Set((this.report.flowExclusions?.projects??[]).filter(project=>!recovered.has(project))),excludedProjects=[...excluded];
     const excludedAt=(month:string)=>this.frames.get(month)!.rows.filter(row=>excluded.has(row.project));
     const coverageMonths:SpFlowCoverage['monthly']=[];
     for (const month of [opening, ...this.report.monthly!.map(row => row.month)]) { const issue = this.validate(month) ?? (month===opening||month===closing ? this.classification(month,['Econômico']) : null); if (issue) return blocked(issue); }
@@ -238,8 +259,9 @@ class DetailBuilder {
     const byPattern = new Map<string,{ sales:number; launches:number }>();
     for (const month of [opening, ...this.report.monthly!.map(row => row.month)]) {
       let monthlySales = 0, monthlyLaunches = 0;
-      for (const item of this.frames.get(month)!.rows) {
-        if(excluded.has(item.project))continue;
+      for (const source of this.frames.get(month)!.rows) {
+        if(excluded.has(source.project))continue;
+        const item = source.sales === null && recovered.has(source.project) ? { ...source, sales: 0 } : source;
         const launch = month !== opening && item.release === month;
         if (month !== opening && (item.sales === null || launch && item.qty === null)) return blocked(`Empreendimento ${item.project}, tipologia ${item.typology}, competência ${month}: ${item.sales === null ? 'sold_in_period' : 'qty no lançamento'} ausente ou inválido. IVV por área aguarda a fonte completa; ausência não representa zero.`);
         const needsArea = (month === opening || month === closing) && this.stock(month,item) !== 0 || month !== opening && item.sales !== 0 || launch && item.qty !== 0;
@@ -277,7 +299,9 @@ class DetailBuilder {
       row.salesShare = total.sales > 0 && rows.every(value => value.sales >= 0) ? row.sales / total.sales * 100 : null;
       row.ivv = row.openingStock + row.launches > 0 ? row.sales / (row.openingStock + row.launches) * 100 : null;
     }
+    const recoveredRows=(month:string)=>this.frames.get(month)!.rows.filter(row=>recovered.has(row.project));
     return { status:'ready', issues:[], rows, total,
+      ...(recovered.size?{balanceRecovered:{projects:[...recovered],launches:this.report.monthly!.flatMap(({month})=>recoveredRows(month).filter(row=>row.release===month)).reduce((sum,row)=>sum+row.qty!,0),stock:recoveredRows(closing).reduce((sum,row)=>sum+this.stock(closing,row),0)}}:{}),
       ...(excludedProjects.length?{coverage:{excludedProjects,covered:{sales:total.sales,launches:total.launches,openingStock:total.openingStock,stock:total.stock},municipal:{sales:this.report.metrics.sales!,launches:this.report.metrics.launches!,openingStock:this.report.monthly![0].openingStock,stock:this.report.metrics.stock!},monthly:coverageMonths}}:{}) };
   }
 }

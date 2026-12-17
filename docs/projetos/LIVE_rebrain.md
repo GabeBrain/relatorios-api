@@ -1,5 +1,17 @@
 # Rebrain (Plataforma) — Documento Vivo
 
+## 17/12/2026 — SP institucional: anotações do PPTX de outubro/2026 — Claude Code/Diego
+
+- **Ambiente/funcionalidade:** SP institucional mensal/trimestral, slides, Insights e IVV por área. Origem: caixas sobrepostas em `sp-institucional-2026-10-conferencia-editavel (4).pptx` (slides 13, 15, 18, 22, 26, 28, 32, 39, 40, 42, 50, 51, 65, 67, 68, 76, 77, 79, 80).
+- **Textos:** "no mês selecionado" virou "em outubro/26" (trimestral: "no 3T 2026") em todas as séries; no mensal, o período fica só no título verde. Slide 22 mantém o recorte do ano apenas no rodapé.
+- **Avisos internos (39/50/51):** saíram dos slides e do PPTX. Ficam em Insights › Cobertura e pendências › "Avisos que não aparecem nos slides", além do checklist e do JSON. Substitui a decisão de 09/12 de exibi-los no slide.
+- **IVV 50 × 51:** 7,5% (10.666 ÷ 142.000) contra 7,6% (10.666 ÷ 141.168). A tabela excluía 832 unidades lançadas em outubro de 89463, 88795 e 66516, sem `sold_in_period`. Agora o projeto volta à tabela quando o balanço de cada tipologia prova venda zero (oferta inicial + lançamentos = oferta final) e os totais reconciliam com o municipal. Sem essa prova, a exclusão autorizada continua e os índices podem diferir, com aviso na conferência. Nenhuma venda é estimada.
+- **Títulos:** o editor compartilhado ampliava todo título para 40 px. `data-slide-title-fixed` preserva o tamanho próprio nos mapas (30 px) e nos slides 63/64, 66, 69, 72, 73 e 76–78 (34 px). Outros relatórios não usam o atributo.
+- **Divisória 65:** a cobertura do texto original foi ampliada em todas as divisórias.
+- **Validação:** `audit-2026-12-17.test.tsx`, suíte SP, tipos e lint; slides conferidos no Edge com dados de teste. Falha preexistente fora do escopo: `modelo-03/review-december.test.tsx` espera versão antiga do diagnóstico.
+- **Etapas/Pendências:** gerar outubro/2026 real e conferir 50/51 e o PPTX; a prova por tipologia dos três empreendimentos só é confirmada nessa geração. Sem push, deploy ou escrita no Monday.
+- **Monday:** [Institucional SP mensal/trimestral](https://brain381753.monday.com/boards/18398638577/pulses/13149411648) — `13149411648`.
+
 ## 14/12/2026 — Relatório API Excel: visões semestral/anual e padrão histórico — Edgar / Codex
 
 - **Ambiente/funcionalidade:** `/rebrain/relatorio-api-excel` — Configurar relatório e Selecionar Colunas.
@@ -861,6 +873,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 ---
 
 ## 1. Desenvolvimentos
+
+### 2026-12-17 — Manaus: ranking de VGV histórico e equipe alinhada — Lucas / Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Manaus mensal, referências 66/67 e equipe técnica. Base `7040ae68`, main, origin único e 0/0 após fetch. [Método e evidência](../features/relatorios-institucionais/manaus/README.md).
+- **Correção:** o campo municipal `vgv_liquid_sales` não existe no histórico individual recebido; quando ausente, VGV usa `Σ(sold_in_period × price)` da mesma competência, exigindo operandos válidos e reconciliação municipal a um centavo. Os 746 registros de Manaus no diagnóstico real de outubro reproduzem os três totais municipais exatamente. Sem mudar contrato de preços da oferta, INCC, preço cadastral ou estoque. Ranking combinado limita Iranduba ao Horizontal. Auditoria distingue ausência de valor e falha de atribuição; motivo bloqueante aparece primeiro.
+- **Interface:** `SpPeopleSlide` reutilizado com posições próprias de Manaus, quatro retratos iguais em grade 2×2; edição preservada, Daniel ausente, geometria SP intacta.
+- **Validação:** 21 testes Manaus, tipos/lint aprovados. Edge headless desktop com fontes sintéticas: todas as páginas sem truncamento, rankings usando vendas × preço disponíveis, equipe alinhada e JSON/PPTX editáveis exportados/lidos. Reconciliação offline do JSON real ao centavo; sem nova consulta autenticada ou homologação de Iranduba/empresas reais.
+- **Etapas/Pendências:** implantação original e commit de sincronização já enviados em `1a9947e5`/`cfaa51f6`/`7040ae68`; correção atual local, envio depende de autorização. Após publicar, gerar outubro novamente para conferir empresas e Iranduba. Alterações concorrentes SP preservadas; sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
 
 ### 2026-12-17 — Manaus mensal: implantação por rota, preços Geobrain e diagnóstico acionável — Codex, a pedido de Lucas
 
@@ -3085,7 +3106,7 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
-- **17/12 — Manaus mensal:** motor, rota lazy,87referências, controles/carregamento compartilhados, edição de equipe/institucionais, exportação nativa e diagnóstico implementados localmente. VGV nominal; Daniel fora da equipe inicial; acesso somente por rota. Homologação real pendente.
+- **17/12 — Manaus mensal:** implantação original enviada; correção local de ranking histórico reconciliado e equipe 2×2 validada. VGV nominal; Daniel fora da equipe inicial; acesso somente por rota. Homologação real pendente.
 
 - **17/12 — Rio / acesso:** liberado no menu Relatórios Automatizados e na busca global por solicitação de Lucas; envio autorizado antes da implantação de Manaus.
 
@@ -3411,7 +3432,7 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 3. Pendências
 
-- **17/12 — Manaus mensal:** autorizar publicação; gerar uma competência real com Manaus/Iranduba autorizadas, conferir JSON/PPTX pareados e resolver na origem eventuais fotografias/fluxos/VGV ausentes. Vendas brutas e rankings exigem campos históricos explícitos, sem estimativas. Trimestral permanece fora desta entrega.
+- **17/12 — Manaus mensal:** autorizar envio da correção de VGV/equipe e gerar outubro novamente; conferir empresas, horizontal de Iranduba e JSON/PPTX pareados. Rankings aceitam vendas × preço históricos apenas com reconciliação municipal; vendas brutas continuam exigindo campo explícito. Trimestral permanece fora desta entrega.
 
 - **17/12 — Rio / após liberação:** conferir o menu no ambiente publicado e regerar competência real para homologação; liberação de acesso não comprova deploy nem saneamento dos dois cadastros incompletos.
 

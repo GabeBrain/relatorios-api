@@ -84,7 +84,7 @@ export function reviewSpSlides(report:SpPreview, mapToken=import.meta.env.VITE_M
     const details=report.granularDetails;
     const detailState=source(details,'os históricos detalhados');
     if(detailState.state!=='available')return detailState;
-    if(number===51)return details!.area.status==='ready'&&details!.area.coverage?partial(spFlowExclusionNotice(details!.area.coverage.excludedProjects)+' IVV e participações sobre a base coberta; totais municipais preservados.'):source(details!.area,'os fluxos e estoques por área');
+    if(number===51)return details!.area.status==='ready'&&details!.area.coverage?partial(spFlowExclusionNotice(details!.area.coverage.excludedProjects)+' IVV e participações sobre a base coberta; totais municipais preservados; o IVV total pode diferir do slide 50, calculado sobre o total municipal.'):source(details!.area,'os fluxos e estoques por área');
     const market=spDisplayMarket(report);
     const state=source(market,'a fotografia atual dos históricos');
     if(state.state!=='available')return state;

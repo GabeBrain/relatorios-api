@@ -346,6 +346,10 @@ Implementada em `segments.ts`, sobre a distribuição por Padrão já validada, 
 
 Lucas autorizou excluir 89463, 88795 e 66516 dos cálculos de 39/51 enquanto `sold_in_period` faltar, após diagnóstico confirmar 23 campos pendentes nas duas rotas. Política independente do período, reinclusão automática quando completos e sem exclusão de outras fontes/slides. Ranking mantém denominador municipal; IVV usa numerador e denominador da base coberta. Avisos no slide/exportação/checklist e comparação de coberturas no JSON. Sem vendas estimadas ou alteração municipal. Implementação `06f6005b`; [evidência e limites](./RECUPERACAO_FLUXOS_E_CAPACIDADES_2026-12-09.md).
 
+## Avisos fora dos slides e venda zero comprovada — 17/12/2026
+
+As anotações do PPTX de outubro pedem que avisos de cobertura apareçam no sistema, não no relatório, e que o IVV dos slides 50 e 51 seja igual. Avisos de 39/50/51 ficam em Insights, checklist e JSON. No 51, empreendimento da lista de 09/12 volta à base quando, em toda tipologia e mês sem `sold_in_period`, oferta inicial + lançamentos = oferta final, e os totais reconciliam com o municipal (`area.balanceRecovered`). Caso contrário, vale a exclusão de 09/12. Não há estimativa de venda. O ranking do 39 não mudou.
+
 ## Histórico do mapeamento G1
 
 - **Decisão de Lucas, 15/10:** destino é SP capital/3T2026; 2T2026 serve como referência. Aprovado mapear quatro indicadores antes de implementar. G2, coleta longa, geração real e push não autorizados.

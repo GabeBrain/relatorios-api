@@ -1,5 +1,4 @@
 import { spSlidePeriod, type SpPreview } from './model';
-import {spFlowExclusionNotice} from './flow-exclusions';
 export function SpNeighborhoodSlide({ report, sales = false }: { report: SpPreview; sales?: boolean }) {
   const data = sales ? report.salesNeighborhoods : report.projects?.neighborhoods;
   const coverage=data?.coverage;
@@ -13,8 +12,6 @@ export function SpNeighborhoodSlide({ report, sales = false }: { report: SpPrevi
       <rect x="940" y="300" width="270" height="170" rx="24" fill="#5b7638" /><text x="1075" y="342" textAnchor="middle" fontSize="34" fontWeight="bold" fill="#fff">{data.topShare === null ? '—' : `${data.topShare.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`}</text>{[sales ? 'das vendas líquidas da cidade' : 'dos lançamentos da cidade', coverage?'Top 10 da base coberta':'concentrados no Top 10', `${data.topTotal!.toLocaleString('pt-BR')} de ${data.cityTotal!.toLocaleString('pt-BR')} unidades`].map((line, i) => <text key={i} x="1075" y={378 + i * 28} textAnchor="middle" fontSize="18" fill="#fff">{line}</text>)}
       {!data.rows.length && <text x="640" y="365" textAnchor="middle" fontSize="24">{sales?'Nenhuma venda líquida no período conferido.':'Nenhum lançamento no período conferido.'}</text>}
       <text x="62" y={coverage?605:610} fontSize={coverage?12:14}>{coverage?'Participações sobre o total municipal; ranking limitado aos bairros com dados na base coberta.':sales ? `Denominador: vendas líquidas municipais; total e meses reconciliados.${data.topShare === null ? ' Base não positiva: sem percentual.' : ' Negativos preservados na base.'}` : 'Denominador: todos os lançamentos municipais; cadastro reconciliado pelo total de unidades.'}</text>
-      {coverage&&<text x="62" y="587" fontSize="12" fill="#7a431b">{spFlowExclusionNotice(coverage.excludedProjects)}</text>}
-      {!!data.verifiedZeroWithoutNeighborhood && <text x="62" y={coverage?623:632} fontSize="12">{data.verifiedZeroWithoutNeighborhood} empreendimento(s) sem bairro: vendas zero comprovadas em cada mês e tipologia; totais preservados.</text>}
     </> : <><text x="640" y="335" textAnchor="middle" fontSize="28" fontWeight="bold">Ranking de bairros em conferência</text>{wrap(data?.issues[0] ?? (sales ? 'A consulta de vendas por bairro será iniciada ao abrir este slide, sem bloquear as demais páginas.' : 'O cadastro completo preencherá este slide após a reconciliação com os lançamentos municipais.')).map((line, i) => <text key={i} x="640" y={380 + i * 28} textAnchor="middle" fontSize="18">{line}</text>)}</>}
   </svg>;
 }

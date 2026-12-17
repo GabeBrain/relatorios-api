@@ -26,7 +26,7 @@ export function EditableSlideSurface({page,edits={},enabled=false,onElements,onS
       node.style.fontFamily='Tahoma, Arial, sans-serif';
       const before=getComputedStyle(node),r=node.getBoundingClientRect(),fontPx=parseFloat(before.fontSize),top=(r.top-frame.top)*720/frame.height;
       const value=node.textContent??'';
-      if(node instanceof SVGTextElement&&top<125&&fontPx>=24&&(Number(before.fontWeight)>=600||before.fontWeight==='bold')&&value.replace(/[\d\W_]/g,'').length>=6)node.style.fontSize=`${Math.max(40,fontPx)}px`;
+      if(node instanceof SVGTextElement&&!node.hasAttribute('data-slide-title-fixed')&&top<125&&fontPx>=24&&(Number(before.fontWeight)>=600||before.fontWeight==='bold')&&value.replace(/[\d\W_]/g,'').length>=6)node.style.fontSize=`${Math.max(40,fontPx)}px`;
       const style=getComputedStyle(node),cell=node.closest('[data-native-cell]');let box=node.getBoundingClientRect();
       if(cell){const range=document.createRange();range.selectNodeContents(node);if(typeof range.getBoundingClientRect==='function')box=range.getBoundingClientRect();}
       if(!value.trim()||!box.width||!box.height||style.display==='none')continue;

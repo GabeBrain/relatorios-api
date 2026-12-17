@@ -8,6 +8,8 @@ import {buildSpStockSeries} from './stock-series';
 import {buildSpGranularDetails} from './granular-details';
 import {buildSpSalesNeighborhoods} from './sales-neighborhoods';
 import {spAuthorizedFlowExclusions,SP_AUTHORIZED_MISSING_FLOW_PROJECTS} from './flow-exclusions';
+import {SpAnalystInsights} from './SpAnalystInsights';
+import {spQuarterlyIvv} from './stock-series';
 import {reviewSpSlides,spReviewSnapshot} from './review';
 import {SpDetailSlide} from './SpDetailSlide';
 import {SpNeighborhoodSlide} from './SpNeighborhoodSlide';
@@ -65,11 +67,11 @@ describe('SP — exclusões de fluxo autorizadas por Lucas',()=>{
   row.sold_in_period=Number(row.sold_in_period)-1;row.typology_stock=Number(row.typology_stock)+1;
   expect(buildSpGranularDetails(s.buildings,s.scoped).area.status).toBe('blocked');
  });
- it('aviso e base parcial aparecem nos slides, checklist e diagnóstico',()=>{
+ it('aviso da base parcial fica no checklist, Insights e diagnóstico, fora dos slides',()=>{
   const s=setup(),report={...s.scoped,granularDetails:buildSpGranularDetails(s.buildings,s.scoped),salesNeighborhoods:buildSpSalesNeighborhoods(s.buildings,s.scoped)};
   const reviews=reviewSpSlides(report);for(const number of [39,51])expect(reviews.find(r=>r.number===number)).toMatchObject({state:'partial',reason:expect.stringContaining('89463')});
   const ranking=renderToStaticMarkup(<SpNeighborhoodSlide report={report} sales/>),area=renderToStaticMarkup(<SpDetailSlide report={report} slide={51}/>);
-  for(const text of [ranking,area])for(const id of SP_AUTHORIZED_MISSING_FLOW_PROJECTS)expect(text).toContain(id);
+  for(const text of [ranking,area]){for(const id of SP_AUTHORIZED_MISSING_FLOW_PROJECTS)expect(text).not.toContain(id);expect(text).not.toContain('Base parcial');}
   expect(ranking).toContain('base coberta');expect(ranking).not.toContain('total e meses reconciliados');expect(area).toContain('Total da base coberta');
   const audit=spReviewSnapshot(report,reviews);expect(audit.numericAudit.flowExclusions!.projects).toHaveLength(3);expect(audit.numericAudit.neighborhoodSalesCoverage).toBeDefined();expect(audit.numericAudit.details.area!.coverage).toBeDefined();
  });

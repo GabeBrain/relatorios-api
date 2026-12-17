@@ -105,7 +105,8 @@ describe('SP — bairro obrigatório para movimentos, zero comprovado sem bloque
   it('mantém a reconciliação municipal impeditiva e exibe a contabilização dos zeros verificados',()=>{
     const {report,buildings,zero}=fixture();
     const data=buildSpSalesNeighborhoods([...buildings,zero],report);
-    expect(renderToStaticMarkup(<SpNeighborhoodSlide report={{...report,salesNeighborhoods:data}} sales/>)).toContain('vendas zero comprovadas');
+    expect(renderToStaticMarkup(<SpNeighborhoodSlide report={{...report,salesNeighborhoods:data}} sales/>)).not.toContain('vendas zero comprovadas');
+    expect(data.verifiedZeroWithoutNeighborhood).toBeGreaterThan(0);
     report.metrics.sales!++;
     expect(buildSpSalesNeighborhoods([...buildings,zero],report).status).toBe('blocked');
   });
