@@ -1,5 +1,7 @@
 # Panorama Manaus — mensal e trimestral
 
+Para a próxima intervenção no mensal, usar a [especificação de fidelidade ao PowerPoint de Manaus para o Codex](FIDELIDADE_MENSAL_CODEX.md) junto à matriz de indicadores.
+
 Implantação iniciada por Lucas/Codex em17/12/2026. Rota lazy:
 `/rebrain/relatorios-institucionais/manaus`. **Somente por rota**, sem menu, busca ou card na Home.
 Mensal publicado em `1a9947e5`/`cfaa51f6`, com correção de VGV/equipe em `a96a39e9`.

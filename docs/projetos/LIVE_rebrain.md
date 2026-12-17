@@ -881,6 +881,12 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-17 — Panorama Manaus mensal · especificação de fidelidade para o Codex
+
+- **Origem e entrega:** a pedido do usuário, Codex comparou o original de maio/2026 com o editável de outubro e registrou [composição por referência, contratos e critérios de aceite](../features/relatorios-institucionais/manaus/FIDELIDADE_MENSAL_CODEX.md).
+- **Etapas e pendências:** especificação disponível. A próxima etapa é implementar as composições mensais e comparar prévia e PowerPoint exportado com as 87 referências.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-17 — Relatórios: reaplicar o padrão consolidado em Manaus — Lucas / Codex
 
 - **Correção de Lucas:** padrão corresponde ao construído em todos os relatórios, não apenas mensal/trimestral de Manaus. Mensal com série de 25 meses dividida e faixas de destaque foi rejeitado; novas correções precisam ser aplicadas ao conjunto e registradas no [contrato transversal](../features/relatorios-institucionais/PADRAO_COMPARTILHADO.md).

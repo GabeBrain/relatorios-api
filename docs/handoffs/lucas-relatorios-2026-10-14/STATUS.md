@@ -1,3 +1,7 @@
+## 17/12/2026 — Manaus mensal / especificação para o Codex
+
+Comparados localmente o OOXML das 87 referências de maio, as artes incorporadas selecionadas e a exportação de outubro com 98 páginas. A [especificação de implementação](../../features/relatorios-institucionais/manaus/FIDELIDADE_MENSAL_CODEX.md) identifica as composições a recuperar e as exceções vigentes. Implementação e aceite visual do novo exportado pendentes.
+
 ## 17/12/2026 — Manaus / correção do padrão antes do envio
 
 - Lucas rejeitou divisão da série mensal e destaque por faixas, reforçando que as correções são o padrão consolidado da ferramenta. [Contrato transversal](../../features/relatorios-institucionais/PADRAO_COMPARTILHADO.md) passa a explicitar histórico inteiro, caixas nos valores, curvas/rótulos, quadro de variações existente e revisão do conjunto.
