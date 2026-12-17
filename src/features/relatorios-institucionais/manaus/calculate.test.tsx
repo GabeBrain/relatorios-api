@@ -6,7 +6,7 @@ import {manausSelection,type Row} from './model';
 import {manausFixture} from './fixture';
 import {DEFINITIONS} from './blueprint';
 import {ManausLineChart,ManausSlide} from './ManausSlide';
-import {createManausPeople} from './people';
+import {createManausPeople,manausPeoplePositions} from './people';
 const selection=manausSelection(2026,11);
 const detail=(sources:ReturnType<typeof manausFixture>,city='Manaus',segment='Vertical')=>sources.find(s=>s.city===city&&s.segment===segment&&s.metric==='details')!;
 const history=(sources:ReturnType<typeof manausFixture>,city='Manaus',segment='Vertical')=>detail(sources,city,segment).rows[0].typologies_history as Row[];
@@ -67,9 +67,40 @@ describe('Manaus mensal: contrato e referência',()=>{
  it('ranking é por incorporadora, agrega os três segmentos e não duplica VGV em empresas sem rateio',()=>{
   const sources=manausFixture(),report=calculateManaus(selection,sources);
   expect(slide(report,66).tables[0].rows[0]).toEqual({label:'Synthetic Incorporator',values:[3,19.5]});
-  expect(slide(report,67).tables[0].rows[0].values).toEqual([6,39]);
+  expect(slide(report,67).tables[0].rows[0].values).toEqual([4,26]);
   detail(sources).rows[0].incorporators=[{name:'Empresa A'},{name:'Empresa B'}];
   const blocked=calculateManaus(selection,sources);expect(slide(blocked,66).status).toBe('waiting-source');expect(manausDiagnostic(blocked).dataIssues.some(e=>e.issue.field==='incorporators'&&e.issue.evidence?.incorporators==='Empresa A / Empresa B')).toBe(true);
+ });
+ it('recompõe VGV histórico reconciliado e limita Iranduba ao Horizontal',()=>{
+  const sources=manausFixture();
+  for(const src of sources.filter(s=>s.metric==='details')){src.rows[0].price=999999999;for(const row of src.rows[0].typologies_history as Row[]){delete row.vgv_liquid_sales;row.price=row.typology_id===1?500000:2000000;}}
+  for(const src of sources.filter(s=>s.city==='Iranduba'&&s.segment!=='Horizontal'))src.rows=[];
+  let report=calculateManaus(selection,sources);
+  expect(slide(report,66).status).toBe('available');expect(slide(report,67).tables[0].rows[0].values).toEqual([4,26]);
+  expect(slide(report,66).flowAudits.filter(a=>a.metric==='vgv-sales').every(a=>a.delta===0&&a.missingValues===0)).toBe(true);
+  history(sources).find(r=>r.period==='2026-11')!.price=1;
+  report=calculateManaus(selection,sources);expect(slide(report,66).status).toBe('waiting-source');expect(slide(report,66).issues.join()).toContain('não reconciliado');
+ });
+ it('não transforma operandos ausentes em zero nem reduz VGV por falha de atribuição',()=>{
+  const sources=manausFixture();
+  for(const row of history(sources)){delete row.vgv_liquid_sales;row.price=row.typology_id===1?500000:2000000;}
+  history(sources).find(r=>r.period==='2026-11')!.price=null;
+  let ranked=slide(calculateManaus(selection,sources),66),audit=ranked.flowAudits.find(a=>a.metric==='vgv-sales'&&a.segment==='Vertical')!;
+  expect(audit.detailed).toBeNull();expect(audit.delta).toBeNull();expect(audit.missingValues).toBe(1);expect(ranked.issues[0]).toBe(ranked.blockingIssue);
+  for(const row of history(sources))row.price=row.typology_id===1?500000:2000000;
+  detail(sources).rows[0].incorporators=[];
+  ranked=slide(calculateManaus(selection,sources),66);audit=ranked.flowAudits.find(a=>a.metric==='vgv-sales'&&a.segment==='Vertical')!;
+  expect(audit.detailed).toBe(6500000);expect(audit.delta).toBe(0);expect(audit.unattributedValues).toBe(2);expect(ranked.status).toBe('waiting-source');
+ });
+ it('preserva sinais e centavos dos operandos históricos',()=>{
+  const sources=manausFixture();
+  for(const row of history(sources))if(row.period==='2026-11'){delete row.vgv_liquid_sales;row.sold_in_period=row.typology_id===1?-2:3;row.price=row.typology_id===1?123.45:234.56;}
+  const municipal=sources.find(s=>s.city==='Manaus'&&s.segment==='Vertical'&&s.metric==='sales')!;
+  for(const row of municipal.rows)if(row.period==='2026-11')row.vgv_liquid_sales=row.group==='Econômico'?-246.9:703.68;
+  const ranked=slide(calculateManaus(selection,sources),66);expect(ranked.status).toBe('available');expect(ranked.flowAudits.find(a=>a.metric==='vgv-sales'&&a.segment==='Vertical')!.detailed).toBeCloseTo(456.78);
+ });
+ it('alinha os quatro retratos em duas linhas',()=>{
+  expect(manausPeoplePositions(createManausPeople()).team).toEqual([[257,90,136,136],[567,90,136,136],[257,295,136,136],[567,295,136,136]]);
  });
  it('não libera lançamentos derivados de qty se diferem do municipal',()=>{
   const sources=manausFixture();for(const row of history(sources))delete row.releases_in_period;

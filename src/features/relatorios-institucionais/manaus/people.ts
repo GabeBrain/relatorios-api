@@ -17,10 +17,12 @@ export function createManausPeople():SpPeople {
  people.consulting=people.consulting.map(p=>({...p,visible:!['Antônio Kahtalian','Diogo Cabrero'].includes(p.name)}));
  return people;
 }
-export function manausPeoplePositions(people:SpPeople):{consulting:readonly PortraitRect[]}{
- if(people.consulting.filter(p=>p.visible).length>13)return {consulting:SP_PEOPLE_RECTS.consulting};
+export function manausPeoplePositions(people:SpPeople):{team:readonly PortraitRect[];consulting:readonly PortraitRect[]}{
+ let member=0;
+ const team=people.team.map((person):PortraitRect=>{if(!person.visible)return [0,0,136,136];const i=member++;return [257+(i%2)*310,90+Math.floor(i/2)*205,136,136];});
+ if(people.consulting.filter(p=>p.visible).length>13)return {team,consulting:SP_PEOPLE_RECTS.consulting};
  let visible=0;
- return {consulting:people.consulting.map((person,index):PortraitRect=>{
+ return {team,consulting:people.consulting.map((person,index):PortraitRect=>{
   if(!person.visible)return SP_PEOPLE_RECTS.consulting[index];
   const i=visible++;return i<3?SP_PEOPLE_RECTS.consulting[i]:[77+(i-3)%5*163,184+Math.floor((i-3)/5)*172,110,110];
  })};

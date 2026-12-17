@@ -70,8 +70,8 @@ Todas as linhas analíticas aguardam geração autenticada e homologação. Indi
 | 63 | Vendas brutas | Manaus | Editorial / modelo institucional SP atualizado | Editorial editável |
 | 64 | Vendas brutas por padrão | Manaus / Vertical | Histórico gross_sales explícito | Implementado; validar fonte real |
 | 65 | Vendas brutas por tipologia | Manaus / Vertical | Histórico gross_sales explícito | Implementado; validar fonte real |
-| 66 | Ranking VGV vendido por incorporadora · Manaus | Manaus / Vertical | VGV líquido explícito por tipologia; comparação municipal | Implementado; validar fonte real |
-| 67 | Ranking VGV vendido por incorporadora · Manaus e Iranduba | Manaus + Iranduba / Vertical | VGV líquido explícito por tipologia; comparação municipal | Implementado; validar fonte real |
+| 66 | Ranking VGV vendido por incorporadora · Manaus | Manaus / três segmentos | VGV explícito ou vendas × preço históricos; reconciliação municipal obrigatória | Corrigido; operandos de out/26 reconciliados |
+| 67 | Ranking VGV vendido por incorporadora · Manaus e Iranduba | Manaus / três segmentos + Iranduba / Horizontal | Mesmo método do 66; sem exigir segmentos fora do escopo | Corrigido; nova geração real pendente |
 | 68 | Mercado residencial horizontal · Manaus | Manaus | Editorial / modelo institucional SP atualizado | Editorial editável |
 | 69 | Oferta lançada e final por tipo · Manaus | Manaus / Horizontal | Fotografia: ID, qty, estoque e classificação | Implementado; validar fonte real |
 | 70 | Oferta horizontal por ano de lançamento · Manaus | Manaus / Horizontal | Fotografia: ID, qty, estoque e classificação | Implementado; validar fonte real |

@@ -1,3 +1,9 @@
+## 17/12/2026 — Manaus / ranking de VGV e equipe técnica
+
+- Retomada autorizada por Lucas sobre `7040ae68`, main, origin único e 0/0 após fetch; identidade Codex/noreply@openai.com. Implantação original enviada em `1a9947e5`/`cfaa51f6`, seguida do commit vazio `7040ae68` autorizado para tentar sincronizar o Lovable. Corrige o estado de publicação descrito na entrada histórica abaixo; confirmação funcional não é presumida pelo push.
+- JSON real de outubro recebido: 73 páginas disponíveis, dois rankings aguardando fonte. Motor exigia campo municipal no histórico individual. `Σ(sold_in_period × price)` histórico reproduz ao centavo os três totais de Manaus (746 tipologias). Novo cálculo exige reconciliação municipal; Iranduba somente Horizontal. Grade 2×2 da equipe mantém edição e fotos, sem Daniel.
+- 21 testes Manaus, tipos e lint aprovados. Edge headless desktop: todas as páginas sintéticas sem truncamento, rankings disponíveis usando operandos históricos, equipe alinhada; JSON/PPTX exportados e inspecionados. Evidências em `.local-inputs/relatorios-lucas/manaus/ranking-fix-2026-12-17/`. Nova geração real de Iranduba/atribuição das empresas e autorização para envio desta correção pendentes. Alterações concorrentes de SP preservadas.
+
 ## 17/12/2026 — Manaus mensal / implantação local
 
 - **Implementação:** `1a9947e5`;17testes Manaus e regressões dirigidas aprovados, tipos/lint/build/documentos vivos aprovados. Edge desktop/celular com fontes sintéticas,97páginas e leitura de PPTX/JSON pareados; publicação e conferência real continuam pendentes.

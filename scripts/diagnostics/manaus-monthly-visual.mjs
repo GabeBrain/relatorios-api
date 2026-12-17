@@ -4,7 +4,8 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {unzipSync,strFromU8} from 'fflate';
-const folder=resolve('.local-inputs/relatorios-lucas/manaus/visual-2026-12-17');await mkdir(folder,{recursive:true});
+const rankingCheck=process.argv.includes('--ranking-check');
+const folder=resolve(`.local-inputs/relatorios-lucas/manaus/${rankingCheck?'ranking-fix-2026-12-17':'visual-2026-12-17'}`);await mkdir(folder,{recursive:true});
 const server=await createServer({server:{host:'127.0.0.1',port:4253,strictPort:true,hmr:false,watch:{ignored:['**/.local-inputs/**']}}});
 let browser;const results=[];
 try{
@@ -26,6 +27,7 @@ try{
    await new Promise(r=>setTimeout(r,450));
    const city=u.searchParams.get('city'),segment=u.searchParams.get('type')??u.searchParams.get('type[]'),metric=u.pathname.endsWith('building-with-history-internal')?'details':u.pathname.split('/').at(-1),source=sources.find(s=>s.city===city&&s.segment===segment&&s.metric===metric);assert.ok(source,`Unexpected request: ${u.pathname} ${city}/${segment}/${metric}`);
    const data=structuredClone(source.rows);
+   if(rankingCheck&&metric==='details')for(const b of data)for(const r of b.typologies_history){delete r.vgv_liquid_sales;r.price=r.typology_id===1?500000:2000000;}
    if(scenario.state==='stress'&&metric==='details')data.forEach(b=>b.typologies_history.forEach((row,i)=>{row.price=i%7===0?1:i%7<3?99999999999:77777777777;}));
    if(scenario.state==='causes'&&metric==='details'&&segment==='Horizontal'){
     const bad=structuredClone(data[0]);bad.building_id=`bad-${city}`;bad.building_name=`Projeto com erro ${city}`;bad.typologies_history=bad.typologies_history.filter(r=>!(r.period==='2026-11'&&r.typology_id===2));data.push(bad);
@@ -62,7 +64,12 @@ try{
       }));assert.deepEqual(clipping,[],`Clipping on physical page ${number}`);
       const overlaps=await page.locator('[data-manaus-value]').evaluateAll(labels=>labels.flatMap((a,i)=>labels.slice(i+1).flatMap(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.right&&x.right>y.left&&x.top<y.bottom&&x.bottom>y.top?[[a.textContent,b.textContent]]:[];})));assert.deepEqual(overlaps,[],`Overlapping line values on page ${number}`);
       const root=page.locator('[data-manaus-slide]'),reference=Number(await root.getAttribute('data-manaus-slide'));
-      if([12,44,59,69,81,82].includes(reference))await root.screenshot({path:resolve(folder,`reference-${reference}-${scenario.width}.png`)});
+      if([12,44,59,66,67,69,81,82].includes(reference))await root.screenshot({path:resolve(folder,`reference-${reference}-${scenario.width}.png`)});
+      if(rankingCheck&&[66,67].includes(reference))assert.equal(await root.getAttribute('data-status'),'available');
+      if(rankingCheck&&reference===81){
+       const rects=await root.locator('[data-sp-editable-photo]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
+       assert.equal(rects.length,4);assert.ok(Math.abs(rects[0].y-rects[1].y)<1);assert.ok(Math.abs(rects[2].y-rects[3].y)<1);assert.ok(Math.abs(rects[0].x-rects[2].x)<1);assert.ok(Math.abs(rects[1].x-rects[3].x)<1);
+      }
      }
      await page.getByText('Personalizar equipe técnica e consultoria',{exact:true}).click();
      await page.getByLabel('Nome',{exact:true}).fill('Equipe editada QA');

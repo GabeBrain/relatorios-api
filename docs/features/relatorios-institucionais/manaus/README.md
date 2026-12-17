@@ -45,8 +45,21 @@ Nenhum motor de relatório existente é parametrizado para retornar números de 
   conflitantes de R$400mil/R$350mil anotados no original. O diagnóstico explica esta aplicação do contrato comum.
 - **IVV:** vendas líquidas / (oferta inicial + lançamentos); janelas de janeiro ao mês do panorama e12meses por área.
   Balanços/reclassificações divergentes ficam registrados, sem ajustes artificiais de estoques ou fluxos.
-- **Vendas brutas/ranking:** somente campos históricos explícitos `gross_sales` e `vgv_liquid_sales`, respectivamente.
-  Se faltarem, ficam pendentes com causa; não são estimados por vendas líquidas, ticket ou saldo de estoque.
+- **Vendas brutas:** exige `gross_sales` histórico explícito; sem dedução por saldo de estoque.
+- **Ranking / correção de 17/12:** usa VGV histórico explícito quando informado. Se o campo
+  `vgv_liquid_sales` não existe na tipologia (ele pertence à fonte municipal), calcula
+  `Σ(sold_in_period × price)` com operandos da mesma competência. Exige vendas inteiras com sinal,
+  preço histórico válido e reconciliação por cidade/segmento ao municipal, tolerância de R$0,01.
+  Campo explícito nulo/inválido continua bloqueante; sem preço cadastral atual, ticket médio ou
+  ponderação por estoque. Não altera o contrato compartilhado de ticket/preço por m².
+  O diagnóstico de outubro fornecido por Lucas tem 637/63/46 tipologias Vertical/Horizontal/Comercial
+  de Manaus; os produtos históricos somam R$272.301.845,41 / R$11.343.938,55 / R$6.378.382,69,
+  todos exatamente iguais ao municipal. SHA256 do JSON: `9bb674a98cc41ce88d1120e2c0a5a2bf1a98c388f5cac30b6e68f1406f375acb`.
+  Esta conferência valida operandos; não reconstitui incorporadoras nem o horizontal de Iranduba,
+  cujos operandos não aparecem nos problemas exportados. Nova geração real ainda necessária.
+  Ranking combinado inclui os três segmentos de Manaus e somente Horizontal de Iranduba.
+  Auditoria separa valores ausentes (`detailed`/`delta` nulos), quantidade de operandos inválidos
+  e atribuição de incorporadora; a causa bloqueante é exibida primeiro na prévia e nos Insights.
   A imagem incorporada do original66/67 confirma ranking **por incorporadora**, com número de empreendimentos.
   Usa `incorporators[].name`; múltiplas incorporadoras sem rateio explícito bloqueiam o ranking com causa
   identificada, sem duplicar VGV. Não atribui códigos N2/N10 do original a empresas novas sem correspondência.
@@ -54,6 +67,10 @@ Nenhum motor de relatório existente é parametrizado para retornar números de 
 - **Tempo da oferta:** idade desde o lançamento ponderada pela capacidade/estoque, sem confundir com escoamento.
 
 ## Interface, slides e exportação
+
+- **17/12 — equipe:** quatro retratos com tamanhos iguais em grade 2×2, mesmas coordenadas por
+  linha/coluna, utilizando `SpPeopleSlide` com posições próprias de Manaus. Fotos/nomes/cargos editáveis
+  preservados; a geometria original do SP não é alterada.
 
 - Carregamento efetivo SP por `ReportLoading`/`ReportGenerationPanel`, logo Brain, progresso real, tempo e cancelamento.
 - `ReportSlideControls`, `SlidePreviewEditor` e `NativeTable` compartilhados. Numeração física para prévia/exportação;

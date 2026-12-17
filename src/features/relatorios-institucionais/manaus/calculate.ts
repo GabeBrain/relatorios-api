@@ -127,13 +127,30 @@ export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date(
     slide.tables=[makeTable(['Preço médio (R$/m²)'],months(shift(end,-12)<'2021-01'?'2021-01':shift(end,-12),end).map(m=>{try{const rows=snapshot(city,segment,m,slide).filter(r=>!d.bed||r.beds.startsWith(String(d.bed))),a=auditPrice(rows,slide,d.title,m);return {label:m,values:[a.meter]};}catch(error){slide.issues.push(error instanceof Error?error.message:'Fotografia indisponível');return {label:m,values:[null]};}}),['money'],'R$/m² · nominal','line')];
    }else if(d.role==='ranking'){
     const values=new Map<string,{label:string;value:number;projects:Set<string>}>(),allProjects=new Set<string>();let invalid=false;
-    for(const c of d.combined?CITIES:['Manaus'])for(const seg of SEGMENTS){
-     const rows=snapshot(c,seg,end,slide),municipal=temporal(c,seg,'sales',end,true);let detailed=0;
-     for(const r of rows){const v=numeric(r.raw.vgv_liquid_sales,true);if(v===null){problem(r,slide,'vgv_liquid_sales','VGV vendido histórico ausente ou inválido; ranking não estimado pelo ticket ou estoque.');invalid=true;}if(r.incorporators.length!==1){problem(r,slide,'incorporators','Ranking por incorporadora exige atribuição única ou rateio explícito; valor não duplicado nem distribuído arbitrariamente.');invalid=true;}if(v===null||r.incorporators.length!==1)continue;const label=r.incorporators[0],key=norm(label),group=values.get(key)??{label,value:0,projects:new Set<string>()};group.value+=v;group.projects.add(`${c}/${r.project}`);allProjects.add(`${c}/${r.project}`);values.set(key,group);detailed+=v;}
-     slide.flowAudits.push({city:c,month:end,metric:'vgv-sales',municipal,detailed,delta:detailed-municipal});
-     if(Math.abs(detailed-municipal)>.01){slide.status='partial';slide.issues.push(`${c}/${seg}: VGV detalhado difere do municipal em ${detailed-municipal}.`);}
+    for(const c of d.combined?CITIES:['Manaus'])for(const seg of c==='Iranduba'?['Horizontal'] as Segment[]:SEGMENTS){
+     const rows=snapshot(c,seg,end,slide),municipal=temporal(c,seg,'sales',end,true);let detailed=0,missingValues=0,unattributedValues=0;
+     for(const r of rows){
+      // Municipal VGV is not a field in the documented typology history contract.
+      // Use same-month operands, then reconcile before publishing the ranking.
+      let v=numeric(r.raw.vgv_liquid_sales,true);
+      if(r.raw.vgv_liquid_sales===undefined){
+       const sold=numeric(r.raw.sold_in_period,true),price=numeric(r.raw.price);
+       if(sold===null||!Number.isSafeInteger(sold)){problem(r,slide,'sold_in_period','Vendas históricas ausentes ou inválidas; VGV do ranking indisponível.');}
+       if(price===null){problem(r,slide,'price','Preço histórico ausente ou inválido; VGV do ranking indisponível.');}
+       v=sold!==null&&Number.isSafeInteger(sold)&&price!==null?numeric(sold*price,true):null;
+      }
+      if(v===null){problem(r,slide,'vgv_liquid_sales','VGV vendido indisponível: conferir valor explícito ou sold_in_period × price da mesma competência.');missingValues++;invalid=true;}
+      else detailed+=v;
+      if(r.incorporators.length!==1){problem(r,slide,'incorporators','Ranking por incorporadora exige atribuição única ou rateio explícito; valor não duplicado nem distribuído arbitrariamente.');unattributedValues++;invalid=true;}
+      if(v===null||r.incorporators.length!==1)continue;
+      const label=r.incorporators[0],key=norm(label),group=values.get(key)??{label,value:0,projects:new Set<string>()};group.value+=v;group.projects.add(`${c}/${r.project}`);allProjects.add(`${c}/${r.project}`);values.set(key,group);
+     }
+     const delta=missingValues?null:total([detailed,-municipal]);
+     slide.flowAudits.push({city:c,segment:seg,month:end,metric:'vgv-sales',municipal,detailed:missingValues?null:detailed,delta,records:rows.length,missingValues,unattributedValues,method:'VGV explícito; quando campo ausente: Σ(sold_in_period × price), mesma competência; reconciliação municipal a R$0,01.'});
+     if(delta!==null&&Math.abs(delta)>.01){invalid=true;slide.issues.push(`${c}/${seg}: VGV histórico não reconciliado com o municipal (diferença R$ ${delta.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}).`);}
     }
-    if(invalid)throw new Error('Ranking por incorporadora indisponível: conferir VGV líquido histórico e incorporadora/rateio dos registros identificados nos Insights.');
+    slide.notes.push('VGV nominal por incorporadora: valor histórico explícito ou Σ(sold_in_period × price) da mesma competência quando o campo não existe; exige operandos válidos e reconciliação municipal a um centavo. Não usa ticket médio, preço cadastral atual ou ponderação pelo estoque. Iranduba inclui somente Horizontal, conforme escopo da referência.');
+    if(invalid)throw new Error('Ranking por incorporadora indisponível: conferir operandos históricos, reconciliação municipal e incorporadora/rateio nos Insights do analista.');
     const companies=[...values.values()].sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR'));
     slide.tables=[makeTable(['Empreendimentos','VGV vendido (R$ milhões)'],[...companies.map(g=>({label:g.label,values:[g.projects.size,g.value/1e6]})),{label:'Total',values:[allProjects.size,total(companies.map(g=>g.value))/1e6]}],['count','decimal'],'R$ milhões · nominal','ranking')];
    }else if(d.role==='area-ivv'){
@@ -167,7 +184,7 @@ export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date(
    if(slide.issues.length)slide.status=slide.tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number')))?'partial':'waiting-source';
    if(d.role==='vgv')slide.notes.push('VGV do universo ativo ao preço histórico do fechamento. Vendido acumulado = capacidade − estoque; não representa vendas do mês.');
    if(d.role==='age')slide.notes.push('Idade desde o lançamento, ponderada por qty para oferta lançada e por estoque para oferta final; não é prazo de escoamento.');
-  }catch(error){slide.status='waiting-source';slide.tables=[];slide.issues.push(error instanceof Error?error.message:'Não foi possível calcular este indicador.');}
+  }catch(error){slide.status='waiting-source';slide.tables=[];slide.blockingIssue=error instanceof Error?error.message:'Não foi possível calcular este indicador.';slide.issues.unshift(slide.blockingIssue);}
   finally{slide.issues=[...new Set(slide.issues)];slide.notes=[...new Set(slide.notes)];slide.dataIssues=uniqueProjectIssues(slide.dataIssues);onProgress?.(index+1,DEFINITIONS.length);}
   return slide;
  });
