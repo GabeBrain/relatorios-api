@@ -862,6 +862,14 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-17 — Rio liberado no menu — Codex, a pedido de Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Relatórios Automatizados / Sinduscon — Rio de Janeiro.
+- **Entrega:** item no menu lateral após Maceió e destino na busca global para a rota lazy existente `/rebrain/relatorios-institucionais/rio-de-janeiro`. Motor, slides e contratos do Rio preservados; Manaus continuará somente por rota durante sua implantação.
+- **Publicação:** Lucas solicitou explicitamente liberar RJ e fazer push antes de iniciar Manaus. Envio inclui os dois commits locais anteriores (`22b38366` e merge `d266925c`), com código remoto prevalecendo conforme conciliação documentada. Não altera destinos de backend nem aplica migrations.
+- **Validação/Etapas:** oito testes do shell, lint dirigido, TypeScript e build de produção aprovados; acesso ao menu liberado nesta entrega, geração autenticada e homologação numérica do Rio permanecem pendentes. Reutilizados navegação, ícone e comportamento móvel existentes; nenhum novo carregamento. Sem inspeção do site publicado nesta sessão.
+- **Monday:** —. Sem escrita.
+
 ### 2026-12-17 — Conciliação da main com prevalência remota — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / relatórios Rio e Maceió, regra horizontal compartilhada e continuidade corporativa.
@@ -3064,6 +3072,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **17/12 — Rio / acesso:** liberado no menu Relatórios Automatizados e na busca global por solicitação de Lucas; envio autorizado antes da implantação de Manaus.
+
 - **17/12 — Conciliação Git:** históricos integrados com prevalência integral do código remoto; registro local de15/12 preservado como histórico, sem manter suas diferenças de implementação.
 
 - **15/12 — Rio / outubro e parciais:** legibilidade, classificação horizontal, curva parcial útil e identificação dos projetos problemáticos implementadas/verificadas localmente. Regerar após publicação para obter nomes/IDs ausentes no JSON antigo.
@@ -3385,6 +3395,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **17/12 — Rio / após liberação:** conferir o menu no ambiente publicado e regerar competência real para homologação; liberação de acesso não comprova deploy nem saneamento dos dois cadastros incompletos.
 
 - **17/12 — Estado vigente após conciliação:** aguardar autorização para enviar este merge; regerar Rio/outubro e Maceió para conferência autenticada. Pendências de envio anteriores são históricas quando os commits já constam de `origin/main`; isso não comprova deploy ou homologação. No Rio, conferir `dataIssues` da revisão remota, que prevalece sobre `projectIssues` da entrega local de15/12.
 
