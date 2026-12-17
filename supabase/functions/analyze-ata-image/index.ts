@@ -1,4 +1,3 @@
-import { paidAIGate } from '../_shared/corporate-paid-ai.ts';
 import { normalizeAtaLocation } from "../_shared/reviewer.ts";
 import { callReviewProvider, reviewFailureResponse } from "../_shared/review-provider.ts";
 // Edge Function: analyze-ata-image (Corretor v3.3 — Fase A do PLAN_ata_estrela_guia)
@@ -146,7 +145,7 @@ async function callOpenAI(apiKey: string, body: RequestBody) {
   ]);
 }
 
-Deno.serve(paidAIGate(async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req);
   const json = (data: unknown, status = 200) =>
     new Response(JSON.stringify(data), {
@@ -185,4 +184,4 @@ Deno.serve(paidAIGate(async (req) => {
   } catch (err) {
     return json(reviewFailureResponse(err, "analyze-ata-image", ip), 500);
   }
-}));
+});

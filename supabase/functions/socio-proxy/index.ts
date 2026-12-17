@@ -57,19 +57,6 @@ Deno.serve(async (req) => {
     return json({ error: 'Authorization Bearer é obrigatório.' }, 401, corsHeaders);
   }
 
-  // Validate the external session against a fixed authenticated Geobrain endpoint.
-  // Merely supplying a Bearer string never grants proxy access.
-  try {
-    const proof = await fetch('https://geobrain.com.br/public-api/monitored-cities', {
-      headers: { Authorization: authorization, Accept: 'application/json' },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (proof.status === 401 || proof.status === 403) return json({error:'Sessao Geobrain invalida.'},401,corsHeaders);
-    if (!proof.ok) return json({error:'Validacao Geobrain indisponivel.'},503,corsHeaders);
-    const identityProof = await proof.json();
-    if (!Array.isArray(identityProof?.data)) return json({error:'Validacao Geobrain indisponivel.'},503,corsHeaders);
-  } catch { return json({error:'Validacao Geobrain indisponivel.'},503,corsHeaders); }
-
   let payload: ProxyPayload;
   try {
     payload = await req.json();

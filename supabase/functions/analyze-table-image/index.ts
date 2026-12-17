@@ -1,4 +1,3 @@
-import { paidAIGate } from '../_shared/corporate-paid-ai.ts';
 import { callReviewProvider, reviewFailureResponse } from "../_shared/review-provider.ts";
 // Edge Function: analyze-table-image (Corretor v3.2 — Fase C produtizada)
 // Extrai a(s) tabela(s) numérica(s) de UMA imagem para JSON estruturado.
@@ -166,7 +165,7 @@ async function callOpenAI(apiKey: string, body: RequestBody) {
   ]);
 }
 
-Deno.serve(paidAIGate(async (req) => {
+Deno.serve(async (req) => {
   const corsHeaders = corsHeadersFor(req);
   const json = (data: unknown, status = 200) =>
     new Response(JSON.stringify(data), {
@@ -205,4 +204,4 @@ Deno.serve(paidAIGate(async (req) => {
   } catch (err) {
     return json(reviewFailureResponse(err, "analyze-table-image", ip), 500);
   }
-}));
+});
