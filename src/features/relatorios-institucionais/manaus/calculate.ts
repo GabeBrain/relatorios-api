@@ -4,6 +4,9 @@ import type {Plant} from '../rio/model';
 import {geobrainPriceContributions} from '../shared/geobrain-price-contributions';
 import {HORIZONTAL_PRODUCT_RULE} from '@/features/shared/horizontal-product';
 import {DEFINITIONS} from './blueprint';
+import {QUARTERLY_DEFINITIONS} from './quarterly-blueprint';
+import {reportStandardFamily,REPORT_STANDARD_FAMILIES} from '../shared/standard-families';
+import {bundledReportIncc,type ReportInccSource} from '../shared/incc-loader';
 import {CITIES,SEGMENTS,PRICE_CRITERIA,period,shift,norm,type Definition,type Frame,type Group,type ManausReport,type ManausSlide,type Row,type Selection,type Source,type SourceAudit,type Segment,type Table} from './model';
 
 export const numeric=(value:unknown,signed=false):number|null=>{
@@ -33,8 +36,9 @@ const sortGroups=(labels:string[],group?:Group)=>labels.sort((a,b)=>{
 });
 
 /** Every original analytical page is evaluated; gaps remain visible in the same position. */
-export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date().toISOString(),onProgress?:(completed:number,total:number)=>void):ManausReport {
- if(s.uf!=='AM'||norm(s.city)!=='manaus'||s.periodicity!=='monthly'||s.includeRm)throw new Error('Panorama Manaus exige competência mensal e recorte fixo Manaus/Iranduba.');
+export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date().toISOString(),onProgress?:(completed:number,total:number)=>void,inccSource?:ReportInccSource):ManausReport {
+ if(s.uf!=='AM'||norm(s.city)!=='manaus'||!['monthly','quarterly'].includes(s.periodicity)||s.includeRm)throw new Error('Panorama Manaus exige competência mensal/trimestral e recorte fixo Manaus/Iranduba.');
+ const quarterly=s.periodicity==='quarterly',definitions=quarterly?QUARTERLY_DEFINITIONS:DEFINITIONS,incc=quarterly?(inccSource??bundledReportIncc()):undefined;
  sources=sources.map(src=>({...src,city:CITIES.find(city=>norm(city)===norm(src.city))??src.city}));
  const end=period(s).end,frames=new Map<string,Frame>(),observations=new Map<string,Observation[]>();
  const problem=(r:Observation,slide:ManausSlide,field:string,message:string)=>{
@@ -95,16 +99,51 @@ export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date(
   }
   return result;
  };
- const slides=DEFINITIONS.map((definition,index)=>{
+ const correction=(m:string)=>{if(!quarterly)return 1;const base=incc?.indices[end],index=incc?.indices[m];if(!base||!index)throw new Error(`INCC-DI ausente em ${!base?end:m}; VGV bloqueado, sem índice anterior. ${incc?.issue??''}`);return base/index;};
+ const quarterStart=(m:string)=>shift(m,-2);
+ const closings=(back:number,step:number)=>Array.from({length:back+1},(_,i)=>shift(end,-(back-i)*step)).filter(m=>m>='2021-03');
+ const moneyUnit=quarterly?`R$ milhões · INCC-DI base ${end}`:'R$ milhões · nominal';
+ const slides=definitions.map((definition,index)=>{
   const slide:ManausSlide={definition,status:definition.kind==='data'?'available':'editorial',tables:[],issues:[],notes:[],dataIssues:[],priceAudits:[],flowAudits:[]};
   const d=definition,city=d.city,segment=d.segment;
   try{
    if(d.kind!=='data')return slide;
    const isPrice=d.role==='meter'||d.role==='ticket';
-   if(!d.group&&['projects','launches','sales','vgv-release','vgv-sales','stock','ivv'].includes(d.role!)){
-    const series=d.window?Array.from({length:5},(_,i)=>`${s.year-4+i}${end.slice(4)}`).filter(m=>(d.window==='rolling'?shift(m,-11):`${m.slice(0,4)}-01`)>='2021-01'):months(shift(end,-24)<'2021-01'?'2021-01':shift(end,-24),end);
+   if(d.annualFamilies){
+    const buckets=new Map<string,Map<string,number>>(),years=Array.from({length:s.year-2020},(_,i)=>2021+i);
+    for(const year of years){const stop=year===s.year?end:`${year}-12`,values=new Map<string,number>(),projects=new Set<string>();
+     for(const m of months(`${year}-01`,stop)){
+      if(d.role==='projects'){
+       const rows=snapshot(city,segment,m,slide);
+       for(const r of rows){if(r.release!==m||projects.has(r.project))continue;projects.add(r.project);const members=rows.filter(p=>p.project===r.project),families=[...new Set(members.map(p=>reportStandardFamily(p.standard)??`Não classificado: ${p.standard}`))],family=families.length===1?families[0]:'Não classificado: múltiplas famílias';if(families.length>1){problem(r,slide,'pattern','Empreendimento lançado com múltiplas famílias históricas; contado uma vez em Não classificado, sem escolher tipologia arbitrariamente.');slide.issues.push(`${m}: empreendimento com múltiplas famílias preservado em Não classificado.`);}values.set(family,(values.get(family)??0)+1);}
+      }else{
+       const metric=d.role==='sales'?'sales':'releases',money=d.role==='vgv-release';temporal(city,segment,metric,m,money);
+       for(const r of source(city,segment,metric).rows.filter(r=>month(r.period)===m)){const family=reportStandardFamily(r.group)??`Não classificado: ${String(r.group)}`,value=required(r[money?'vgv_release':metric==='sales'?'liquid_sales':'releases_in_period'],metric==='sales');values.set(family,(values.get(family)??0)+value*(money?correction(m)/1e6:1));}
+      }
+     }buckets.set(`${year}${year===s.year?'*':''}`,values);
+    }
+    const families=[...new Set([...Object.keys(REPORT_STANDARD_FAMILIES),...[...buckets.values()].flatMap(v=>[...v.keys()])])];
+    slide.tables=[makeTable(families,[...buckets].map(([label,values])=>({label,values:families.map(f=>values.get(f)??0)})),families.map(()=>d.role==='vgv-release'?'decimal':'count'),d.role==='vgv-release'?moneyUnit:'unidades / empreendimentos')];
+    slide.notes.push(`Anos anteriores completos; ${s.year} acumulado até ${end}. Famílias globais; categorias desconhecidas preservadas.`);
+   }else if(d.role==='ivv-comparison'||d.role==='flow-comparison'){
+    const ivv=d.role==='ivv-comparison',columns=ivv?['Vertical','Comercial']:['Lançamentos','Vendas líquidas'];
+    const series=ivv?closings(12,3):months(shift(end,-48)<'2022-01'?'2022-01':shift(end,-48),end);
+    const rows=series.map(closing=>({label:closing,values:columns.map((_,j)=>{try{
+     const start=ivv?quarterStart(closing):shift(closing,-11),ms=months(start,closing);
+     if(ivv){const seg=SEGMENTS[j===0?0:2],opening=temporal(city,seg,'stock',shift(start,-1)),launch=total(ms.map(m=>temporal(city,seg,'releases',m))),sales=total(ms.map(m=>temporal(city,seg,'sales',m))),closingStock=temporal(city,seg,'stock',closing);if(opening+launch-sales!==closingStock)slide.issues.push(`${seg}, ${closing}: ajuste de base ${closingStock-(opening+launch-sales)} unidades; IVV não redistribui o ajuste.`);return ratio(sales,opening+launch);}
+     return total(ms.map(m=>temporal(city,'Vertical',j===0?'releases':'sales',m)));
+    }catch(error){slide.issues.push(error instanceof Error?error.message:'Fonte indisponível');return null;}})}));
+    slide.tables=[{...makeTable(columns,rows,columns.map(()=>ivv?'percent':'count'),ivv?'%':'unidades','line'),cadence:ivv?'quarterly':'monthly'}];
+   }else if(d.role==='absorption'){
+    const rows=snapshot(city,segment,end,slide),sales=new Map<string,number>();
+    for(const m of months(shift(end,-11),end))for(const r of detailedFlow(city,segment,m,'sales',slide))sales.set(r.standard,(sales.get(r.standard)??0)+r.stock);
+    const keys=sortGroups([...new Set([...rows.map(r=>r.standard),...sales.keys()])],'standard');
+    slide.tables=[makeTable(['Oferta final','Vendas líquidas 12 meses','Escoamento (meses)'],keys.map(label=>{const stock=total(rows.filter(r=>r.standard===label).map(r=>r.stock)),sold=sales.get(label)??0;return {label,values:[stock,sold,sold>0?stock/(sold/12):null]};}),['count','count','decimal'],'meses · estoque ÷ média mensal das vendas líquidas em 12 meses')];
+    slide.notes.push('Escoamento = estoque do fechamento ÷ (vendas líquidas dos últimos 12 meses / 12). Vendas nulas ou negativas não geram prazo finito.');
+   }else if(!d.group&&['projects','launches','sales','vgv-release','vgv-sales','stock','ivv'].includes(d.role!)){
+    const series=quarterly?(d.window==='rolling'?months(shift(end,-48)<'2022-01'?'2022-01':shift(end,-48),end):closings(16,3)):d.window?Array.from({length:5},(_,i)=>`${s.year-4+i}${end.slice(4)}`).filter(m=>(d.window==='rolling'?shift(m,-11):`${m.slice(0,4)}-01`)>='2021-01'):months(shift(end,-24)<'2021-01'?'2021-01':shift(end,-24),end);
     const value=(closing:string)=>{
-     const start=d.window==='rolling'?shift(closing,-11):d.window==='year'?`${closing.slice(0,4)}-01`:closing;
+     const start=d.window==='rolling'?shift(closing,-11):d.window==='year'?`${closing.slice(0,4)}-01`:quarterly?quarterStart(closing):closing;
      if(d.role==='projects'){
       const src=source(city,segment,'details','Empreendimento'),seen=new Map<string,string>();
       for(const b of src.rows){const id=String(b.building_id??b.id??''),release=month(b.release_date);if(!id||!release)throw new Error('Lançamentos: cadastro sem ID/data de lançamento.');const fp=JSON.stringify(b);if(seen.has(id)&&seen.get(id)!==fp)throw new Error('Lançamentos: empreendimento duplicado conflitante.');seen.set(id,fp);}
@@ -116,15 +155,16 @@ export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date(
       return ratio(sales,opening+launch);
      }
      const metric=d.role==='stock'?'stock':d.role==='sales'||d.role==='vgv-sales'?'sales':'releases';
-     return total(months(d.role==='stock'?closing:start,closing).map(m=>temporal(city,segment,metric,m,d.role!.startsWith('vgv'),!!d.mcmv)))/(d.role!.startsWith('vgv')?1e6:1);
+     const money=d.role!.startsWith('vgv'),scopes=d.combined?[...SEGMENTS.map(seg=>({c:'Manaus',seg})),{c:'Iranduba',seg:'Horizontal' as Segment}]:[{c:city,seg:segment}];
+     return total(scopes.flatMap(({c,seg})=>months(d.role==='stock'?closing:start,closing).map(m=>temporal(c,seg,metric,m,money,!!d.mcmv)*(money?correction(m):1))))/(money?1e6:1);
     };
     const rows=series.map(m=>{try{return {label:m,values:[value(m)]};}catch(error){slide.issues.push(error instanceof Error?error.message:'Fonte indisponível');return {label:m,values:[null]};}});
-    slide.tables=[makeTable([d.title],rows,[d.role==='ivv'?'percent':d.role!.startsWith('vgv')?'decimal':'count'],d.role!.startsWith('vgv')?'R$ milhões · nominal':d.role==='ivv'?'%':'unidades','line')];
+    slide.tables=[{...makeTable([d.title],rows,[d.role==='ivv'?'percent':d.role!.startsWith('vgv')?'decimal':'count'],d.role!.startsWith('vgv')?moneyUnit:d.role==='ivv'?'%':'unidades','line'),cadence:quarterly&&d.window!=='rolling'?'quarterly':'monthly'}];
     const comparison=(now:string,before:string)=>{const a=rows.find(r=>r.label===now)?.values[0],b=rows.find(r=>r.label===before)?.values[0];return typeof a==='number'&&typeof b==='number'&&b>0?`${((a-b)/b*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}%`:'—';};
     slide.highlights=[`${shift(end,-12)} → ${end}: ${comparison(end,shift(end,-12))}    |    ${shift(end,-24)} → ${shift(end,-12)}: ${comparison(shift(end,-12),shift(end,-24))}`];
     if(d.mcmv)slide.notes.push('MCMV = Econômico, pela equivalência global confirmada. Limites de R$350/400mil divergentes do original não são aplicados como novos filtros locais.');
    }else if(isPrice&&!d.group){
-    slide.tables=[makeTable(['Preço médio (R$/m²)'],months(shift(end,-12)<'2021-01'?'2021-01':shift(end,-12),end).map(m=>{try{const rows=snapshot(city,segment,m,slide).filter(r=>!d.bed||r.beds.startsWith(String(d.bed))),a=auditPrice(rows,slide,d.title,m);return {label:m,values:[a.meter]};}catch(error){slide.issues.push(error instanceof Error?error.message:'Fotografia indisponível');return {label:m,values:[null]};}}),['money'],'R$/m² · nominal','line')];
+    slide.tables=[{...makeTable(['Preço médio (R$/m²)'],(quarterly?closings(12,3):months(shift(end,-12)<'2021-01'?'2021-01':shift(end,-12),end)).map(m=>{try{const rows=snapshot(city,segment,m,slide).filter(r=>!d.bed||r.beds.startsWith(String(d.bed))),a=auditPrice(rows,slide,d.title,m);return {label:m,values:[a.meter]};}catch(error){slide.issues.push(error instanceof Error?error.message:'Fotografia indisponível');return {label:m,values:[null]};}}),['money'],'R$/m² · nominal','line'),cadence:quarterly?'quarterly':'monthly'}];
    }else if(d.role==='ranking'){
     const values=new Map<string,{label:string;value:number;projects:Set<string>}>(),allProjects=new Set<string>();let invalid=false;
     for(const c of d.combined?CITIES:['Manaus'])for(const seg of c==='Iranduba'?['Horizontal'] as Segment[]:SEGMENTS){
@@ -153,14 +193,22 @@ export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date(
     if(invalid)throw new Error('Ranking por incorporadora indisponível: conferir operandos históricos, reconciliação municipal e incorporadora/rateio nos Insights do analista.');
     const companies=[...values.values()].sort((a,b)=>b.value-a.value||a.label.localeCompare(b.label,'pt-BR'));
     slide.tables=[makeTable(['Empreendimentos','VGV vendido (R$ milhões)'],[...companies.map(g=>({label:g.label,values:[g.projects.size,g.value/1e6]})),{label:'Total',values:[allProjects.size,total(companies.map(g=>g.value))/1e6]}],['count','decimal'],'R$ milhões · nominal','ranking')];
+   }else if(quarterly&&d.group&&['launches','sales','distribution'].includes(d.role!)&&d.sourcePage<=37){
+    const values=[shift(end,-12),end].map(closing=>{try{
+     const rows=d.role==='distribution'?snapshot(city,segment,closing,slide):months(quarterStart(closing),closing).flatMap(m=>detailedFlow(city,segment,m,d.role==='sales'?'sales':'releases',slide));
+     const result=new Map<string,number>();for(const r of rows){const key=keyOf(r,d.group,s.year);result.set(key,(result.get(key)??0)+r.stock);}return result;
+    }catch(error){slide.issues.push(error instanceof Error?error.message:'Comparação anterior indisponível');return null;}});
+    const keys=sortGroups([...new Set(values.flatMap(v=>v?[...v.keys()]:[]))],d.group),totals=values.map(v=>v?total([...v.values()]):null);
+    const rowValues=(label:string)=>(label==='Total'?totals:values.map(v=>v?v.get(label)??0:null)).flatMap((value,i)=>[value,value!==null&&totals[i]!==null?ratio(value,totals[i]!):null]);
+    slide.tables=[makeTable([`${s.position}T/${s.year-1}`,'Participação (%)',`${s.position}T/${s.year}`,'Participação (%)'],[...keys.map(label=>({label,values:rowValues(label)})),{label:'Total',values:rowValues('Total')}],['count','percent','count','percent'],'unidades · mesmo trimestre do ano anterior × atual')];
    }else if(d.role==='area-ivv'){
-    const start=d.window==='rolling'?shift(end,-11):`${s.year}-01`,sales=new Map<string,number>(),launch=new Map<string,number>(),opening=new Map<string,number>();
+    const start=d.window==='rolling'?shift(end,-11):d.window==='quarter'?quarterStart(end):`${s.year}-01`,sales=new Map<string,number>(),launch=new Map<string,number>(),opening=new Map<string,number>();
     for(const r of snapshot(city,segment,shift(start,-1),slide)){const k=areaBand(r.area);opening.set(k,(opening.get(k)??0)+r.stock);}
     for(const m of months(start,end))for(const metric of ['sales','releases'] as const)for(const r of detailedFlow(city,segment,m,metric,slide)){const k=areaBand(r.area),target=metric==='sales'?sales:launch;target.set(k,(target.get(k)??0)+r.stock);}
     const keys=[...new Set([...opening.keys(),...sales.keys(),...launch.keys()])];
     slide.tables=[makeTable(['Oferta inicial','Lançamentos','Vendas líquidas','IVV (%)'],keys.map(label=>{const a=opening.get(label)??0,l=launch.get(label)??0,v=sales.get(label)??0;return {label,values:[a,l,v,ratio(v,a+l)]};}),['count','count','count','percent'],'unidades / %')];
    }else{
-    let rows=['launches','sales','gross'].includes(d.role!)?detailedFlow(city,segment,end,d.role==='gross'?'gross':d.role==='sales'?'sales':'releases',slide):snapshot(city,segment,end,slide);
+    let rows=['launches','sales','gross'].includes(d.role!)?(quarterly&&d.cadence!=='month'?months(quarterStart(end),end):[end]).flatMap(m=>detailedFlow(city,segment,m,d.role==='gross'?'gross':d.role==='sales'?'sales':'releases',slide)):snapshot(city,segment,end,slide);
     if(['capacity','age','vgv'].includes(d.role!))rows=active(rows);else if(!['launches','sales','gross'].includes(d.role!))rows=rows.filter(r=>r.stock>0);
     const keys=sortGroups([...new Set(rows.map(r=>d.role==='area'?areaBand(r.area):keyOf(r,d.group,s.year)))],d.group);
     let columns=['Oferta final','Participação (%)'],formats:Table['formats']=['count','percent'];
@@ -185,10 +233,10 @@ export function calculateManaus(s:Selection,sources:Source[],startedAt=new Date(
    if(d.role==='vgv')slide.notes.push('VGV do universo ativo ao preço histórico do fechamento. Vendido acumulado = capacidade − estoque; não representa vendas do mês.');
    if(d.role==='age')slide.notes.push('Idade desde o lançamento, ponderada por qty para oferta lançada e por estoque para oferta final; não é prazo de escoamento.');
   }catch(error){slide.status='waiting-source';slide.tables=[];slide.blockingIssue=error instanceof Error?error.message:'Não foi possível calcular este indicador.';slide.issues.unshift(slide.blockingIssue);}
-  finally{slide.issues=[...new Set(slide.issues)];slide.notes=[...new Set(slide.notes)];slide.dataIssues=uniqueProjectIssues(slide.dataIssues);onProgress?.(index+1,DEFINITIONS.length);}
+  finally{slide.issues=[...new Set(slide.issues)];slide.notes=[...new Set(slide.notes)];slide.dataIssues=uniqueProjectIssues(slide.dataIssues);if(quarterly&&slide.status==='available'&&slide.issues.length)slide.status=slide.tables.some(t=>t.rows.some(r=>r.values.some(v=>typeof v==='number')))?'partial':'waiting-source';onProgress?.(index+1,definitions.length);}
   return slide;
  });
- return {schema:'ademi-manaus-monthly-v1',selection:s,startedAt,finishedAt:new Date().toISOString(),slides,sources:sources.map(sourceAudit),coverage:[...frames.values()].map(f=>({...f,plants:[],dataIssues:undefined})),monetaryPolicy:'nominal',criteria:[PRICE_CRITERIA,'VGV nominal, confirmado por Lucas em17/12/2026; sem INCC neste mensal.','Capital Manaus nos blocos locais; Iranduba exclusivamente no bloco horizontal e ranking combinado identificado.','Fluxos municipais observados. Ausência não equivale a zero. Sem vendas deduzidas de diferença de estoques.','IVV = vendas líquidas ÷ (oferta inicial + lançamentos), por competência/janela; ajustes de base preservados.',HORIZONTAL_PRODUCT_RULE,'Fotos, nomes e cargos editáveis com referência institucional do SP; Daniel Diniz omitido por orientação de Lucas.'],homologated:false};
+ return {schema:quarterly?'ademi-manaus-quarterly-v1':'ademi-manaus-monthly-v1',selection:s,startedAt,finishedAt:new Date().toISOString(),slides,sources:sources.map(sourceAudit),coverage:[...frames.values()].map(f=>({...f,plants:[],dataIssues:undefined})),monetaryPolicy:quarterly?'historical-flows-incc-di':'nominal',...quarterly?{inccSource:incc}:{},criteria:[PRICE_CRITERIA,quarterly?`Séries históricas de VGV de fluxos corrigidas mensalmente por INCC-DI nacional, base ${end}, antes da soma. Preços da oferta e VGV da fotografia/rankings mensais permanecem nominais.`:'VGV nominal, confirmado por Lucas em17/12/2026; sem INCC neste mensal.',...quarterly?['Fluxos trimestrais somam três meses; estoque e preços usam somente o fechamento. Ano corrente parcial até o trimestre selecionado.','Vendas brutas e ranking por incorporadora referem-se ao mês de fechamento, identificado assim na referência trimestral.','Páginas promocionais antigas 93–101 substituídas pelo bloco institucional SP atualizado e editável das referências 3–5; demais referências originais preservadas.']:[],'Capital Manaus nos blocos locais; Iranduba exclusivamente no bloco horizontal e nos quadros combinados identificados.','Fluxos municipais observados. Ausência não equivale a zero. Sem vendas deduzidas de diferença de estoques.','IVV = vendas líquidas ÷ (oferta inicial + lançamentos), por competência/janela; ajustes de base preservados.',HORIZONTAL_PRODUCT_RULE,'Fotos, nomes e cargos editáveis com referência institucional do SP; Daniel Diniz omitido por orientação de Lucas.'],homologated:false};
 }
 
 export function manausPages(slides:ManausSlide[]){

@@ -1,8 +1,65 @@
-# Panorama Manaus — mensal
+# Panorama Manaus — mensal e trimestral
 
 Implantação iniciada por Lucas/Codex em17/12/2026. Rota lazy:
 `/rebrain/relatorios-institucionais/manaus`. **Somente por rota**, sem menu, busca ou card na Home.
-Trimestral fora desta entrega. Não houve publicação de Manaus nem geração imobiliária autenticada.
+Mensal publicado em `1a9947e5`/`cfaa51f6`, com correção de VGV/equipe em `a96a39e9`.
+Trimestral implementado localmente em 17/12/2026 por solicitação de Lucas; geração autenticada e
+homologação numérica continuam pendentes. Publicação não comprova comportamento no Lovable.
+
+## Trimestral — implementação de 17/12/2026
+
+- Mesma rota e componentes do mensal; seletor Mensal/Trimestral, somente períodos encerrados.
+  Trocar periodicidade/período invalida a geração, edições e exportação anteriores; coleta validada
+  pelo catálogo autorizado e worker cancelável permanecem. Sem menu/busca/Home.
+- [Referência 2T2026](https://docs.google.com/presentation/d/1CN8eIJx5EKmFKwisbkJumUfEzU5GfmYE/edit),
+  104 páginas, SHA256 `31c366be6ddae4cf3c0df8099eac2064d64c079a3c446951e52938aa50abeb5c`.
+  [Matriz executável documentada](MATRIZ_TRIMESTRAL.md): 95 posições preservadas; promoções antigas
+  93–101 substituídas pelo bloco SP atualizado/editável já presente em 3–5. Referência 58 repete
+  oferta por tipologia no original e é mantida como conferência; referências 102–104 preservadas.
+- Fluxos = soma dos três meses; estoque/preços/capacidade = fotografia do último mês, sem média
+  ou soma de estoques. Séries trimestrais de até 17 fechamentos; preços/IVV com 13 trimestres;
+  acumulados móveis de 12 meses mantêm frequência mensal. Linhas monotônicas, lacunas interrompidas,
+  destaque do mesmo trimestre ou mês em cada ano; paginação compartilhada e rótulos sem colisão.
+- Distribuições de lançamentos/vendas e oferta 17–19/29–31/36–37 comparam o mesmo trimestre dos
+  dois anos, preservando os dois universos. Quadros anuais 10/13/21/25 usam famílias globais,
+  anos anteriores completos e ano corrente parcial até o fechamento; desconhecidos preservados.
+- Histórico de VGV lançado/vendido e combinados corrigidos **mensalmente pelo INCC-DI nacional**
+  antes da soma, com base no fechamento selecionado. A referência indica INCC; aplica-se o
+  carregador/série compartilhados. Série/proveniência congeladas na geração e repassadas ao worker;
+  diagnóstico registra base/fonte/hash. Índice ausente provoca uma tentativa de atualização e
+  bloqueio explícito dos valores dependentes; nunca índice anterior. Política do mensal nominal intacta.
+- Preços da oferta, VGV da fotografia e rankings do mês de fechamento permanecem nominais.
+  O bloco de vendas brutas/rankings do original está identificado como junho/26, portanto os
+  quadros 72–75 continuam **mensais no fechamento**, com essa indicação visível no slide.
+- Combinados = Manaus nos três segmentos + Iranduba Horizontal. IVV vertical e comercial
+  independentes, vendas acumuladas ÷ (estoque de abertura + lançamentos do intervalo).
+  IVV por área tem janela trimestral e de 12 meses. Ajustes de base preservados/identificados.
+- Escoamento: estoque final ÷ média mensal das vendas líquidas dos últimos 12 meses por padrão;
+  denominador nulo/negativo resulta em prazo indisponível. Esta janela está explícita no quadro,
+  notas e diagnóstico e depende de homologação metodológica do analista; o gráfico original não
+  informa a fórmula/janela. Comparativo de lançamentos/vendas usa 12 meses móveis, duas curvas.
+- Institucionais/equipe/consultoria reutilizam o SP e a grade Manaus 2×2 editável, sem Daniel.
+  Schema `ademi-manaus-quarterly-v1`, arquivos `ademi-manaus-trimestral-AAAA-NT`, mesmas garantias
+  de identificação restrita a problemas e ausência de credenciais, endereços e fotos no JSON.
+
+### Validação trimestral
+
+39 testes dirigidos aprovados (21 mensal, 14 trimestral, quatro equipe SP), lint, tipos e build
+de produção aprovados. Após ajustes finais das famílias anuais/seleção de trimestre, os 14 testes
+trimestrais, tipos/lint e o ensaio desktop completo foram repetidos com sucesso.
+
+Testes cobrem soma/fechamento, INCC por mês, índice ausente, política nominal do mensal, preços
+Geobrain, fotografias e meses ausentes, comparativos, IVV, escopos, famílias, diagnóstico e curvas.
+Ensaio local `node scripts/diagnostics/manaus-monthly-visual.mjs --desktop-only --quarterly`:
+fontes sintéticas interceptadas, todas as páginas sem cortes/colisões, edições e exportação de
+JSON/PPTX de 131 páginas físicas sintéticas inspecionados em OOXML. Celular 390 px/escuro também
+verificado; mensal novamente conferido em desktop com exportação editável. Evidências ignoradas
+em `.local-inputs/relatorios-lucas/manaus/quarterly-2026-12-17/`.
+Os cinco estados trimestrais de catálogo vazio, erro de catálogo, sem token, cancelamento após
+429 e falha 405 das fontes passaram em Edge com rede externa interceptada. Nenhuma chamada pesada
+antes do escopo autorizado; fonte incompleta bloqueia PPTX e mantém o diagnóstico disponível.
+Sem consulta autenticada, abertura do PowerPoint desktop, homologação dos números ou deploy.
+Após autorização de publicação, gerar trimestre real e comparar prévia/JSON/PPTX com o analista.
 
 ## Referência e escopo
 

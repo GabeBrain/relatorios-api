@@ -874,6 +874,17 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-17 — Manaus trimestral: motor, INCC e edição compartilhados — Lucas / Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Manaus. Base `a96a39e9`, main limpa, origin único 0/0 após fetch. [Contrato e matriz](../features/relatorios-institucionais/manaus/README.md). Referência trimestral 2T2026 com 104 páginas; 95 posições preservadas e nove promoções antigas substituídas pelo bloco SP atual/editável já presente em 3–5.
+- **Entrega:** seletor Mensal/Trimestral na rota existente, sem menu/busca/Home. Fluxos trimestrais, fotografia final para estoque/preços, famílias anuais, comparativos com o mesmo trimestre anterior, IVV vertical/comercial e por área, combinados Manaus três segmentos + Iranduba Horizontal, escoamento e lançamentos/vendas móveis em duas curvas. Mensal reutilizado e preservado; equipe 2×2 sem Daniel e fotos/textos editáveis.
+- **Preços/moeda:** helper Geobrain obrigatório em todos os fechamentos. INCC-DI nacional compartilhado nas séries históricas de VGV, correção mensal antes da soma e base no fechamento; série/proveniência congeladas na geração e no worker. Ausência de índice exige atualização e bloqueio do valor, sem índice anterior. Mensal, preços da oferta, VGV da fotografia e rankings mensais continuam nominais. Vendas brutas/rankings do trimestral são do mês de fechamento, conforme seção junho/26 do original.
+- **Padrões/validação:** ReportLoading/ReportGenerationPanel, ReportSlideControls, GeoApiScopeEngine, tabela/exportador/editor e institucionais SP reutilizados. Testes de domínio mensal/trimestral/equipe; Edge desktop com todas as páginas sintéticas sem cortes/colisões e JSON/PPTX editáveis lidos; celular escuro verificado. Estados de fonte/índice ausente e fotografias incompletas cobertos headless. Evidências ignoradas em `.local-inputs/relatorios-lucas/manaus/quarterly-2026-12-17/`.
+- **Resultados:** 39 testes dirigidos, lint, tipos e build aprovados; 14 trimestrais revalidados após ajustes finais. Prévia/PPTX/JSON trimestrais com 131 páginas físicas sintéticas; mensal novamente conferido no desktop com exportação editável. Nenhum dado de mercado da referência congelado na geração.
+- **Estados finais:** cinco cenários trimestrais Edge aprovados: catálogo vazio/erro, sem token, cancelamento após 429 e fonte recusada 405; sem consultas pesadas antes de escopo válido, erro de fonte mantém JSON e bloqueia PPTX.
+- **Etapas/Pendências:** implementação local; publicação depende de autorização desta entrega. Gerar trimestre real após publicação, conferir operandos/empresas/INCC e homologar com analista. Escoamento explicita média mensal de vendas líquidas 12 meses, cuja janela não está declarada no gráfico original e precisa de aceite metodológico. Sem nova API autenticada, homologação numérica, deploy ou escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-17 — Manaus: ranking de VGV histórico e equipe alinhada — Lucas / Codex
 
 - **Ambiente/funcionalidade:** Rebrain / Panorama Manaus mensal, referências 66/67 e equipe técnica. Base `7040ae68`, main, origin único e 0/0 após fetch. [Método e evidência](../features/relatorios-institucionais/manaus/README.md).
@@ -3106,6 +3117,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **17/12 — Manaus trimestral:** implementação local na mesma rota, 95 posições de referência após consolidação institucional; fluxos trimestrais/fechamento, preços Geobrain, INCC-DI compartilhado, edição/exportação e diagnóstico. Publicação e homologação real pendentes.
+
 - **17/12 — Manaus mensal:** implantação original enviada; correção local de ranking histórico reconciliado e equipe 2×2 validada. VGV nominal; Daniel fora da equipe inicial; acesso somente por rota. Homologação real pendente.
 
 - **17/12 — Rio / acesso:** liberado no menu Relatórios Automatizados e na busca global por solicitação de Lucas; envio autorizado antes da implantação de Manaus.
@@ -3431,6 +3444,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **17/12 — Manaus trimestral:** autorizar envio; gerar uma edição real com Manaus/Iranduba autorizadas e conferir prévia/JSON/PPTX e INCC. Homologar janela do escoamento (média mensal das vendas líquidas em 12 meses, explicitada no quadro); referência não declara fórmula. Nenhuma geração sintética equivale a aceite numérico.
 
 - **17/12 — Manaus mensal:** autorizar envio da correção de VGV/equipe e gerar outubro novamente; conferir empresas, horizontal de Iranduba e JSON/PPTX pareados. Rankings aceitam vendas × preço históricos apenas com reconciliação municipal; vendas brutas continuam exigindo campo explícito. Trimestral permanece fora desta entrega.
 

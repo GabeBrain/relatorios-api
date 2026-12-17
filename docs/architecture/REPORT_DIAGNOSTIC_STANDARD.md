@@ -37,7 +37,7 @@ Não exportar cadastros válidos, endereço, contatos, credenciais ou histórico
 antigo sem identificação individual não permite reconstruí-la: é necessária nova geração.
 Esta autorização se aplica ao Rio; não amplia automaticamente os outros motores.
 
-**Extensão explícita — Manaus mensal, Lucas em17/12/2026:** por pedido de manter a regra horizontal
+**Extensão explícita — Manaus mensal e trimestral, Lucas em17/12/2026:** por pedido de manter a regra horizontal
 e oferecer Insights/JSON úteis para solucionar os problemas como no RJ, identificar somente os
 registros problemáticos, com nome/ID, município, competência, segmento, tipologia, campo, motivo,
 impacto, evidências permitidas e páginas físicas afetadas. Estoque, capacidade, preço/área, tipo,

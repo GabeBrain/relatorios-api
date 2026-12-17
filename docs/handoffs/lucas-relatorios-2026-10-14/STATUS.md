@@ -1,3 +1,11 @@
+## 17/12/2026 — Manaus trimestral / implementação local
+
+- Lucas solicitou iniciar o trimestral após a publicação mensal/correções. Base `a96a39e9`, main limpa, origin único 0/0 após fetch. Identidade desta entrega Codex/noreply@openai.com; sem mudanças de destinos, backend ou escrita Monday.
+- Referência 2T2026 com 104 páginas inspecionada: [contrato e matriz](../../features/relatorios-institucionais/manaus/README.md). 95 posições mantidas; nove promoções antigas substituídas pelo bloco institucional SP atualizado/editável em 3–5. Mensal e trimestral na mesma rota, sem menu/busca/Home.
+- Fluxos acumulados por trimestre, fotografias/preços de fechamento pelo contrato Geobrain, linhas suavizadas/destaques, comparações anuais, IVV, quadros combinados e 12 meses móveis. INCC-DI compartilhado para históricos de VGV, corrigindo mês a mês na base de fechamento; preços/fotografia/rankings do fechamento nominais. Mensal nominal preservado. Série única congelada no resultado/worker; índice ausente bloqueia somente dinheiro dependente.
+- Edge headless desktop com todos os slides e exportação JSON/PPTX sintéticos inspecionados; celular 390 px escuro verificado. Escoamento usa explicitamente média de vendas líquidas 12 meses; confirmar com analista, pois o original não declara a fórmula. Sem coleta autenticada/homologação/deploy; publicação desta entrega depende de autorização.
+- Validação: 39 testes dirigidos (21 mensal, 14 trimestral, quatro equipe SP), lint/tipos/build aprovados. Revalidação final dos 14 trimestrais e do desktop após ajustes; prévia/PPTX/JSON trimestrais com 131 páginas físicas sintéticas. Mensal também revalidado visualmente com exportação.
+
 ## 17/12/2026 — Manaus / ranking de VGV e equipe técnica
 
 - Retomada autorizada por Lucas sobre `7040ae68`, main, origin único e 0/0 após fetch; identidade Codex/noreply@openai.com. Implantação original enviada em `1a9947e5`/`cfaa51f6`, seguida do commit vazio `7040ae68` autorizado para tentar sincronizar o Lovable. Corrige o estado de publicação descrito na entrada histórica abaixo; confirmação funcional não é presumida pelo push.

@@ -5,14 +5,15 @@ import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {unzipSync,strFromU8} from 'fflate';
 const rankingCheck=process.argv.includes('--ranking-check');
-const folder=resolve(`.local-inputs/relatorios-lucas/manaus/${rankingCheck?'ranking-fix-2026-12-17':'visual-2026-12-17'}`);await mkdir(folder,{recursive:true});
+const quarterly=process.argv.includes('--quarterly');
+const folder=resolve(`.local-inputs/relatorios-lucas/manaus/${quarterly?'quarterly-2026-12-17':rankingCheck?'ranking-fix-2026-12-17':'visual-2026-12-17'}`);await mkdir(folder,{recursive:true});
 const server=await createServer({server:{host:'127.0.0.1',port:4253,strictPort:true,hmr:false,watch:{ignored:['**/.local-inputs/**']}}});
 let browser;const results=[];
 try{
- await server.listen();const {manausFixture}=await server.ssrLoadModule('/src/features/relatorios-institucionais/manaus/fixture.ts'),sources=manausFixture();
+ await server.listen();const {manausFixture}=await server.ssrLoadModule('/src/features/relatorios-institucionais/manaus/fixture.ts'),sources=manausFixture(quarterly?'2026-09':'2026-11');
  browser=await chromium.launch({channel:'msedge',headless:true});
  const scenarios=[{state:'success',width:1440,dark:false,exports:true,all:true},{state:'success',width:390,dark:true},{state:'stress',width:1440,dark:false,all:true},{state:'causes',width:1440,dark:false},{state:'empty',width:390,dark:false},{state:'catalog-error',width:1440,dark:true},{state:'no-token',width:390,dark:true},{state:'cancel',width:1440,dark:false},{state:'source-error',width:1440,dark:false}].filter(s=>!process.argv.includes('--success-only')||s.state==='success').filter(s=>!process.argv.includes('--desktop-only')||s.width===1440&&s.state==='success').filter(s=>!process.argv.includes('--stress-only')||s.state==='stress');
- for(const scenario of scenarios){
+ for(const scenario of scenarios.filter(s=>!process.argv.includes('--mobile-only')||s.width===390).filter(s=>!process.argv.includes('--states-only')||['empty','catalog-error','no-token','cancel','source-error'].includes(s.state))){
   const context=await browser.newContext({viewport:{width:scenario.width,height:1000},acceptDownloads:true}),errors=[];let heavy=0,catalog=0;
   if(scenario.state!=='no-token')await context.addInitScript(()=>localStorage.setItem('brain-auth',JSON.stringify({state:{token:'synthetic-only',email:'fixture@example.invalid',issuedAt:Date.now(),expiresAt:Date.now()+3600000},version:0})));
   await context.route('**/*',async route=>{
@@ -38,12 +39,13 @@ try{
   });
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
   await page.goto('http://127.0.0.1:4253/rebrain/relatorios-institucionais/manaus',{waitUntil:'domcontentloaded',timeout:120000});await page.getByRole('heading',{name:'Panorama Manaus',exact:true}).waitFor();
+  if(quarterly){await page.getByLabel('Periodicidade',{exact:true}).click();await page.getByRole('option',{name:'Trimestral',exact:true}).click();await page.getByLabel('Competência',{exact:true}).click();await page.getByRole('option',{name:'3º trimestre',exact:true}).click();}
   await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),scenario.dark);
-  const generate=page.getByRole('button',{name:'Gerar relatório mensal',exact:true});
+  const generate=page.getByRole('button',{name:`Gerar relatório ${quarterly?'trimestral':'mensal'}`,exact:true});
   if(['no-token','empty','catalog-error'].includes(scenario.state)){
    await page.waitForTimeout(2000);assert.equal(await generate.isDisabled(),true);assert.equal(heavy,0);
   }else{
-   await generate.waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent==='Gerar relatório mensal'&&!b.disabled));assert.equal(catalog,2);assert.equal(heavy,0);
+   await generate.waitFor();await page.waitForFunction(mode=>[...document.querySelectorAll('button')].some(b=>b.textContent===`Gerar relatório ${mode}`&&!b.disabled),quarterly?'trimestral':'mensal');assert.equal(catalog,2);assert.equal(heavy,0);
    await generate.click();await page.getByRole('region',{name:'Carregamento do relatório Manaus'}).waitFor();
    const loading=page.getByRole('region',{name:'Carregamento do relatório Manaus'});await loading.locator('img').first().waitFor({state:'attached'});await page.screenshot({path:resolve(folder,`loading-${scenario.state}-${scenario.width}.png`),fullPage:true});
    if(scenario.state==='cancel'){
@@ -65,6 +67,7 @@ try{
       const overlaps=await page.locator('[data-manaus-value]').evaluateAll(labels=>labels.flatMap((a,i)=>labels.slice(i+1).flatMap(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.left<y.right&&x.right>y.left&&x.top<y.bottom&&x.bottom>y.top?[[a.textContent,b.textContent]]:[];})));assert.deepEqual(overlaps,[],`Overlapping line values on page ${number}`);
       const root=page.locator('[data-manaus-slide]'),reference=Number(await root.getAttribute('data-manaus-slide'));
       if([12,44,59,66,67,69,81,82].includes(reference))await root.screenshot({path:resolve(folder,`reference-${reference}-${scenario.width}.png`)});
+      if(quarterly&&[9,39,43,64,65,69,70,74,75,89,90].includes(reference))await root.screenshot({path:resolve(folder,`reference-${reference}-${scenario.width}.png`)});
       if(rankingCheck&&[66,67].includes(reference))assert.equal(await root.getAttribute('data-status'),'available');
       if(rankingCheck&&reference===81){
        const rects=await root.locator('[data-sp-editable-photo]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
@@ -93,5 +96,5 @@ try{
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);assert.deepEqual(errors,[]);results.push({...scenario,heavy,catalog,errors});await page.screenshot({path:resolve(folder,`${scenario.state}-${scenario.width}.png`),fullPage:true});await context.close();process.stdout.write(`OK ${scenario.state} ${scenario.width}\n`);
  }
- await writeFile(resolve(folder,process.argv.includes('--stress-only')?'results-stress.json':process.argv.includes('--desktop-only')?'results-editing.json':'results.json'),JSON.stringify(results,null,2));
+ await writeFile(resolve(folder,process.argv.includes('--states-only')?'results-states.json':process.argv.includes('--mobile-only')?'results-mobile.json':process.argv.includes('--stress-only')?'results-stress.json':process.argv.includes('--desktop-only')?'results-editing.json':'results.json'),JSON.stringify(results,null,2));
 }finally{await browser?.close();await server.close();}
