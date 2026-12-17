@@ -862,6 +862,18 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-17 — Manaus mensal: implantação por rota, preços Geobrain e diagnóstico acionável — Codex, a pedido de Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Manaus / `/rebrain/relatorios-institucionais/manaus` — nova rota lazy, sem menu/busca/Home por decisão de Lucas. Base `300c4195`, após push autorizado do acesso RJ; origin único, main limpa e sincronizada na abertura da implantação.
+- **Referência/escopo:** original mensal maio/2026 com87posições, [matriz](../features/relatorios-institucionais/manaus/MATRIZ_MENSAL.md) e [contratos/evidências](../features/relatorios-institucionais/manaus/README.md). Capital Manaus; Iranduba separada no horizontal e no ranking combinado. Catálogo autorizado paginado antes da coleta; sem acesso aos dois municípios, chamada pesada bloqueada. Sem fallback IBGE.
+- **Decisões/entrega:** Lucas confirmou VGV nominal, pediu curvas suavizadas/destaque do mês nos anos disponíveis, números legíveis e institucionais/equipe/consultoria editáveis do SP atualizado. Contrato compartilhado `geobrain-market-v1` aplicado aos três segmentos, sem reduzir contagens pelo filtro de preço. Regra global horizontal: padrão de preço reconhecido identifica casas quando falta tipo; produto explícito prevalece. Fotografias/fluxos inconsistentes permanecem parciais ou indisponíveis, com reconciliação e causa, sem dados fixos para liberar slides.
+- **Equipe/editorial:** Ana Kingeski e demais integrantes da referência mantidos; Daniel Diniz omitido por orientação explícita de Lucas, sem substituição. Fotos originais de432px; consultoria com13integrantes em3+5+5. Primitives e exportador SP reutilizados; parâmetros opcionais de páginas/referência/posições preservam os padrões do SP. Fotos individuais substituíveis no PPTX; edição de textos, nomes, cargos e fotos em memória, sem alterar fonte.
+- **Insights/JSON:** extensão autorizada por Lucas nesta sessão para identificar somente registros problemáticos, com mês/campo/motivo/impacto/evidências/páginas; busca e navegação aos slides. Diagnóstico distingue transporte e cobertura, categorias/meses ausentes, preço não aplicável, causas cadastrais e reconciliações. Identidades válidas de ranking, endereços, credenciais, fotos/base64 e históricos brutos não são exportados no JSON. Auditoria de edições manuais preservada.
+- **Ranking:** imagem incorporada dos slides66/67 confirma incorporadoras, não empreendimentos como linhas. Agregação por incorporadora com contagem distinta de empreendimentos; múltiplas empresas sem rateio ou VGV histórico ausente mantêm o ranking pendente, com registros identificados para conferência. Códigos N2/N10 antigos não são atribuídos a cadastros novos.
+- **Validação:** testes de domínio e regressões compartilhadas, Edge headless com respostas sintéticas, claro/escuro e1440/390px; catálogo paginado, espera deliberada/logo/etapas/tempo, ausência de token, catálogo vazio/falha, fonte405, pausa429/cancelamento, identificação de casos, prévia sem cortes/colisões e JSON/PPTX lidos. Cenário sintético gera97páginas físicas com referências originais preservadas; não é contagem fixa de mercado. Nomes/cargos/texto institucional alterados e upload de foto conferidos no PPTX. Resultados finais e limites no README da feature.
+- **Impacto em Etapas/Pendências:** implementação mensal local; trimestral fora desta entrega. Publicação de Manaus depende de nova autorização, seguida de geração real delimitada e homologação do analista. Sem coleta imobiliária autenticada, inspeção de deploy ou alegação de dados reais conferidos. Nunca reutilizar a autorização de push do RJ para esta entrega.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`. Somente referência; sem escrita.
+
 ### 2026-12-17 — Rio liberado no menu — Codex, a pedido de Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / Relatórios Automatizados / Sinduscon — Rio de Janeiro.
@@ -3072,6 +3084,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **17/12 — Manaus mensal:** motor, rota lazy,87referências, controles/carregamento compartilhados, edição de equipe/institucionais, exportação nativa e diagnóstico implementados localmente. VGV nominal; Daniel fora da equipe inicial; acesso somente por rota. Homologação real pendente.
+
 - **17/12 — Rio / acesso:** liberado no menu Relatórios Automatizados e na busca global por solicitação de Lucas; envio autorizado antes da implantação de Manaus.
 
 - **17/12 — Conciliação Git:** históricos integrados com prevalência integral do código remoto; registro local de15/12 preservado como histórico, sem manter suas diferenças de implementação.
@@ -3395,6 +3409,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **17/12 — Manaus mensal:** autorizar publicação; gerar uma competência real com Manaus/Iranduba autorizadas, conferir JSON/PPTX pareados e resolver na origem eventuais fotografias/fluxos/VGV ausentes. Vendas brutas e rankings exigem campos históricos explícitos, sem estimativas. Trimestral permanece fora desta entrega.
 
 - **17/12 — Rio / após liberação:** conferir o menu no ambiente publicado e regerar competência real para homologação; liberação de acesso não comprova deploy nem saneamento dos dois cadastros incompletos.
 

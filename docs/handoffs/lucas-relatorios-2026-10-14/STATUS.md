@@ -1,3 +1,9 @@
+## 17/12/2026 — Manaus mensal / implantação local
+
+- Lucas autorizou iniciar o mensal somente por rota, após liberar RJ e fazer push. RJ enviado em `300c4195`, origin0/0; nova implantação Manaus não recebeu autorização de publicação. Identidade local agora `Codex <noreply@openai.com>`, por solicitação de Lucas.
+- Referência Manaus mensal maio/2026 conferida/baixada do Drive:87slides, SHA no [contrato](../../features/relatorios-institucionais/manaus/README.md). Manaus e Iranduba preservadas em blocos próprios; VGV nominal confirmado. Contrato de preços Geobrain, regra horizontal global, curvas suavizadas, destaques do mês, navegação/exportação e identidade de carregamento compartilhadas; equipe SP adaptada com Ana e sem Daniel Diniz por pedido explícito.
+- Motor/worker, rota lazy, edição de textos/fotos/equipe, PPTX editável e diagnóstico com identificação restrita aos registros problemáticos implementados. Testes offline e Edge com fontes interceptadas, JSON/PPTX lidos; resultados finais no contrato. Sem consulta imobiliária autenticada, homologação numérica, deploy ou escrita Monday. Nova autorização necessária para enviar Manaus.
+
 ## 17/12/2026 — Conciliação local, remoto prevalece
 
 - Windows, main, origin único; fetch confirmado. Base local `22b38366`, remoto `51408f27`, divergência inicial12remotos/1local, árvore limpa. Lucas autorizou o merge e a prevalência remota: código/testes/scripts iguais ao origin, históricos e registros dos dois lados preservados. Implementação local de15/12 permanece somente como histórico quando diferir do remoto.

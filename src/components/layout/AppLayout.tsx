@@ -182,7 +182,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   }, [session.request]);
   const [compact, setCompact] = useState(() => window.innerWidth < 768);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const responsiveMobile = (location.pathname.startsWith('/corretor') || location.pathname.startsWith('/slide-maker') || location.pathname.startsWith('/rebrain/estimativas-vendas') || ['/rebrain/relatorios-institucionais/fortaleza','/rebrain/relatorios-institucionais/maceio','/rebrain/relatorios-institucionais/modelo-03','/rebrain/relatorios-institucionais/modelo-02','/rebrain/relatorios-institucionais/modelo-01','/rebrain/relatorios-institucionais/institucionais-imprensa','/rebrain/relatorios-institucionais/rio-de-janeiro'].includes(location.pathname)) && compact;
+  const responsiveMobile = (location.pathname.startsWith('/corretor') || location.pathname.startsWith('/slide-maker') || location.pathname.startsWith('/rebrain/estimativas-vendas') || ['/rebrain/relatorios-institucionais/fortaleza','/rebrain/relatorios-institucionais/maceio','/rebrain/relatorios-institucionais/modelo-03','/rebrain/relatorios-institucionais/modelo-02','/rebrain/relatorios-institucionais/modelo-01','/rebrain/relatorios-institucionais/institucionais-imprensa','/rebrain/relatorios-institucionais/rio-de-janeiro','/rebrain/relatorios-institucionais/manaus'].includes(location.pathname)) && compact;
   const collapsed = responsiveMobile ? !mobileMenuOpen : savedCollapsed;
 
   useEffect(() => {

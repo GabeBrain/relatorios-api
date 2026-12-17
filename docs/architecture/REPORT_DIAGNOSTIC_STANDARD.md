@@ -37,6 +37,14 @@ Não exportar cadastros válidos, endereço, contatos, credenciais ou histórico
 antigo sem identificação individual não permite reconstruí-la: é necessária nova geração.
 Esta autorização se aplica ao Rio; não amplia automaticamente os outros motores.
 
+**Extensão explícita — Manaus mensal, Lucas em17/12/2026:** por pedido de manter a regra horizontal
+e oferecer Insights/JSON úteis para solucionar os problemas como no RJ, identificar somente os
+registros problemáticos, com nome/ID, município, competência, segmento, tipologia, campo, motivo,
+impacto, evidências permitidas e páginas físicas afetadas. Estoque, capacidade, preço/área, tipo,
+padrão e fluxos canônicos podem acompanhar o caso. Preservar ausente/nulo/zero/inválido; não incluir
+contatos, endereços, credenciais, históricos brutos ou identidades de cadastros válidos de rankings.
+Não ampliar esta autorização para outros relatórios. [Contrato Manaus](../features/relatorios-institucionais/manaus/README.md).
+
 Preparar a partir da geração já carregada, sem nova consulta de API. Processamento pesado fora da thread principal, BrainLoadingState com tempo real, cancelar/retry e descarte de resultado antigo ao trocar geração/escopo. Download somente do arquivo pronto. Não persistir o diagnóstico no backend por padrão. Na interface, manter resumo legível e ação de baixar; detalhes técnicos ficam no JSON, evitando poluir o fluxo do relatório.
 
 ## Evolução e validação
