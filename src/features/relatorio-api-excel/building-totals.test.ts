@@ -10,6 +10,20 @@ const history = [
 const building = { building_id: 1, name: 'Teste', status: 'Ativo', building_type: 'Vertical', standard: 'Econômico', city: 'Sinop', state: 'MT', release_date: '2026-01-31', total_units: 150, typologies_history: history };
 const options: ReportOptions = { level: 'building', layout: 'rows', granularity: 'month', priceMode: 'period', buildingAverageMode: 'quantity-standard', from: '2026-01-01', to: '2026-02-28', statuses: ['Ativo'], vgvScale: 'thousand' };
 
+it('calcula área do estoque por fechamento e soma as tipologias no Excel', async () => {
+  const data = { ...building, typologies_history: history.map((entry, i) => ({ ...entry, private_area: [50, 60, 80, 90][i] })) };
+  for (const layout of ['rows', 'columns'] as const) {
+    const report = buildReport([data], { ...options, layout, granularity: 'quarter' });
+    const column = layout === 'rows' ? 'Estoque M²' : 'Estoque M² 1T/2026';
+    expect(report.rows[0][column]).toBe(75 * 60 + 43 * 90);
+    const workbook = await createWorkbook(selectReportFields(report, ['Estoque M²']));
+    const parsed = read(write(workbook, { type: 'array', bookType: 'xlsx' }), { type: 'array' });
+    expect(utils.sheet_to_json<Record<string, number>>(parsed.Sheets[parsed.SheetNames[0]])[0][column]).toBe(8370);
+  }
+  const missing = { ...data, typologies_history: data.typologies_history.map((entry, i) => i === 0 ? { ...entry, private_area: null } : entry) };
+  expect(buildReport([missing], options).rows[0]['Estoque M²']).toBeNull();
+});
+
 it.each(['period', 'current'] as const)('soma todas as tipologias por mês, conservando regras VGV %s e estoque sem somar meses', async (priceMode) => {
   for (const layout of ['rows', 'columns'] as const) {
     const report = buildReport([building], { ...options, layout, priceMode });

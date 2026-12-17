@@ -180,8 +180,8 @@ describe('Relatório API Excel — regras posteriores à coleta', () => {
     }
   });
 
-  it.each(['month', 'quarter', 'semester', 'year'] as const)('preserva exatamente a ordem das 12 métricas na visão %s e nos dois layouts', (granularity) => {
-    const expected = ['Vendas Brutas', 'Distratos', 'Vendas Líquidas', 'Estoque', 'Preço Atual',
+  it.each(['month', 'quarter', 'semester', 'year'] as const)('preserva a ordem das métricas na visão %s e nos dois layouts', (granularity) => {
+    const expected = ['Vendas Brutas', 'Distratos', 'Vendas Líquidas', 'Estoque', 'Estoque M²', 'Preço Atual',
       'Preço Médio Empreendimento', 'Preço m²', 'VGL', 'VGV Vendas Brutas', 'VGV Distratos', 'VGV Vendas Líquidas', 'VGV Estoque'];
     expect([...MEASURES]).toEqual(expected);
     const wide = report({ granularity });

@@ -1,5 +1,12 @@
 # Rebrain (Plataforma) — Documento Vivo
 
+## 17/12/2026 — Relatório API Excel: área do estoque — Edgar / Codex
+
+- **Ambiente/funcionalidade:** Relatório API Excel, campo `Estoque M²` por período.
+- **Regra:** estoque da tipologia multiplicado pela área privativa do mesmo fechamento; por empreendimento, soma as tipologias observadas. Ausência de estoque ou área mantém o resultado vazio.
+- **Etapas/Pendências:** implementação local e testes automatizados; validação autenticada e publicação pendentes.
+- **Monday:** —
+
 ## 17/12/2026 — SP institucional: anotações do PPTX de outubro/2026 — Claude Code/Diego
 
 - **Ambiente/funcionalidade:** SP institucional mensal/trimestral, slides, Insights e IVV por área. Origem: caixas sobrepostas em `sp-institucional-2026-10-conferencia-editavel (4).pptx` (slides 13, 15, 18, 22, 26, 28, 32, 39, 40, 42, 50, 51, 65, 67, 68, 76, 77, 79, 80).
@@ -873,6 +880,13 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 ---
 
 ## 1. Desenvolvimentos
+
+### 2026-12-17 — Integração autorizada: Manaus trimestral e área do estoque Excel — Lucas / Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Manaus e Relatório API Excel. Lucas autorizou integrar e enviar `a73285e9` (Manaus trimestral, Codex) com `448a7824` (área do estoque, Edgar). Merge preserva os dois históricos, sem rebase/reset ou substituição de código entre as frentes.
+- **Documento vivo:** conferência por multiconjunto comprova `resolvido = base + (local − base) + (remoto − base)`, preservando integralmente as entradas dos dois autores antes desta nova anotação.
+- **Validação/etapas:** 98 testes dirigidos em cinco arquivos aprovados, incluindo os dois testes de domínio Excel alterados remotamente, Manaus mensal/trimestral e equipe SP. Envio da integração autorizado; geração imobiliária autenticada, homologação numérica e confirmação funcional no Lovable permanecem pendentes. Nenhuma alteração de backend/destino ou escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203` (Manaus).
 
 ### 2026-12-17 — Manaus trimestral: motor, INCC e edição compartilhados — Lucas / Codex
 

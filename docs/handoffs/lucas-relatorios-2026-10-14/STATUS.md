@@ -1,3 +1,8 @@
+## 17/12/2026 — Manaus trimestral / integração e envio autorizados
+
+- Lucas autorizou o push de `a73285e9`; fetch encontrou divergência 1/1 com `448a7824`, de Edgar (área do estoque Excel). Após autorização explícita adicional, merge somativo preservou os dois históricos e todas as linhas do documento vivo, comprovadas pela identidade de três pontos.
+- 98 testes dirigidos em cinco arquivos passaram (Manaus mensal/trimestral, equipe SP e dois arquivos Excel alterados no remoto). Publicação Git autorizada; não equivale a deploy verificado ou homologação imobiliária. Institucional, preços, moeda e pendências do trimestral permanecem conforme contrato abaixo.
+
 ## 17/12/2026 — Manaus trimestral / implementação local
 
 - Lucas solicitou iniciar o trimestral após a publicação mensal/correções. Base `a96a39e9`, main limpa, origin único 0/0 após fetch. Identidade desta entrega Codex/noreply@openai.com; sem mudanças de destinos, backend ou escrita Monday.

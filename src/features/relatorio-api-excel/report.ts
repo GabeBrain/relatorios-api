@@ -44,7 +44,7 @@ export const FIXED_COLUMNS = [
   '% de Juros Mensal', 'Indíce de Juros', 'Desconto à Vista', 'm2 Priv.',
 ];
 export const MEASURES = [
-  'Vendas Brutas', 'Distratos', 'Vendas Líquidas', 'Estoque', 'Preço Atual',
+  'Vendas Brutas', 'Distratos', 'Vendas Líquidas', 'Estoque', 'Estoque M²', 'Preço Atual',
   'Preço Médio Empreendimento', 'Preço m²', 'VGL', 'VGV Vendas Brutas',
   'VGV Distratos', 'VGV Vendas Líquidas', 'VGV Estoque',
 ] as const;
@@ -298,7 +298,7 @@ export function buildReport(buildings: RawBuilding[], options: ReportOptions): R
         const cancellationsVgv = flowVgv(entries, 'distractions', options.priceMode, currentPrice);
         const values: Row = {
           'Vendas Brutas': gross, 'Distratos': cancellations, 'Vendas Líquidas': net,
-          'Estoque': stock, 'Preço Atual': numeric(last?.price),
+          'Estoque': stock, 'Estoque M²': product(stock, numeric(last?.private_area)), 'Preço Atual': numeric(last?.price),
           'Preço Médio Empreendimento': last ? averages[index] : null,
           'Preço m²': numeric(last?.price_private_area),
           'VGL': last && period.key === releaseKey ? product(launchQty, vglPrice) : null, 'VGV Vendas Brutas': grossVgv,
@@ -341,7 +341,7 @@ export function buildReport(buildings: RawBuilding[], options: ReportOptions): R
 }
 
 /** Expande nomes de campos somente na geração, preservando a ordem das métricas. */
-export const BUILDING_TOTALS = ['Vendas Brutas', 'Distratos', 'Vendas Líquidas', 'Estoque',
+export const BUILDING_TOTALS = ['Vendas Brutas', 'Distratos', 'Vendas Líquidas', 'Estoque M²', 'Estoque',
   'VGL', 'VGV Vendas Brutas', 'VGV Distratos', 'VGV Vendas Líquidas', 'VGV Estoque'] as const;
 const totalMeasure = (column: string) => BUILDING_TOTALS.find((field) => column === field || column.startsWith(`${field} `));
 const BUILDING_FIELDS = new Set<string>([
@@ -358,7 +358,7 @@ export function reportFields(level: ReportLevel = 'typology', layout: Layout = '
 }
 
 function buildingReport(report: Report, observations: WeakMap<Row, Set<string>>, launchWeights: WeakMap<Row, number | null>): Report {
-  const columns = report.columns.filter((column) => [...BUILDING_FIELDS].some((field) => column === field || column.startsWith(`${field} `)));
+  const columns = report.columns.filter((column) => [...BUILDING_FIELDS].some((field) => column === field || report.periods.some((period) => column === `${field} ${period.label}`)));
   const grouped = groupBuildingRows(report.rows, columns, observations, launchWeights);
   return { ...selectedReport({ ...report, rows: grouped }, columns), typologyRows: groupBuildingRows(report.typologyRows ?? [], columns, observations, launchWeights) };
 }
@@ -371,7 +371,7 @@ export function selectReportFields(report: Report, fields: string[] | null): Rep
     || (selected.has('Faixa MCMV') && column.startsWith('Faixa MCMV '))
     || (selected.has('Preço Médio para Faixa MCMV') && column.startsWith('Preço Médio para Faixa MCMV '))
     || (selected.has('Preço Médio para VGL') && column.startsWith('Preço Médio para VGL '))
-    || MEASURES.some((measure) => selected.has(measure) && column.startsWith(`${measure} `)));
+    || MEASURES.some((measure) => selected.has(measure) && report.periods.some((period) => column === `${measure} ${period.label}`)));
   return selectedReport(report, columns);
 }
 
