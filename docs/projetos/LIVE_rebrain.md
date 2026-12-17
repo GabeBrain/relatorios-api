@@ -1,5 +1,12 @@
 # Rebrain (Plataforma) — Documento Vivo
 
+## 17/12/2026 — Relatório API Excel: área do estoque — Edgar / Codex
+
+- **Ambiente/funcionalidade:** Relatório API Excel, campo `Estoque M²` por período.
+- **Regra:** estoque da tipologia multiplicado pela área privativa do mesmo fechamento; por empreendimento, soma as tipologias observadas. Ausência de estoque ou área mantém o resultado vazio.
+- **Etapas/Pendências:** implementação local e testes automatizados; validação autenticada e publicação pendentes.
+- **Monday:** —
+
 ## 17/12/2026 — SP institucional: anotações do PPTX de outubro/2026 — Claude Code/Diego
 
 - **Ambiente/funcionalidade:** SP institucional mensal/trimestral, slides, Insights e IVV por área. Origem: caixas sobrepostas em `sp-institucional-2026-10-conferencia-editavel (4).pptx` (slides 13, 15, 18, 22, 26, 28, 32, 39, 40, 42, 50, 51, 65, 67, 68, 76, 77, 79, 80).
