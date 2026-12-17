@@ -862,6 +862,53 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-17 — Conciliação da main com prevalência remota — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / relatórios Rio e Maceió, regra horizontal compartilhada e continuidade corporativa.
+- **Pedido/decisão:** Lucas autorizou conciliar os históricos e determinou prevalência do remoto. Merge de `22b38366` local com `origin/main` em `51408f27`, sem reescrever histórico ou fazer push. Código, testes, scripts, configurações e dependências finais iguais ao remoto; diferenças locais de comportamento e legibilidade do Rio não foram reaplicadas. O commit local e suas entradas históricas permanecem preservados.
+- **Autor/origem e commits recebidos:** Lucas/Codex — Maceió `0643e964`, Rio `0d8afe9c`/`abbcb774` e produto horizontal `247dc431`; Gabriel Gomes — testes `8bf4551e`/`94051238` e merge `638a8b7e`; Gabriel Hxg — preparação corporativa `254439ae`, rotas SPA Vercel `f7dc539d`, continuidade `1b7ad51a`, destinos Supabase `6ea30e60` e preservação da árvore Lovable `51408f27`. Esta sessão não aplicou migrations, funções, credenciais ou deploy.
+- **Documentação:** entradas dos dois lados mantidas. A entrada local de15/12 e `PARCIAIS_2026-12-15.md` são evidências históricas, superadas pela decisão desta sessão quando descreverem comportamento diferente do remoto. Contrato vigente de identificação: `dataIssues`, conforme revisão remota de16/12.
+- **Validação:** TypeScript, build de produção e 80 testes em seis arquivos (Rio e produto horizontal compartilhado) aprovados. Código e scripts comparados ao remoto sem diferenças; adições documentais dos dois lados conferidas contra a base comum. Sem nova coleta autenticada ou inspeção de runtime/deploy; os testes locais são o equivalente headless desta integração.
+- **Impacto em Etapas/Pendências:** divergência conciliada localmente; publicação deste merge depende de autorização específica. Permanecem a nova geração real Rio/outubro, conferência dos dois excluídos e homologação Maceió. Autorizações antigas de publicação não são reutilizadas.
+- **Monday:** —. Sem escrita.
+
+### 2026-12-16 — Regra global: padrão horizontal identifica condomínio de casas — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / relatórios institucionais e Panorama Secovi/FIERGS. Base `abbcb774` (correção anterior de work), sobre origin `0d8afe9c`. [Contrato e inventário](../features/relatorios-institucionais/REGRA_HORIZONTAL_GLOBAL_2026-12-16.md).
+- **Decisão/entrega:** Lucas determinou aplicar a todos os relatórios: horizontal com padrão de preço é condomínio de casas. Helper compartilhado integrado em Rio, Maceió, Fortaleza, Modelo03 e Secovi/FIERGS, preservando políticas das entidades, produtos explícitos e fotografia histórica. Regra documentada no AGENTS, contrato comum e critérios JSON; Insights do Rio explicita o critério. Os26casos do arquivo passam a15loteamentos e11casas, sem modificar dados brutos ou quantidades.
+- **Etapas/Pendências:** implementação concluída; decisão posterior resolve os10produtos pendentes no registro anterior. Push das duas entregas autorizado por Lucas ao concluir. Regerar outubro com API autenticada para conferir o conjunto completo; duas exclusões por fotografia continuam pendentes. Institucionais/editor permanecem entrega separada; sem escrita Monday.
+- **Validação:**17testes compartilhados finais e485Secovi/FIERGS aprovados (59arquivos,2skip;2T2026/4T2025 preservados). Recorte final de40arquivos com502aprovados e um novo teste histórico corrigido/revalidado na suíte compartilhada. Build e lint aprovados; Edge desktop/celular com JSON/PPTX confirma15loteamentos+11casas e identificação das exclusões. Duas falhas de seleção FIERGS reproduzidas na base anterior e registradas separadamente. Sem nova coleta autenticada ou homologação por plausibilidade.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+**Fechamento da regra global:**13cenários Edge aprovados (2da regra e11de regressão), incluindo tipo realmente desconhecido, carregamento, vazio, erros,429 e competência incompatível. Mantidos cartões Brain, controles e exportação existentes; JSON/PPTX conferidos com fontes interceptadas.
+
+### 2026-12-16 — Rio: reconhecer os tipos explícitos de work — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Rio, classificação horizontal. Base `0d8afe9c`, main limpa/0–0 após fetch, origin único. [Novo JSON e correção](../features/relatorios-institucionais/rio/WORK_HORIZONTAL_2026-12-16.md).
+- **Evidência/entrega:** novo diagnóstico preserva os casos reais. Entre26horizontais antes sem tipo reconhecido, `work` explicita14loteamentos fechados,1aberto e1condomínio de casas/sobrados; os outros10 têm padrões de preço e continuam sem produto definido. Leitor aceita somente tipos explícitos dework como alternativa aos campos de produto; não infere casas de padrão/dormitórios/nome. Redação e quadros mostram o recorte conhecido com base parcial; JSON identifica a versão nova.
+- **Validação:**63testes Rio e23dirigidos finais, tipos/lint/build aprovados. Edge desktop/celular, JSON/PPTX e narrativa do recorte confirmado conferidos em fixtures14+1+1+10, sem perdas de estoque/quantidade. Sem nova coleta autenticada: conferir geração real após publicação. Os dois excluídos por fotografia permanecem pendentes; não confundir85causas com85empreendimentos.
+- **Etapas/Pendências:** correção local; autorização de envio e nova geração deoutubro necessárias. Resolver os10produtos ainda desconhecidos com evidência da origem. Institucionais/editor continuam separados; sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+### 2026-12-16 — Rio: empreendimentos identificados nos Insights/JSON e análise em parágrafos — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Rio. Base `0643e964`, main limpa/0–0 após fetch, origin único. [Diagnóstico de outubro, implementação e evidências](../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md).
+- **Evidência:** arquivo real registra um vertical e um horizontal excluídos por fotografia incompleta;26horizontais sem tipo impedem os quadros exclusivos de casas. O JSON antigo não preservou nomes/IDs. Esta sessão não os inferiu nem realizou nova coleta autenticada.
+- **Entrega:** causas individuais com nome/ID, tipologia, competência, campo/motivo/impacto, dados disponíveis e páginas físicas afetadas preservadas em Insights e JSON por pedido explícito de Lucas. Busca/lista expansível; classificação desconhecida diferenciada das exclusões. Campo explícito alternativo não é ocultado por subtipo vazio; nenhuma inferência de casas por padrão/quartos. Estados do diagnóstico fecham com páginas exportadas.
+- **Redação:** análises vertical/horizontal/comercial usam parágrafos factuais da geração, com cobertura parcial, capacidade/estoque/preços e lançamentos. Sem números históricos fixos ou juízo automático de estoque baixo. Parágrafos nativos na prévia/PPTX; indicadores permanecem auxiliares na aba Destaques.
+- **Validação:**68testes Rio/coletor aprovados; build/tipos/lint dirigidos conferidos. Roteiro novo de causas emdesktop/celular com os26casos sintéticos, busca/evidências, JSON e PPTX lidos; limites e verificações finais na matriz. Reutilizados primitives Brain, contrato ProjectDataIssue do Modelo03, carregamento/controles e exportador existentes.
+- **Etapas/pendências:** implementação local; enviar somente após autorização e regerar outubro para obter os nomes/IDs e campos reais. Não declarar identificados os26reais a partir das fixtures. Institucionais/editor de prévia permanecem pendência separada. Sem escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
+### 2026-12-16 — Maceió trimestral: revisão do analista e equipe editável — Codex/Lucas
+
+- **Ambiente/funcionalidade:** Rebrain / Maceió trimestral, qualquer trimestre. Base `7a15fe6a`, main limpa, origin único e 0/0 após fetch. [Apontamentos, decisões e evidências](../features/relatorios-institucionais/maceio/REVISAO_TRIMESTRAL_2026-12-16.md).
+- **Entrega:** sumário inclui horizontal/comercial; Coqueiro Seco integra o recorte trimestral de sete cidades, da autorização/coleta ao diagnóstico/mapa. Séries destacam o trimestre selecionado em todos os anos; zero acumulado sem barra artificial. Variações pequenas de preço usam duas casas quando uma esconderia o valor. Equipe técnica com nome/cargo/foto/visibilidade/restauração na prévia e PPTX, fotos individuais inclusive para integrante antes embutido no raster.
+- **Contrato:** `geobrain-market-v1` e INCC comum preservados. O recorte adicional pode alterar os totais da RM; nenhum ajuste numérico para coincidir com a referência. Fotos somente em memória desta página.
+- **Validação:** suíte Maceió 377 testes/39 arquivos e regressão final de 26 testes aprovados; tipos/lint/build aprovados. Edge headless 22 cenários, upload com espera real/Brain e erro, edição/navegação/restauração; PPTX sintético de 87 páginas lido com cinco retratos individuais e textos alterados nativos. Primitives Brain, leitura de fotos/quebra de linhas Fortaleza e conversor DrawingML reutilizados.
+- **Limites/Etapas:** implementação local; publicação depende de autorização, seguida de nova geração real e aceite dos sete municípios. PowerPoint COM falhou com `0x80080005`; equivalente por Edge/XML não comprova edição no desktop. Sem coleta imobiliária autenticada, inspeção de deploy ou escrita Monday nesta sessão.
+- **Monday:** [Panorama Maceió / SINDUSCON](https://brain381753.monday.com/boards/18398638577/pulses/13149406169) — `13149406169`.
+
 ### 2026-12-15 — Rio: legibilidade e identificação dos dois projetos excluídos — Codex/Lucas
 
 - **Ambiente/funcionalidade:** Rebrain / Panorama Rio. Base `7a15fe6a`, main limpa/0–0 após fetch. Lucas enviou diagnóstico outubro e autorizou identificar os projetos com erro. [Causas, correções e evidências](../features/relatorios-institucionais/rio/PARCIAIS_2026-12-15.md).
@@ -3017,7 +3064,16 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **17/12 — Conciliação Git:** históricos integrados com prevalência integral do código remoto; registro local de15/12 preservado como histórico, sem manter suas diferenças de implementação.
+
 - **15/12 — Rio / outubro e parciais:** legibilidade, classificação horizontal, curva parcial útil e identificação dos projetos problemáticos implementadas/verificadas localmente. Regerar após publicação para obter nomes/IDs ausentes no JSON antigo.
+- **16/12 — Produto horizontal comum:** implementação concluída em todos os motores horizontais; padrão de preço identifica casas, produto explícito prevalece. Publicação autorizada; conferência autenticada de outubro ainda pendente.
+
+- **16/12 — Rio / work:** leitor corrigido para produtos explícitos no campo misto; reprodução dos16reconhecíveis e10pendentes validada. Sem alterar contrato de preços ou a exclusão de fotografias incompletas; conferir nova geração real após envio autorizado.
+
+- **16/12 — Rio / causas e redação:** identificação individual e evidências em Insights/JSON, análises em parágrafos e resumo físico reconciliado implementados e validados localmente; publicação e conferência real de outubro pendentes.
+
+- **16/12 — Maceió trimestral:** revisão generalizada para todos os trimestres e equipe técnica editável implementadas; sete municípios incluindo Coqueiro Seco. Validação local/Edge/PPTX realizada; geração real e homologação após publicação pendentes.
 
 - **15/12 — Rio / revisão visual:** tabelas com barras/participações, divisórias originais e aba Destaques concluídas e verificadas localmente. Publicação específica desta rodada pendente.
 
@@ -3330,7 +3386,14 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 3. Pendências
 
+- **17/12 — Estado vigente após conciliação:** aguardar autorização para enviar este merge; regerar Rio/outubro e Maceió para conferência autenticada. Pendências de envio anteriores são históricas quando os commits já constam de `origin/main`; isso não comprova deploy ou homologação. No Rio, conferir `dataIssues` da revisão remota, que prevalece sobre `projectIssues` da entrega local de15/12.
+
 - **15/12 — Rio / exclusões:** publicar com autorização e regerar outubro; conferir `projectIssues` e os dois cadastros com fotografia incompleta na origem. Identificação antiga não é recuperável pelo JSON agregado; novas séries não significam mercado integral nem correção cadastral automática.
+- **16/12 — Rio / work e regra global:** envio autorizado; regeraroutubro e conferir15loteamentos+11casas entre os26casos antes desconhecidos. Nova decisão de Lucas resolve os10padrões como casas. Dois registros com fotografia incompleta continuam excluídos; não tratar como base integral. Ver contrato global e matriz do novo JSON.
+
+- **16/12 — Rio / outubro identificado:** autorizar envio, confirmar deploy e regerar o JSON/PPTX para localizar os dois excluídos e os26horizontais reais sem tipo, com os demais campos preservados nos Insights. Arquivo anterior não permite recuperar os IDs. Conferir redação dinâmica/base parcial; não classificar casas por suposição. Institucionais/editor seguem separados.
+
+- **16/12 — Maceió trimestral:** autorizar envio, confirmar deploy e gerar novamente o trimestre real para conferir contribuição de Coqueiro Seco, destaques, variações pequenas e equipe editada no PPTX; obter aceite do analista. Contrato Geobrain preservado, sem presumir homologação dos novos totais da RM.
 
 - **15/12 — Rio / tabelas e blocos:** autorizar envio desta rodada e conferir nova geração real após deploy, incluindo percentuais, divisórias01–06 e aba Destaques. Ensaios sintéticos não homologam os números imobiliários.
 

@@ -84,9 +84,10 @@ describe('geobrain-market-v1: plant identity, active offer, flows and price deno
     const all = mergeCubes([a,b], '3T2026', 'fiergs-rs');
     expect(priceContributions(all.projects).averagePricePerMeter).toBeCloseTo(28000000 / 4800);
   });
-  it('reads explicit work product labels without guessing unknown product names', () => {
+  it('reads explicit work products and classifies price standards by the global rule', () => {
     expect(cubeOf([row()], {building_type:'Horizontal',work:'Condomínio de Casas/Sobrados'}).projects[0].horizontalSubtype).toBe('condominio_casas');
-    expect(cubeOf([row()], {building_type:'Horizontal',work:'Standard',name:'Condomínio no nome'}).rejections[0].reason).toBe('subtipo_horizontal_indefinido');
+    expect(cubeOf([row()], {building_type:'Horizontal',work:'Standard',name:'Nome sem produto'}).projects[0].horizontalSubtype).toBe('condominio_casas');
+    expect(cubeOf([row({pattern:'Sem padrão'})], {building_type:'Horizontal',standard:'Sem padrão',work:'Desconhecido',name:'Nome sem produto'}).rejections[0].reason).toBe('subtipo_horizontal_indefinido');
   });
   it('uses the same primitive price in the closing table and the historical series', () => {
     const cube = cubeOf([row(), row({ typology_id:'b', qty:20, private_area:70, price:700000 })]);

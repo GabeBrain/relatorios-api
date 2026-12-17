@@ -1,3 +1,4 @@
+import { supabase } from '@/integrations/supabase/client';
 import type { Divergence } from './validation-rules';
 
 const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/$/, '');
@@ -23,9 +24,11 @@ export function approvalKey(row: Divergence): string {
 
 async function invoke<T>(token: string, body: Record<string, unknown>): Promise<T> {
   if (!SUPABASE_URL || !SUPABASE_KEY) throw new Error('Configuração de persistência das aprovações indisponível.');
+  const { data: { session } } = await supabase.auth.getSession();
+  if(body.action==='approve'&&!session)throw new Error('Confirme seu login para aprovar.');
   const response = await fetch(FUNCTION_URL, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${token}`, apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(session ? {'x-supabase-authorization': `Bearer ${session.access_token}`} : {}) },
     body: JSON.stringify(body),
   });
   const payload = await response.json().catch(() => ({})) as T & { error?: string };

@@ -1,3 +1,28 @@
+## 17/12/2026 — Conciliação local, remoto prevalece
+
+- Windows, main, origin único; fetch confirmado. Base local `22b38366`, remoto `51408f27`, divergência inicial12remotos/1local, árvore limpa. Lucas autorizou o merge e a prevalência remota: código/testes/scripts iguais ao origin, históricos e registros dos dois lados preservados. Implementação local de15/12 permanece somente como histórico quando diferir do remoto.
+- TypeScript, build de produção e 80 testes em seis arquivos aprovados; adições documentais dos dois lados preservadas. Sem nova coleta autenticada, deploy, push ou escrita Monday. Publicação do merge exige autorização específica; nova geração real Rio/Maceió continua pendente.
+
+## 16/12/2026 — Regra global de produto horizontal
+
+- Windows deste checkout, main, origin único; sessão iniciada sobre `abbcb774` local e origin `0d8afe9c`, após fetch. Lucas decidiu que horizontal com padrão de preço é condomínio de casas e autorizou push ao concluir. [Contrato e consumidores](../../features/relatorios-institucionais/REGRA_HORIZONTAL_GLOBAL_2026-12-16.md): Rio/Maceió/Fortaleza/Modelo03/Secovi/FIERGS integrados ao helper comum, preservando produtos explícitos e políticas históricas.
+- No subconjunto real26casos,15loteamentos+11casas; decisão posterior resolve os10padrões do registro abaixo. Duas fotografias incompletas permanecem pendentes. Validação headless e browser com fixtures; nova geração autenticada deoutubro ainda necessária. Sem escrita Monday.
+
+## 16/12/2026 — Rio: novo JSON revela tipos no campo work
+
+- Base `0d8afe9c`, main limpa/origin0–0 após fetch, Windows deste checkout. [Conferência](../../features/relatorios-institucionais/rio/WORK_HORIZONTAL_2026-12-16.md):26horizontais dividem-se em16tipos explícitos emwork e10padrões de preço. Leitura do campo misto corrigida sem inferir casas de padrão ou quartos. Dois excluídos por fotografia continuam pendentes; o novoJSONjá identifica os casos e fecha37páginas/estados.
+-63testes,23dirigidos finais, tipos/lint/build e Edge desktop/celular com JSON/PPTX conferidos. Sem nova geração autenticada ou escritaMonday; publicação autorizada e conferência real do recorte são próximas etapas.
+
+## 16/12/2026 — Rio: causas identificadas e redação
+
+- Windows deste checkout, base `0643e964`, main limpa/0–0 após fetch, origin único. [Matriz](../../features/relatorios-institucionais/rio/INSIGHTS_REDACAO_2026-12-16.md): diagnóstico real de outubro confirma dois excluídos por fotografia e26horizontais sem tipo. Identificação e evidências dos casos autorizadas por Lucas em Insights e JSON; análises dos três segmentos restauradas em parágrafos dinâmicos, sem números de junho ou classificação arbitrária de casas.
+- 68testes Rio/coletor, tipos/lint/build aprovados; ensaio dirigido com26horizontais sintéticos emdesktop/celular, JSON/PPTX lidos. Validação final/limites na matriz. Sem nova API autenticada: o arquivo recebido não contém nomes/IDs e não permite recuperar os26reais. Após envio autorizado, regerar outubro e conferir os registros na origem; institucionais/editor permanecem pendência separada. Sem escrita Monday.
+
+## 16/12/2026 — Maceió trimestral e equipe editável
+
+- Windows deste checkout, main limpa na abertura, origin único, fetch confirmado e 0/0 na base `7a15fe6a`. PPTX de Auditorias lido somente leitura; [matriz da revisão](../../features/relatorios-institucionais/maceio/REVISAO_TRIMESTRAL_2026-12-16.md). Sete municípios no trimestral incluindo Coqueiro Seco; sumário/destaques/zero/precisão de variações e equipe técnica editável para qualquer trimestre. Contrato Geobrain e INCC comum preservados.
+- Suíte Maceió 377 testes/39 arquivos e regressão final de 26 testes aprovados, tipos/lint/build e Edge headless 22 cenários; fotos, cargos e nomes editados refletem no PPTX sintético de 87 páginas com objetos separados. PowerPoint COM indisponível (`0x80080005`), equivalente por prévia/XML executado. Sem coleta autenticada, publicação, homologação ou escrita Monday; após envio autorizado, nova geração real com sete municípios.
+
 ## 15/12/2026 — Rio / outubro: números e projetos com erro
 
 - Base `7a15fe6a`, main limpa/0–0 após fetch. [Revisão do diagnóstico de outubro](../../features/relatorios-institucionais/rio/PARCIAIS_2026-12-15.md): dois projetos excluídos repetem avisos em16slides; código anulava meses inteiros e ignorava classificação horizontal existente. Corrigidos série parcial, números em linha única, pares de rótulos e nomes/IDs/tipologias/campos/competências dos registros problemáticos.

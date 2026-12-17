@@ -3,9 +3,9 @@ import originals from './references.json';
 
 export const MACEIO_ROUTE = '/rebrain/relatorios-institucionais/maceio';
 export const MACEIO_UF = 'AL';
-/** Recorte comprovado no slide 7 de cada original: a edição mensal (maio/2026) inclui Coqueiro Seco; a trimestral (junho/2T2026) não. */
+/** Recorte atual autorizado na revisão do analista de 16/12/2026: sete municípios nas duas edições. */
 export const MACEIO_CITIES_MONTHLY = ['Maceió', 'Pilar', 'Marechal Deodoro', 'Paripueira', 'Rio Largo', 'Barra de São Miguel', 'Coqueiro Seco'] as const;
-export const MACEIO_CITIES_QUARTERLY = ['Maceió', 'Pilar', 'Marechal Deodoro', 'Paripueira', 'Rio Largo', 'Barra de São Miguel'] as const;
+export const MACEIO_CITIES_QUARTERLY = MACEIO_CITIES_MONTHLY;
 export type Periodicity = 'monthly' | 'quarterly';
 export type Territory = 'city' | 'capital-rm';
 export interface MaceioSelection {

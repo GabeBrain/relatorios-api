@@ -12,6 +12,17 @@ Fonte de competência anterior não permite apresentar um pequeno saldo como mer
 Resumo inclui participações de empreendimentos/oferta lançada/oferta final; barras percentuais e
 legenda reutilizam a tabela nativa editável. Destaques abre os slides dos três segmentos.
 
+**Revisão de 16/12:** [causas identificadas em Insights/JSON e redação dos três segmentos](INSIGHTS_REDACAO_2026-12-16.md).
+Os slides 31–33 da referência voltam a parágrafos calculados; os cartões numéricos da aba
+Destaques permanecem auxiliares. Pendências individuais incluem nome/ID, tipologia, dados
+disponíveis, motivo e páginas físicas afetadas. Arquivos antigos sem identidade exigem regeração.
+
+**Conferência do novo JSON de outubro:** [tipo explícito no campo misto work](WORK_HORIZONTAL_2026-12-16.md).
+`work` pode informar produto ou padrão de preço. Após essa conferência, Lucas determinou a
+[regra global](../REGRA_HORIZONTAL_GLOBAL_2026-12-16.md): horizontal com padrão de preço é
+condomínio de casas. Tipos explícitos prevalecem; “Fechado” isolado continua indefinido.
+Os26casos identificados passam a15loteamentos e11condomínios de casas, sem alterar os dados brutos.
+
 ## Referência e escopo
 
 [PowerPoint de referência](https://docs.google.com/presentation/d/14iKSCbQtaX8b2g1l7Mim6CO6BKLFc7lG/edit),
@@ -70,7 +81,7 @@ de categorias nem exclusão de linhas para caber.
 - Sete padrões na ordem da referência, mesmo sem observação: Compacto, Econômico, Standard,
   Médio, Médio-Alto, Alto e Luxo; categorias adicionais permanecem. Ano de lançamento agrupa
   anteriores a ano−5 em Até ano−6, mostra os seis anos seguintes e subtotal a partir de ano−2.
-- Condomínios de casas exigem subtipo explícito. Tipo horizontal desconhecido é mantido no quadro
+- Condomínios de casas aceitam produto explícito ou padrão de preço pela regra global. Tipo horizontal desconhecido é mantido no quadro
   geral e sinaliza cobertura incompleta do recorte de casas; não é convertido em ausência de casas.
 - Uma fotografia exige todas as tipologias estabelecidas até o mês e estoque inteiro não negativo.
   Projeto incompleto ou duplicado conflitante é excluído inteiro. Cópia idêntica é deduplicada.
@@ -92,14 +103,11 @@ cancelável; mudança de período, token ou escopo invalida geração anterior. 
 
 Insights explica coleta versus cobertura e lista causas por segmento/mês/campo/motivo/contagem.
 JSON contém seleção, referência, estados, coleta/paginação, meses/categorias observadas, cobertura,
-resultados, operandos e critérios. Por pedido expresso de Lucas em15/12, identifica somente
-empreendimentos com problema: nome/ID, tipologia, campo, motivo, competência e impacto em
-`projectIssues`, também visíveis nos Insights. Não serializa fontes brutas, token, endereço,
-contatos ou históricos individuais. Preço indisponível não apaga as quantidades válidas.
-
-**Correção dos parciais/legibilidade:** [diagnóstico de outubro, causas e limites](PARCIAIS_2026-12-15.md).
-Séries conservam o preço calculável dos registros válidos quando só parte dos empreendimentos
-foi excluída; pontos parciais são identificados. Nenhuma interpolação ou uso de cadastro atual.
+resultados, operandos e critérios. Por pedido explícito de Lucas em16/12, identifica somente os
+registros problemáticos e seus campos disponíveis em `dataIssues`, também acessíveis nos Insights.
+Não serializa fontes brutas, token, endereço, contatos ou históricos individuais completos.
+Preço indisponível não apaga as quantidades válidas. O resumo de estados conta páginas físicas,
+incluindo continuações, e fecha com a prévia/PPTX; `presentation` mantém o vínculo com o original.
 
 PPTX contém textos, tabelas DrawingML e curvas vetoriais editáveis, com diagnóstico em notas e
 `customXml/sinduscon-rio-audit.xml`. As artes/fotos são imagens substituíveis; não há captura de

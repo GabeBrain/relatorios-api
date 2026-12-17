@@ -29,11 +29,11 @@ describe('maceioReference', () => {
 });
 
 describe('maceioCities', () => {
-  it('includes Coqueiro Seco only in the monthly edition, as proven in slide 7 of each original', () => {
+  it('includes Coqueiro Seco in both editions after the analyst review of 16 December', () => {
     expect(MACEIO_CITIES_MONTHLY).toHaveLength(7);
-    expect(MACEIO_CITIES_QUARTERLY).toHaveLength(6);
+    expect(MACEIO_CITIES_QUARTERLY).toHaveLength(7);
     expect(maceioCities('monthly')).toContain('Coqueiro Seco');
-    expect(maceioCities('quarterly')).not.toContain('Coqueiro Seco');
+    expect(maceioCities('quarterly')).toContain('Coqueiro Seco');
   });
 });
 
@@ -50,9 +50,10 @@ describe('maceioScope', () => {
     expect(scope.valid).toBe(false);
     expect(scope.missing).toEqual(['Coqueiro Seco']);
   });
-  it('does not require Coqueiro Seco for the quarterly edition', () => {
+  it('requires Coqueiro Seco for the quarterly edition too', () => {
     const scope = maceioScope({ ...base, periodicity: 'quarterly' }, [...MACEIO_CITIES_QUARTERLY]);
     expect(scope.valid).toBe(true);
+    expect(maceioScope({ ...base, periodicity: 'quarterly' }, authorizedMonthly.filter(city => city !== 'Coqueiro Seco')).valid).toBe(false);
   });
   it('keeps the provider spelling of authorized cities', () => {
     const provider = authorizedMonthly.map(city => city.toUpperCase());

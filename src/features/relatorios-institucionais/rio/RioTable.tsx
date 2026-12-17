@@ -7,7 +7,7 @@ function role(column:string){return column.includes('Disp')?'availability':/Vend
 /** Native table cells stay editable; proportional SVG bars sit behind transparent cells. */
 export function RioTable({table,prices=false}:{table:Table;prices?:boolean}){
  const id=useId().replace(/:/g,'_'),columns=table.columns.length,dense=columns>=8,width=prices?610:1130,x=prices?45:75,rowH=Math.min(prices?43:36,330/Math.max(1,table.rows.length)),headerH=60;
- const labelWidth=prices?185:dense?235:270,weights=table.columns.map((_,j)=>table.formats[j]==='percent'?(role(table.columns[j])==='share'?.82:1.23):1.1),sum=weights.reduce((a,b)=>a+b,0),widths=[labelWidth,...weights.map(w=>(width-labelWidth)*w/sum)],height=headerH+rowH*table.rows.length,y=prices?215:Math.max(205,Math.min(325,410-height/2));
+ const labelWidth=prices?185:dense?235:270,weights=table.columns.map((_,j)=>table.formats[j]==='percent'?(role(table.columns[j])==='share'?.65:1.23):1.1),sum=weights.reduce((a,b)=>a+b,0),widths=[labelWidth,...weights.map(w=>(width-labelWidth)*w/sum)],height=headerH+rowH*table.rows.length,y=prices?215:Math.max(205,Math.min(325,410-height/2));
  const font=dense?16:prices?17:18,offset=(j:number)=>x+widths.slice(0,j).reduce((a,b)=>a+b,0),bars:{x:number;y:number;w:number;h:number;color:string;value:number;column:string}[]=[];
  const cells:NativeCell[][]=[[table.dimension??'Indicador',...table.columns].map((text,j)=>({text,fill:'#d9d9d9',bold:true,align:j?'center':'left',size:dense?14:prices?16:17})),...table.rows.map((row,i)=>{
   const total=['Total','Média geral'].includes(row.label),subtotal=row.label.startsWith('A partir')||row.label.startsWith('Subtotal'),bold=total||subtotal,fill=total?'#d9d9d9':subtotal?'#e6e9df':'#fafbf9';
@@ -19,8 +19,7 @@ export function RioTable({table,prices=false}:{table:Table;prices?:boolean}){
     else if(value>=0&&value<=100){w=(widths[j+1]-6)*value/100;color=colors[kind];}
     if(w>0)bars.push({x:bx,y:y+headerH+i*rowH+3,w,h:rowH-6,color,value,column:table.columns[j]});
    }
-   const text=format(value,table.formats[j]),size=Math.min(font,(widths[j+1]-12)/(Math.max(1,text.length)*.66*(bold?1.06:1)));
-   return {text,fill:percent?'none':fill,bold,size,nowrap:true,padding:[6,6] as [number,number]};
+   return {text:format(value,table.formats[j]),fill:percent?'none':fill,bold,size:font};
   })];
  })];
  return <g aria-label="Tabela com barras proporcionais de comparação">

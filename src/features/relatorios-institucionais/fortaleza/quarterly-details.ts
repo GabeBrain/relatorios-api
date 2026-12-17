@@ -1,3 +1,4 @@
+import {reportHorizontalProduct} from '@/features/shared/horizontal-product';
 import { buildOfferTable,offerRatio } from './monthly-tables';
 import type { FortalezaSlideProps } from './FortalezaReportSlide';
 import { FORTALEZA_STANDARDS } from './monthly-launches';
@@ -24,7 +25,7 @@ function observations(prices:PriceCollection|null,selection:FortalezaSelection,r
       if(normalizeMarketText(building.city)!==normalizeMarketText(city)||normalizeMarketText(building.state??building.uf)!=='ce'||normalizeMarketText(building.building_type)!==normalizeMarketText(horizontal?'Horizontal':'Vertical'))throw new Error('Empreendimento fora do recorte autorizado.');
       const id=String(building.building_id??'').trim(),release=marketMonth(building.release_date);if(!id||!release||projects.has(id))throw new Error('Identidade ou data de empreendimento ausente/duplicada.');projects.add(id);
       if(release>closing)continue;
-      const product=productOf(building);if(horizontal&&!product){if(['condominio de chacaras','terreno','loteamento comercial'].includes(normalizeMarketText(building.standard)))continue;throw new Error('Produto horizontal não identificado.');}
+      const product=productOf(building,closing);if(horizontal&&!product){if(['chacaras','land','commercial-lots'].includes(reportHorizontalProduct(building,{segment:'Horizontal'}).kind??''))continue;throw new Error('Produto horizontal não identificado.');}
       if(!Array.isArray(building.typologies_history))throw new Error('Histórico por tipologia ausente.');
       const roster=new Set<string>(),current=new Map<string,Record<string,unknown>>();
       for(const raw of building.typologies_history){

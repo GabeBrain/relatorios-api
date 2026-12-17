@@ -1,3 +1,4 @@
+import {reportHorizontalProduct} from '@/features/shared/horizontal-product';
 import { FORTALEZA_CITIES,fortalezaPeriod,type FortalezaSelection } from './model';
 import { monthlyMarketMonths,monthlyMarketSourceIssue,readMonthlyNumber,type MonthlyMarketData } from './monthly-market';
 import { marketMonth,normalizeMarketText } from './market';
@@ -12,7 +13,7 @@ export function totalOffer(rows:OfferRow[]) { const total=blank('Total');for(con
 export const offerRatio=(numerator:number,denominator:number)=>denominator>0?numerator/denominator*100:null;
 const blocked=(issue:string):OfferTable=>({status:'blocked',issue,rows:[],total:blank('Total'),warnings:[],pages:1});
 const horizontal=['Loteamento Aberto','Loteamento Fechado','Casas em Condomínio'];
-function productLabel(group:unknown) {const text=normalizeMarketText(group);if(text==='loteamento aberto')return horizontal[0];if(text==='loteamento fechado')return horizontal[1];return ['economico','compacto','standard','medio','medio-alto','alto','luxo','condominio de casas/sobrados','condominio de casas e sobrados','condominio de casas','casas em condominio','casas em condominio fechado'].includes(text)?horizontal[2]:null;}
+function productLabel(group:unknown) {const product=reportHorizontalProduct({standard:group},{segment:'Horizontal'}).kind;return product==='open-lots'?horizontal[0]:product==='closed-lots'?horizontal[1]:product==='houses'?horizontal[2]:null;}
 export function buildOfferTable(page:number,market:MonthlyMarketData|null,prices:PriceCollection|null,selection:FortalezaSelection,cities:string[]):OfferTable {
   const rm=[47,49,51].includes(page),required=rm?FORTALEZA_CITIES.filter(city=>city!=='Fortaleza'):['Fortaleza'];
   if(required.some(city=>!cities.some(value=>normalizeMarketText(value)===normalizeMarketText(city))))return blocked('O recorte não inclui todos os municípios desta tabela.');
@@ -44,7 +45,7 @@ export function buildOfferTable(page:number,market:MonthlyMarketData|null,prices
           const id=String(building.building_id??'').trim();
           if(!id||seen.has(id)||normalizeMarketText(building.city)!==normalizeMarketText(city)||normalizeMarketText(building.state??building.uf)!=='ce'||normalizeMarketText(building.building_type)!==normalizeMarketText(capacityPage?'Horizontal':'Vertical'))throw new Error('Identidade duplicada ou empreendimento fora do recorte.');seen.add(id);
           const release=marketMonth(building.release_date);if(!release)throw new Error('Empreendimento sem data de lançamento válida.');if(release>closing)continue;
-          const product=productOf(building);if(capacityPage&&!product){if([building.standard,building.subtype,building.building_subtype].map(normalizeMarketText).some(label=>['condominio de chacaras','terreno','loteamento comercial'].includes(label)))continue;throw new Error('Produto horizontal não identificado.');}
+          const product=productOf(building,closing);if(capacityPage&&!product){if(['chacaras','land','commercial-lots'].includes(reportHorizontalProduct(building,{segment:'Horizontal'}).kind??''))continue;throw new Error('Produto horizontal não identificado.');}
           let label=capacityPage?product==='houses'?horizontal[2]:product==='open-lots'?horizontal[0]:product==='closed-lots'?horizontal[1]:null:typeof building.neighborhood==='string'?building.neighborhood.trim():null;
           const reclassified=beiraMar&&!capacityPage&&fortalezaIsBeiraMar(building);
           if(reclassified){matched.add(id);label='Beira Mar';}

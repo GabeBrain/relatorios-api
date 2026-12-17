@@ -33,12 +33,12 @@ describe('Faixa MCMV — regras locais do Relatório API Excel', () => {
     for (const granularity of ['month', 'quarter'] as const) {
       const result = buildReport([building], { ...options, layout, granularity });
       expect(result.rows.length).toBeGreaterThan(0);
-      expect(result.rows.every((row) => row['Padrão'] === 'Econômico')).toBe(true);
-      const selected = selectedReport(result, ['Padrão', 'Faixa MCMV']);
+      expect(result.rows.every((row) => row['Padrão atual'] === 'Econômico')).toBe(true);
+      const selected = selectedReport(result, ['Padrão atual', 'Faixa MCMV']);
       const workbook = await createWorkbook(selected);
       const reopened = read(write(workbook, { type: 'array', bookType: 'xlsx' }), { type: 'array' });
       const rows = utils.sheet_to_json(reopened.Sheets[reopened.SheetNames[0]], { header: 1 });
-      expect(rows[0]).toEqual(['Padrão', 'Faixa MCMV']);
+      expect(rows[0]).toEqual(['Padrão atual', 'Faixa MCMV']);
       expect(rows[1]).toEqual(['Econômico', layout === 'rows' && granularity === 'month' ? 'Econômico - Faixa 2' : 'Econômico - Faixa 3']);
     }
     expect(JSON.stringify(building)).toBe(original);
@@ -50,7 +50,7 @@ describe('Faixa MCMV — regras locais do Relatório API Excel', () => {
     expect(wide.rows[0]['Faixa MCMV']).toBe('Econômico - Faixa 3');
     expect(wide.rows[0]['Faixa MCMV jan/2026']).toBe('Econômico - Faixa 2');
     expect(wide.rows[0]['Faixa MCMV fev/2026']).toBe('Econômico - Faixa 3');
-    expect(selectReportFields(wide, ['Padrão', 'Faixa MCMV']).columns).toEqual(['Padrão', 'Faixa MCMV', 'Faixa MCMV jan/2026', 'Faixa MCMV fev/2026']);
+    expect(selectReportFields(wide, ['Padrão atual', 'Faixa MCMV']).columns).toEqual(['Padrão atual', 'Faixa MCMV', 'Faixa MCMV jan/2026', 'Faixa MCMV fev/2026']);
     const tabular = buildReport([building], { ...options, layout: 'rows' });
     expect(tabular.rows.map((row) => [row['ID Tipologia'], row['Período'], row['Faixa MCMV']])).toEqual([
       ['1', 'jan/2026', 'Econômico - Faixa 2'], ['1', 'fev/2026', 'Econômico - Faixa 3'],

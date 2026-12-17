@@ -8,6 +8,7 @@ import { buildOfferPriceSlide } from './offer-price-data';
 import { buildRemainingSlide } from './remaining-data';
 import { buildCagedSlide } from './caged';
 import { maceioMonetaryPolicy } from './criteria';
+import {HORIZONTAL_PRODUCT_RULE} from '@/features/shared/horizontal-product';
 import { auditMaceioSource } from './source-audit';
 import { maceioHorizontalProduct } from './classification';
 import { auditMaceioStock } from './stock-audit';
@@ -66,7 +67,7 @@ export function buildMaceioDiagnostic(selection: MaceioSelection, state: Diagnos
     homologated: false,
     auditVersion: 'maceio-source-audit-v3',
     collection: { vertical: collectionStatus(sources?.sources), horizontal: collectionStatus(sources?.horizontal), commercial: collectionStatus(sources?.commercial) },
-    criteria: { prices: 'geobrain-market-v1', monetaryIndex: maceioMonetaryPolicy(selection), monetaryBase: maceioPeriod(selection).end.slice(0, 7),
+    criteria: { horizontalProductRule:HORIZONTAL_PRODUCT_RULE, prices: 'geobrain-market-v1', monetaryIndex: maceioMonetaryPolicy(selection), monetaryBase: maceioPeriod(selection).end.slice(0, 7),
       ivvCalendar:'Same reconciled monthly IVV as the current chart for the 25 chart months; approved historical reference retained before that displayed window. Failed current calculations remain null; reference and engine values retained in ivvOrigins. Analyst review 2026-12-15.',
       capacityUniverse:'projects with positive closing stock or explicit Ativo in closing history; include all valid closing typology capacities; zero-stock active projects add capacity/count, never final stock; current registry status never fills history',
       launchPattern:'distinct projects, historical pattern in launch-month snapshot before current registry standard; ambiguous families blocked; current-year positive launch units with no project in the same city/family cannot be displayed as zero silently',
@@ -76,7 +77,7 @@ export function buildMaceioDiagnostic(selection: MaceioSelection, state: Diagnos
       launchesByTypology: 'explicit flow preferred; missing flow derived from historical qty only in project launch month, zero in other eligible months; authorized by Lucas 2026-11-19; monthly municipal reconciliation required; no current catalog or stock differences',
       stockAuthority: 'API; Marechal Deodoro/Vertical selected closing month uses detailed eligible snapshots by Lucas decision 2026-11-19; municipal mismatch remains audited; reference deck is not a numerical target',
       partialData:'Authorized by Lucas 2026-11-23: isolate inconsistent projects per calculation; preserve valid projects, log excluded coverage, never fill missing snapshots/prices/areas. IVV uses the same covered cohort for the entire window; unreconciled area rates remain null.',
-      horizontalClassification: '10 ID/city/AL/Horizontal exceptions retained; otherwise undefined horizontal product with a recognized project price standard or positive bedrooms in selected historical month = Condomínio de Casas/Sobrados, authorized by Lucas on 19/11/2026. Explicit products take precedence; zero/missing bedrooms never infer open/closed lots. Chácaras excluded.',
+      horizontalClassification: '10 ID/city/AL/Horizontal exceptions retained; recognized price standard in project or selected historical month = Condomínio de Casas/Sobrados by global rule of Lucas 16/12/2026. Existing selected-month positive-bedroom inference authorized on 19/11/2026 retained. Explicit products take precedence; zero/missing bedrooms never infer open/closed lots. Chácaras excluded.',
       patternGrouping: { Compacto:'Compactos', Econômico:'MCMV', Standard:'Médio Padrão', Médio:'Médio Padrão', 'Médio-Alto':'Médio Padrão', Alto:'Luxo', Luxo:'Luxo' } },
     summary: Object.fromEntries(statuses.map(status => [status, slides.filter(slide => slide.status === status).length])) as Record<Status, number>,
     partialSlides:slides.filter(slide=>slide.values&&typeof slide.values==='object'&&'warnings' in slide.values&&Array.isArray(slide.values.warnings)&&slide.values.warnings.some((warning:unknown)=>typeof warning==='string'&&warning.startsWith('Base parcial:'))).map(slide=>slide.number),

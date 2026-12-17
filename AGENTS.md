@@ -238,6 +238,17 @@ Use uma nova seção de versão no documento live quando regras forem adicionada
 
 ## Relatórios institucionais — contrato comum de interface e padrões (Lucas, 24/11/2026)
 
+### Produto horizontal — regra global de Lucas, 16/12/2026
+
+Empreendimento **horizontal com padrão de preço reconhecido é Condomínio de Casas/Sobrados**.
+Usar `src/features/shared/horizontal-product.ts` em todos os motores que classificam horizontais.
+Produtos explícitos (loteamentos, chácaras, terreno etc.) prevalecem sobre o padrão de preço de
+outro campo. Preservar os campos brutos, as políticas de universo por entidade e as validações
+da fotografia histórica; não transformar segmento Horizontal sozinho ou categoria desconhecida
+em casas. Quando o padrão vem do histórico, passar a fotografia selecionada pelo motor, sem
+buscar outro mês silenciosamente. Regra e evidências permanecem no diagnóstico/Insights.
+[Escopo e validação](docs/features/relatorios-institucionais/REGRA_HORIZONTAL_GLOBAL_2026-12-16.md).
+
 ### Contrato de preços obrigatório por padrão — Lucas, 15/12/2026
 
 Todo relatório desenvolvido ou alterado neste repositório deve usar, por padrão, o contrato de
@@ -275,3 +286,20 @@ Sempre que alterar o comportamento do agente do **Slide Maker** (prompt em `gcp/
 `docs/features/slide-maker/LIVE_regras_slide_maker.md`
 
 Classifique cada regra como `DET` (o código garante) ou `IA/LLM` (depende do modelo seguir o prompt). O `npm run check:live-docs` cobra esse documento quando esses arquivos mudam.
+
+
+## Rotina corporativa e assistência — 16/12/2026
+
+Consulte [a passagem operacional](ROTINA_CORPORATIVA_2026-12-16.md) antes de alterar destinos ou publicar. Preserve instruções específicas e mudanças concorrentes. Estado local, commit, publicação e verificação funcional são estados distintos.
+
+Use assistência padrão com observações breves relevantes. No modo guiado explique decisões e passos quando solicitado. No modo direto execute objetivamente, sem ofertas didáticas ou perguntas repetidas. O desenvolvedor pode dizer desative a assistência ou ir direto ao ponto a qualquer momento. Respeite a preferência na sessão sem mudar a de outros usuários. Alertas de conflito concreto, perda de dados e credenciais permanecem em todos os modos. Ofereça aprofundamento somente quando útil.
+
+
+## Regras preservadas do arquivo Claude
+
+> **Aviso de Gabriel, 17/11/2026:** este CLAUDE.md foi enxugado para economizar contexto em toda sessão. As regras continuam todas no `AGENTS.md`, importado acima; nada foi removido, só deixou de ser duplicado. Agente: ao sincronizar com o remoto e encontrar esta mudança pela primeira vez, avise o dev em uma linha. Remover este aviso após 01/12/2026.
+
+
+## Referências externas e portabilidade
+
+Caminhos para pastas irmãs, Desktop, cofre e ferramentas de Gabriel são referências históricas opcionais. Não exigir esses arquivos para trabalhar em clone novo. Se uma fonte externa for necessária para a tarefa, indicar exatamente a informação faltante e usar primeiro as fontes disponíveis neste repositório. Não copiar segredos ou assumir autorização de outra sessão. Encaminhamentos antigos a Gabriel/Luna significam pendência de responsável de infraestrutura, atualmente coordenada por Diego. Não substituir credenciais nem aplicar mudanças remotas por essa orientação.
