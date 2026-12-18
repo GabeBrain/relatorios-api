@@ -1,6 +1,19 @@
-# Relatórios API — passagem operacional de 16/12/2026
+# Operação de relatorios-api · 18/12/2026
 
-Vercel relatorios-api-hml sem vínculo Git, candidata94051238 publicada, backend dedicado cdyetanswsovwgmclgry. Main avançou a247dc431 por Lucas após publicação. Reconciliar antes da próxima integração. Lovable original preservado, worker separado e ainda pendente.
+## Destino verificado
+
+GitHub `inovacaogrupobrain-stack/relatorios-api` · `main` · Vercel `Brain_Inovacao` / `relatorios-api-hml`. Production READY em `11054990` no corte. O sufixo do projeto não define o ambiente. Tratar integração na main como publicação potencial, inclusive documentação. Confirmar autor, vínculo Git, branch, deployment e domínio a cada entrega.
+
+Backend e diagnóstico — Relatórios API | Produção. Conferir uma leitura autorizada de projeto e acesso ao respectivo arquivo. Separar falhas de frontend, funções, fila e worker Slide Maker. Validar worker com dados sintéticos e sem IA paga. Publicar a interface não instala o worker. Preservar Lovable Cloud e o acervo do Corretor.
+
+## Trabalho simultâneo e manutenção
+
+1. Com conta individual, conferir `gh api user --jq .login`, `git remote -v`, `git status -sb` e `git var GIT_AUTHOR_IDENT`. Verificar o destino antes de `git fetch origin main` e `git rev-list --left-right --count HEAD...FETCH_HEAD`. Preservar arquivos novos, commits locais e outras árvores. Se houver sobreposição, partir de FETCH_HEAD em árvore separada e revisar por ticket. Nunca forçar ou trocar autoria para contornar bloqueios.
+2. Consultar os scripts e lockfile da revisão. Executar verificações proporcionais ao ticket em ambiente isolado. Conferir workflows, Lovable e configuração por ambiente antes de integrar. Não promover Preview com dados de produção ou disparar serviços externos para testar. Usar cofre institucional e referências por nome. Nunca compartilhar sessão ou exportar segredos.
+3. Na falha, registrar horário, ambiente, SHA, rota sem parâmetros e ID de requisição. Comparar build e runtime na Vercel com logs de Auth, API, Postgres, funções e Storage no projeto correto. Distinguir recusa de acesso, erro do serviço e falha de publicação. Sem visibilidade, encaminhar ao mantenedor autorizado com evidência sanitizada. Não usar credencial administrativa para reproduzir a sessão do usuário.
+4. Para recuperação, identificar previamente o último deployment funcional e sua configuração, a última cópia verificável e a cobertura dos objetos de Storage. Sob autorização, promover a versão anterior compatível e revalidar domínio, login, acesso permitido e recusado. Reconciliar Git com novo commit. Banco, objetos, funções e filas exigem planos próprios. Ensaiar restauração isolada antes de qualquer intervenção. Registrar no ticket resultado e responsável alternativo.
+
+## Histórico anterior ao corte, sem efeito sobre o destino vigente
 
 ## Desenvolvimento e manutenção
 

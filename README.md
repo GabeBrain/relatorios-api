@@ -1,5 +1,8 @@
 # Relatórios API — Studio Brain
 
+**Operação corporativa** · [Destino, manutenção e recuperação](ROTINA_CORPORATIVA_2026-12-16.md).
+
+
 Hub interno da **Brain Inteligência Estratégica** para relatórios e controle de qualidade
 de dados do mercado imobiliário. Reúne consumo/documentação de APIs geoespaciais e
 socioeconômicas, geração de relatórios e ferramentas de QA sobre bases de clientes.
