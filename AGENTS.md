@@ -1,5 +1,8 @@
 # AGENTS.md
 
+**Operação corporativa** · [Destino, manutenção e recuperação](ROTINA_CORPORATIVA_2026-12-16.md). Confira o destino atual antes de usar instruções históricas. Assistência padrão breve, guiada por etapas ou direta sem sugestões proativas. Respeite a escolha na sessão e mantenha alertas essenciais.
+
+
 Carregamento dos relatórios: referência visual executável é `shared/ReportGenerationPanel.tsx`, extraído do painel efetivo SP institucional. Novos modelos reutilizam banner compacto/cartões responsivos por `ReportLoading`; não recriam lista própria ou logo grande. Modelo 03 reúne critérios e ressalvas em Insights do analista e no diagnóstico JSON.
 
 <!-- PROTOCOLO-SESSAO v3 -->
