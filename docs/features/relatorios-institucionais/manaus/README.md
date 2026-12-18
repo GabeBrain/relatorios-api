@@ -2,6 +2,18 @@
 
 Para a próxima intervenção no mensal, usar a [especificação de fidelidade ao PowerPoint de Manaus para o Codex](FIDELIDADE_MENSAL_CODEX.md) junto à matriz de indicadores.
 
+## Recomposição mensal — 18/12/2026
+
+Implementação local da especificação: [composições, contratos e limites](IMPLEMENTACAO_FIDELIDADE_2026-12-18.md).
+As 87 referências têm composição explícita compartilhada entre prévia e PPTX. Áreas anuais,
+comparações de meses homólogos, bairros, preços e painéis de idade usam seus gráficos próprios;
+séries móveis mantêm os 49 fechamentos. Ficha, divisórias e mestres foram recuperados do original
+verificado, sem usar dados de maio nos cálculos. O trimestral conserva sua seleção independente.
+Estágio histórico, distratos e VSO bruto sem contrato permanecem identificados como lacunas.
+Publicação e homologação com dados reais continuam pendentes. [Matriz das 87 referências](MATRIZ_FIDELIDADE_2026-12-18.md):
+91 testes dirigidos, lint/build, nove cenários Edge e comparação renderizada no PowerPoint;
+objetos de marca e rótulo editados independentemente sem salvar mutações de teste.
+
 Implantação iniciada por Lucas/Codex em17/12/2026. Rota lazy:
 `/rebrain/relatorios-institucionais/manaus`. **Somente por rota**, sem menu, busca ou card na Home.
 Mensal publicado em `1a9947e5`/`cfaa51f6`, com correção de VGV/equipe em `a96a39e9`.

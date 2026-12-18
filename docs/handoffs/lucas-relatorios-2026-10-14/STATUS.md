@@ -1,3 +1,11 @@
+## 18/12/2026 — Manaus mensal / implementação da fidelidade
+
+- Lucas solicitou seguir a especificação. Base corporativa `1e0fc2a4`, `main`, origin único; dois commits remotos integrados por fast-forward sobre árvore limpa. Fetch repetido no fechamento sem novos commits remotos. Git local: `lucas <lucas@example.com>`; `gh` indisponível, sem inferir conta GitHub ou alterar autoria.
+- Node `v24.19.0`, dependências presentes. O preflight offline não conseguiu chamar Git no sandbox; os comandos Git foram conferidos separadamente. Build/testes que precisam criar processos foram executados com a permissão específica da ferramenta, sem alterar políticas globais ou ler valores de `.env`.
+- Drive: original Manaus obtido e SHA-256 da especificação confirmado. PowerPoint desktop instalado: original completo renderizado; roteiro local também renderiza o exportado e verifica marcas/rótulos independentes sem salvar alterações de teste. API imobiliária pessoal, Lovable e deploy não foram verificados.
+- Implementadas as composições por referência, dados anuais/homólogos, 49 fechamentos móveis mensais, variações de preço, artes e tabelas editáveis. Seleção trimestral independente. [Detalhamento e evidências finais](../../features/relatorios-institucionais/manaus/IMPLEMENTACAO_FIDELIDADE_2026-12-18.md).
+- Estágio histórico, distratos e denominador de VSO bruto continuam como lacunas explícitas. Ensaio usa respostas sintéticas interceptadas, sem coleta autenticada. O arquivo de outubro citado não foi localizado; não se declara reensaio dele. Trabalho local, sem push, deploy ou escrita Monday.
+
 ## 17/12/2026 — Manaus mensal / especificação para o Codex
 
 Comparados localmente o OOXML das 87 referências de maio, as artes incorporadas selecionadas e a exportação de outubro com 98 páginas. A [especificação de implementação](../../features/relatorios-institucionais/manaus/FIDELIDADE_MENSAL_CODEX.md) identifica as composições a recuperar e as exceções vigentes. Implementação e aceite visual do novo exportado pendentes.

@@ -25,8 +25,8 @@ export default function Exports({report,pages,renderSlide,manualEdits,people}:{r
    if(nodes.length!==pages.length)throw new Error('Prévia ainda não disponível. Tente novamente.');
    for(let i=0;i<nodes.length;i++){
     if(signal.aborted)throw new DOMException('Cancelado.','AbortError');
-    const page=pages[i],slide=await addNativePptxSlide(pptx,nodes[i],signal,patches);
-    slide.addNotes([`Referência Manaus: ${page.slide.definition.sourcePage} · ${page.part}/${page.parts}`,`Situação: ${page.slide.status}`,...report.criteria,...page.slide.notes,...page.slide.issues].join('\n'));
+    const page=pages[i],slide=await addNativePptxSlide(pptx,nodes[i],signal,patches,{fontFace:page.slide.definition.composition&&page.slide.definition.sourcePage===8?'Arial':'Tahoma'});
+    slide.addNotes([`Referência Manaus: ${page.slide.definition.sourcePage} · ${page.part}/${page.parts}`,`Situação: ${page.slide.status}`,...page.slide.definition.composition?[`Composição mensal: ${page.slide.definition.composition}`]:[],...report.criteria,...page.slide.notes,...page.slide.issues].join('\n'));
     setDone(i+1);await yieldToBrowser();
    }
    const blob=await pptx.write({outputType:'blob',compression:true}) as Blob;

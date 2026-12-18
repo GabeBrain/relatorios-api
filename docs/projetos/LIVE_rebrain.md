@@ -881,6 +881,15 @@ Explorer com engine OpenAPI. Migração Streamlit→React V1 concluída (ver [`.
 
 ## 1. Desenvolvimentos
 
+### 2026-12-18 — Manaus mensal: composições das 87 referências — Lucas / Codex
+
+- **Ambiente/funcionalidade:** Rebrain / Panorama Manaus mensal, rota existente sem novo menu. Base `1e0fc2a4`, `main` corporativa, origin único; fetch de abertura e de fechamento com 0/0 antes do commit. [Implementação e limites](../features/relatorios-institucionais/manaus/IMPLEMENTACAO_FIDELIDADE_2026-12-18.md).
+- **O quê:** composições explícitas por referência; ficha com tablet, capa/divisórias/mestres do original verificado; áreas anuais por família, colunas dos dois meses homólogos, barras de bairros, preços com média do universo, matriz de metragem/dormitórios, painéis de idade e tabelas/rankings nativos. Prévia e PPTX consomem o mesmo componente. Séries móveis mensais restauradas para 49 fechamentos em uma página; variações mensais de preços com bases válidas.
+- **Contratos:** fonte municipal completa como denominador dos bairros, continuações adjacentes, famílias globais e cortes mensais do original; cortes e seleção trimestrais preservados. Preços Geobrain, VGV nominal mensal, INCC trimestral, geografia, reconciliação, edição, loading e auditoria permanecem. Nenhum cache de maio alimenta dados.
+- **Evidência:** original com hash conferido e 87 páginas renderizadas no PowerPoint; ensaio de prévia/PPTX/JSON e roteiro de comparação original/prévia/exportado a 1280×720. Objetos de marca e rótulo editados independentemente em memória, restaurados sem salvar. Diagnóstico registra as 87 posições e diferencia composição prevista de inspeção externa; não se autodeclara homologado.
+- **Etapas:** implementação e validação técnica locais concluídas: 91 testes dirigidos, lint/build, nove cenários Edge, regressão trimestral com exportação e [matriz das 87 referências](../features/relatorios-institucionais/manaus/MATRIZ_FIDELIDADE_2026-12-18.md). **Pendências:** homologação de mercado e publicação autorizada; camada histórica de estágio, campo de distratos e denominador de VSO bruto continuam identificados nos quadros/Insights/JSON. O PPTX de outubro citado na especificação não estava disponível localmente; ensaio realizado com original e nova geração sintética. Sem coleta imobiliária autenticada, deploy ou escrita Monday.
+- **Monday:** [DESAFIO — Estudos Entidades e Institucionais](https://brain381753.monday.com/boards/18398428946/pulses/12880538203) — `12880538203`.
+
 ### 2026-12-17 — Panorama Manaus mensal · especificação de fidelidade para o Codex
 
 - **Origem e entrega:** a pedido do usuário, Codex comparou o original de maio/2026 com o editável de outubro e registrou [composição por referência, contratos e critérios de aceite](../features/relatorios-institucionais/manaus/FIDELIDADE_MENSAL_CODEX.md).
@@ -3145,6 +3154,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 
 ## 2. Etapas
 
+- **18/12 — Manaus mensal / fidelidade:** composições das 87 referências implementadas localmente; prévia/exportação compartilham a composição e o diagnóstico registra cobertura/diferenças. [Evidências e limites](../features/relatorios-institucionais/manaus/IMPLEMENTACAO_FIDELIDADE_2026-12-18.md). Publicação e homologação numérica de mercado pendentes.
+
 - **17/12 — Manaus trimestral:** implementação local na mesma rota, 95 posições de referência após consolidação institucional; fluxos trimestrais/fechamento, preços Geobrain, INCC-DI compartilhado, edição/exportação e diagnóstico. Publicação e homologação real pendentes.
 
 - **17/12 — Manaus mensal:** implantação original enviada; correção local de ranking histórico reconciliado e equipe 2×2 validada. VGV nominal; Daniel fora da equipe inicial; acesso somente por rota. Homologação real pendente.
@@ -3472,6 +3483,8 @@ Push autorizado de `0a8a672` concluído; SHA de origin/main confirmado e 0/0 ap�
 ---
 
 ## 3. Pendências
+
+- **18/12 — Manaus mensal / entrega atual:** autorizar envio da recomposição e homologar uma competência real pareando prévia, JSON e PPTX. Validar fotografia histórica por estágio, contrato de distratos e denominador de VSO bruto; os lugares permanecem identificados, sem inferências silenciosas. Definir corte de destaque dos bairros se desejado; até lá a lista municipal completa é preservada. Publicações anteriores de 17/12 não representam autorização para esta entrega.
 
 - **17/12 — Manaus trimestral:** autorizar envio; gerar uma edição real com Manaus/Iranduba autorizadas e conferir prévia/JSON/PPTX e INCC. Homologar janela do escoamento (média mensal das vendas líquidas em 12 meses, explicitada no quadro); referência não declara fórmula. Nenhuma geração sintética equivale a aceite numérico.
 

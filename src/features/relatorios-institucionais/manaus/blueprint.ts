@@ -1,4 +1,5 @@
 import type {Definition,Role} from './model';
+import {monthlyDefinition} from './monthly-composition';
 const data=(sourcePage:number,title:string,role:Role,extra:Partial<Definition>={}):Definition=>({sourcePage,title,role,kind:'data',segment:'Vertical',city:'Manaus',...extra});
 const section=(sourcePage:number,title:string,kind:Definition['kind']='section',extra:Partial<Definition>={}):Definition=>({sourcePage,title,kind,segment:'Vertical',city:'Manaus',...extra});
 export const DEFINITIONS:Definition[]=[
@@ -26,3 +27,5 @@ export const DEFINITIONS:Definition[]=[
  section(76,'Mercado residencial horizontal · Iranduba'),data(77,'Oferta lançada e final por tipo · Iranduba','capacity',{segment:'Horizontal',group:'product',city:'Iranduba'}),data(78,'Oferta horizontal por ano de lançamento · Iranduba','capacity',{segment:'Horizontal',group:'year',city:'Iranduba'}),data(79,'Preço por m² por tipo horizontal · Iranduba','meter',{segment:'Horizontal',group:'product',city:'Iranduba'}),
  section(80,'Consultores do estudo'),section(81,'Equipe técnica','team'),section(82,'Consultoria','consulting'),section(83,'Anderson Gonçalves · consultor do estudo','advisor'),section(84,'Fábio Tadeu Araújo · consultor do estudo','advisor'),section(85,'Imprensa Brain','press',{institutionalPage:84}),section(86,'Geobrain · inteligência imobiliária','institutional',{institutionalPage:5}),section(87,'Brain · contato','contact',{institutionalPage:85}),
 ].sort((a,b)=>a.sourcePage-b.sourcePage);
+/** Quarterly keeps the raw definitions above and its own selection/mapping. */
+export const MONTHLY_DEFINITIONS=DEFINITIONS.map(monthlyDefinition);

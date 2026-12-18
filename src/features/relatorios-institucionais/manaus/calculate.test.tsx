@@ -20,7 +20,8 @@ describe('Manaus mensal: contrato e referência',()=>{
   expect(pages.filter(p=>p.slide.definition.sourcePage===9).flatMap(p=>p.table!.rows)).toEqual(slide(report,9).tables[0].rows);
   expect(pages.filter(p=>p.slide.definition.sourcePage===9)).toHaveLength(1);
   expect(pages.filter(p=>p.table?.chart==='line').every(p=>p.parts===1)).toBe(true);
-  expect(report.slides.filter(s=>s.definition.kind==='data'&&s.status!=='available').map(s=>[s.definition.sourcePage,s.issues])).toEqual([]);
+  expect(report.slides.filter(s=>s.definition.kind==='data'&&s.status!=='available').map(s=>s.definition.sourcePage)).toEqual([60,61,64,65]);
+  expect(slide(report,60).issues.join()).toContain('estágio');
  });
  it('usa razão das somas por qty em todos os segmentos, independente do estoque restante',()=>{
   const sources=manausFixture();for(const src of sources.filter(s=>s.metric==='details'))for(const row of src.rows[0].typologies_history as Row[]){row.price=Number(row.typology_id)===1?500000:2000000;}
@@ -48,8 +49,8 @@ describe('Manaus mensal: contrato e referência',()=>{
  it('mantém comercial e Iranduba separados de Manaus e respeita o horizontal explícito',()=>{
   const sources=manausFixture();for(const row of history(sources,'Iranduba','Horizontal'))row.typology_stock=1;detail(sources,'Iranduba','Horizontal').rows[0].work='Loteamento Fechado';
   const report=calculateManaus(selection,sources);
-  expect(slide(report,69).tables[0].rows.at(-1)!.values[3]).toBe(11);
-  expect(slide(report,77).tables[0].rows.at(-1)!.values[3]).toBe(2);
+  expect(slide(report,69).tables[0].rows.at(-1)!.values[4]).toBe(11);
+  expect(slide(report,77).tables[0].rows.at(-1)!.values[4]).toBe(2);
   expect(slide(report,77).tables[0].rows[0].label).toBe('Loteamento Fechado');
   expect(slide(report,40).tables[0].rows.at(-1)!.values[0]).toBeCloseTo(7/18*100);
  });
@@ -64,7 +65,7 @@ describe('Manaus mensal: contrato e referência',()=>{
  it('não reconstrói vendas brutas ou ranking usando vendas líquidas/estoque',()=>{
   const sources=manausFixture();for(const row of history(sources)){delete row.gross_sales;delete row.vgv_liquid_sales;}
   const report=calculateManaus(selection,sources);
-  expect(slide(report,64).status).toBe('waiting-source');expect(slide(report,66).status).toBe('waiting-source');expect(slide(report,24).status).toBe('available');
+  expect(slide(report,64).status).toBe('partial');expect(slide(report,64).issues.join()).toContain('gross_sales');expect(slide(report,64).tables[0].rows.find(r=>r.label==='Subtotal Residencial')!.values[4]).toBeNull();expect(slide(report,66).status).toBe('waiting-source');expect(slide(report,24).status).toBe('available');
  });
  it('ranking é por incorporadora, agrega os três segmentos e não duplica VGV em empresas sem rateio',()=>{
   const sources=manausFixture(),report=calculateManaus(selection,sources);

@@ -6,7 +6,9 @@ import type {geobrainPriceContributions} from '../shared/geobrain-price-contribu
 import type {ReportInccSource} from '../shared/incc-loader';
 export {period,shift,norm} from '../modelo-03/model';
 export type {Selection,Source,Table,Segment,Row,Frame};
-type Table=BaseTable&{cadence?:'monthly'|'quarterly'};
+type Table=BaseTable&{cadence?:'monthly'|'quarterly';changes?:{month:string;variation:number|null}[];coverage?:{label:string;start:string;end:string;missing:string[];total:number|null;valid:boolean}[]};
+export type MonthlyComposition='cover'|'period'|'scope'|'summary'|'section'|'institutional'|'people'|'advisor'|'line'|'annual-area'|'grouped-columns'|'neighborhood-bars'|'price-columns'|'age-panels'|'table'|'ranking';
+export interface Definition {composition?:MonthlyComposition}
 export const REFERENCE={id:'1Ljs4satXAsEIYFIoXSmdkCG51UZ-DMsk',name:'Brain_Estudo_Mercado_Imobiliario_Manaus_05-26_VAP.pptx',url:'https://docs.google.com/presentation/d/1Ljs4satXAsEIYFIoXSmdkCG51UZ-DMsk/edit',month:'2026-05',pages:87,sha256:'d9e3f2a766ec15d24ed1c88802f74dac1138b0b08f2abb214b3a3f512f90c8c2'};
 export const QUARTERLY_REFERENCE={id:'1CN8eIJx5EKmFKwisbkJumUfEzU5GfmYE',name:'BRAIN_Estudo_Mercado_Imobiliario_Manaus_2T2026_vap_29jul_13h15.pptx',url:'https://docs.google.com/presentation/d/1CN8eIJx5EKmFKwisbkJumUfEzU5GfmYE/edit',month:'2026-06',pages:104,sha256:'31c366be6ddae4cf3c0df8099eac2064d64c079a3c446951e52938aa50abeb5c'};
 export const manausReference=(s:Selection)=>s.periodicity==='quarterly'?QUARTERLY_REFERENCE:REFERENCE;
